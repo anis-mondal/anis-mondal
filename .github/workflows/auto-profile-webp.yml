@@ -1,0 +1,75 @@
+name: Auto-Optimize Profile Image
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["assets/profile.png"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  optimize-profile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Convert profile.png to WebP & Update Blur Preview
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - << 'EOF'
+          import base64
+          import io
+          import os
+          import re
+          from PIL import Image
+
+          src_img = "assets/profile.png"
+          webp_img = "assets/profile.webp"
+
+          if not os.path.exists(src_img):
+              print("assets/profile.png not found.")
+              raise SystemExit(0)
+
+          img = Image.open(src_img).convert("RGBA")
+
+          # 1. Create lightweight 400x400 WebP
+          main_copy = img.copy()
+          main_copy.thumbnail((400, 400), Image.Resampling.LANCZOS)
+          main_copy.save(webp_img, "WEBP", quality=85, method=6)
+
+          # 2. Create tiny 24x24 Base64 WebP blur preview
+          tiny = img.copy()
+          tiny.thumbnail((24, 24), Image.Resampling.LANCZOS)
+          buf = io.BytesIO()
+          tiny.save(buf, "WEBP", quality=45, method=6)
+          lqip_b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+
+          # 3. Update Base64 preview inside index.html
+          if os.path.exists("index.html"):
+              with open("index.html", "r", encoding="utf-8") as f:
+                  html = f.read()
+
+              new_html = re.sub(
+                  r'data:image/webp;base64,[A-Za-z0-9+/=]+',
+                  f'data:image/webp;base64,{lqip_b64}',
+                  html
+              )
+
+              if new_html != html:
+                  with open("index.html", "w", encoding="utf-8") as f:
+                      f.write(new_html)
+                  print("Updated blur-up preview in index.html")
+
+          print("assets/profile.webp generated successfully!")
+          EOF
+
+      - name: Commit Updated WebP & Preview
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add assets/profile.webp index.html
+          git diff --staged --quiet || git commit -m "chore: auto-update profile.webp and blur preview"
+          git push
