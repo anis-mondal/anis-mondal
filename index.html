@@ -918,7 +918,7 @@ h1, h2, h3, .brand-link {
           <g id="rot-main"><path id="halo-main"></path></g>
         </svg>
         <div class="avatar-ring">
-          <img id="hero-avatar-img" width="400" height="400" decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Anis Mondal" draggable="false">
+          <img id="hero-avatar-img" width="400" height="400" fetchpriority="high" decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Anis Mondal" draggable="false">
         </div>
       </div>
     </section>
@@ -1846,60 +1846,96 @@ h1, h2, h3, .brand-link {
       window.addEventListener('focus', () => setPagePaused(false));
     })();
   </script>
-  <script id="simple-avatar-cache">
+  <script id="smart-avatar-cache">
 (() => {
-  const IMG_URL = 'assets/profile.png';
+  const WEBP_URL = 'assets/profile.webp';
+  const PNG_URL = 'assets/profile.png';
   const FALLBACK_URL = 'https://github.com/anis-mondal.png?size=400';
-  const CACHE_NAME = 'anis-avatar-v1';
-  const TIME_KEY = 'anis-avatar-cached-at';
+  const CACHE_NAME = 'anis-avatar-cache-v2';
+  const WEBP_TIME_KEY = 'anis-webp-cached-at';
+  const PNG_TIME_KEY = 'anis-png-cached-at';
   const TTL = 10 * 60 * 1000;
 
-  const targets = [
-    document.getElementById('header-avatar-img'),
-    document.getElementById('hero-avatar-img')
-  ].filter(Boolean);
+  const headerImg = document.getElementById('header-avatar-img');
+  const heroImg = document.getElementById('hero-avatar-img');
 
-  function applySrc(url) {
-    targets.forEach((img) => {
-      img.onerror = () => {
-        img.onerror = null;
-        img.src = FALLBACK_URL;
-      };
-      img.src = url;
-    });
+  function setImg(el, url, fallback) {
+    if (!el) return;
+    el.onerror = () => {
+      el.onerror = null;
+      if (fallback) el.src = fallback;
+    };
+    el.src = url;
   }
 
-  async function loadAvatar() {
-    if (!('caches' in window)) {
-      applySrc(IMG_URL);
-      return;
-    }
-    try {
-      const cache = await caches.open(CACHE_NAME);
-      const savedAt = Number(localStorage.getItem(TIME_KEY) || 0);
-      const isFresh = savedAt > 0 && (Date.now() - savedAt) < TTL;
+  async function getCachedAsset(url, timeKey) {
+    if (!('caches' in window)) return url;
+    const cache = await caches.open(CACHE_NAME);
+    const savedAt = Number(localStorage.getItem(timeKey) || 0);
+    const isFresh = savedAt > 0 && (Date.now() - savedAt) < TTL;
 
-      if (isFresh) {
-        const cachedRes = await cache.match(IMG_URL);
-        if (cachedRes) {
-          const blob = await cachedRes.blob();
-          applySrc(URL.createObjectURL(blob));
-          return;
-        }
+    if (isFresh) {
+      const cached = await cache.match(url);
+      if (cached) {
+        return URL.createObjectURL(await cached.blob());
       }
+    }
 
-      const netRes = await fetch(IMG_URL, { cache: savedAt ? 'reload' : 'default' });
-      if (!netRes.ok) throw new Error('HTTP ' + netRes.status);
-      await cache.put(IMG_URL, netRes.clone());
-      try { localStorage.setItem(TIME_KEY, String(Date.now())); } catch {}
-      const blob = await netRes.blob();
-      applySrc(URL.createObjectURL(blob));
-    } catch {
-      applySrc(IMG_URL);
+    const res = await fetch(url, { cache: savedAt ? 'reload' : 'default' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    await cache.put(url, res.clone());
+    try { localStorage.setItem(timeKey, String(Date.now())); } catch {}
+    return URL.createObjectURL(await res.blob());
+  }
+
+  async function initAvatars() {
+    const webpTask = getCachedAsset(WEBP_URL, WEBP_TIME_KEY).catch(() => WEBP_URL);
+
+    // Top floating header always uses lightweight profile.webp (cached for 10 mins)
+    webpTask.then((webpSrc) => setImg(headerImg, webpSrc, PNG_URL));
+
+    if (!heroImg) return;
+
+    // Check if full-res PNG is already fresh within 10 mins
+    let pngAlreadyFresh = false;
+    if ('caches' in window) {
+      const pngSavedAt = Number(localStorage.getItem(PNG_TIME_KEY) || 0);
+      if (pngSavedAt > 0 && (Date.now() - pngSavedAt) < TTL) {
+        const cache = await caches.open(CACHE_NAME);
+        if (await cache.match(PNG_URL)) pngAlreadyFresh = true;
+      }
+    }
+
+    if (pngAlreadyFresh) {
+      // Within 10 mins: load full-res PNG directly from cache without WebP step
+      const pngSrc = await getCachedAsset(PNG_URL, PNG_TIME_KEY).catch(() => PNG_URL);
+      setImg(heroImg, pngSrc, FALLBACK_URL);
+    } else {
+      // First load or after 10 mins: show fast WebP first, then upgrade to full-res PNG
+      const webpSrc = await webpTask;
+      setImg(heroImg, webpSrc, FALLBACK_URL);
+
+      const upgradeToPng = async () => {
+        try {
+          const pngSrc = await getCachedAsset(PNG_URL, PNG_TIME_KEY);
+          const preloader = new Image();
+          preloader.decoding = 'async';
+          preloader.src = pngSrc;
+          preloader.onload = () => {
+            if (preloader.naturalWidth > 0) setImg(heroImg, pngSrc, FALLBACK_URL);
+          };
+        } catch {}
+      };
+
+      if (heroImg.complete && heroImg.naturalWidth > 0) {
+        upgradeToPng();
+      } else {
+        heroImg.addEventListener('load', upgradeToPng, { once: true });
+      }
     }
   }
 
-  loadAvatar();
+  initAvatars();
 })();
 </script>
 </body>
