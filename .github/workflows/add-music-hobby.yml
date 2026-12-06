@@ -1,22 +1,22 @@
-name: One-Time Add Music Hobby
+name: One-Time Fix & Add Music Hobby
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/add-music-hobby.yml"]
+    paths: [".github/workflows/fix-music-hobby.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  add-music-hobby:
+  fix-music-hobby:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Add Music Pill with Indigo Accent
+      - name: Clean Photography & Add Music Pill with Indigo Tone
         run: |
           python3 - << 'EOF'
           import re
@@ -24,95 +24,47 @@ jobs:
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          # 1. Inject distinct Indigo accent CSS right before </style>
-          if ".a-indigo" not in html:
+          # 1. Remove misplaced .a-indigo CSS from the first <style> block
+          html = re.sub(
+              r'\s*/\* Distinct Indigo Accent for Music Hobby \*/[\s\S]*?html\[data-theme="dark"\] \.a-indigo \{[^}]+\}',
+              '',
+              html
+          )
+
+          # 2. Add .tone-indigo properly in the main <style> block
+          if ".tone-indigo" not in html:
               indigo_css = (
                   "\n    /* Distinct Indigo Accent for Music Hobby */\n"
-                  "    .a-indigo { --ac: #d8d6ff; --on-ac: #2b2a66; --ap: #4e4d94; --on-ap: #f8f7ff; }\n"
-                  '    html[data-theme="dark"] .a-indigo { --ac: #3b3a78; --on-ac: #e3e1ff; --ap: #bebcff; --on-ap: #22215c; }\n'
+                  "    .tone-indigo { --ac: #d8d6ff; --on-ac: #2b2a66; --ap: #4e4d94; --on-ap: #f8f7ff; }\n"
+                  '    html[data-theme="dark"] .tone-indigo { --ac: #3b3a78; --on-ac: #e3e1ff; --ap: #bebcff; --on-ap: #22215c; }\n'
                   "  </style>"
               )
-              html = html.replace("</style>", indigo_css, 1)
+              idx = html.rfind("</style>")
+              if idx != -1:
+                  html = html[:idx] + indigo_css + html[idx + len("</style>"):]
 
-          # 2. Scope search to #hobbies section (fallback to full document)
-          sec_m = re.search(r'<section[^>]*id=["\']hobbies["\'][^>]*>[\s\S]*?</section>', html, re.IGNORECASE)
-          search_start = sec_m.start() if sec_m else 0
-          search_end = sec_m.end() if sec_m else len(html)
-          region = html[search_start:search_end]
+          # 3. Fix Photography <li> and add separate Music <li> right after it
+          fixed_block = (
+              '<li class="hobby-pill"><span class="m3-ico tone-red sm" data-shape="scallo12">'
+              '<svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-camera"/></svg></span>Photography</li>\n'
+              '        <li class="hobby-pill"><span class="m3-ico tone-indigo sm" data-shape="squircle">'
+              '<svg class="blob-svg"></svg><svg class="svg-ic"><use href="#cat-music"/></svg></span>Music</li>'
+          )
 
-          if re.search(r'>\s*Music\s*<', region):
-              print("Music hobby already exists in #hobbies.")
-          else:
-              photo_m = re.search(r'Photography', region)
-              if not photo_m:
-                  raise SystemExit("ERROR: Could not find 'Photography' in index.html")
+          html, count = re.subn(
+              r'<li class="hobby-pill">(?:(?!</li>).)*?Photography</li>',
+              fixed_block,
+              html,
+              count=1,
+              flags=re.DOTALL
+          )
 
-              target_idx = search_start + photo_m.start()
+          if count == 0:
+              raise SystemExit("ERROR: Could not locate Photography <li>.")
 
-              # 3. Find the exact balanced pill element containing both SVG icon & 'Photography'
-              void_tags = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
-              tag_re = re.compile(r'<(/?)([a-zA-Z0-9-]+)\b[^>]*?(/?)>')
-              stack = []
-              candidates = []
-
-              for m in tag_re.finditer(html):
-                  is_close = m.group(1) == "/"
-                  tag = m.group(2).lower()
-                  self_close = m.group(3) == "/"
-                  if self_close or tag in void_tags:
-                      continue
-                  if not is_close:
-                      stack.append((tag, m.start()))
-                  else:
-                      for i in range(len(stack) - 1, -1, -1):
-                          if stack[i][0] == tag:
-                              open_tag, open_pos = stack.pop(i)
-                              close_end = m.end()
-                              if open_pos <= target_idx <= close_end:
-                                  snippet = html[open_pos:close_end]
-                                  if "<svg" in snippet and tag in ("li", "div", "span", "a", "article"):
-                                      candidates.append((close_end - open_pos, open_pos, close_end, snippet))
-                              break
-
-              if not candidates:
-                  raise SystemExit("ERROR: Could not locate the Photography hobby element.")
-
-              candidates.sort(key=lambda x: x[0])
-              _, start_pos, end_pos, photo_block = candidates[0]
-
-              music_block = photo_block
-
-              # Swap accent color class to a-indigo
-              if re.search(r'\ba-(?:purple|pink|blue|green|yellow|orange|teal|red|amber|emerald|cyan|rose)\b', music_block):
-                  music_block = re.sub(
-                      r'\ba-(?:purple|pink|blue|green|yellow|orange|teal|red|amber|emerald|cyan|rose)\b',
-                      'a-indigo',
-                      music_block
-                  )
-              else:
-                  music_block = re.sub(r'class="([^"]*)"', r'class="\1 a-indigo"', music_block, count=1)
-
-              # Replace the inner icon SVG while preserving its CSS class
-              svgs = list(re.finditer(r'<svg\b([^>]*)>[\s\S]*?</svg>', music_block))
-              if svgs:
-                  last_svg = svgs[-1]
-                  cls_m = re.search(r'class=["\']([^"\']*)["\']', last_svg.group(1))
-                  svg_cls = cls_m.group(1) if cls_m else "ic"
-                  music_icon = (
-                      f'<svg class="{svg_cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
-                      '<path fill="currentColor" d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>'
-                      '</svg>'
-                  )
-                  s0, s1 = last_svg.span()
-                  music_block = music_block[:s0] + music_icon + music_block[s1:]
-
-              # Replace label text
-              music_block = music_block.replace("Photography", "Music", 1)
-
-              html = html[:end_pos] + "\n          " + music_block + html[end_pos:]
-              with open("index.html", "w", encoding="utf-8") as f:
-                  f.write(html)
-              print("Successfully added Music hobby pill to index.html!")
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+          print("Fixed Photography and added Music hobby cleanly!")
           EOF
 
       - name: Commit Updated index.html
@@ -120,5 +72,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "feat: add Music hobby pill with indigo accent"
+          git diff --staged --quiet || git commit -m "fix: clean Photography pill and add Music hobby with indigo tone"
           git push
