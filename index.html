@@ -9,10 +9,10 @@
   <meta name="theme-color" content="#fff7fa" id="meta-theme">
   <link rel="icon" type="image/png" href="assets/profile.png">
 
-  <!-- Variable & Rounded Google Fonts -->
+  <!-- Variable & Rounded Google Fonts (No Library Install Needed) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..900&family=Roboto+Flex:opsz,wdth,wght,GRAD@8..144,75..125,300..900,-150..150&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..900&family=Roboto+Flex:opsz,slnt,wdth,wght,GRAD@8..144,-10..0,75..125,300..900,-150..150&display=swap" rel="stylesheet">
 
   <script>
     document.documentElement.classList.add('has-js');
@@ -32,9 +32,11 @@
       color-scheme: light;
       /* Live Typography & Roundness Controls */
       --font-main: "Roboto Flex", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --f-size: 16.5px;
       --f-wght: 460;
       --f-grad: 0;
       --f-wdth: 100;
+      --f-slnt: 0;
       --rad-k: 1;
 
       /* Material 3 Expressive Surface Tokens (Light) */
@@ -132,19 +134,19 @@
     html[data-theme="dark"] .tone-red    { --ac: #764542; --on-ac: #ffdbd8; --ap: #f9b6b1; --on-ap: #613331; }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; }
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; font-size: var(--f-size); }
     body {
       margin: 0;
       background: var(--bg);
       color: var(--ink);
       font-family: var(--font-main);
-      font-size: 16.5px;
+      font-size: 1rem;
       line-height: 1.6;
-      font-variation-settings: "wght" var(--f-wght), "GRAD" var(--f-grad), "wdth" var(--f-wdth);
+      font-variation-settings: "wght" var(--f-wght), "GRAD" var(--f-grad), "wdth" var(--f-wdth), "slnt" var(--f-slnt);
     }
     h1, h2, h3, p { margin: 0; }
     h1, h2, h3 {
-      font-variation-settings: "wght" calc(var(--f-wght) + 280), "GRAD" var(--f-grad), "wdth" var(--f-wdth);
+      font-variation-settings: "wght" calc(var(--f-wght) + 280), "GRAD" var(--f-grad), "wdth" var(--f-wdth), "slnt" var(--f-slnt);
     }
     a { color: inherit; }
     img { max-width: 100%; }
@@ -199,7 +201,7 @@
     .brand-link {
       display: flex; align-items: center; gap: 10px; text-decoration: none;
       font-size: 1.16rem; margin-right: auto;
-      font-variation-settings: "wght" calc(var(--f-wght) + 280), "GRAD" var(--f-grad), "wdth" var(--f-wdth);
+      font-variation-settings: "wght" calc(var(--f-wght) + 280), "GRAD" var(--f-grad), "wdth" var(--f-wdth), "slnt" var(--f-slnt);
     }
     .brand-link img {
       width: 40px; height: 40px; border-radius: calc(13px * var(--rad-k));
@@ -209,7 +211,7 @@
     .main-nav a {
       padding: 8px 14px; border-radius: 999px; text-decoration: none;
       font-size: 0.94rem; white-space: nowrap;
-      font-variation-settings: "wght" calc(var(--f-wght) + 120);
+      font-variation-settings: "wght" calc(var(--f-wght) + 120), "slnt" var(--f-slnt);
       transition: background 0.2s, border-radius 0.2s;
     }
     .main-nav a:hover { background: var(--sec-c); color: var(--on-sec-c); }
@@ -241,7 +243,7 @@
       padding: 13px 22px; border-radius: calc(999px * var(--rad-k));
       text-decoration: none; font-size: 0.98rem; border: 0; cursor: pointer;
       font-family: inherit; white-space: nowrap;
-      font-variation-settings: "wght" calc(var(--f-wght) + 200), "GRAD" var(--f-grad), "wdth" var(--f-wdth);
+      font-variation-settings: "wght" calc(var(--f-wght) + 200), "GRAD" var(--f-grad), "wdth" var(--f-wdth), "slnt" var(--f-slnt);
       transition: border-radius 0.22s ease, transform 0.15s ease, background 0.2s ease;
     }
     .btn:hover { border-radius: calc(18px * var(--rad-k)); }
@@ -386,8 +388,7 @@
     .m3-card {
       background: var(--surf); border-radius: calc(28px * var(--rad-k));
       padding: 22px; display: flex; flex-direction: column; gap: 10px;
-      text-decoration: none;
-      transition: background 0.22s ease;
+      text-decoration: none; transition: background 0.22s ease;
     }
     .m3-card:hover { background: var(--surf-high); }
     .m3-card h3 { font-size: var(--fs-h3); line-height: 1.3; }
@@ -584,7 +585,8 @@
     .dlg-inner {
       position: relative; background: var(--surf-low);
       border-radius: calc(32px * var(--rad-k)); padding: 24px;
-      display: flex; flex-direction: column; gap: 15px;
+      display: flex; flex-direction: column; gap: 14px;
+      max-height: 88vh; overflow-y: auto;
     }
     .dlg-close {
       position: absolute; top: 14px; right: 14px; width: 36px; height: 36px;
@@ -592,8 +594,8 @@
       display: grid; place-items: center; cursor: pointer; transition: border-radius 0.2s;
     }
     .dlg-close:hover { border-radius: 12px; }
-    .ctl-row { display: flex; flex-direction: column; gap: 5px; }
-    .ctl-label { display: flex; justify-content: space-between; font-size: 0.9rem; }
+    .ctl-row { display: flex; flex-direction: column; gap: 4px; }
+    .ctl-label { display: flex; justify-content: space-between; font-size: 0.88rem; }
     .ctl-row input[type="range"] { width: 100%; accent-color: var(--pri); cursor: pointer; }
     .swatch-list { display: flex; gap: 10px; flex-wrap: wrap; }
     .swatch-btn {
@@ -799,7 +801,7 @@
       </ul>
     </section>
 
-    <!-- Interactive Profile Hub (With Material 3 Segmented Picker) -->
+    <!-- Interactive Profile Hub -->
     <section id="hub" data-ambient="green:clover4" class="container">
       <div class="sec-head">
         <h2>Quick Profile Hub</h2>
@@ -829,7 +831,7 @@
         <article class="hub-card tone-blue">
           <span class="m3-ico tone-blue" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-tune"/></svg></span>
           <div class="hub-top"><h3>Live Typography Lab</h3><span class="badge-tag">Interactive</span></div>
-          <p>This website uses a Variable Flex font. Open the style panel anytime to tune font thickness, grade, width, roundness, and accent colours live.</p>
+          <p>This website uses a Variable Flex font. Open the style panel anytime to tune font height, thickness, grade, width, slant, roundness, and accent colours live.</p>
           <dl class="hub-meta">
             <dt>Default Font</dt><dd>Roboto Flex / Nunito</dd>
             <dt>Motion</dt><dd>Spring Physics + Morphing</dd>
@@ -916,7 +918,7 @@
               <h4>Open Source</h4>
               <p>Hosting mini projects and personal pages directly on GitHub.</p>
             </div></div>
-            <figcaption><b>GitHub Hosted</b>Automated deploys with GitHub Actions</figcaption>
+            <figcaption><b>GitHub Hosted</b>Fast &amp; free static web hosting</figcaption>
           </figure>
 
           <figure class="car-slide tone-green" data-tone="green" data-shape="clover4">
@@ -924,7 +926,7 @@
               <span class="screen-badge">04 · Typography</span>
               <span class="m3-ico tone-green" data-shape="clover4"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-tune"/></svg></span>
               <h4>Flex Fonts</h4>
-              <p>Variable font axes let you dial in weight, grade, and roundness.</p>
+              <p>Variable font axes let you dial in weight, width, slant, and size.</p>
             </div></div>
             <figcaption><b>Live Styling</b>Customizable fonts &amp; corner radius</figcaption>
           </figure>
@@ -984,7 +986,7 @@
           <thead><tr><th>Area</th><th>Status</th><th>Details</th></tr></thead>
           <tbody>
             <tr><td>Web UI Design</td><td><span class="badge-tag">Active</span></td><td>Experimenting with Material 3 Expressive styles, SVG morphing, and micro-interactions.</td></tr>
-            <tr><td>GitHub &amp; Pages</td><td><span class="badge-tag">Active</span></td><td>Building personal spaces and automating static deployments with GitHub Actions.</td></tr>
+            <tr><td>GitHub &amp; Pages</td><td><span class="badge-tag">Active</span></td><td>Building personal spaces and hosting static projects directly on GitHub Pages.</td></tr>
             <tr><td>Android &amp; Apps</td><td><span class="badge-tag">Hobby</span></td><td>Exploring clean mobile interfaces, customization, and open-source tools.</td></tr>
             <tr><td>Future Projects</td><td><span class="badge-tag soon">Coming soon</span></td><td>More small, fun interactive utilities and web pages will be added here over time.</td></tr>
           </tbody>
@@ -1006,7 +1008,7 @@
         <div class="step-card tone-blue">
           <span class="m3-ico tone-blue" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-tune"/></svg></span>
           <h3>2. Live Customizable</h3>
-          <p>Tap the tune icon at the top to adjust font weight, roundness, dark mode, and colour themes.</p>
+          <p>Tap the tune icon at the top to adjust font size, weight, width, slant, roundness, and themes.</p>
         </div>
         <div class="step-card tone-orange">
           <span class="m3-ico tone-orange" data-shape="sun8"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-gh"/></svg></span>
@@ -1023,7 +1025,7 @@
       </div>
       <details class="faq-item"><summary>Who is Anis Mondal?</summary><p>Just a curious student exploring tech, UI design, and sharing small creative experiments on GitHub.</p></details>
       <details class="faq-item"><summary>How was this website made?</summary><p>It is a lightweight single-file static website built with modern HTML5, CSS custom properties, Variable Fonts, and vanilla JavaScript — hosted for free on GitHub Pages.</p></details>
-      <details class="faq-item"><summary>Can I change the font style and colours?</summary><p>Yes! Click the settings (sliders) icon in the top navigation bar to customize font thickness, width, roundness, and accent colour in real time.</p></details>
+      <details class="faq-item"><summary>Can I change the font style and colours?</summary><p>Yes! Click the settings (sliders) icon in the top navigation bar to customize font size, thickness, width, slant, roundness, and accent colour in real time.</p></details>
       <details class="faq-item"><summary>How can I connect or support?</summary><p>You can check out my repositories on GitHub or use the support options below.</p></details>
     </section>
 
@@ -1104,6 +1106,11 @@
       </div>
 
       <div class="ctl-row">
+        <label class="ctl-label" for="r-size"><span>Font Size / Height</span><b id="v-size">16.5px</b></label>
+        <input id="r-size" type="range" min="14" max="20" step="0.5" value="16.5">
+      </div>
+
+      <div class="ctl-row">
         <label class="ctl-label" for="r-wght"><span>Thickness (Weight)</span><b id="v-wght">460</b></label>
         <input id="r-wght" type="range" min="300" max="740" step="10" value="460">
       </div>
@@ -1114,8 +1121,13 @@
       </div>
 
       <div class="ctl-row">
-        <label class="ctl-label" for="r-wdth"><span>Width</span><b id="v-wdth">100%</b></label>
+        <label class="ctl-label" for="r-wdth"><span>Width (Stretch)</span><b id="v-wdth">100%</b></label>
         <input id="r-wdth" type="range" min="75" max="125" step="2" value="100">
+      </div>
+
+      <div class="ctl-row">
+        <label class="ctl-label" for="r-slnt"><span>Slant (Italic Angle)</span><b id="v-slnt">0°</b></label>
+        <input id="r-slnt" type="range" min="-10" max="0" step="1" value="0">
       </div>
 
       <div class="ctl-row">
@@ -1143,19 +1155,11 @@
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       document.getElementById('yr').textContent = new Date().getFullYear();
 
-      /* ==============================================================
-         1. EXPRESSIVE POLAR-WAVE SHAPE ENGINE & SPRING MORPHER
-         ============================================================== */
+      /* 1. Polar-Wave Shape Engine & Spring Morpher */
       const SHAPES = {
-        petal9:   [9, 0.058],
-        sun8:     [8, 0.105],
-        blossom6: [6, 0.13],
-        clover4:  [4, 0.145],
-        star10:   [10, 0.085],
-        gem7:     [7, 0.09],
-        pent5:    [5, 0.072],
-        tri3:     [3, 0.135],
-        scallo12: [12, 0.042],
+        petal9:   [9, 0.058], sun8:     [8, 0.105], blossom6: [6, 0.13],
+        clover4:  [4, 0.145], star10:   [10, 0.085], gem7:     [7, 0.09],
+        pent5:    [5, 0.072], tri3:     [3, 0.135], scallo12: [12, 0.042],
         squircle: [4, 0]
       };
       const SHAPE_NAMES = Object.keys(SHAPES);
@@ -1217,11 +1221,8 @@
           const tick = (now) => {
             const u = Math.min(1, (now - t0) / duration);
             const q = u - 1;
-            // Expressive overshoot spring curve
             const ease = 1 + 2.2 * q * q * q + 1.2 * q * q;
-            for (let i = 0; i < PTS; i++) {
-              this.cur[i] = from[i] + (to[i] - from[i]) * ease;
-            }
+            for (let i = 0; i < PTS; i++) this.cur[i] = from[i] + (to[i] - from[i]) * ease;
             this.el.setAttribute('d', radiiToSvgPath(this.cur));
             if (u < 1) this.raf = requestAnimationFrame(tick);
           };
@@ -1229,9 +1230,7 @@
         }
       }
 
-      /* ==============================================================
-         2. ROTATING & PETAL-COUNT-MORPHING PROFILE HALO
-         ============================================================== */
+      /* 2. Rotating & Petal-Count-Morphing Profile Halo */
       (() => {
         const pMain = document.getElementById('halo-main');
         const pBack = document.getElementById('halo-back');
@@ -1284,9 +1283,7 @@
         requestAnimationFrame(loop);
       })();
 
-      /* ==============================================================
-         3. INTERACTIVE ICON BLOB MORPHING ON HOVER / TAP
-         ============================================================== */
+      /* 3. Interactive Icon Blob Morphing on Hover / Tap */
       const iconStore = new WeakMap();
       function initIconBlob(ico) {
         if (iconStore.has(ico)) return iconStore.get(ico);
@@ -1316,9 +1313,7 @@
         if (!st) return;
         st.morph.morphTo(isHot ? st.alt : st.base, reduceMotion ? 0 : 760);
         st.angle += isHot ? 34 : -34;
-        if (!reduceMotion) {
-          st.svg.style.transform = `rotate(${st.angle}deg) scale(${isHot ? 1.1 : 1})`;
-        }
+        if (!reduceMotion) st.svg.style.transform = `rotate(${st.angle}deg) scale(${isHot ? 1.1 : 1})`;
         ico.classList.toggle('is-hot', isHot);
       }
 
@@ -1330,9 +1325,7 @@
         if (!ico) return;
         host._hot = true;
         toggleIconHot(ico, true);
-        if (e.pointerType !== 'mouse') {
-          setTimeout(() => { toggleIconHot(ico, false); host._hot = false; }, 1100);
-        }
+        if (e.pointerType !== 'mouse') setTimeout(() => { toggleIconHot(ico, false); host._hot = false; }, 1100);
       });
       document.addEventListener('pointerout', (e) => {
         const host = e.target.closest?.(HOVER_SEL);
@@ -1343,9 +1336,7 @@
         host._hot = false;
       });
 
-      /* ==============================================================
-         4. SCROLL-DRIVEN AMBIENT BACKGROUND MORPHING & COLOR BLENDING
-         ============================================================== */
+      /* 4. Scroll-Driven Ambient Background Morphing */
       (() => {
         const canvas = document.querySelector('.ambient-canvas');
         const sections = [...document.querySelectorAll('[data-ambient]')];
@@ -1360,15 +1351,13 @@
 
         const radCache = {};
         const getRad = (name) => radCache[name] || (radCache[name] = computeRadii(name));
-        let anchors = [];
-        let cur = 0, tgt = 0, raf = 0;
+        let anchors = [], cur = 0, tgt = 0, raf = 0;
 
         function hexToRgb(hex) {
           hex = (hex || '').trim().replace('#', '');
           if (hex.length === 3) hex = hex.replace(/./g, '$&$&');
           return [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16) || 0);
         }
-
         function probeTone(tone) {
           const el = document.createElement('div');
           el.className = `tone-${tone}`;
@@ -1379,7 +1368,6 @@
           el.remove();
           return res;
         }
-
         function measure() {
           anchors = sections.map(sec => {
             const [tone, shape] = (sec.dataset.ambient || 'purple:sun8').split(':');
@@ -1387,7 +1375,6 @@
             return { y: r.top + window.scrollY + r.height / 2, shape, col: probeTone(tone) };
           });
         }
-
         const mix = (a, b, t) => a + (b - a) * t;
         const mixRgb = (a, b, t) => `rgb(${[0,1,2].map(i => Math.round(mix(a[i], b[i], t))).join(',')})`;
         const blendArr = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
@@ -1401,25 +1388,20 @@
           }
           return anchors.length - 1;
         }
-
         function paint(f) {
           const i = Math.min(anchors.length - 1, Math.floor(f));
           let t = f - i;
           t = t * t * (3 - 2 * t);
-
           pA.setAttribute('d', radiiToSvgPath(blendArr(getRad(at(i).shape),     getRad(at(i + 1).shape), t)));
           pB.setAttribute('d', radiiToSvgPath(blendArr(getRad(at(i + 2).shape), getRad(at(i + 3).shape), t)));
           pC.setAttribute('d', radiiToSvgPath(blendArr(getRad(at(i + 4).shape), getRad(at(i + 5).shape), t)));
-
           pA.style.fill = mixRgb(at(i).col.ac,     at(i + 1).col.ac, t);
           pB.style.fill = mixRgb(at(i + 1).col.ap, at(i + 2).col.ap, t);
           pC.style.fill = mixRgb(at(i + 2).col.ac, at(i + 3).col.ac, t);
-
           gA.style.transform = `scale(${(1 + 0.035 * Math.sin(f * Math.PI)).toFixed(4)})`;
           gB.style.transform = `scale(${(1 - 0.03  * Math.sin(f * Math.PI)).toFixed(4)})`;
           gC.style.transform = `scale(${(1 + 0.025 * Math.cos(f * Math.PI)).toFixed(4)})`;
         }
-
         function tick() {
           tgt = scrollPos();
           cur += (tgt - cur) * 0.14;
@@ -1428,26 +1410,16 @@
           raf = cur !== tgt ? requestAnimationFrame(tick) : 0;
         }
         const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
-
-        measure();
-        cur = tgt = scrollPos();
-        paint(cur);
-
+        measure(); cur = tgt = scrollPos(); paint(cur);
         if (!reduceMotion) {
           window.addEventListener('scroll', kick, { passive: true });
           window.addEventListener('resize', () => { measure(); kick(); });
           window.addEventListener('load', () => { measure(); kick(); });
-          if ('ResizeObserver' in window) {
-            let timer;
-            new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(() => { measure(); kick(); }, 120); }).observe(document.body);
-          }
         }
         document.addEventListener('site:theme', () => { measure(); paint(cur); });
       })();
 
-      /* ==============================================================
-         5. 3D EXPRESSIVE CAROUSEL WITH TILT, SWIPE & MORPHING BACKGROUNDS
-         ============================================================== */
+      /* 5. 3D Expressive Carousel */
       (() => {
         const car = document.querySelector('.showcase-car');
         if (!car) return;
@@ -1465,146 +1437,82 @@
         const rA = wA.querySelector('.car-rot'), rB = wB.querySelector('.car-rot'), rC = wC.querySelector('.car-rot');
 
         let active = 0, playing = !reduceMotion, hov = false, foc = false, seen = true, angle = 0;
-        const SC = [1, 0.82, 0.66, 0.56];
-        const OP = [1, 0.9, 0.48, 0];
-
-        const relOffset = (i) => {
-          const o = ((i - active) % N + N) % N;
-          return o > N / 2 ? o - N : o;
-        };
+        const SC = [1, 0.82, 0.66, 0.56], OP = [1, 0.9, 0.48, 0];
+        const relOffset = (i) => { const o = ((i - active) % N + N) % N; return o > N / 2 ? o - N : o; };
 
         function layout() {
           const w = slides[0].offsetWidth;
-          const narrow = stage.offsetWidth < 640;
-          const POS = narrow ? [0, 0.84, 1.38, 1.8] : [0, 0.98, 1.62, 2.1];
+          const POS = stage.offsetWidth < 640 ? [0, 0.84, 1.38, 1.8] : [0, 0.98, 1.62, 2.1];
           slides.forEach((s, i) => {
-            const o = relOffset(i);
-            const a = Math.min(Math.abs(o), 3);
+            const o = relOffset(i), a = Math.min(Math.abs(o), 3);
             const x = o === 0 ? 0 : (o < 0 ? -1 : 1) * POS[a] * w;
             s.style.transform = `translate3d(${x}px, ${a * 12}px, 0) scale(${SC[a]})`;
-            s.style.opacity = OP[a];
-            s.style.zIndex = 10 - a;
+            s.style.opacity = OP[a]; s.style.zIndex = 10 - a;
             s.style.filter = a ? `saturate(${1 - 0.14 * a}) brightness(${1 - 0.06 * a})` : 'none';
             s.style.pointerEvents = a > 2 ? 'none' : 'auto';
             s.classList.toggle('is-active', o === 0);
           });
         }
-
         function updateScene(dir, instant) {
-          const s = slides[active];
-          const j = (active + 2) % N;
-          const k = (active + 4) % N;
+          const s = slides[active], j = (active + 2) % N, k = (active + 4) % N;
           const ms = (instant || reduceMotion) ? 0 : 920;
-
           wA.className = `cbg-a tone-${s.dataset.tone}`;
           wB.className = `cbg-b tone-${slides[j].dataset.tone}`;
           wC.className = `cbg-c tone-${slides[k].dataset.tone}`;
-          mA.morphTo(s.dataset.shape, ms);
-          mB.morphTo(slides[j].dataset.shape, ms);
-          mC.morphTo(slides[k].dataset.shape, ms);
-
+          mA.morphTo(s.dataset.shape, ms); mB.morphTo(slides[j].dataset.shape, ms); mC.morphTo(slides[k].dataset.shape, ms);
           angle += (dir || 0) * 44;
           rA.style.transform = `rotate(${angle}deg) scale(${(1 + 0.05 * Math.sin(active * 1.7)).toFixed(3)})`;
           rB.style.transform = `rotate(${-angle * 1.35}deg) scale(${(1 + 0.11 * Math.cos(active)).toFixed(3)})`;
           rC.style.transform = `rotate(${angle * 0.8}deg) scale(${(1 + 0.09 * Math.sin(active * 0.8)).toFixed(3)})`;
         }
-
         function updateMarks() {
           dots.forEach((d, i) => i === active ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'));
           countEl.textContent = `${active + 1} / ${N}`;
           slides.forEach(s => { const f = s.querySelector('.mock-frame'); if (f) f.style.transform = ''; });
         }
-
         function go(idx, dir) {
           idx = ((idx % N) + N) % N;
           if (idx === active) return;
-          let d = idx - active;
-          if (d > N / 2) d -= N;
-          if (d < -N / 2) d += N;
-          active = idx;
-          layout();
-          updateScene(dir || (d > 0 ? 1 : -1), false);
-          updateMarks();
+          let d = idx - active; if (d > N / 2) d -= N; if (d < -N / 2) d += N;
+          active = idx; layout(); updateScene(dir || (d > 0 ? 1 : -1), false); updateMarks();
         }
-
-        function syncPlay() {
-          const running = playing && !hov && !foc && seen && !document.hidden;
-          car.classList.toggle('is-paused', !running);
-        }
+        function syncPlay() { car.classList.toggle('is-paused', !(playing && !hov && !foc && seen && !document.hidden)); }
 
         car.querySelector('.prev').addEventListener('click', () => go(active - 1, -1));
         car.querySelector('.next').addEventListener('click', () => go(active + 1, 1));
         dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
         ppBtn.addEventListener('click', () => {
-          playing = !playing;
-          ppBtn.classList.toggle('is-paused', !playing);
-          ppBtn.setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
-          syncPlay();
+          playing = !playing; ppBtn.classList.toggle('is-paused', !playing); syncPlay();
         });
-
-        car.addEventListener('animationend', (e) => {
-          if (e.animationName === 'barFill' && playing && !car.classList.contains('is-paused')) go(active + 1, 1);
-        });
+        car.addEventListener('animationend', (e) => { if (e.animationName === 'barFill' && playing && !car.classList.contains('is-paused')) go(active + 1, 1); });
         car.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hov = true; syncPlay(); } });
         car.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hov = false; syncPlay(); } });
-        car.addEventListener('focusin', (e) => { foc = !!e.target.matches?.(':focus-visible'); syncPlay(); });
-        car.addEventListener('focusout', () => { foc = false; syncPlay(); });
         document.addEventListener('visibilitychange', syncPlay);
-        if ('IntersectionObserver' in window) {
-          new IntersectionObserver(en => { seen = en[0].isIntersecting; syncPlay(); }, { threshold: 0.3 }).observe(car);
-        }
+        if ('IntersectionObserver' in window) new IntersectionObserver(en => { seen = en[0].isIntersecting; syncPlay(); }, { threshold: 0.3 }).observe(car);
 
-        stage.addEventListener('keydown', (e) => {
-          if (e.key === 'ArrowRight') { go(active + 1, 1); e.preventDefault(); }
-          else if (e.key === 'ArrowLeft') { go(active - 1, -1); e.preventDefault(); }
-          else if (e.key === 'Home') { go(0); e.preventDefault(); }
-          else if (e.key === 'End') { go(N - 1); e.preventDefault(); }
-        });
-
-        // Swipe + 3D Mouse Tilt
         let sx = 0, dx = 0, dragging = false, moved = false;
-        stage.addEventListener('pointerdown', (e) => {
-          if (e.target.closest('.car-arrow')) return;
-          dragging = true; moved = false; sx = e.clientX; dx = 0;
-        });
+        stage.addEventListener('pointerdown', (e) => { if (e.target.closest('.car-arrow')) return; dragging = true; moved = false; sx = e.clientX; dx = 0; });
         stage.addEventListener('pointermove', (e) => {
-          if (dragging) {
-            dx = e.clientX - sx;
-            if (Math.abs(dx) > 8) moved = true;
-          }
+          if (dragging) { dx = e.clientX - sx; if (Math.abs(dx) > 8) moved = true; }
           if (e.pointerType === 'mouse' && !reduceMotion && !dragging) {
-            const frame = slides[active].querySelector('.mock-frame');
-            const r = frame.getBoundingClientRect();
-            const x = (e.clientX - r.left) / r.width - 0.5;
-            const y = (e.clientY - r.top) / r.height - 0.5;
-            frame.style.transform = (Math.abs(x) > 0.8 || Math.abs(y) > 0.8)
-              ? '' : `perspective(900px) rotateY(${(x * 11).toFixed(2)}deg) rotateX(${(-y * 8).toFixed(2)}deg)`;
+            const frame = slides[active].querySelector('.mock-frame'), r = frame.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+            frame.style.transform = (Math.abs(x) > 0.8 || Math.abs(y) > 0.8) ? '' : `perspective(900px) rotateY(${(x * 11).toFixed(2)}deg) rotateX(${(-y * 8).toFixed(2)}deg)`;
           }
         });
         stage.addEventListener('pointerleave', () => { slides[active].querySelector('.mock-frame').style.transform = ''; });
         stage.addEventListener('pointerup', (e) => {
-          if (!dragging) return;
-          dragging = false;
+          if (!dragging) return; dragging = false;
           if (Math.abs(dx) > 45) go(active + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
-          else if (!moved) {
-            const s = e.target.closest('.car-slide');
-            if (s) { const i = slides.indexOf(s); if (i !== active) go(i); }
-          }
+          else if (!moved) { const s = e.target.closest('.car-slide'); if (s) { const i = slides.indexOf(s); if (i !== active) go(i); } }
         });
-        stage.addEventListener('pointercancel', () => { dragging = false; });
-
         window.addEventListener('resize', layout);
         ppBtn.classList.toggle('is-paused', !playing);
-        layout();
-        updateScene(0, true);
-        updateMarks();
-        syncPlay();
+        layout(); updateScene(0, true); updateMarks(); syncPlay();
         requestAnimationFrame(() => requestAnimationFrame(() => car.classList.add('is-ready')));
       })();
 
-      /* ==============================================================
-         6. SPRING-PHYSICS SCROLL REVEAL (STAGGERED)
-         ============================================================== */
+      /* 6. Spring-Physics Scroll Reveal */
       function initScrollReveal(scope = document) {
         const popSel = '.m3-card, .step-card, .hub-card, .pill-item';
         const liftSel = '.sec-head, .faq-item, .support-banner, .chip-item';
@@ -1618,31 +1526,16 @@
           const idx = sibs.indexOf(el);
           if (idx > 0) el.style.transitionDelay = `${Math.min(idx * 60, 300)}ms`;
         });
-
-        if (reduceMotion || !('IntersectionObserver' in window)) {
-          els.forEach(el => el.classList.add('is-in'));
-          return;
-        }
+        if (reduceMotion || !('IntersectionObserver' in window)) { els.forEach(el => el.classList.add('is-in')); return; }
         const io = new IntersectionObserver(entries => {
-          entries.forEach(en => {
-            if (!en.isIntersecting) return;
-            en.target.classList.add('is-in');
-            io.unobserve(en.target);
-          });
+          entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
         }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
         els.forEach(el => io.observe(el));
-
-        requestAnimationFrame(() => {
-          els.forEach(el => {
-            if (el.getBoundingClientRect().top < innerHeight * 0.92) el.classList.add('is-in');
-          });
-        });
+        requestAnimationFrame(() => { els.forEach(el => { if (el.getBoundingClientRect().top < innerHeight * 0.92) el.classList.add('is-in'); }); });
       }
       initScrollReveal();
 
-      /* ==============================================================
-         7. SEGMENTED PROFILE HUB PICKER
-         ============================================================== */
+      /* 7. Segmented Profile Hub */
       const HUB_MODES = {
         profile: { desc: 'Main GitHub profile with README, bio, and activity overview.', focus: 'Creative Web & UI', status: 'Learning & Exploring', btn: 'Open GitHub Profile', url: `https://github.com/${USER}` },
         repos:   { desc: 'All public repositories, experiments, and static web projects.', focus: 'HTML, CSS, JS', status: 'Public Open Source', btn: 'View All Repositories', url: `https://github.com/${USER}?tab=repositories` },
@@ -1661,18 +1554,13 @@
           document.getElementById('hub-status').textContent = m.status;
           document.getElementById('hub-btn-text').textContent = m.btn;
           const act = document.getElementById('hub-action');
-          act.href = m.url;
-          act.classList.remove('pop-pulse');
-          void act.offsetWidth;
-          act.classList.add('pop-pulse');
+          act.href = m.url; act.classList.remove('pop-pulse'); void act.offsetWidth; act.classList.add('pop-pulse');
         });
       }
 
-      /* ==============================================================
-         8. TYPOGRAPHY, ROUNDNESS & THEME PREFERENCES
-         ============================================================== */
+      /* 8. Live Typography (Roboto Flex / Nunito), Roundness & Theme Settings */
       const root = document.documentElement;
-      const DEFAULTS = { theme: 'light', accent: 'purple', font: 'flex', wght: 460, grad: 0, wdth: 100, rad: 1 };
+      const DEFAULTS = { theme: 'light', accent: 'purple', font: 'flex', size: 16.5, wght: 460, grad: 0, wdth: 100, slnt: 0, rad: 1 };
       let prefs = { ...DEFAULTS };
       try { prefs = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('anis-site-prefs') || '{}') }; } catch {}
 
@@ -1683,23 +1571,22 @@
         document.getElementById('meta-theme').content = prefs.theme === 'dark' ? '#110d11' : '#fff7fa';
 
         root.style.setProperty('--font-main', prefs.font === 'rounded' ? '"Nunito", sans-serif' : '"Roboto Flex", sans-serif');
+        root.style.setProperty('--f-size', `${prefs.size}px`);
         root.style.setProperty('--f-wght', prefs.wght);
         root.style.setProperty('--f-grad', prefs.grad);
         root.style.setProperty('--f-wdth', prefs.wdth);
+        root.style.setProperty('--f-slnt', prefs.slnt);
         root.style.setProperty('--rad-k', prefs.rad);
 
-        document.getElementById('r-wght').value = prefs.wght;
-        document.getElementById('v-wght').textContent = prefs.wght;
-        document.getElementById('r-grad').value = prefs.grad;
-        document.getElementById('v-grad').textContent = prefs.grad;
-        document.getElementById('r-wdth').value = prefs.wdth;
-        document.getElementById('v-wdth').textContent = `${prefs.wdth}%`;
-        document.getElementById('r-rad').value = prefs.rad;
-        document.getElementById('v-rad').textContent = `${Math.round(prefs.rad * 100)}%`;
+        document.getElementById('r-size').value = prefs.size; document.getElementById('v-size').textContent = `${prefs.size}px`;
+        document.getElementById('r-wght').value = prefs.wght; document.getElementById('v-wght').textContent = prefs.wght;
+        document.getElementById('r-grad').value = prefs.grad; document.getElementById('v-grad').textContent = prefs.grad;
+        document.getElementById('r-wdth').value = prefs.wdth; document.getElementById('v-wdth').textContent = `${prefs.wdth}%`;
+        document.getElementById('r-slnt').value = prefs.slnt; document.getElementById('v-slnt').textContent = `${prefs.slnt}°`;
+        document.getElementById('r-rad').value  = prefs.rad;  document.getElementById('v-rad').textContent  = `${Math.round(prefs.rad * 100)}%`;
 
         document.querySelectorAll('[data-font]').forEach(b => b.setAttribute('aria-pressed', b.dataset.font === prefs.font ? 'true' : 'false'));
         document.querySelectorAll('[data-pick-accent]').forEach(b => b.classList.toggle('is-active', b.dataset.pickAccent === prefs.accent));
-
         try { localStorage.setItem('anis-site-prefs', JSON.stringify(prefs)); } catch {}
 
         requestAnimationFrame(() => {
@@ -1709,21 +1596,18 @@
       }
       applyPrefs(false);
 
-      document.getElementById('theme-btn').addEventListener('click', () => {
-        prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
-        applyPrefs(true);
-      });
+      document.getElementById('theme-btn').addEventListener('click', () => { prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark'; applyPrefs(true); });
+      document.getElementById('r-size').addEventListener('input', e => { prefs.size = +e.target.value; applyPrefs(); });
       document.getElementById('r-wght').addEventListener('input', e => { prefs.wght = +e.target.value; applyPrefs(); });
       document.getElementById('r-grad').addEventListener('input', e => { prefs.grad = +e.target.value; applyPrefs(); });
       document.getElementById('r-wdth').addEventListener('input', e => { prefs.wdth = +e.target.value; applyPrefs(); });
+      document.getElementById('r-slnt').addEventListener('input', e => { prefs.slnt = +e.target.value; applyPrefs(); });
       document.getElementById('r-rad').addEventListener('input',  e => { prefs.rad  = +e.target.value; applyPrefs(); });
       document.querySelectorAll('[data-font]').forEach(b => b.addEventListener('click', () => { prefs.font = b.dataset.font; applyPrefs(); }));
       document.querySelectorAll('[data-pick-accent]').forEach(b => b.addEventListener('click', () => { prefs.accent = b.dataset.pickAccent; applyPrefs(true); }));
       document.getElementById('reset-prefs').addEventListener('click', () => { prefs = { ...DEFAULTS }; applyPrefs(true); });
 
-      /* ==============================================================
-         9. DIALOGS, MOBILE MENU, FLOATING DOCK & COPY UPI
-         ============================================================== */
+      /* 9. Dialogs, Mobile Menu, Floating Dock & Copy UPI */
       const supDlg = document.getElementById('support-dlg');
       const setDlg = document.getElementById('settings-dlg');
       document.getElementById('open-support').addEventListener('click', () => supDlg.showModal());
@@ -1736,58 +1620,37 @@
         dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
       });
 
-      const navBtn = document.getElementById('nav-toggle');
-      const navEl = document.getElementById('main-nav');
-      const setNav = (open) => {
-        navEl.classList.toggle('is-open', open);
-        navBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      };
+      const navBtn = document.getElementById('nav-toggle'), navEl = document.getElementById('main-nav');
+      const setNav = (open) => { navEl.classList.toggle('is-open', open); navBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
       navBtn.addEventListener('click', (e) => { e.stopPropagation(); setNav(!navEl.classList.contains('is-open')); });
       navEl.addEventListener('click', (e) => { if (e.target.closest('a')) setNav(false); });
       document.addEventListener('click', (e) => { if (navEl.classList.contains('is-open') && !e.target.closest('.pill-bar')) setNav(false); });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && navEl.classList.contains('is-open')) setNav(false); });
 
-      // Floating Mobile Dock visibility
-      const dock = document.getElementById('float-dock');
-      const heroCta = document.querySelector('.cta-stack');
+      const dock = document.getElementById('float-dock'), heroCta = document.querySelector('.cta-stack');
       if (dock && heroCta && 'IntersectionObserver' in window) {
         const hideTargets = [document.getElementById('support'), document.querySelector('.showcase-car'), document.querySelector('footer')].filter(Boolean);
-        let heroVisible = true;
-        const hiddenMap = new Map();
-        const refreshDock = () => {
-          const nearEnd = [...hiddenMap.values()].some(Boolean);
-          dock.classList.toggle('is-shown', !heroVisible && !nearEnd);
-        };
+        let heroVisible = true; const hiddenMap = new Map();
+        const refreshDock = () => dock.classList.toggle('is-shown', !heroVisible && ![...hiddenMap.values()].some(Boolean));
         new IntersectionObserver(en => { heroVisible = en[0].isIntersecting; refreshDock(); }).observe(heroCta);
-        const endIO = new IntersectionObserver(en => {
-          en.forEach(x => hiddenMap.set(x.target, x.isIntersecting));
-          refreshDock();
-        }, { threshold: 0.2 });
+        const endIO = new IntersectionObserver(en => { en.forEach(x => hiddenMap.set(x.target, x.isIntersecting)); refreshDock(); }, { threshold: 0.2 });
         hideTargets.forEach(el => endIO.observe(el));
       }
 
       document.getElementById('upi-copy').addEventListener('click', async (e) => {
         const lbl = e.currentTarget.querySelector('span');
-        try {
-          await navigator.clipboard.writeText(document.getElementById('upi-val').textContent);
-          lbl.textContent = 'Copied!';
-        } catch {
-          lbl.textContent = 'Copy failed';
-        }
+        try { await navigator.clipboard.writeText(document.getElementById('upi-val').textContent); lbl.textContent = 'Copied!'; }
+        catch { lbl.textContent = 'Copy failed'; }
         setTimeout(() => { lbl.textContent = 'Copy UPI ID'; }, 2000);
       });
 
-      /* ==============================================================
-         10. LIVE GITHUB STATS & AUTO-FETCHED REPOSITORIES
-         ============================================================== */
+      /* 10. Live GitHub Stats & Auto-Fetched Repositories */
       function animateCount(el, target) {
         if (!el || target == null) return;
         if (reduceMotion) { el.textContent = target; return; }
         const t0 = performance.now();
         const step = (now) => {
           const k = Math.min(1, (now - t0) / 850);
-          const ease = 1 - Math.pow(1 - k, 3);
-          el.textContent = Math.round(target * ease);
+          el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3)));
           if (k < 1) requestAnimationFrame(step);
         };
         requestAnimationFrame(step);
@@ -1806,29 +1669,23 @@
           }
           if (rRes.ok) {
             const repos = await rRes.json();
-            const totalStars = repos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0);
-            document.getElementById('gh-stars').textContent = totalStars;
-
+            document.getElementById('gh-stars').textContent = repos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0);
             const grid = document.getElementById('repo-grid');
             if (!repos.length) {
               grid.innerHTML = `<article class="m3-card tone-purple"><span class="m3-ico tone-purple" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-spark"/></svg></span><h3>More Projects Coming Soon</h3><p>Check back later for new experiments!</p></article>`;
             } else {
               const tones = ['pink', 'purple', 'blue', 'green', 'yellow', 'orange', 'teal', 'red'];
               const shapes = ['squircle', 'petal9', 'blossom6', 'sun8', 'clover4', 'star10', 'gem7', 'pent5'];
-              grid.innerHTML = repos.map((r, i) => {
-                const tn = tones[i % tones.length];
-                const sh = shapes[i % shapes.length];
-                return `
-                  <a class="m3-card tone-${tn}" href="${r.html_url}" target="_blank" rel="noopener">
-                    <span class="m3-ico tone-${tn}" data-shape="${sh}"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-folder"/></svg></span>
-                    <h3>${r.name}</h3>
-                    <p>${r.description || 'A small creative project hosted on GitHub.'}</p>
-                    <div class="card-foot">
-                      ${r.language ? `<span class="badge-tag">${r.language}</span>` : ''}
-                      <span class="badge-tag">★ ${r.stargazers_count}</span>
-                    </div>
-                  </a>`;
-              }).join('');
+              grid.innerHTML = repos.map((r, i) => `
+                <a class="m3-card tone-${tones[i % tones.length]}" href="${r.html_url}" target="_blank" rel="noopener">
+                  <span class="m3-ico tone-${tones[i % tones.length]}" data-shape="${shapes[i % shapes.length]}"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-folder"/></svg></span>
+                  <h3>${r.name}</h3>
+                  <p>${r.description || 'A small creative project hosted on GitHub.'}</p>
+                  <div class="card-foot">
+                    ${r.language ? `<span class="badge-tag">${r.language}</span>` : ''}
+                    <span class="badge-tag">★ ${r.stargazers_count}</span>
+                  </div>
+                </a>`).join('');
             }
             hydrateAllIcons(grid);
             initScrollReveal(grid);
