@@ -12,13 +12,13 @@
   <!-- External Typography & Pill-to-Squircle Styles -->
   <link rel="stylesheet" href="ui/typography.css">
 
-  <script>
+    <script>
     document.documentElement.classList.add('has-js');
     try {
       const savedPrefs = JSON.parse(localStorage.getItem('anis-site-prefs') || '{}');
-      if (savedPrefs.theme === 'dark' || savedPrefs.theme === 'light') {
-        document.documentElement.setAttribute('data-theme', savedPrefs.theme);
-      }
+      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      const initialTheme = (savedPrefs.theme === 'dark' || savedPrefs.theme === 'light') ? savedPrefs.theme : systemTheme;
+      document.documentElement.setAttribute('data-theme', initialTheme);
       if (savedPrefs.accent) {
         document.documentElement.setAttribute('data-accent', savedPrefs.accent);
       }
