@@ -1,0 +1,130 @@
+name: Simple 10-Min Avatar Cache
+
+on:
+  push:
+    branches: ["main"]
+    paths: [".github/workflows/simple-avatar-cache.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  setup-cache:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Switch to Simple 10-Min Cache for profile.png
+        run: |
+          python3 - << 'EOF'
+          import os
+          import re
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+
+          # 1. Remove old complex WebP/LQIP scripts, styles & preloads
+          html = re.sub(r'\s*<link\s+rel="preload"\s+as="image"\s+href="assets/profile\.(png|webp)"[^>]*>', "", html, flags=re.IGNORECASE)
+          html = re.sub(r'\s*<script id="avatar-cache-head">[\s\S]*?</script>', "", html)
+          html = re.sub(r'\s*<script id="progressive-avatar-loader">[\s\S]*?</script>', "", html)
+          html = re.sub(r'\s*<script id="simple-avatar-cache">[\s\S]*?</script>', "", html)
+          html = re.sub(r'\s*<script>document\.querySelectorAll\(\'\.lqip-img\'\)[\s\S]*?</script>', "", html)
+          html = re.sub(r"\s*/\* Progressive LQIP Image Loader \*/[\s\S]*?(?=</style>)", "\n  ", html, count=1)
+
+          # 2. Clean header avatar <img> (no immediate network request before cache check)
+          blank = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+          header_img = f'<img id="header-avatar-img" width="44" height="44" decoding="async" src="{blank}" alt="Profile">'
+          html = re.sub(
+              r'(<a class="brand-link"[^>]*>\s*)<img[^>]*>',
+              lambda m: m.group(1) + header_img,
+              html,
+              count=1
+          )
+
+          # 3. Clean hero avatar <img>
+          hero_img = f'<img id="hero-avatar-img" width="400" height="400" decoding="async" src="{blank}" alt="Anis Mondal" draggable="false">'
+          html = re.sub(
+              r'(<div class="avatar-ring">\s*)[\s\S]*?(?=\s*</div>)',
+              lambda m: m.group(1) + hero_img,
+              html,
+              count=1
+          )
+
+          # 4. Inject simple 10-minute CacheStorage script for assets/profile.png
+          cache_script = """  <script id="simple-avatar-cache">
+          (() => {
+            const IMG_URL = 'assets/profile.png';
+            const FALLBACK_URL = 'https://github.com/anis-mondal.png?size=400';
+            const CACHE_NAME = 'anis-avatar-v1';
+            const TIME_KEY = 'anis-avatar-cached-at';
+            const TTL = 10 * 60 * 1000;
+
+            const targets = [
+              document.getElementById('header-avatar-img'),
+              document.getElementById('hero-avatar-img')
+            ].filter(Boolean);
+
+            function applySrc(url) {
+              targets.forEach((img) => {
+                img.onerror = () => {
+                  img.onerror = null;
+                  img.src = FALLBACK_URL;
+                };
+                img.src = url;
+              });
+            }
+
+            async function loadAvatar() {
+              if (!('caches' in window)) {
+                applySrc(IMG_URL);
+                return;
+              }
+              try {
+                const cache = await caches.open(CACHE_NAME);
+                const savedAt = Number(localStorage.getItem(TIME_KEY) || 0);
+                const isFresh = savedAt > 0 && (Date.now() - savedAt) < TTL;
+
+                if (isFresh) {
+                  const cachedRes = await cache.match(IMG_URL);
+                  if (cachedRes) {
+                    const blob = await cachedRes.blob();
+                    applySrc(URL.createObjectURL(blob));
+                    return;
+                  }
+                }
+
+                const netRes = await fetch(IMG_URL, { cache: savedAt ? 'reload' : 'default' });
+                if (!netRes.ok) throw new Error('HTTP ' + netRes.status);
+                await cache.put(IMG_URL, netRes.clone());
+                try { localStorage.setItem(TIME_KEY, String(Date.now())); } catch {}
+                const blob = await netRes.blob();
+                applySrc(URL.createObjectURL(blob));
+              } catch {
+                applySrc(IMG_URL);
+              }
+            }
+
+            loadAvatar();
+          })();
+          </script>
+          </body>"""
+
+          html = html.replace("</body>", cache_script, 1)
+
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+
+          # Remove unused profile.webp if it exists
+          if os.path.exists("assets/profile.webp"):
+              os.remove("assets/profile.webp")
+          EOF
+
+      - name: Commit Changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --staged --quiet || git commit -m "perf: use simple 10-min browser cache for profile.png"
+          git push
