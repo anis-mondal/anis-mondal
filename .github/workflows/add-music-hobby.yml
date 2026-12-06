@@ -1,0 +1,101 @@
+name: One-Time Add Music Hobby
+
+on:
+  push:
+    branches: ["main"]
+    paths: [".github/workflows/add-music-hobby.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add-music-hobby:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Add Music Chip with Distinct Indigo Accent
+        run: |
+          python3 - << 'EOF'
+          import re
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+
+          # 1. Add a distinct Material You Indigo accent (.a-indigo) for Light & Dark themes
+          if ".a-indigo" not in html:
+              html = re.sub(
+                  r'(\.a-red\{[^}]+\})',
+                  r'\1.a-indigo{--ac:#d8d6ff;--on-ac:#2b2a66;--ap:#4e4d94;--on-ap:#f8f7ff}',
+                  html,
+                  count=1
+              )
+              # Also add dark theme variant if a second .a-red exists
+              parts = html.split(".a-red{")
+              if len(parts) >= 3:
+                  dark_part = re.sub(
+                      r'^([^}]+\})',
+                      r'\1.a-indigo{--ac:#3b3a78;--on-ac:#e3e1ff;--ap:#bebcff;--on-ap:#22215c}',
+                      parts[2],
+                      count=1
+                  )
+                  html = ".a-red{".join([parts[0], parts[1], dark_part] + parts[3:])
+
+          # 2. Clone the 'Photography' hobby pill and turn it into 'Music'
+          music_icon = (
+              '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+              '<path fill="currentColor" d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>'
+              '</svg>'
+          )
+
+          # Match the last chip/li containing 'Photography'
+          item_re = re.compile(r'(<(?:li|div|span|a)\b[^>]*>(?:(?!</(?:li|div|span|a)>).)*?Photography\s*</(?:li|div|span|a)>)', re.DOTALL)
+          matches = list(item_re.finditer(html))
+
+          if matches and ">Music<" not in html and "Music</span>" not in html and "Music</li>" not in html:
+              last_match = matches[-1]
+              photo_block = last_match.group(1)
+              music_block = photo_block
+
+              # Swap accent class to .a-indigo
+              if re.search(r'\ba-(?:purple|pink|blue|green|yellow|orange|teal|red)\b', music_block):
+                  music_block = re.sub(
+                      r'\ba-(?:purple|pink|blue|green|yellow|orange|teal|red)\b',
+                      'a-indigo',
+                      music_block
+                  )
+              else:
+                  music_block = re.sub(r'class="([^"]*)"', r'class="\1 a-indigo"', music_block, count=1)
+
+              # Replace inner icon SVG (keeping blob shape SVG intact)
+              svgs = list(re.finditer(r'<svg\b[^>]*>[\s\S]*?</svg>', music_block))
+              if len(svgs) >= 2:
+                  ic_span = svgs[-1].span()
+                  music_block = music_block[:ic_span[0]] + music_icon + music_block[ic_span[1]:]
+              elif len(svgs) == 1:
+                  ic_span = svgs[0].span()
+                  music_block = music_block[:ic_span[0]] + music_icon + music_block[ic_span[1]:]
+
+              # Replace label text
+              music_block = re.sub(r'Photography(\s*<)', r'Music\1', music_block)
+
+              # Insert right after Photography
+              insert_pos = last_match.end()
+              html = html[:insert_pos] + "\n          " + music_block + html[insert_pos:]
+              print("Added Music hobby with Indigo color!")
+          else:
+              print("Music hobby already exists or Photography item not matched.")
+
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+          EOF
+
+      - name: Commit Updated index.html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --staged --quiet || git commit -m "feat: add Music to hobbies with indigo accent"
+          git push
