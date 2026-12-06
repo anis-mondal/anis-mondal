@@ -1,4 +1,10 @@
 <!DOCTYPE html>
+<!--
+  Anis Mondal — Personal Portfolio (GNU GPL v3.0)
+  Design & animation engine inspired by PixelMusic Website:
+  https://github.com/Rajat-Solankii/PixelMusic_Website/blob/5c2687866c3da19d7216f8505bcf69503807ff55/index.html#L4
+  and https://github.com/ianshulyadav/PixelMusic
+-->
 <html lang="en" data-theme="light" data-accent="purple">
 <head>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +20,102 @@
   <link rel="icon" type="image/png" href="assets/profile.png">
 
   <!-- External Typography & Pill-to-Squircle Styles -->
-  <link rel="stylesheet" href="ui/typography.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,slnt,wdth,wght,GRAD,ROND@6..144,-10..0,25..151,1..1000,0..100,0..100&display=swap">
+  <style id="inlined-typography">
+/* Google Sans Flex (All 6 Variable Axes: opsz, slnt, wdth, wght, GRAD, ROND) */
+
+
+:root {
+  --font-main: "Google Sans Flex", system-ui, -apple-system, sans-serif;
+
+  /* Default Font Settings */
+  --f-size: 14.5px;
+  --f-wght: 450;
+  --f-rond: 100;
+  --f-wdth: 100;
+  --f-grad: 0;
+  --f-slnt: 0;
+  --f-opsz: 18;
+}
+
+html {
+  font-size: var(--f-size);
+}
+
+body, button, input, select, textarea {
+  font-family: var(--font-main);
+  font-synthesis: none;
+  font-variation-settings:
+    "wght" var(--f-wght),
+    "ROND" var(--f-rond),
+    "wdth" var(--f-wdth),
+    "GRAD" var(--f-grad),
+    "slnt" var(--f-slnt),
+    "opsz" var(--f-opsz);
+}
+
+h1, h2, h3, .brand-link {
+  font-variation-settings:
+    "wght" calc(var(--f-wght) + 260),
+    "ROND" var(--f-rond),
+    "wdth" var(--f-wdth),
+    "GRAD" var(--f-grad),
+    "slnt" var(--f-slnt),
+    "opsz" 72;
+}
+
+/* বাটনের লেখা ডাইনামিকভাবে একটু বেশি বোল্ড থাকবে */
+.btn {
+  font-variation-settings:
+    "wght" calc(var(--f-wght) + 210),
+    "ROND" var(--f-rond),
+    "wdth" var(--f-wdth),
+    "GRAD" var(--f-grad),
+    "slnt" var(--f-slnt),
+    "opsz" 24;
+}
+
+/* =========================================================
+   Pill-to-Squircle Smooth Physics (No Sharp Box Glitch!)
+   border-radius-এ overshoot ছাড়া স্মুথ কার্ভ, transform-এ স্প্রিং বাউন্স
+   ========================================================= */
+.btn,
+.ic-btn,
+.seg-opt,
+.nav-toggle {
+  border-radius: 28px;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    border-radius 0.28s cubic-bezier(0.2, 0.9, 0.25, 1),
+    transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover,
+  .ic-btn:hover {
+    border-radius: 20px;
+  }
+}
+
+.btn.is-pressed,
+.ic-btn.is-pressed,
+.seg-opt.is-pressed,
+.nav-toggle.is-pressed {
+  border-radius: 15px !important;
+  transform: scale(0.95) translateY(2px);
+}
+  
+    /* Pause All Animations When Tab Is Hidden */
+    html.page-paused *,
+    html.page-paused *::before,
+    html.page-paused *::after {
+      animation-play-state: paused !important;
+    }
+  </style>
 
     <script>
     document.documentElement.classList.add('has-js');
@@ -748,7 +849,7 @@
     <div class="container">
       <div class="pill-bar">
         <a class="brand-link" href="#" aria-label="Anis Mondal Home">
-          <img src="assets/profile.png" onerror="this.src='https://github.com/anis-mondal.png?size=160'" alt="Profile">
+          <img width="44" height="44" decoding="async" src="assets/profile.png" onerror="this.src='https://github.com/anis-mondal.png?size=160'" alt="Profile">
           <span class="brand-name">Anis Mondal</span>
         </a>
 
@@ -819,7 +920,7 @@
           <g id="rot-main"><path id="halo-main"></path></g>
         </svg>
         <div class="avatar-ring">
-          <img src="assets/profile.png" onerror="this.src='https://github.com/anis-mondal.png?size=400'" alt="Anis Mondal" draggable="false">
+          <img width="400" height="400" fetchpriority="high" decoding="async" src="assets/profile.png" onerror="this.src='https://github.com/anis-mondal.png?size=400'" alt="Anis Mondal" draggable="false">
         </div>
       </div>
     </section>
@@ -1668,13 +1769,33 @@
         initRepoCarousel(publicRepos.slice(0, 7));
       }
 
+            /* Smart 10-Min localStorage Cache + Offline Fallback for GitHub API */
+      async function ghFetch(url, ttl = 600000) {
+        const key = "anis-gh:" + url;
+        let cached = null;
+        try { cached = JSON.parse(localStorage.getItem(key)); } catch {}
+        if (cached && (Date.now() - cached.t) < ttl) {
+          return { ok: true, json: async () => cached.d };
+        }
+        try {
+          const res = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d: data })); } catch {}
+          return { ok: true, json: async () => data };
+        } catch (err) {
+          if (cached) return { ok: true, json: async () => cached.d };
+          return { ok: false, json: async () => ({}) };
+        }
+      }
+
       async function loadGitHubActivity() {
         try {
           const [userRes, commitRes, prRes, issueRes] = await Promise.all([
-            fetch(`https://api.github.com/users/${USER}`),
-            fetch(`https://api.github.com/search/commits?q=author:${USER}`),
-            fetch(`https://api.github.com/search/issues?q=author:${USER}+type:pr+is:public`),
-            fetch(`https://api.github.com/search/issues?q=author:${USER}+type:issue+is:public`)
+            ghFetch(`https://api.github.com/users/${USER}`),
+            ghFetch(`https://api.github.com/search/commits?q=author:${USER}`),
+            ghFetch(`https://api.github.com/search/issues?q=author:${USER}+type:pr+is:public`),
+            ghFetch(`https://api.github.com/search/issues?q=author:${USER}+type:issue+is:public`)
           ]);
           if (userRes.ok) {
             const u = await userRes.json();
@@ -1704,8 +1825,8 @@
 
         try {
           const [uRes, rRes] = await Promise.all([
-            fetch(`https://api.github.com/users/${USER}`),
-            fetch(`https://api.github.com/users/${USER}/repos?type=public&sort=updated&per_page=15`)
+            ghFetch(`https://api.github.com/users/${USER}`),
+            ghFetch(`https://api.github.com/users/${USER}/repos?type=public&sort=updated&per_page=15`)
           ]);
           const u = uRes.ok ? await uRes.json() : {};
           const rawRepos = rRes.ok ? await rRes.json() : [];
