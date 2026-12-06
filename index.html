@@ -453,8 +453,16 @@
     }
     .mock-screen .screen-badge {
       padding: 4px 13px; border-radius: 999px;
-      background: var(--bg); color: var(--pri); font-size: 0.76rem;
+      background: var(--bg); color: var(--ap); font-size: 0.76rem;
     }
+    .mock-screen .badge-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--ac); color: var(--on-ac);
+    }
+    .mock-screen .badge-tag .star-ic {
+      width: 0.95em; height: 0.95em; fill: currentColor; flex: none;
+    }
+
     .mock-screen h4 { margin: 0; font-size: 1.18rem; line-height: 1.25; color: var(--on-ac); word-break: break-word; }
     .mock-screen p {
       font-size: 0.84rem; color: var(--ink); opacity: 0.86;
