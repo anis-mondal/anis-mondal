@@ -1,22 +1,22 @@
-name: One-Time Fix Hobby Icons
+name: One-Time Round Travel & Fish Icons
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/fix-hobby-icons.yml"]
+    paths: [".github/workflows/round-hobby-icons.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  fix-icons:
+  round-icons:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Update Travel, Fish & Anime SVG Symbols
+      - name: Update Travel & Fish Icons with Rounded Corners
         run: |
           python3 - << 'EOF'
           import re
@@ -27,27 +27,23 @@ jobs:
           replacements = {
               "ic-travel": (
                   '<symbol id="ic-travel" viewBox="0 0 24 24">'
-                  '<path fill-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Z'
-                  'm4.8 5.2-2.7 6.9-6.9 2.7 2.7-6.9 6.9-2.7Z'
-                  'M12 10.7a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z"/>'
+                  '<path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z'
+                  'M15.4 7.6Q16.9 7.1 16.4 8.6L14.7 13Q14.2 14.2 13 14.7L8.6 16.4Q7.1 16.9 7.6 15.4L9.3 11Q9.8 9.8 11 9.3Z'
+                  'M12 10.65a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 1 0 0-2.7Z"/>'
                   '</symbol>'
               ),
               "ic-fish": (
                   '<symbol id="ic-fish" viewBox="0 0 24 24">'
-                  '<path fill-rule="evenodd" d="M21.8 12.2C20.3 9.2 17.8 7.8 15.6 7.5'
-                  'C14.8 5.4 12.2 4.6 9.8 5.3C10.6 6.4 10.8 7.3 10.6 8.1'
-                  'C8.8 8.7 7.4 9.7 6.3 10.8L3.2 7.8C2.5 7.2 1.8 7.7 2 8.5L3.3 12.2'
-                  'L2 15.9C1.8 16.7 2.5 17.2 3.2 16.6L6.3 13.6'
-                  'C7.4 14.7 8.8 15.7 10.5 16.2C10.5 17.3 10.9 18.4 12.1 19'
-                  'C13.5 18.8 14.5 17.7 14.9 16.5C17.8 16.2 20.3 14.8 21.8 12.2Z'
-                  'M17.3 10.4a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 1 0 0-2.3Z'
-                  'M15.1 9.7c-1.2 1.5-1.2 3.5 0 5 .35.45 1.05.05.75-.45-.85-1.25-.85-2.85 0-4.1.3-.5-.4-.9-.75-.45Z"/>'
-                  '</symbol>'
-              ),
-              "ic-anime": (
-                  '<symbol id="ic-anime" viewBox="0 0 24 24">'
-                  '<path fill-rule="evenodd" d="M5 4h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5v1.5h2.5a1 1 0 1 1 0 2h-9a1 1 0 1 1 0-2H10V18H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z'
-                  'M9.7 8.95c0-.72.78-1.17 1.4-.81l3.7 2.05c.65.36.65 1.26 0 1.62l-3.7 2.05c-.62.36-1.4-.09-1.4-.81v-4.1Z"/>'
+                  '<path fill-rule="evenodd" d="M21.5 12C21.5 10.3 19.6 8.2 16.2 7.6'
+                  'C15.4 5.8 13.2 4.8 11.1 5.3C10.1 5.55 9.8 6.55 10.3 7.45'
+                  'C8.6 8.1 7.3 9.2 6.4 10.4C5.5 9.5 4.5 8.5 3.9 8'
+                  'C3 7.3 1.9 8 2.1 9.2C2.3 10.3 3.2 11.1 3.2 12'
+                  'C3.2 12.9 2.3 13.7 2.1 14.8C1.9 16 3 16.7 3.9 16'
+                  'C4.5 15.5 5.5 14.5 6.4 13.6C7.4 14.8 8.9 15.8 10.6 16.3'
+                  'C10.4 17.4 11.1 18.6 12.3 18.7C13.5 18.8 14.5 17.8 15 16.6'
+                  'C18.8 16.1 21.5 13.7 21.5 12Z'
+                  'M17.4 10.1a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 1 0 0-2.3Z'
+                  'M15.1 9.6c-1.15 1.45-1.15 3.35 0 4.8.35.42 1.05.02.72-.45-.82-1.18-.82-2.72 0-3.9.33-.47-.37-.87-.72-.45Z"/>'
                   '</symbol>'
               ),
           }
@@ -60,7 +56,7 @@ jobs:
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
-          print("Updated ic-travel, ic-fish, and ic-anime successfully!")
+          print("Rounded ic-travel and ic-fish successfully!")
           EOF
 
       - name: Commit Updated index.html
@@ -68,6 +64,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "style: center travel/anime icons and refine fish icon"
+          git diff --staged --quiet || git commit -m "style: round corners of travel compass and fish icons"
           git pull --rebase origin main
           git push
