@@ -1,22 +1,22 @@
-name: One-Time Fix & Add Music Hobby
+name: One-Time Reorder & Tilt Music Hobby
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/fix-music-hobby.yml"]
+    paths: [".github/workflows/tweak-music-hobby.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  fix-music-hobby:
+  tweak-music:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Clean Photography & Add Music Pill with Indigo Tone
+      - name: Place Music Before Photography & Tilt Squircle
         run: |
           python3 - << 'EOF'
           import re
@@ -24,47 +24,27 @@ jobs:
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          # 1. Remove misplaced .a-indigo CSS from the first <style> block
-          html = re.sub(
-              r'\s*/\* Distinct Indigo Accent for Music Hobby \*/[\s\S]*?html\[data-theme="dark"\] \.a-indigo \{[^}]+\}',
-              '',
-              html
-          )
-
-          # 2. Add .tone-indigo properly in the main <style> block
-          if ".tone-indigo" not in html:
-              indigo_css = (
-                  "\n    /* Distinct Indigo Accent for Music Hobby */\n"
-                  "    .tone-indigo { --ac: #d8d6ff; --on-ac: #2b2a66; --ap: #4e4d94; --on-ap: #f8f7ff; }\n"
-                  '    html[data-theme="dark"] .tone-indigo { --ac: #3b3a78; --on-ac: #e3e1ff; --ap: #bebcff; --on-ap: #22215c; }\n'
-                  "  </style>"
-              )
+          # 1. Tilt the Music squircle blob to ~72deg (-18deg offset) without breaking hover spin
+          if ".tone-indigo .blob-svg" not in html:
+              tilt_css = "\n    .tone-indigo .blob-svg { rotate: -18deg; }\n  </style>"
               idx = html.rfind("</style>")
               if idx != -1:
-                  html = html[:idx] + indigo_css + html[idx + len("</style>"):]
+                  html = html[:idx] + tilt_css + html[idx + len("</style>"):]
 
-          # 3. Fix Photography <li> and add separate Music <li> right after it
-          fixed_block = (
-              '<li class="hobby-pill"><span class="m3-ico tone-red sm" data-shape="scallo12">'
-              '<svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-camera"/></svg></span>Photography</li>\n'
-              '        <li class="hobby-pill"><span class="m3-ico tone-indigo sm" data-shape="squircle">'
-              '<svg class="blob-svg"></svg><svg class="svg-ic"><use href="#cat-music"/></svg></span>Music</li>'
+          # 2. Swap Photography and Music so Music comes first and Photography is last
+          pair_re = re.compile(
+              r'(<li class="hobby-pill">(?:(?!</li>).)*?Photography</li>)\s*(<li class="hobby-pill">(?:(?!</li>).)*?Music</li>)',
+              re.DOTALL
           )
-
-          html, count = re.subn(
-              r'<li class="hobby-pill">(?:(?!</li>).)*?Photography</li>',
-              fixed_block,
-              html,
-              count=1,
-              flags=re.DOTALL
-          )
+          html, count = pair_re.subn(r'\2\n        \1', html, count=1)
 
           if count == 0:
-              raise SystemExit("ERROR: Could not locate Photography <li>.")
+              print("Already reordered or items not adjacent.")
+          else:
+              print("Moved Music before Photography successfully!")
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
-          print("Fixed Photography and added Music hobby cleanly!")
           EOF
 
       - name: Commit Updated index.html
@@ -72,5 +52,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "fix: clean Photography pill and add Music hobby with indigo tone"
+          git diff --staged --quiet || git commit -m "style: place Music before Photography and tilt squircle"
           git push
