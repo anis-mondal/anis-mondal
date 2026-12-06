@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="purple">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>My Profile</title>
+  <meta name="description" content="Personal portfolio and creative space on the web.">
+  <meta name="theme-color" content="#fff7fa" id="meta-theme">
+
+  <!-- Google Fonts: Roboto Flex (Variable) & Nunito (Rounded) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..900&family=Roboto+Flex:opsz,wdth,wght,GRAD@8..144,75..125,300..900,-150..150&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      /* Dynamic Typography Controls (Editable via Settings) */
+      --font-family: "Roboto Flex", system-ui, -apple-system, sans-serif;
+      --f-wght: 480;
+      --f-grad: 0;
+      --f-wdth: 100;
+      --radius-scale: 1;
+
+      /* Light Surface Palette (Material 3 Expressive inspired) */
+      --bg: #fff7fa;
+      --on-bg: #2c242c;
+      --on-muted: #655a64;
+      --surface-1: #faf0f7;
+      --surface-2: #f4e7f1;
+      --surface-3: #ede0ea;
+      --outline: #cbbcc8;
+
+      /* Default Accent: Purple */
+      --primary: #78527c;
+      --on-primary: #ffffff;
+      --primary-container: #f5c5f7;
+      --on-primary-container: #512d55;
+      --secondary-container: #f2daf0;
+      --on-secondary-container: #4f3d50;
+      --tertiary-container: #ffd9df;
+      --on-tertiary-container: #693843;
+
+      /* Shape Accent Swatches */
+      --c-pink: #f6acc2; --on-pink: #5b2839;
+      --c-blue: #b6ccff; --on-blue: #293e68;
+      --c-green: #bbefc2; --on-green: #245331;
+      --c-orange: #ffb99c; --on-orange: #5f2d17;
+      --c-teal: #a8f0e9; --on-teal: #055550;
+      --c-yellow: #fae094; --on-yellow: #594408;
+    }
+
+    /* Accent Theme Overrides */
+    [data-accent="blue"] {
+      --primary: #3f5c96; --primary-container: #d8e2ff; --on-primary-container: #1b3466;
+      --secondary-container: #dce2f9; --on-secondary-container: #39445e;
+    }
+    [data-accent="green"] {
+      --primary: #2f6a43; --primary-container: #b5f1c3; --on-primary-container: #124825;
+      --secondary-container: #d3e8d6; --on-secondary-container: #334b38;
+    }
+    [data-accent="pink"] {
+      --primary: #8e465d; --primary-container: #ffd9e2; --on-primary-container: #5e2035;
+      --secondary-container: #f6dce2; --on-secondary-container: #583b43;
+    }
+
+    /* Dark Mode Palette */
+    [data-theme="dark"] {
+      --bg: #120e12;
+      --on-bg: #f1e3ee;
+      --on-muted: #b8aab6;
+      --surface-1: #1a141a;
+      --surface-2: #221b22;
+      --surface-3: #2b232b;
+      --outline: #524852;
+
+      --primary: #e2bce3;
+      --on-primary: #452649;
+      --primary-container: #5e3d62;
+      --on-primary-container: #fed7ff;
+      --secondary-container: #443445;
+      --on-secondary-container: #e3cce2;
+      --tertiary-container: #63343e;
+      --on-tertiary-container: #ffd9df;
+
+      --c-pink: #6f3f4e; --on-pink: #ffdce5;
+      --c-blue: #3b4b6d; --on-blue: #d9e3ff;
+      --c-green: #2f5438; --on-green: #c6f0cb;
+      --c-orange: #6e412e; --on-orange: #ffddd0;
+      --c-teal: #205450; --on-teal: #b9f0ea;
+      --c-yellow: #5c491a; --on-yellow: #fde3a4;
+    }
+
+    [data-theme="dark"][data-accent="blue"] {
+      --primary: #aec6ff; --on-primary: #142c5c; --primary-container: #2c4578; --on-primary-container: #d8e2ff;
+    }
+    [data-theme="dark"][data-accent="green"] {
+      --primary: #9ad4a8; --on-primary: #0f3a1d; --primary-container: #1f512f; --on-primary-container: #b5f1c3;
+    }
+    [data-theme="dark"][data-accent="pink"] {
+      --primary: #ffb1c5; --on-primary: #56182c; --primary-container: #732f45; --on-primary-container: #ffd9e2;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--on-bg);
+      font-family: var(--font-family);
+      font-size: 16.5px;
+      line-height: 1.6;
+      font-variation-settings: "wght" var(--f-wght), "GRAD" var(--f-grad), "wdth" var(--f-wdth);
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3 {
+      font-variation-settings: "wght" calc(var(--f-wght) + 260), "GRAD" var(--f-grad), "wdth" var(--f-wdth);
+      letter-spacing: -0.02em;
+    }
+    a { color: inherit; }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+
+    /* Ambient Background Shapes */
+    .ambient-layer {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+    }
+    .ambient-blob {
+      position: absolute; opacity: 0.42; fill: var(--primary-container);
+      transition: fill 0.8s ease;
+    }
+    .amb-1 { width: clamp(320px, 48vw, 660px); right: -16vw; top: 4vh; }
+    .amb-2 { width: clamp(220px, 30vw, 420px); left: -12vw; bottom: -6vh; fill: var(--tertiary-container); }
+
+    /* Sticky Pill Navbar */
+    header { position: sticky; top: 0; z-index: 40; padding: 14px 0; }
+    .navbar {
+      display: flex; align-items: center; gap: 10px;
+      background: color-mix(in srgb, var(--surface-2) 86%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 8px 10px 8px 12px;
+      border-radius: calc(999px * var(--radius-scale));
+      border: 1px solid color-mix(in srgb, var(--outline) 35%, transparent);
+      position: relative;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; font-size: 1.15rem; margin-right: auto;
+      font-variation-settings: "wght" calc(var(--f-wght) + 250), "GRAD" var(--f-grad), "wdth" var(--f-wdth);
+    }
+    .brand img {
+      width: 38px; height: 38px; border-radius: calc(12px * var(--radius-scale));
+      object-fit: cover; background: var(--primary-container);
+    }
+    .nav-links { display: flex; gap: 4px; }
+    .nav-links a {
+      text-decoration: none; padding: 8px 14px; font-size: 0.94rem;
+      border-radius: 999px; transition: background 0.2s ease;
+      font-variation-settings: "wght" calc(var(--f-wght) + 120), "GRAD" var(--f-grad), "wdth" var(--f-wdth);
+    }
+    .nav-links a:hover { background: var(--secondary-container); color: var(--on-secondary-container); }
+
+    /* Buttons & Icon Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      padding: 13px 22px; border: 0; cursor: pointer; text-decoration: none;
+      font-family: inherit; font-size: 0.96rem;
+      font-variation-settings: "wght" calc(var(--f-wght) + 180), "GRAD" var(--f-grad), "wdth" var(--f-wdth);
+      border-radius: calc(999px * var(--radius-scale));
+      transition: border-radius 0.22s ease, transform 0.16s ease, background 0.2s ease;
+    }
+    .btn:hover { border-radius: calc(16px * var(--radius-scale)); }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-tonal { background: var(--secondary-container); color: var(--on-secondary-container); }
+    .btn-tertiary { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+
+    .icon-btn {
+      width: 42px; height: 42px; border: 0; border-radius: 50%;
+      background: transparent; color: var(--on-bg); cursor: pointer;
+      display: grid; place-items: center; flex: none;
+      transition: background 0.2s ease, border-radius 0.22s ease, transform 0.15s ease;
+    }
+    .icon-btn:hover { background: var(--secondary-container); border-radius: calc(14px * var(--radius-scale)); }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn.filled { background: var(--primary); color: var(--on-primary); }
+    .icon-btn svg, .btn svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
+
+    .menu-toggle { display: none; }
+    [data-theme="dark"] .sun-icon { display: block; }
+    [data-theme="dark"] .moon-icon { display: none; }
+    [data-theme="light"] .sun-icon { display: none; }
+    [data-theme="light"] .moon-icon { display: block; }
+
+    /* Hero Section with Rotating Morphing Flower Avatar */
+    .hero {
+      padding: 36px 0 44px;
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 36px; align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--primary-container); color: var(--on-primary-container);
+      padding: 6px 16px; border-radius: 999px; font-size: 0.88rem; margin-bottom: 18px;
+      font-variation-settings: "wght" calc(var(--f-wght) + 180), "GRAD" var(--f-grad), "wdth" var(--f-wdth);
+    }
+    .hero h1 { font-size: clamp(2.2rem, 5vw, 3.7rem); line-height: 1.08; }
+    .hero h1 span { color: var(--primary); }
+    .lead { color: var(--on-muted); font-size: 1.08rem; margin: 18px 0 26px; max-width: 34em; }
+
+    .cta-group { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .stats-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .stat-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 7px 18px 7px 8px; border-radius: 999px; font-size: 0.92rem;
+    }
+    .stat-pill.green { background: var(--c-green); color: var(--on-green); }
+    .stat-pill.orange { background: var(--c-orange); color: var(--on-orange); }
+    .stat-pill b { font-size: 1.1rem; font-variation-settings: "wght" calc(var(--f-wght) + 300); }
+    .stat-icon {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: color-mix(in srgb, currentColor 16%, transparent);
+      display: grid; place-items: center;
+    }
+    .stat-icon svg { width: 18px; height: 18px; fill: currentColor; }
+
+    /* Rotating Petal-Morphing Profile Halo */
+    .avatar-stage {
+      position: relative; width: min(340px, 78vw); aspect-ratio: 1;
+      margin: 0 auto; display: grid; place-items: center;
+    }
+    .petal-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      overflow: visible; pointer-events: none;
+    }
+    #petal-path-main { fill: var(--primary-container); transition: fill 0.4s ease; }
+    #petal-path-back { fill: var(--tertiary-container); opacity: 0.65; transition: fill 0.4s ease; }
+
+    .avatar-ring {
+      position: relative; z-index: 2; width: 64%; aspect-ratio: 1;
+      border-radius: 50%; padding: 6px;
+      background: var(--bg);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.16);
+      transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.42, 1);
+    }
+    .avatar-ring:hover { transform: scale(1.05); }
+    .avatar-ring img {
+      width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;
+      background: var(--surface-2);
+    }
+
+    /* Interest Chips */
+    .chips {
+      grid-column: 1 / -1; list-style: none; margin: 8px 0 0; padding: 0;
+      display: flex; flex-wrap: wrap; gap: 10px;
+    }
+    .chips li {
+      display: inline-flex; align-items: center; gap: 9px;
+      background: var(--surface-1); padding: 6px 16px 6px 6px;
+      border-radius: calc(999px * var(--radius-scale)); font-size: 0.93rem;
+      font-variation-settings: "wght" calc(var(--f-wght) + 120);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .chips li:hover { transform: translateY(-2px); background: var(--surface-2); }
+
+    /* Morphing Icon Badge */
+    .blob-ico {
+      position: relative; width: 46px; height: 46px; display: grid; place-items: center; flex: none;
+    }
+    .blob-ico.sm { width: 32px; height: 32px; }
+    .blob-ico .shape-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      fill: var(--ico-bg, var(--primary-container));
+      transition: transform 0.55s cubic-bezier(0.34, 1.4, 0.42, 1);
+    }
+    .blob-ico .glyph {
+      position: relative; width: 48%; height: 48%;
+      fill: var(--ico-fg, var(--on-primary-container));
+    }
+    .card:hover .blob-ico .shape-bg, .chips li:hover .blob-ico .shape-bg {
+      transform: rotate(32deg) scale(1.1);
+    }
+
+    /* Sections & Cards */
+    section { padding: 48px 0; }
+    .sec-head { margin-bottom: 26px; max-width: 40em; }
+    .sec-head h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); line-height: 1.15; }
+    .sec-head p { color: var(--on-muted); margin-top: 8px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface-1);
+      border-radius: calc(28px * var(--radius-scale));
+      padding: 22px; display: flex; flex-direction: column; gap: 12px;
+      text-decoration: none;
+      transition: transform 0.25s cubic-bezier(0.34, 1.35, 0.42, 1), background 0.2s ease;
+    }
+    .card:hover { transform: translateY(-4px); background: var(--surface-2); }
+    .card h3 { font-size: 1.15rem; }
+    .card p { color: var(--on-muted); font-size: 0.94rem; }
+    .repo-meta {
+      margin-top: auto; display: flex; gap: 10px; flex-wrap: wrap;
+      font-size: 0.82rem; color: var(--on-muted);
+    }
+    .pill-tag {
+      background: var(--surface-3); padding: 3px 10px; border-radius: 999px;
+      font-variation-settings: "wght" calc(var(--f-wght) + 140);
+    }
+
+    /* Support Banner */
+    .support-box {
+      background: var(--primary-container); color: var(--on-primary-container);
+      border-radius: calc(40px * var(--radius-scale));
+      padding: clamp(24px, 4.5vw, 48px);
+      display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; align-items: center;
+    }
+    .support-box p { margin-top: 10px; opacity: 0.9; }
+    .upi-card {
+      background: var(--bg); color: var(--on-bg);
+      border-radius: calc(28px * var(--radius-scale));
+      padding: 20px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .upi-card small { color: var(--on-muted); }
+    .upi-card code { font-size: 1.05rem; word-break: break-all; font-family: inherit; font-variation-settings: "wght" 700; }
+
+    /* Footer */
+    footer {
+      background: var(--surface-1); margin-top: 48px; padding: 36px 0;
+      color: var(--on-muted); font-size: 0.9rem;
+    }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .footer-links { display: flex; gap: 18px; list-style: none; margin: 0; padding: 0; }
+    .footer-links a { text-decoration: none; font-variation-settings: "wght" 600; }
+    .footer-links a:hover { color: var(--primary); }
+
+    /* Dialogs (Settings & Support) */
+    dialog {
+      border: 0; padding: 0; background: transparent;
+      max-width: min(92vw, 460px); width: 100%; color: var(--on-bg);
+    }
+    dialog::backdrop { background: rgba(18, 12, 18, 0.55); backdrop-filter: blur(4px); }
+    dialog[open] { animation: popIn 0.28s cubic-bezier(0.34, 1.35, 0.42, 1); }
+    @keyframes popIn { from { opacity: 0; transform: translateY(14px) scale(0.95); } to { opacity: 1; transform: none; } }
+
+    .modal-body {
+      position: relative; background: var(--surface-1);
+      border-radius: calc(30px * var(--radius-scale)); padding: 24px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .modal-close {
+      position: absolute; top: 14px; right: 14px; width: 36px; height: 36px;
+      border: 0; border-radius: 50%; background: var(--surface-3); color: var(--on-bg);
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .setting-item { display: flex; flex-direction: column; gap: 6px; }
+    .setting-label { display: flex; justify-content: space-between; font-size: 0.9rem; }
+    .setting-item input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+    .swatch-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .swatch {
+      width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .swatch:hover { transform: scale(1.1); }
+    .swatch.active { border-color: var(--on-bg); }
+
+    .seg-control {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: var(--surface-3); padding: 4px; border-radius: 999px;
+    }
+    .seg-control button {
+      border: 0; background: transparent; color: var(--on-bg); padding: 8px;
+      border-radius: 999px; cursor: pointer; font-family: inherit; font-size: 0.88rem;
+    }
+    .seg-control button.active { background: var(--primary); color: var(--on-primary); }
+
+    /* Scroll Reveal */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.34, 1.32, 0.42, 1); }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .hero, .support-box { grid-template-columns: 1fr; text-align: center; }
+      .avatar-stage { order: -1; }
+      .cta-group, .stats-row, .chips { justify-content: center; }
+      .lead { margin-inline: auto; }
+      .nav-links { display: none; }
+      .menu-toggle { display: grid; }
+      .nav-links.open {
+        display: flex; flex-direction: column; position: absolute;
+        top: calc(100% + 10px); left: 0; right: 0; padding: 10px;
+        background: var(--surface-2); border-radius: calc(26px * var(--radius-scale));
+        box-shadow: 0 14px 32px rgba(0,0,0,0.22);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Morphing Background -->
+  <div class="ambient-layer" aria-hidden="true">
+    <svg class="ambient-blob amb-1" viewBox="-1.1 -1.1 2.2 2.2"><path id="amb-path-1"></path></svg>
+    <svg class="ambient-blob amb-2" viewBox="-1.1 -1.1 2.2 2.2"><path id="amb-path-2"></path></svg>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header>
+    <div class="container">
+      <div class="navbar">
+        <a href="#" class="brand">
+          <img id="nav-avatar" src="" alt="Avatar">
+          <span id="nav-name">MySpace</span>
+        </a>
+
+        <nav class="nav-links" id="nav-menu">
+          <a href="#about">About</a>
+          <a href="#projects">Projects</a>
+          <a href="#support">Support</a>
+        </nav>
+
+        <button class="icon-btn filled" id="open-support" type="button" title="Support" aria-label="Support">
+          <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </button>
+
+        <button class="icon-btn" id="open-settings" type="button" title="Typography & Style Settings" aria-label="Style Settings">
+          <svg viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
+        </button>
+
+        <button class="icon-btn" id="theme-toggle" type="button" title="Toggle Dark Mode" aria-label="Toggle Theme">
+          <svg class="moon-icon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+          <svg class="sun-icon" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+
+        <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-label="Menu">
+          <svg viewBox="0 0 24 24"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="container hero" id="about">
+      <div>
+        <span class="eyebrow">✦ Welcome to my little corner</span>
+        <h1>Hey, I'm <span id="hero-name">Developer</span></h1>
+        <p class="lead" id="hero-bio">Student, curious explorer, and tinkering with fun little projects on GitHub. Always learning something new.</p>
+
+        <div class="cta-group">
+          <a class="btn btn-primary" id="gh-profile-btn" href="https://github.com/" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+            Visit GitHub
+          </a>
+          <a class="btn btn-tonal" href="#projects">Explore Projects</a>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-pill green">
+            <span class="stat-icon"><svg viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg></span>
+            <span><b id="stat-repos">--</b> public repos</span>
+          </div>
+          <div class="stat-pill orange">
+            <span class="stat-icon"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></span>
+            <span><b id="stat-followers">--</b> followers</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rotating & Morphing Petal Halo + GitHub Profile Pic -->
+      <div class="avatar-stage" aria-label="Profile Picture">
+        <svg class="petal-svg" viewBox="-1.15 -1.15 2.3 2.3">
+          <g id="petal-rot-back"><path id="petal-path-back"></path></g>
+          <g id="petal-rot-main"><path id="petal-path-main"></path></g>
+        </svg>
+        <div class="avatar-ring">
+          <img id="hero-avatar" src="" alt="GitHub Profile Picture">
+        </div>
+      </div>
+
+      <!-- Vibe / Interest Chips -->
+      <ul class="chips">
+        <li>
+          <span class="blob-ico sm" style="--ico-bg:var(--c-pink);--ico-fg:var(--on-pink)">
+            <svg class="shape-bg" viewBox="-1 -1 2 2"><path class="static-blob" data-petals="9"></path></svg>
+            <svg class="glyph" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+          </span>
+          Music Lover
+        </li>
+        <li>
+          <span class="blob-ico sm" style="--ico-bg:var(--c-blue);--ico-fg:var(--on-blue)">
+            <svg class="shape-bg" viewBox="-1 -1 2 2"><path class="static-blob" data-petals="7"></path></svg>
+            <svg class="glyph" viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>
+          </span>
+          Open Source
+        </li>
+        <li>
+          <span class="blob-ico sm" style="--ico-bg:var(--c-green);--ico-fg:var(--on-green)">
+            <svg class="shape-bg" viewBox="-1 -1 2 2"><path class="static-blob" data-petals="6"></path></svg>
+            <svg class="glyph" viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
+          </span>
+          Tech &amp; Android
+        </li>
+        <li>
+          <span class="blob-ico sm" style="--ico-bg:var(--c-yellow);--ico-fg:var(--on-yellow)">
+            <svg class="shape-bg" viewBox="-1 -1 2 2"><path class="static-blob" data-petals="8"></path></svg>
+            <svg class="glyph" viewBox="0 0 24 24"><path d="M12 2L9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2z"/></svg>
+          </span>
+          Creative UI
+        </li>
+      </ul>
+    </section>
+
+    <!-- Auto-Fetched GitHub Projects -->
+    <section class="container reveal" id="projects">
+      <div class="sec-head">
+        <h2>My GitHub Projects</h2>
+        <p>Automatically synced from my public repositories.</p>
+      </div>
+      <div class="grid" id="repo-grid">
+        <div class="card">
+          <h3>Loading repositories...</h3>
+          <p>Fetching latest public repos from GitHub.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Support Section (Ko-fi & UPI Placeholder) -->
+    <section class="container reveal" id="support">
+      <div class="support-box">
+        <div>
+          <h2>Support My Work</h2>
+          <p>If you enjoy my little experiments or just want to say hi with a virtual coffee, feel free to support below.</p>
+          <p style="margin-top:18px">
+            <a class="btn btn-primary" id="kofi-link-main" href="https://ko-fi.com/" target="_blank" rel="noopener">
+              Support on Ko-fi
+            </a>
+          </p>
+        </div>
+        <div class="upi-card">
+          <small>Or copy UPI ID (Optional)</small>
+          <code id="upi-text">yourname@upi</code>
+          <button class="btn btn-tonal" id="copy-upi-btn" type="button">Copy UPI ID</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Clean Personal Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> <strong id="footer-name">MySpace</strong>. Made for fun.</p>
+      <ul class="footer-links">
+        <li><a id="footer-gh" href="https://github.com/" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="#about">Back to top</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- Typography & Appearance Settings Dialog -->
+  <dialog id="settings-dialog" aria-labelledby="set-title">
+    <div class="modal-body">
+      <button class="modal-close" type="button" data-close aria-label="Close">✕</button>
+      <h3 id="set-title">Typography &amp; Style</h3>
+
+      <div class="setting-item">
+        <span class="setting-label"><span>Font Style</span></span>
+        <div class="seg-control">
+          <button type="button" class="active" data-font="flex">Roboto Flex</button>
+          <button type="button" data-font="rounded">Rounded (Nunito)</button>
+        </div>
+      </div>
+
+      <div class="setting-item">
+        <label class="setting-label" for="ctrl-wght"><span>Thickness (Weight)</span><b id="val-wght">480</b></label>
+        <input id="ctrl-wght" type="range" min="300" max="750" step="10" value="480">
+      </div>
+
+      <div class="setting-item">
+        <label class="setting-label" for="ctrl-grad"><span>Boldness / Grade</span><b id="val-grad">0</b></label>
+        <input id="ctrl-grad" type="range" min="-150" max="150" step="10" value="0">
+      </div>
+
+      <div class="setting-item">
+        <label class="setting-label" for="ctrl-wdth"><span>Font Width</span><b id="val-wdth">100%</b></label>
+        <input id="ctrl-wdth" type="range" min="75" max="125" step="2" value="100">
+      </div>
+
+      <div class="setting-item">
+        <label class="setting-label" for="ctrl-rad"><span>Corner Roundness</span><b id="val-rad">100%</b></label>
+        <input id="ctrl-rad" type="range" min="0.2" max="1.4" step="0.1" value="1">
+      </div>
+
+      <div class="setting-item">
+        <span class="setting-label"><span>Accent Colour</span></span>
+        <div class="swatch-row">
+          <button class="swatch active" data-accent-pick="purple" style="background:#78527c" aria-label="Purple"></button>
+          <button class="swatch" data-accent-pick="blue" style="background:#3f5c96" aria-label="Blue"></button>
+          <button class="swatch" data-accent-pick="green" style="background:#2f6a43" aria-label="Green"></button>
+          <button class="swatch" data-accent-pick="pink" style="background:#8e465d" aria-label="Pink"></button>
+        </div>
+      </div>
+
+      <button class="btn btn-tonal" id="reset-settings" type="button">Reset to Default</button>
+    </div>
+  </dialog>
+
+  <!-- Support Popup Dialog -->
+  <dialog id="support-dialog" aria-labelledby="sup-title">
+    <div class="modal-body">
+      <button class="modal-close" type="button" data-close aria-label="Close">✕</button>
+      <h3 id="sup-title">Say Hi &amp; Support</h3>
+      <p style="color:var(--on-muted);font-size:0.94rem">Thanks for visiting my profile! You can support me via Ko-fi.</p>
+      <a class="btn btn-primary" id="kofi-link-modal" href="https://ko-fi.com/" target="_blank" rel="noopener">Open Ko-fi</a>
+    </div>
+  </dialog>
+
+  <script>
+    /* ============================================================
+       এখানে শুধু আপনার নিজের তথ্যগুলো পরিবর্তন করুন
+       ============================================================ */
+    const CONFIG = {
+      githubUsername: "octocat", // এখানে আপনার আসল GitHub username বসান
+      displayName: "My Profile", // সাইটে যে নাম দেখাতে চান
+      bio: "Student, curious explorer, and tinkering with fun little projects on GitHub. Always learning something new.",
+      kofiUrl: "https://ko-fi.com/", // আপনার Ko-fi লিংক থাকলে এখানে দিন
+      upiId: "yourname@upi" // আপনার UPI ID (না চাইলে ফাঁকা রাখতে পারেন)
+    };
+
+    /* --- Apply Basic Profile Config --- */
+    const avatarUrl = `https://github.com/${CONFIG.githubUsername}.png?size=400`;
+    document.title = CONFIG.displayName;
+    document.getElementById("nav-name").textContent = CONFIG.displayName;
+    document.getElementById("hero-name").textContent = CONFIG.displayName;
+    document.getElementById("footer-name").textContent = CONFIG.displayName;
+    document.getElementById("hero-bio").textContent = CONFIG.bio;
+    document.getElementById("nav-avatar").src = avatarUrl;
+    document.getElementById("hero-avatar").src = avatarUrl;
+    document.getElementById("gh-profile-btn").href = `https://github.com/${CONFIG.githubUsername}`;
+    document.getElementById("footer-gh").href = `https://github.com/${CONFIG.githubUsername}`;
+    document.getElementById("kofi-link-main").href = CONFIG.kofiUrl;
+    document.getElementById("kofi-link-modal").href = CONFIG.kofiUrl;
+    document.getElementById("upi-text").textContent = CONFIG.upiId;
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    /* --- Smooth Polar-Wave Path Generator (for Morphing Petals) --- */
+    function buildWavePath(petals, amp = 0.085, points = 96) {
+      const pts = [];
+      for (let i = 0; i < points; i++) {
+        const theta = (Math.PI * 2 * i) / points;
+        const r = (1 + amp * Math.cos(petals * theta)) / (1 + amp);
+        pts.push([0.98 * r * Math.cos(theta), 0.98 * r * Math.sin(theta)]);
+      }
+      let d = `M${pts[0][0].toFixed(3)},${pts[0][1].toFixed(3)}`;
+      for (let i = 0; i < points; i++) {
+        const p0 = pts[(i - 1 + points) % points];
+        const p1 = pts[i];
+        const p2 = pts[(i + 1) % points];
+        const p3 = pts[(i + 2) % points];
+        const cp1x = p1[0] + (p2[0] - p0[0]) / 6;
+        const cp1y = p1[1] + (p2[1] - p0[1]) / 6;
+        const cp2x = p2[0] - (p3[0] - p1[0]) / 6;
+        const cp2y = p2[1] - (p3[1] - p1[1]) / 6;
+        d += `C${cp1x.toFixed(3)},${cp1y.toFixed(3)} ${cp2x.toFixed(3)},${cp2y.toFixed(3)} ${p2[0].toFixed(3)},${p2[1].toFixed(3)}`;
+      }
+      return d + "Z";
+    }
+
+    /* Render Static Icon & Ambient Blobs */
+    document.querySelectorAll(".static-blob").forEach(el => {
+      el.setAttribute("d", buildWavePath(Number(el.dataset.petals) || 8, 0.09, 64));
+    });
+    document.getElementById("amb-path-1").setAttribute("d", buildWavePath(8, 0.11, 72));
+    document.getElementById("amb-path-2").setAttribute("d", buildWavePath(6, 0.13, 72));
+
+    /* --- Continuously Rotating & Petal-Count-Morphing Avatar Halo --- */
+    (function animateAvatarHalo() {
+      const mainPath = document.getElementById("petal-path-main");
+      const backPath = document.getElementById("petal-path-back");
+      const rotMain = document.getElementById("petal-rot-main");
+      const rotBack = document.getElementById("petal-rot-back");
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // Smoothly blends between integer petal counts so the flower never breaks at the seam
+      function blendPetals(nA, nB, t, amp = 0.095, points = 96) {
+        const pts = [];
+        for (let i = 0; i < points; i++) {
+          const theta = (Math.PI * 2 * i) / points;
+          const rA = (1 + amp * Math.cos(nA * theta)) / (1 + amp);
+          const rB = (1 + amp * Math.cos(nB * theta)) / (1 + amp);
+          const r = rA + (rB - rA) * t;
+          pts.push([0.98 * r * Math.cos(theta), 0.98 * r * Math.sin(theta)]);
+        }
+        let d = `M${pts[0][0].toFixed(3)},${pts[0][1].toFixed(3)}`;
+        for (let i = 0; i < points; i++) {
+          const p0 = pts[(i - 1 + points) % points];
+          const p1 = pts[i];
+          const p2 = pts[(i + 1) % points];
+          const p3 = pts[(i + 2) % points];
+          d += `C${(p1[0]+(p2[0]-p0[0])/6).toFixed(3)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(3)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(3)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(3)} ${p2[0].toFixed(3)},${p2[1].toFixed(3)}`;
+        }
+        return d + "Z";
+      }
+
+      if (reduceMotion) {
+        mainPath.setAttribute("d", buildWavePath(9, 0.09));
+        backPath.setAttribute("d", buildWavePath(6, 0.11));
+        return;
+      }
+
+      const sequence = [6, 8, 10, 12, 10, 8]; // পাপড়ির সংখ্যা বাড়বে এবং কমবে
+      const stepDuration = 2800; // প্রতি ধাপে ২.৮ সেকেন্ড
+      const start = performance.now();
+
+      function frame(now) {
+        const elapsed = now - start;
+        const totalIdx = (elapsed / stepDuration) % sequence.length;
+        const idxA = Math.floor(totalIdx);
+        const idxB = (idxA + 1) % sequence.length;
+        const rawT = totalIdx - idxA;
+        const smoothT = rawT * rawT * (3 - 2 * rawT);
+
+        mainPath.setAttribute("d", blendPetals(sequence[idxA], sequence[idxB], smoothT, 0.085));
+        backPath.setAttribute("d", blendPetals(sequence[(idxA + 2) % sequence.length], sequence[(idxB + 2) % sequence.length], smoothT, 0.11));
+
+        const angle = (elapsed * 0.015) % 360;
+        rotMain.setAttribute("transform", `rotate(${angle.toFixed(2)})`);
+        rotBack.setAttribute("transform", `rotate(${(-angle * 0.7).toFixed(2)}) scale(1.05)`);
+
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+
+    /* --- Theme, Typography & Roundness Settings --- */
+    const root = document.documentElement;
+    const DEFAULTS = { theme: "light", accent: "purple", font: "flex", wght: 480, grad: 0, wdth: 100, rad: 1 };
+    const saved = JSON.parse(localStorage.getItem("profile-prefs") || "{}");
+    const prefs = { ...DEFAULTS, ...saved };
+
+    function applyPrefs() {
+      root.setAttribute("data-theme", prefs.theme);
+      root.setAttribute("data-accent", prefs.accent);
+      document.getElementById("meta-theme").content = prefs.theme === "dark" ? "#120e12" : "#fff7fa";
+
+      root.style.setProperty("--font-family", prefs.font === "rounded" ? '"Nunito", sans-serif' : '"Roboto Flex", sans-serif');
+      root.style.setProperty("--f-wght", prefs.wght);
+      root.style.setProperty("--f-grad", prefs.grad);
+      root.style.setProperty("--f-wdth", prefs.wdth);
+      root.style.setProperty("--radius-scale", prefs.rad);
+
+      document.getElementById("ctrl-wght").value = prefs.wght;
+      document.getElementById("val-wght").textContent = prefs.wght;
+      document.getElementById("ctrl-grad").value = prefs.grad;
+      document.getElementById("val-grad").textContent = prefs.grad;
+      document.getElementById("ctrl-wdth").value = prefs.wdth;
+      document.getElementById("val-wdth").textContent = prefs.wdth + "%";
+      document.getElementById("ctrl-rad").value = prefs.rad;
+      document.getElementById("val-rad").textContent = Math.round(prefs.rad * 100) + "%";
+
+      document.querySelectorAll("[data-font]").forEach(b => b.classList.toggle("active", b.dataset.font === prefs.font));
+      document.querySelectorAll("[data-accent-pick]").forEach(b => b.classList.toggle("active", b.dataset.accentPick === prefs.accent));
+      localStorage.setItem("profile-prefs", JSON.stringify(prefs));
+    }
+    applyPrefs();
+
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      prefs.theme = prefs.theme === "dark" ? "light" : "dark";
+      applyPrefs();
+    });
+    document.getElementById("ctrl-wght").addEventListener("input", e => { prefs.wght = +e.target.value; applyPrefs(); });
+    document.getElementById("ctrl-grad").addEventListener("input", e => { prefs.grad = +e.target.value; applyPrefs(); });
+    document.getElementById("ctrl-wdth").addEventListener("input", e => { prefs.wdth = +e.target.value; applyPrefs(); });
+    document.getElementById("ctrl-rad").addEventListener("input", e => { prefs.rad = +e.target.value; applyPrefs(); });
+    document.querySelectorAll("[data-font]").forEach(b => b.addEventListener("click", () => { prefs.font = b.dataset.font; applyPrefs(); }));
+    document.querySelectorAll("[data-accent-pick]").forEach(b => b.addEventListener("click", () => { prefs.accent = b.dataset.accentPick; applyPrefs(); }));
+    document.getElementById("reset-settings").addEventListener("click", () => { Object.assign(prefs, DEFAULTS); applyPrefs(); });
+
+    /* --- Dialogs & Mobile Menu --- */
+    const settingsDlg = document.getElementById("settings-dialog");
+    const supportDlg = document.getElementById("support-dialog");
+    document.getElementById("open-settings").addEventListener("click", () => settingsDlg.showModal());
+    document.getElementById("open-support").addEventListener("click", () => supportDlg.showModal());
+
+    [settingsDlg, supportDlg].forEach(dlg => {
+      dlg.querySelector("[data-close]").addEventListener("click", () => dlg.close());
+      dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+    });
+
+    const navMenu = document.getElementById("nav-menu");
+    document.getElementById("menu-toggle").addEventListener("click", () => navMenu.classList.toggle("open"));
+    navMenu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => navMenu.classList.remove("open")));
+
+    /* --- Copy UPI Button --- */
+    document.getElementById("copy-upi-btn").addEventListener("click", async e => {
+      const btn = e.currentTarget;
+      try {
+        await navigator.clipboard.writeText(CONFIG.upiId);
+        btn.textContent = "Copied!";
+      } catch {
+        btn.textContent = "Copy failed";
+      }
+      setTimeout(() => (btn.textContent = "Copy UPI ID"), 2000);
+    });
+
+    /* --- Fetch Live GitHub Stats & Public Repos --- */
+    async function loadGitHubData() {
+      const user = CONFIG.githubUsername;
+      try {
+        const [profileRes, reposRes] = await Promise.all([
+          fetch(`https://api.github.com/users/${user}`),
+          fetch(`https://api.github.com/users/${user}/repos?sort=updated&per_page=6`)
+        ]);
+
+        if (profileRes.ok) {
+          const p = await profileRes.json();
+          document.getElementById("stat-repos").textContent = p.public_repos ?? 0;
+          document.getElementById("stat-followers").textContent = p.followers ?? 0;
+        }
+
+        const grid = document.getElementById("repo-grid");
+        if (reposRes.ok) {
+          const repos = await reposRes.json();
+          if (!repos.length) {
+            grid.innerHTML = `<div class="card"><h3>No public repos yet</h3><p>Small experiments coming soon!</p></div>`;
+            return;
+          }
+          const colors = [
+            ["var(--c-pink)", "var(--on-pink)"],
+            ["var(--c-blue)", "var(--on-blue)"],
+            ["var(--c-green)", "var(--on-green)"],
+            ["var(--c-orange)", "var(--on-orange)"],
+            ["var(--c-teal)", "var(--on-teal)"],
+            ["var(--c-yellow)", "var(--on-yellow)"]
+          ];
+          grid.innerHTML = repos.map((r, i) => {
+            const [bg, fg] = colors[i % colors.length];
+            const pathD = buildWavePath(6 + (i % 5), 0.09, 56);
+            return `
+              <a class="card" href="${r.html_url}" target="_blank" rel="noopener">
+                <span class="blob-ico" style="--ico-bg:${bg};--ico-fg:${fg}">
+                  <svg class="shape-bg" viewBox="-1 -1 2 2"><path d="${pathD}"></path></svg>
+                  <svg class="glyph" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+                </span>
+                <h3>${r.name}</h3>
+                <p>${r.description || "A small creative experiment on GitHub."}</p>
+                <div class="repo-meta">
+                  ${r.language ? `<span class="pill-tag">${r.language}</span>` : ""}
+                  <span class="pill-tag">★ ${r.stargazers_count}</span>
+                </div>
+              </a>`;
+          }).join("");
+        }
+      } catch {
+        document.getElementById("repo-grid").innerHTML = `<div class="card"><h3>GitHub Projects</h3><p>Could not load repos right now. Visit GitHub directly to view them.</p></div>`;
+      }
+    }
+    loadGitHubData();
+
+    /* --- Scroll Reveal --- */
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("visible"); observer.unobserve(en.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
