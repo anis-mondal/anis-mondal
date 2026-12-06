@@ -1656,7 +1656,7 @@
           ]);
           if (userRes.ok) {
             const u = await userRes.json();
-            if (u.created_at) actStats.joined = `Since ${new Date(u.created_at).getFullYear()}`;
+            if (u.created_at) actStats.joined = new Date(u.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
           }
           if (commitRes.ok) { const d = await commitRes.json(); actStats.commits = `${(d.total_count ?? 0).toLocaleString()} commits`; }
           if (prRes.ok)     { const d = await prRes.json();     actStats.totalPrs = `${d.total_count ?? 0} PRs`; }
