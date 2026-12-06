@@ -9,10 +9,8 @@
   <meta name="theme-color" content="#fff7fa" id="meta-theme">
   <link rel="icon" type="image/png" href="assets/profile.png">
 
-  <!-- Variable & Rounded Google Fonts (No Library Install Needed) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..900&family=Roboto+Flex:opsz,slnt,wdth,wght,GRAD@8..144,-10..0,75..125,300..900,-150..150&display=swap" rel="stylesheet">
+  <!-- External Typography & Pill-to-Squircle Styles -->
+  <link rel="stylesheet" href="ui/typography.css">
 
   <script>
     document.documentElement.classList.add('has-js');
@@ -30,15 +28,6 @@
   <style>
     :root {
       color-scheme: light;
-      /* Live Typography & Roundness Controls */
-      --font-main: "Roboto Flex", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      --f-size: 16.5px;
-      --f-wght: 460;
-      --f-grad: 0;
-      --f-wdth: 100;
-      --f-slnt: 0;
-      --rad-k: 1;
-
       /* Material 3 Expressive Surface Tokens (Light) */
       --bg: #fff7fa;
       --ink: #352d35;
@@ -69,7 +58,6 @@
       --fs-small: 0.82rem;
     }
 
-    /* Accent Theme Variants */
     [data-accent="blue"] {
       --pri: #3f5c96; --pri-c: #d6e2ff; --on-pri-c: #1c3567;
       --sec-c: #dce3f9; --on-sec-c: #39445e;
@@ -83,7 +71,6 @@
       --sec-c: #f6dce2; --on-sec-c: #573a42;
     }
 
-    /* Swatch Palettes (Light) */
     .tone-purple { --ac: #f5c5f7; --on-ac: #5e3a63; --ap: #78527c; --on-ap: #fff7fa; }
     .tone-pink   { --ac: #f6acc2; --on-ac: #602c3d; --ap: #884d60; --on-ap: #fff7f7; }
     .tone-blue   { --ac: #b6ccff; --on-ac: #2d426d; --ap: #4a5f8b; --on-ap: #f9f8ff; }
@@ -93,7 +80,6 @@
     .tone-teal   { --ac: #a8f0e9; --on-ac: #025c57; --ap: #1c6a65; --on-ap: #e1fffb; }
     .tone-red    { --ac: #fdaca7; --on-ac: #622c29; --ap: #8c4d4a; --on-ap: #fff7f6; }
 
-    /* Dark Theme Tokens */
     html[data-theme="dark"] {
       color-scheme: dark;
       --bg: #110d11;
@@ -133,21 +119,19 @@
     html[data-theme="dark"] .tone-teal   { --ac: #265b57; --on-ac: #b8eee8; --ap: #9bd0cb; --on-ap: #0e4844; }
     html[data-theme="dark"] .tone-red    { --ac: #764542; --on-ac: #ffdbd8; --ap: #f9b6b1; --on-ap: #613331; }
 
-    *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; font-size: var(--f-size); }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; }
     body {
       margin: 0;
       background: var(--bg);
       color: var(--ink);
-      font-family: var(--font-main);
-      font-size: 1rem;
       line-height: 1.6;
-      font-variation-settings: "wght" var(--f-wght), "GRAD" var(--f-grad), "wdth" var(--f-wdth), "slnt" var(--f-slnt);
+      padding-bottom: 64px;
     }
     h1, h2, h3, p { margin: 0; }
-    h1, h2, h3 {
-      font-variation-settings: "wght" calc(var(--f-wght) + 280), "GRAD" var(--f-grad), "wdth" var(--f-wdth), "slnt" var(--f-slnt);
-    }
     a { color: inherit; }
     img { max-width: 100%; }
 
@@ -158,8 +142,36 @@
     .container { max-width: 1160px; margin: 0 auto; padding-inline: 24px; }
     :focus-visible { outline: 3px solid var(--pri); outline-offset: 3px; border-radius: 12px; }
 
-    /* Icons & Morphing Blob Containers */
-    .svg-ic { width: 1.3em; height: 1.3em; fill: currentColor; flex: none; }
+    /* Universal No-Select + Spring Bounce for Interactive Cards & Pills */
+    .btn, .ic-btn, .seg-opt, .nav-toggle, .m3-card, .step-card, .hub-card,
+    .pill-item, .chip-item, .stat-badge, .faq-item summary, .car-arrow, .car-pp {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .m3-card, .step-card, .hub-card, .pill-item, .chip-item, .stat-badge {
+      transition:
+        transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 0.22s ease,
+        border-radius 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .m3-card.is-pressed, .step-card.is-pressed, .hub-card.is-pressed {
+      transform: scale(0.96) translateY(3px) !important;
+    }
+    .pill-item.is-pressed, .chip-item.is-pressed, .stat-badge.is-pressed {
+      transform: scale(0.93) translateY(2px) !important;
+      border-radius: calc(16px * var(--rad-k, 1)) !important;
+    }
+
+    /* Rounded-Corner Icons & Morphing Blob Containers */
+    .svg-ic {
+      width: 1.3em; height: 1.3em; flex: none;
+      fill: none; stroke: currentColor; stroke-width: 2.1;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    .svg-ic.solid { fill: currentColor; stroke: none; }
+
     .m3-ico {
       position: relative; display: inline-grid; place-items: center;
       width: 56px; height: 56px; flex: none;
@@ -171,7 +183,7 @@
       transition: fill 0.45s ease, transform 0.78s cubic-bezier(0.2, 0.9, 0.25, 1);
     }
     .m3-ico .svg-ic {
-      position: relative; width: 46%; height: 46%;
+      position: relative; width: 48%; height: 48%;
       color: var(--on-ac, var(--on-pri-c));
       transition: color 0.45s ease;
     }
@@ -182,72 +194,70 @@
       position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
     }
     .ambient-canvas > div { position: absolute; }
-    .ambient-canvas svg { display: block; width: 100%; height: auto; aspect-ratio: 1; opacity: 0.5; fill: var(--pri-c); }
+    .ambient-canvas svg { display: block; width: 100%; height: auto; aspect-ratio: 1; opacity: 0.48; fill: var(--pri-c); }
     .ambient-canvas g { transform-origin: 0 0; }
     .amb-a { width: clamp(320px, 50vw, 740px); right: calc(clamp(320px, 50vw, 740px) * -0.34); top: 6vh; }
     .amb-b { width: clamp(220px, 30vw, 430px); left: calc(clamp(220px, 30vw, 430px) * -0.36); bottom: -6vh; }
     .amb-c { width: clamp(96px, 11vw, 175px); right: 7vw; bottom: 12vh; }
 
-    /* Top Floating Pill App Bar */
+    /* Top Floating Pill App Bar (Circular Transparent Avatar Only, No Name) */
     .topbar { position: sticky; top: 0; z-index: 40; padding: 12px 0; }
     .pill-bar {
       position: relative; display: flex; align-items: center; gap: 10px;
-      background: color-mix(in srgb, var(--surf-high) 88%, transparent);
+      background: color-mix(in srgb, var(--surf-high) 86%, transparent);
       backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border-radius: calc(999px * var(--rad-k));
-      padding: 8px 10px 8px 12px;
+      border-radius: calc(999px * var(--rad-k, 1));
+      padding: 8px 10px 8px 10px;
       border: 1px solid color-mix(in srgb, var(--line-soft) 35%, transparent);
     }
     .brand-link {
-      display: flex; align-items: center; gap: 10px; text-decoration: none;
-      font-size: 1.16rem; margin-right: auto;
-      font-variation-settings: "wght" calc(var(--f-wght) + 280), "GRAD" var(--f-grad), "wdth" var(--f-wdth), "slnt" var(--f-slnt);
+      display: inline-flex; align-items: center; justify-content: center;
+      text-decoration: none; margin-right: auto;
+      width: 42px; height: 42px; border-radius: 50%; overflow: hidden;
+      background: transparent;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
+    .brand-link:active { transform: scale(0.9); }
     .brand-link img {
-      width: 40px; height: 40px; border-radius: calc(13px * var(--rad-k));
-      object-fit: cover; display: block; background: var(--pri-c);
+      width: 100%; height: 100%; border-radius: 50%;
+      object-fit: cover; display: block; background: transparent;
     }
+
     .main-nav { display: flex; gap: 4px; }
     .main-nav a {
       padding: 8px 14px; border-radius: 999px; text-decoration: none;
       font-size: 0.94rem; white-space: nowrap;
-      font-variation-settings: "wght" calc(var(--f-wght) + 120), "slnt" var(--f-slnt);
       transition: background 0.2s, border-radius 0.2s;
     }
-    .main-nav a:hover { background: var(--sec-c); color: var(--on-sec-c); }
+    @media (hover: hover) and (pointer: fine) {
+      .main-nav a:hover { background: var(--sec-c); color: var(--on-sec-c); }
+    }
 
     .ic-btn {
       display: inline-grid; place-items: center; width: 42px; height: 42px;
-      border-radius: 999px; border: 0; background: transparent; color: var(--ink);
+      border: 0; background: transparent; color: var(--ink);
       cursor: pointer; flex: none;
-      transition: background 0.2s, border-radius 0.25s, transform 0.15s;
     }
-    .ic-btn:hover { background: var(--sec-c); border-radius: calc(15px * var(--rad-k)); }
-    .ic-btn:active { transform: scale(0.93); }
+    @media (hover: hover) and (pointer: fine) {
+      .ic-btn:hover { background: var(--sec-c); }
+    }
     .theme-toggle .i-sun { display: none; }
     html[data-theme="dark"] .theme-toggle .i-moon { display: none; }
     html[data-theme="dark"] .theme-toggle .i-sun { display: block; }
 
     .nav-toggle {
-      display: none; width: 44px; height: 44px; border-radius: 50%; border: 0;
+      display: none; width: 44px; height: 44px; border: 0;
       background: var(--sec-c); color: var(--on-sec-c); place-items: center; cursor: pointer;
-      transition: border-radius 0.25s;
     }
-    .nav-toggle:hover, .nav-toggle[aria-expanded="true"] { border-radius: calc(15px * var(--rad-k)); }
     .nav-toggle .i-close, .nav-toggle[aria-expanded="true"] .i-menu { display: none; }
     .nav-toggle[aria-expanded="true"] .i-close { display: block; }
 
     /* Buttons */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-      padding: 13px 22px; border-radius: calc(999px * var(--rad-k));
-      text-decoration: none; font-size: 0.98rem; border: 0; cursor: pointer;
-      font-family: inherit; white-space: nowrap;
-      font-variation-settings: "wght" calc(var(--f-wght) + 200), "GRAD" var(--f-grad), "wdth" var(--f-wdth), "slnt" var(--f-slnt);
-      transition: border-radius 0.22s ease, transform 0.15s ease, background 0.2s ease;
+      padding: 13px 22px; text-decoration: none; font-size: 0.98rem;
+      border: 0; cursor: pointer; white-space: nowrap;
     }
-    .btn:hover { border-radius: calc(18px * var(--rad-k)); }
-    .btn:active { border-radius: calc(12px * var(--rad-k)); transform: scale(0.97); }
     .btn-fill { background: var(--pri); color: var(--on-pri); }
     .btn-tonal { background: var(--sec-c); color: var(--on-sec-c); }
     .btn-ter { background: var(--ter-c); color: var(--on-ter-c); }
@@ -259,12 +269,10 @@
       display: inline-flex; align-items: center; gap: 4px;
       background: rgba(105, 56, 67, 0.13); color: var(--on-ter-c);
       font-size: 0.82rem; padding: 3px 9px 3px 7px; border-radius: 999px;
-      font-variant-numeric: tabular-nums; transition: transform 0.2s ease;
+      font-variant-numeric: tabular-nums;
     }
-    .star-badge .svg-ic { width: 1em; height: 1em; fill: #e3b341; transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .star-badge .svg-ic { width: 1em; height: 1em; fill: #e3b341; stroke: #e3b341; }
     html[data-theme="dark"] .star-badge { background: rgba(255, 217, 223, 0.16); }
-    .btn-ter:hover .star-badge { transform: scale(1.06); }
-    .btn-ter:hover .star-badge .svg-ic { transform: rotate(15deg) scale(1.14); }
 
     /* Hero Section */
     .hero-sec {
@@ -276,11 +284,8 @@
       background: var(--pri-c); color: var(--on-pri-c);
       font-size: 0.9rem; padding: 6px 16px; border-radius: 999px; margin-bottom: 18px;
       text-decoration: none;
-      font-variation-settings: "wght" calc(var(--f-wght) + 200);
-      transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow 0.22s;
     }
-    .hero-eyebrow:hover { transform: translateY(-2px); box-shadow: 0 5px 14px rgba(0, 0, 0, 0.08); }
-    h1 { font-size: var(--fs-hero); line-height: 1.05; letter-spacing: -0.02em; }
+    h1 { font-size: var(--fs-hero); line-height: 1.06; letter-spacing: -0.02em; }
     h1 .hl { color: var(--pri); }
     .hero-lead { font-size: var(--fs-lead); color: var(--ink-muted); margin: 20px 0 26px; max-width: 34em; }
 
@@ -290,12 +295,12 @@
       padding: 7px 20px 7px 7px; border-radius: 999px;
       background: var(--ac); color: var(--on-ac); font-size: 0.94rem;
     }
-    .stat-badge b { font-size: 1.18rem; font-variation-settings: "wght" calc(var(--f-wght) + 320); }
+    .stat-badge b { font-size: 1.18rem; }
     .stat-badge .m3-ico { --ac: var(--ap); --on-ac: var(--on-ap); width: 42px; height: 42px; }
 
-    /* Rotating Petal-Morphing Profile Frame */
+    /* 2-Layer Rotating & Petal-Morphing Profile Frame (Transparent Background!) */
     .avatar-stage {
-      position: relative; width: min(370px, 84vw); aspect-ratio: 1;
+      position: relative; width: min(350px, 80vw); aspect-ratio: 1;
       margin: 0 auto; display: grid; place-items: center;
     }
     .halo-svg {
@@ -303,19 +308,20 @@
       overflow: visible; pointer-events: none;
     }
     #halo-main { fill: var(--pri-c); transition: fill 0.5s ease; }
-    #halo-back { fill: var(--ter-c); opacity: 0.7; transition: fill 0.5s ease; }
-    #halo-accent { fill: var(--sec-c); opacity: 0.75; transition: fill 0.5s ease; }
+    #halo-back { fill: var(--ter-c); opacity: 0.68; transition: fill 0.5s ease; }
 
     .avatar-ring {
-      position: relative; z-index: 2; width: 62%; aspect-ratio: 1;
-      border-radius: 50%; padding: 7px; background: var(--bg);
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.22);
-      transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.42, 1);
+      position: relative; z-index: 2; width: 64%; aspect-ratio: 1;
+      border-radius: 50%; overflow: hidden;
+      background: transparent; /* ব্যাকগ্রাউন্ডলেস ছবির জন্য পুরো স্বচ্ছ */
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .avatar-ring:hover { transform: scale(1.05) rotate(2deg); }
+    @media (hover: hover) and (pointer: fine) {
+      .avatar-ring:hover { transform: scale(1.05); }
+    }
     .avatar-ring img {
-      width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;
-      background: var(--surf-high);
+      width: 100%; height: 100%; border-radius: 50%;
+      object-fit: cover; display: block; background: transparent;
     }
 
     /* Interest Chips */
@@ -326,22 +332,21 @@
     .chip-item {
       display: inline-flex; align-items: center; gap: 8px;
       background: var(--surf); padding: 5px 15px 5px 5px;
-      border-radius: calc(999px * var(--rad-k)); font-size: var(--fs-body);
-      font-variation-settings: "wght" calc(var(--f-wght) + 140);
+      border-radius: calc(999px * var(--rad-k, 1)); font-size: var(--fs-body);
       white-space: nowrap;
     }
 
     /* Sections */
-    section { padding: 54px 0; }
+    section { padding: 52px 0; }
     .sec-head { margin-bottom: 30px; max-width: 44em; }
     h2 { font-size: var(--fs-h2); line-height: 1.12; letter-spacing: -0.015em; }
     .sec-head p { color: var(--ink-muted); margin-top: 10px; font-size: var(--fs-lead); }
 
-    /* Interactive Segmented Cards Grid */
+    /* Hub Cards */
     .dual-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }
     .hub-card {
       position: relative; background: var(--surf);
-      border-radius: calc(34px * var(--rad-k)); padding: 28px;
+      border-radius: calc(34px * var(--rad-k, 1)); padding: 28px;
       display: flex; flex-direction: column; gap: 14px; overflow: hidden;
     }
     .hub-card::after {
@@ -350,29 +355,26 @@
       background: var(--ac); opacity: 0.34; pointer-events: none;
       transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.25, 1);
     }
-    .hub-card:hover::after { transform: scale(1.18) translateY(-6%); }
     .hub-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .hub-meta { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; font-size: var(--fs-body); }
     .hub-meta dt { color: var(--ink-muted); }
-    .hub-meta dd { margin: 0; font-variation-settings: "wght" calc(var(--f-wght) + 220); }
+    .hub-meta dd { margin: 0; }
     .hub-card .btn { position: relative; z-index: 1; }
     .hub-card .btn.pop-pulse { animation: btnPop 0.32s cubic-bezier(0.34, 1.4, 0.42, 1); }
     @keyframes btnPop { 0% { transform: scale(1); } 45% { transform: scale(1.035); } 100% { transform: scale(1); } }
 
     .seg-bar {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
-      background: var(--surf-high); border-radius: calc(24px * var(--rad-k));
+      background: var(--surf-high); border-radius: calc(24px * var(--rad-k, 1));
       padding: 4px; position: relative; z-index: 1;
     }
     .seg-opt {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       border: 0; cursor: pointer; background: transparent; color: var(--ink);
-      font-family: inherit; padding: 8px 6px; border-radius: calc(20px * var(--rad-k));
-      transition: background 0.25s, border-radius 0.25s, color 0.2s;
+      padding: 8px 6px;
     }
-    .seg-opt:hover { background: var(--surf-highest); border-radius: calc(14px * var(--rad-k)); }
     .seg-opt[aria-pressed="true"] { background: var(--ac); color: var(--on-ac); border-radius: 999px; }
-    .seg-opt strong { font-size: 0.9rem; font-variation-settings: "wght" calc(var(--f-wght) + 220); }
+    .seg-opt strong { font-size: 0.9rem; }
     .seg-opt small { font-size: 0.72rem; opacity: 0.76; }
 
     /* Strip Pills */
@@ -380,26 +382,27 @@
     .pill-item {
       display: flex; align-items: center; gap: 10px; background: var(--surf-high);
       padding: 8px 16px 8px 8px; border-radius: 999px; font-size: 0.95rem;
-      font-variation-settings: "wght" calc(var(--f-wght) + 180);
     }
 
-    /* Feature / Repo Cards Grid */
+    /* Repo Cards Grid */
     .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 16px; }
     .m3-card {
-      background: var(--surf); border-radius: calc(28px * var(--rad-k));
+      background: var(--surf); border-radius: calc(28px * var(--rad-k, 1));
       padding: 22px; display: flex; flex-direction: column; gap: 10px;
-      text-decoration: none; transition: background 0.22s ease;
+      text-decoration: none;
     }
-    .m3-card:hover { background: var(--surf-high); }
+    @media (hover: hover) and (pointer: fine) {
+      .m3-card:hover { background: var(--surf-high); }
+    }
     .m3-card h3 { font-size: var(--fs-h3); line-height: 1.3; }
     .m3-card p { color: var(--ink-muted); font-size: var(--fs-body); line-height: 1.55; }
     .card-foot { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; padding-top: 6px; }
 
-    /* 3D Expressive Carousel */
-    .showcase-car { position: relative; overflow-x: clip; --cw: clamp(200px, 25vw, 275px); padding-bottom: 10px; }
+    /* 3D Expressive Dynamic Repo Carousel */
+    .showcase-car { position: relative; overflow-x: clip; --cw: clamp(205px, 25vw, 278px); padding-bottom: 10px; }
     .car-stage {
       position: relative; max-width: 1100px; margin: 0 auto;
-      height: calc(var(--cw) * 1.65 + 110px);
+      height: calc(var(--cw) * 1.62 + 110px);
       touch-action: pan-y; user-select: none; -webkit-user-select: none;
     }
     .car-bgs > div { position: absolute; pointer-events: none; z-index: 0; }
@@ -418,44 +421,44 @@
     html.has-js .showcase-car.is-ready .car-slide {
       transition: transform 0.82s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.55s ease, filter 0.55s ease;
     }
-    html.has-js .car-slide.is-active { cursor: default; }
     html.has-js .car-slide:not(.is-active) figcaption { opacity: 0; }
 
     .mock-frame {
       position: relative; width: 100%; aspect-ratio: 9 / 14;
       background: #1b1720; padding: 8px;
-      border-radius: calc(32px * var(--rad-k));
+      border-radius: calc(32px * var(--rad-k, 1));
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
-      transition: box-shadow 0.5s, transform 0.22s ease-out;
+      transition: box-shadow 0.5s, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .car-slide.is-active .mock-frame { box-shadow: 0 28px 60px rgba(0, 0, 0, 0.34); }
     .mock-screen {
-      width: 100%; height: 100%; border-radius: calc(25px * var(--rad-k));
+      width: 100%; height: 100%; border-radius: calc(25px * var(--rad-k, 1));
       background: linear-gradient(155deg, var(--ac), var(--surf-low) 78%);
       padding: 20px 16px; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 14px; text-align: center;
-      color: var(--ink); overflow: hidden;
+      align-items: center; justify-content: center; gap: 12px; text-align: center;
+      color: var(--ink); overflow: hidden; text-decoration: none;
     }
     .mock-screen .screen-badge {
-      padding: 5px 14px; border-radius: 999px;
-      background: var(--bg); color: var(--pri); font-size: 0.78rem;
-      font-variation-settings: "wght" 750;
+      padding: 4px 13px; border-radius: 999px;
+      background: var(--bg); color: var(--pri); font-size: 0.76rem;
     }
-    .mock-screen h4 { margin: 0; font-size: 1.25rem; line-height: 1.2; color: var(--on-ac); }
-    .mock-screen p { font-size: 0.86rem; color: var(--ink); opacity: 0.85; }
+    .mock-screen h4 { margin: 0; font-size: 1.18rem; line-height: 1.25; color: var(--on-ac); word-break: break-word; }
+    .mock-screen p {
+      font-size: 0.84rem; color: var(--ink); opacity: 0.86;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
     .car-slide figcaption { margin-top: 16px; font-size: 0.94rem; color: var(--ink-muted); transition: opacity 0.45s; }
-    .car-slide figcaption b { display: block; color: var(--ink); font-size: 1.08rem; }
+    .car-slide figcaption b { display: block; color: var(--ink); font-size: 1.06rem; }
 
     .car-arrow {
       position: absolute; z-index: 30; top: calc(var(--cw) * 0.82 - 26px);
-      width: 54px; height: 54px; border-radius: 50%; border: 0;
+      width: 52px; height: 52px; border-radius: 50%; border: 0;
       background: var(--sec-c); color: var(--on-sec-c);
       display: grid; place-items: center; cursor: pointer;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
-      transition: border-radius 0.25s, background 0.2s, color 0.2s, transform 0.2s;
+      transition: border-radius 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
     }
-    .car-arrow:hover { border-radius: 18px; background: var(--pri); color: var(--on-pri); }
-    .car-arrow:active { transform: scale(0.93); }
+    .car-arrow.is-pressed { border-radius: 14px; transform: scale(0.9); }
     .car-arrow.prev { left: 4px; }
     .car-arrow.next { right: 4px; }
 
@@ -468,9 +471,9 @@
       width: 44px; height: 44px; border-radius: 50%; border: 0;
       background: var(--pri); color: var(--on-pri);
       display: grid; place-items: center; cursor: pointer;
-      transition: border-radius 0.25s, transform 0.2s;
+      transition: border-radius 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.25s;
     }
-    .car-pp:hover { border-radius: 16px; }
+    .car-pp.is-pressed { border-radius: 14px; transform: scale(0.9); }
     .car-pp .i-play, .car-pp.is-paused .i-pause { display: none; }
     .car-pp.is-paused .i-play { display: block; }
 
@@ -489,19 +492,19 @@
     }
     @keyframes barFill { to { transform: scaleX(1); } }
     .showcase-car.is-paused .car-dot[aria-current="true"] i::after { animation-play-state: paused; }
-    .car-count { font-size: 0.88rem; color: var(--ink-muted); min-width: 3em; text-align: right; font-variant-numeric: tabular-nums; font-variation-settings: "wght" 700; }
+    .car-count { font-size: 0.88rem; color: var(--ink-muted); min-width: 3em; text-align: right; font-variant-numeric: tabular-nums; }
 
-    /* Responsive Table (Turns into Cards on Mobile) */
-    .tbl-wrap { overflow-x: auto; border-radius: calc(28px * var(--rad-k)); background: var(--surf-low); border: 1px solid var(--line-soft); }
+    /* Responsive Table */
+    .tbl-wrap { overflow-x: auto; border-radius: calc(28px * var(--rad-k, 1)); background: var(--surf-low); border: 1px solid var(--line-soft); }
     table { width: 100%; border-collapse: collapse; min-width: 500px; }
     th, td { padding: 15px 22px; text-align: left; vertical-align: top; }
-    thead th { background: var(--surf-high); font-variation-settings: "wght" 750; }
+    thead th { background: var(--surf-high); }
     tbody tr + tr td { border-top: 1px solid var(--line-soft); }
-    td:first-child { font-variation-settings: "wght" 700; white-space: nowrap; }
+    td:first-child { white-space: nowrap; }
     .badge-tag {
       display: inline-block; padding: 3px 12px; border-radius: 999px;
       font-size: var(--fs-small); background: var(--sec-c); color: var(--on-sec-c);
-      font-variation-settings: "wght" 700; white-space: nowrap;
+      white-space: nowrap;
     }
     .badge-tag.live { background: var(--ac, var(--pri-c)); color: var(--on-ac, var(--on-pri-c)); }
     .badge-tag.soon { background: var(--ter-c); color: var(--on-ter-c); }
@@ -509,21 +512,20 @@
     /* 3-Step Cards */
     .step-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; }
     .step-card {
-      background: var(--surf); border-radius: calc(30px * var(--rad-k));
+      background: var(--surf); border-radius: calc(30px * var(--rad-k, 1));
       padding: 24px; display: flex; flex-direction: column; gap: 10px;
     }
     .step-card p { color: var(--ink-muted); }
 
     /* FAQ Accordion */
     details.faq-item {
-      background: var(--surf); border-radius: calc(28px * var(--rad-k));
+      background: var(--surf); border-radius: calc(28px * var(--rad-k, 1));
       padding: 0 24px; margin-bottom: 12px; transition: background 0.2s;
     }
     details.faq-item[open] { background: var(--surf-high); }
     details.faq-item summary {
       list-style: none; cursor: pointer; padding: 20px 42px 20px 0;
       font-size: 0.98rem; position: relative;
-      font-variation-settings: "wght" calc(var(--f-wght) + 200);
     }
     details.faq-item summary::-webkit-details-marker { display: none; }
     details.faq-item summary::after {
@@ -537,24 +539,17 @@
     /* Support Banner */
     .support-banner {
       background: var(--pri-c); color: var(--on-pri-c);
-      border-radius: calc(44px * var(--rad-k)); padding: clamp(26px, 5vw, 52px);
+      border-radius: calc(44px * var(--rad-k, 1)); padding: clamp(26px, 5vw, 52px);
       display: grid; grid-template-columns: 1.2fr 1fr; gap: 30px; align-items: center;
     }
     .support-banner p { margin-top: 10px; opacity: 0.9; }
     .upi-box {
       background: var(--bg); color: var(--ink);
-      border-radius: calc(30px * var(--rad-k)); padding: 20px 22px;
+      border-radius: calc(30px * var(--rad-k, 1)); padding: 20px 22px;
       display: flex; flex-direction: column; gap: 12px;
     }
-    .upi-box small { color: var(--ink-muted); font-variation-settings: "wght" 600; }
-    .upi-box code { font-family: inherit; font-size: 1.08rem; font-variation-settings: "wght" 750; word-break: break-all; }
-
-    /* Footer */
-    footer { background: var(--surf-low); margin-top: 52px; padding: 42px 0 38px; color: var(--ink-muted); font-size: 0.88rem; }
-    .foot-cols { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; align-items: center; }
-    footer ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 20px; }
-    footer a { text-decoration: none; color: var(--ink); font-variation-settings: "wght" 650; }
-    footer a:hover { color: var(--pri); }
+    .upi-box small { color: var(--ink-muted); }
+    .upi-box code { font-family: inherit; font-size: 1.08rem; word-break: break-all; }
 
     /* Floating Mobile Bottom Dock */
     .float-dock {
@@ -573,7 +568,7 @@
     .float-dock .btn { padding: 12px 22px; }
     .float-dock .btn.round { padding: 0; width: 46px; height: 46px; border-radius: 50%; }
 
-    /* Dialog Modals (Settings & Support) */
+    /* Dialog Modals */
     dialog.m3-dialog {
       border: 0; padding: 0; background: transparent;
       max-width: min(92vw, 470px); width: 100%; color: var(--ink);
@@ -584,16 +579,15 @@
 
     .dlg-inner {
       position: relative; background: var(--surf-low);
-      border-radius: calc(32px * var(--rad-k)); padding: 24px;
+      border-radius: calc(32px * var(--rad-k, 1)); padding: 24px;
       display: flex; flex-direction: column; gap: 14px;
       max-height: 88vh; overflow-y: auto;
     }
     .dlg-close {
       position: absolute; top: 14px; right: 14px; width: 36px; height: 36px;
       border: 0; border-radius: 999px; background: var(--surf-high); color: var(--ink);
-      display: grid; place-items: center; cursor: pointer; transition: border-radius 0.2s;
+      display: grid; place-items: center; cursor: pointer;
     }
-    .dlg-close:hover { border-radius: 12px; }
     .ctl-row { display: flex; flex-direction: column; gap: 4px; }
     .ctl-label { display: flex; justify-content: space-between; font-size: 0.88rem; }
     .ctl-row input[type="range"] { width: 100%; accent-color: var(--pri); cursor: pointer; }
@@ -602,7 +596,6 @@
       width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; cursor: pointer;
       transition: transform 0.15s;
     }
-    .swatch-btn:hover { transform: scale(1.1); }
     .swatch-btn.is-active { border-color: var(--ink); }
 
     /* Spring-Physics Scroll Reveal */
@@ -629,19 +622,19 @@
       .main-nav.is-open {
         display: flex; flex-direction: column; position: absolute;
         top: calc(100% + 10px); left: 0; right: 0; padding: 10px; gap: 2px;
-        background: var(--surf-high); border-radius: calc(30px * var(--rad-k));
+        background: var(--surf-high); border-radius: calc(30px * var(--rad-k, 1));
         box-shadow: 0 14px 34px rgba(0, 0, 0, 0.25); z-index: 50;
       }
       .main-nav.is-open a { padding: 14px 18px; font-size: 1.02rem; border-radius: 18px; }
     }
     @media (max-width: 900px) {
-      .hero-sec, .support-banner, .foot-cols { grid-template-columns: 1fr; }
+      .hero-sec, .support-banner { grid-template-columns: 1fr; }
       .avatar-stage { order: -1; }
     }
     @media (max-width: 760px) {
       .float-dock { display: flex; }
       section { padding: 40px 0; }
-      footer { padding-bottom: 110px; }
+      body { padding-bottom: 104px; }
     }
     @media (max-width: 680px) {
       .tbl-wrap { overflow: visible; background: none; border: 0; }
@@ -649,7 +642,7 @@
       thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
       tbody tr {
         display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; align-items: center;
-        background: var(--surf); border-radius: calc(26px * var(--rad-k));
+        background: var(--surf); border-radius: calc(26px * var(--rad-k, 1));
         padding: 16px 20px; margin-bottom: 12px;
       }
       tbody tr + tr td { border-top: 0; }
@@ -666,30 +659,37 @@
 </head>
 <body>
 
-  <!-- Reusable SVG Icons -->
+  <!-- Rounded-Corner SVG Icon Set (UI + Smart Repo Categories) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-      <symbol id="ic-gh" viewBox="0 0 24 24"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></symbol>
-      <symbol id="ic-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol>
-      <symbol id="ic-tune" viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></symbol>
-      <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></symbol>
-      <symbol id="ic-sun" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 1 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 1 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 1 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 1 0 1.41 1.41l1.06-1.06z"/></symbol>
-      <symbol id="ic-menu" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></symbol>
-      <symbol id="ic-close" viewBox="0 0 24 24"><path d="M18.3 5.7a1 1 0 0 0-1.4 0L12 10.6 7.1 5.7a1 1 0 0 0-1.4 1.4l4.9 4.9-4.9 4.9a1 1 0 1 0 1.4 1.4l4.9-4.9 4.9 4.9a1 1 0 0 0 1.4-1.4L13.4 12l4.9-4.9a1 1 0 0 0 0-1.4z"/></symbol>
-      <symbol id="ic-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></symbol>
-      <symbol id="ic-folder" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></symbol>
-      <symbol id="ic-group" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol>
-      <symbol id="ic-spark" viewBox="0 0 24 24"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5z"/></symbol>
-      <symbol id="ic-code" viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></symbol>
-      <symbol id="ic-music" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></symbol>
-      <symbol id="ic-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></symbol>
-      <symbol id="ic-phone" viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></symbol>
-      <symbol id="ic-bolt" viewBox="0 0 24 24"><path d="M11 21h-1l1-7H7.5c-.58 0-.57-.32-.38-.66l.1-.16C8.48 10.94 10.42 7.54 13 3h1l-1 7h3.5c.49 0 .56.33.47.51l-.07.15C12.96 17.55 11 21 11 21z"/></symbol>
-      <symbol id="ic-copy" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></symbol>
-      <symbol id="ic-prev" viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></symbol>
-      <symbol id="ic-next" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></symbol>
-      <symbol id="ic-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></symbol>
-      <symbol id="ic-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+      <symbol id="ic-gh" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+      <symbol id="ic-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="m4 7 6.8 5.1a2 2 0 0 0 2.4 0L20 7"/></symbol>
+      <symbol id="ic-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+      <symbol id="ic-tune" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></symbol>
+      <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+      <symbol id="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+      <symbol id="ic-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="ic-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="ic-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9L12 3Z"/></symbol>
+      <symbol id="ic-folder" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/></symbol>
+      <symbol id="ic-group" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+      <symbol id="ic-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
+      <symbol id="ic-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="3"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+      <symbol id="ic-prev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+      <symbol id="ic-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="ic-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="2"/><rect x="14" y="4" width="4" height="16" rx="2"/></symbol>
+      <symbol id="ic-play" viewBox="0 0 24 24"><path d="M7 5.5a1.5 1.5 0 0 1 2.3-1.3l10.2 6.5a1.5 1.5 0 0 1 0 2.6L9.3 19.8A1.5 1.5 0 0 1 7 18.5v-13Z"/></symbol>
+
+      <!-- Smart Repo Category Rounded Icons -->
+      <symbol id="cat-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+      <symbol id="cat-game" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="5"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></symbol>
+      <symbol id="cat-android" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3.5"/><path d="M12 18h.01"/></symbol>
+      <symbol id="cat-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></symbol>
+      <symbol id="cat-ai" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 7V4M9 13h.01M15 13h.01M9 16h6"/></symbol>
+      <symbol id="cat-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></symbol>
+      <symbol id="cat-code" viewBox="0 0 24 24"><path d="m8 16-4-4 4-4M16 8l4 4-4 4M13.5 5l-3 14"/></symbol>
+      <symbol id="ic-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".8"/><circle cx="17.5" cy="10.5" r=".8"/><circle cx="8.5" cy="7.5" r=".8"/><circle cx="6.5" cy="12.5" r=".8"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.7-.7 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7h2c3 0 5.4-2.4 5.4-5.4C22 6.1 17.5 2 12 2Z"/></symbol>
+      <symbol id="ic-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-12h-7l0-8Z"/></symbol>
     </defs>
   </svg>
 
@@ -700,13 +700,12 @@
     <div class="amb-c"><svg viewBox="-1.05 -1.05 2.1 2.1"><g><path></path></g></svg></div>
   </div>
 
-  <!-- Top Navigation Bar -->
+  <!-- Top Navigation Bar (Avatar Only, Transparent Circle) -->
   <header class="topbar">
     <div class="container">
       <div class="pill-bar">
-        <a class="brand-link" href="#">
-          <img src="assets/profile.png" onerror="this.src='https://github.com/anis-mondal.png?size=160'" alt="Anis Mondal">
-          <span>Anis Mondal</span>
+        <a class="brand-link" href="#" aria-label="Home">
+          <img src="assets/profile.png" onerror="this.src='https://github.com/anis-mondal.png?size=160'" alt="Profile">
         </a>
 
         <nav class="main-nav" id="main-nav" aria-label="Main">
@@ -743,7 +742,7 @@
     <!-- Hero Section -->
     <section class="container hero-sec" data-ambient="purple:sun8">
       <div>
-        <a class="hero-eyebrow" href="#projects">
+        <a class="hero-eyebrow" href="#showcase">
           <svg class="svg-ic"><use href="#ic-spark"/></svg>
           Student · Creative Explorer · GitHub &rarr;
         </a>
@@ -755,9 +754,10 @@
             <svg class="svg-ic"><use href="#ic-gh"/></svg>
             Visit GitHub Profile
           </a>
-          <a class="btn btn-tonal" href="#projects">
-            <svg class="svg-ic"><use href="#ic-folder"/></svg>
-            Browse My Projects
+          <!-- Direct Email Compose Button (Gmail / Default Mail App) -->
+          <a class="btn btn-tonal" href="mailto:the.anismondal@gmail.com">
+            <svg class="svg-ic"><use href="#ic-mail"/></svg>
+            Send an Email
           </a>
           <a class="btn btn-ter" href="https://github.com/anis-mondal/anis-mondal" target="_blank" rel="noopener">
             <svg class="svg-ic"><use href="#ic-star"/></svg>
@@ -778,10 +778,9 @@
         </div>
       </div>
 
-      <!-- Rotating & Petal-Morphing Profile Picture Halo -->
+      <!-- 2-Layer Rotating & Petal-Morphing Profile Halo -->
       <div class="avatar-stage" aria-label="Anis Mondal Profile Picture">
-        <svg class="halo-svg" viewBox="-1.2 -1.2 2.4 2.4" aria-hidden="true">
-          <g id="rot-accent"><path id="halo-accent"></path></g>
+        <svg class="halo-svg" viewBox="-1.18 -1.18 2.36 2.36" aria-hidden="true">
           <g id="rot-back"><path id="halo-back"></path></g>
           <g id="rot-main"><path id="halo-main"></path></g>
         </svg>
@@ -792,10 +791,10 @@
 
       <!-- Morphing Chips -->
       <ul class="chip-list">
-        <li class="chip-item"><span class="m3-ico tone-pink sm" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-music"/></svg></span>Music Enthusiast</li>
+        <li class="chip-item"><span class="m3-ico tone-pink sm" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#cat-music"/></svg></span>Music Enthusiast</li>
         <li class="chip-item"><span class="m3-ico tone-purple sm" data-shape="sun8"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-palette"/></svg></span>Expressive UI</li>
-        <li class="chip-item"><span class="m3-ico tone-blue sm" data-shape="gem7"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-code"/></svg></span>Web Experiments</li>
-        <li class="chip-item"><span class="m3-ico tone-green sm" data-shape="clover4"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-phone"/></svg></span>Android Tweaks</li>
+        <li class="chip-item"><span class="m3-ico tone-blue sm" data-shape="gem7"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#cat-code"/></svg></span>Web Experiments</li>
+        <li class="chip-item"><span class="m3-ico tone-green sm" data-shape="clover4"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#cat-android"/></svg></span>Android Tweaks</li>
         <li class="chip-item"><span class="m3-ico tone-yellow sm" data-shape="star10"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-bolt"/></svg></span>Fast Learner</li>
         <li class="chip-item"><span class="m3-ico tone-teal sm" data-shape="scallo12"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-spark"/></svg></span>Open Source</li>
       </ul>
@@ -810,7 +809,7 @@
       <div class="dual-grid">
         <article class="hub-card tone-green">
           <span class="m3-ico tone-green" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-gh"/></svg></span>
-          <div class="hub-top"><h3>GitHub Snapshot</h3><span class="badge-tag live">Live API</span></div>
+          <div class="hub-top"><h3>GitHub Snapshot</h3><span class="badge-tag live">Live Sync</span></div>
           <p id="hub-desc">Switch tabs below to inspect different parts of my GitHub profile.</p>
           <dl class="hub-meta">
             <dt>Handle</dt><dd>@anis-mondal</dd>
@@ -830,10 +829,10 @@
 
         <article class="hub-card tone-blue">
           <span class="m3-ico tone-blue" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-tune"/></svg></span>
-          <div class="hub-top"><h3>Live Typography Lab</h3><span class="badge-tag">Interactive</span></div>
-          <p>This website uses a Variable Flex font. Open the style panel anytime to tune font height, thickness, grade, width, slant, roundness, and accent colours live.</p>
+          <div class="hub-top"><h3>Live Typography Lab</h3><span class="badge-tag">Google Sans Flex</span></div>
+          <p>Open the style panel anytime to tune font roundness (ROND), size, weight, width, grade, slant, and accent colours live.</p>
           <dl class="hub-meta">
-            <dt>Default Font</dt><dd>Roboto Flex / Nunito</dd>
+            <dt>Typography</dt><dd>Google Sans Flex (Variable)</dd>
             <dt>Motion</dt><dd>Spring Physics + Morphing</dd>
           </dl>
           <button class="btn btn-fill" id="hub-open-settings" type="button" style="margin-top:auto">
@@ -853,37 +852,22 @@
       <div class="pill-strip">
         <span class="pill-item"><span class="m3-ico tone-purple sm" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-gh"/></svg></span>GitHub Pages</span>
         <span class="pill-item"><span class="m3-ico tone-pink sm" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-palette"/></svg></span>Material 3 UI</span>
-        <span class="pill-item"><span class="m3-ico tone-green sm" data-shape="clover4"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-phone"/></svg></span>Android Apps</span>
-        <span class="pill-item"><span class="m3-ico tone-orange sm" data-shape="sun8"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-music"/></svg></span>Music &amp; Audio</span>
-        <span class="pill-item"><span class="m3-ico tone-teal sm" data-shape="gem7"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-code"/></svg></span>Web Experiments</span>
+        <span class="pill-item"><span class="m3-ico tone-green sm" data-shape="clover4"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#cat-android"/></svg></span>Android Apps</span>
+        <span class="pill-item"><span class="m3-ico tone-orange sm" data-shape="sun8"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#cat-music"/></svg></span>Music &amp; Audio</span>
+        <span class="pill-item"><span class="m3-ico tone-teal sm" data-shape="gem7"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#cat-code"/></svg></span>Web Experiments</span>
       </div>
     </section>
 
-    <!-- Auto-Synced GitHub Projects -->
-    <section id="projects" data-ambient="pink:petal9" class="container">
-      <div class="sec-head">
-        <h2>My GitHub Projects</h2>
-        <p>Automatically fetched from my public repositories — hover or tap any card to see the icon morph.</p>
-      </div>
-      <div class="card-grid" id="repo-grid">
-        <article class="m3-card tone-purple">
-          <span class="m3-ico tone-purple" data-shape="squircle"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-folder"/></svg></span>
-          <h3>Loading Repositories...</h3>
-          <p>Fetching live data from GitHub for @anis-mondal.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- 3D Expressive Carousel Showcase -->
+    <!-- Dynamic Top 6 Public Repositories 3D Carousel -->
     <section id="showcase" data-ambient="orange:blossom6">
       <div class="container">
         <div class="sec-head">
-          <h2>Interactive Showcase</h2>
-          <p>Swipe, drag, tap a side card, or use arrow keys. Background shapes morph and rotate with every slide.</p>
+          <h2>Top Public Repositories</h2>
+          <p>Automatically analyzed with smart rounded category icons. Swipe, tap a side card, or click the active card to open on GitHub.</p>
         </div>
       </div>
 
-      <div class="showcase-car" role="region" aria-roledescription="carousel" aria-label="Personal Highlights">
+      <div class="showcase-car" id="repo-carousel" role="region" aria-roledescription="carousel" aria-label="Top Public Repositories">
         <div class="car-stage" tabindex="0">
           <div class="car-bgs" aria-hidden="true">
             <div class="cbg-a tone-pink"><svg viewBox="-1.05 -1.05 2.1 2.1"><g class="car-rot"><path></path></g></svg></div>
@@ -891,68 +875,10 @@
             <div class="cbg-c tone-teal"><svg viewBox="-1.05 -1.05 2.1 2.1"><g class="car-rot"><path></path></g></svg></div>
           </div>
 
-          <figure class="car-slide tone-pink" data-tone="pink" data-shape="petal9">
-            <div class="mock-frame"><div class="mock-screen">
-              <span class="screen-badge">01 · Identity</span>
-              <span class="m3-ico tone-pink" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-spark"/></svg></span>
-              <h4>Expressive Design</h4>
-              <p>Fluid shapes, spring physics, and dynamic surfaces built for fun.</p>
-            </div></div>
-            <figcaption><b>Expressive UI</b>Spring motion &amp; morphing geometry</figcaption>
-          </figure>
+          <div id="car-slides-slot"></div>
 
-          <figure class="car-slide tone-yellow" data-tone="yellow" data-shape="sun8">
-            <div class="mock-frame"><div class="mock-screen">
-              <span class="screen-badge">02 · Learning</span>
-              <span class="m3-ico tone-yellow" data-shape="sun8"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-bolt"/></svg></span>
-              <h4>Student Life</h4>
-              <p>Exploring tech, UI concepts, and web experiments in free time.</p>
-            </div></div>
-            <figcaption><b>Always Curious</b>Learning something new every week</figcaption>
-          </figure>
-
-          <figure class="car-slide tone-blue" data-tone="blue" data-shape="gem7">
-            <div class="mock-frame"><div class="mock-screen">
-              <span class="screen-badge">03 · GitHub</span>
-              <span class="m3-ico tone-blue" data-shape="gem7"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-gh"/></svg></span>
-              <h4>Open Source</h4>
-              <p>Hosting mini projects and personal pages directly on GitHub.</p>
-            </div></div>
-            <figcaption><b>GitHub Hosted</b>Fast &amp; free static web hosting</figcaption>
-          </figure>
-
-          <figure class="car-slide tone-green" data-tone="green" data-shape="clover4">
-            <div class="mock-frame"><div class="mock-screen">
-              <span class="screen-badge">04 · Typography</span>
-              <span class="m3-ico tone-green" data-shape="clover4"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-tune"/></svg></span>
-              <h4>Flex Fonts</h4>
-              <p>Variable font axes let you dial in weight, width, slant, and size.</p>
-            </div></div>
-            <figcaption><b>Live Styling</b>Customizable fonts &amp; corner radius</figcaption>
-          </figure>
-
-          <figure class="car-slide tone-purple" data-tone="purple" data-shape="star10">
-            <div class="mock-frame"><div class="mock-screen">
-              <span class="screen-badge">05 · Vibes</span>
-              <span class="m3-ico tone-purple" data-shape="star10"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-music"/></svg></span>
-              <h4>Music &amp; Focus</h4>
-              <p>Good playlists and clean interfaces make browsing way better.</p>
-            </div></div>
-            <figcaption><b>Chill Mode</b>Clean light &amp; deep dark themes</figcaption>
-          </figure>
-
-          <figure class="car-slide tone-teal" data-tone="teal" data-shape="pent5">
-            <div class="mock-frame"><div class="mock-screen">
-              <span class="screen-badge">06 · Future</span>
-              <span class="m3-ico tone-teal" data-shape="pent5"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-code"/></svg></span>
-              <h4>More Coming Soon</h4>
-              <p>This space will grow as I create more cool web experiments.</p>
-            </div></div>
-            <figcaption><b>Work in Progress</b>Stay tuned for future updates</figcaption>
-          </figure>
-
-          <button class="car-arrow prev" type="button" aria-label="Previous slide"><svg class="svg-ic"><use href="#ic-prev"/></svg></button>
-          <button class="car-arrow next" type="button" aria-label="Next slide"><svg class="svg-ic"><use href="#ic-next"/></svg></button>
+          <button class="car-arrow prev" type="button" aria-label="Previous repository"><svg class="svg-ic"><use href="#ic-prev"/></svg></button>
+          <button class="car-arrow next" type="button" aria-label="Next repository"><svg class="svg-ic"><use href="#ic-next"/></svg></button>
         </div>
 
         <div class="car-controls">
@@ -961,17 +887,25 @@
               <svg class="svg-ic i-pause"><use href="#ic-pause"/></svg>
               <svg class="svg-ic i-play"><use href="#ic-play"/></svg>
             </button>
-            <div class="car-dots">
-              <button class="car-dot" type="button" data-idx="0" aria-label="Slide 1"><i></i></button>
-              <button class="car-dot" type="button" data-idx="1" aria-label="Slide 2"><i></i></button>
-              <button class="car-dot" type="button" data-idx="2" aria-label="Slide 3"><i></i></button>
-              <button class="car-dot" type="button" data-idx="3" aria-label="Slide 4"><i></i></button>
-              <button class="car-dot" type="button" data-idx="4" aria-label="Slide 5"><i></i></button>
-              <button class="car-dot" type="button" data-idx="5" aria-label="Slide 6"><i></i></button>
-            </div>
-            <span class="car-count">1 / 6</span>
+            <div class="car-dots" id="car-dots-slot"></div>
+            <span class="car-count" id="car-count">0 / 0</span>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Auto-Synced GitHub Projects Grid -->
+    <section id="projects" data-ambient="pink:petal9" class="container">
+      <div class="sec-head">
+        <h2>All Public Projects</h2>
+        <p>Tap or hover any card to feel the spring physics and icon shape morphing.</p>
+      </div>
+      <div class="card-grid" id="repo-grid">
+        <article class="m3-card tone-purple">
+          <span class="m3-ico tone-purple" data-shape="squircle"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-folder"/></svg></span>
+          <h3>Loading Repositories...</h3>
+          <p>Fetching public projects for @anis-mondal.</p>
+        </article>
       </div>
     </section>
 
@@ -985,8 +919,8 @@
         <table>
           <thead><tr><th>Area</th><th>Status</th><th>Details</th></tr></thead>
           <tbody>
-            <tr><td>Web UI Design</td><td><span class="badge-tag">Active</span></td><td>Experimenting with Material 3 Expressive styles, SVG morphing, and micro-interactions.</td></tr>
-            <tr><td>GitHub &amp; Pages</td><td><span class="badge-tag">Active</span></td><td>Building personal spaces and hosting static projects directly on GitHub Pages.</td></tr>
+            <tr><td>Web UI Design</td><td><span class="badge-tag">Active</span></td><td>Experimenting with Material 3 Expressive styles, SVG morphing, and spring physics.</td></tr>
+            <tr><td>GitHub &amp; Actions</td><td><span class="badge-tag">Active</span></td><td>Automating smart repo categorization and hosting static pages on GitHub.</td></tr>
             <tr><td>Android &amp; Apps</td><td><span class="badge-tag">Hobby</span></td><td>Exploring clean mobile interfaces, customization, and open-source tools.</td></tr>
             <tr><td>Future Projects</td><td><span class="badge-tag soon">Coming soon</span></td><td>More small, fun interactive utilities and web pages will be added here over time.</td></tr>
           </tbody>
@@ -1008,12 +942,12 @@
         <div class="step-card tone-blue">
           <span class="m3-ico tone-blue" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-tune"/></svg></span>
           <h3>2. Live Customizable</h3>
-          <p>Tap the tune icon at the top to adjust font size, weight, width, slant, roundness, and themes.</p>
+          <p>Tap the tune icon at the top to adjust Google Sans Flex roundness, weight, width, and themes.</p>
         </div>
         <div class="step-card tone-orange">
           <span class="m3-ico tone-orange" data-shape="sun8"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-gh"/></svg></span>
-          <h3>3. Auto-Updated</h3>
-          <p>Public repositories and profile stats stay automatically synced via the GitHub API.</p>
+          <h3>3. Smart Auto-Sync</h3>
+          <p>Public repositories are automatically analyzed and matched with rounded category icons.</p>
         </div>
       </div>
     </section>
@@ -1024,17 +958,17 @@
         <h2>Quick FAQ</h2>
       </div>
       <details class="faq-item"><summary>Who is Anis Mondal?</summary><p>Just a curious student exploring tech, UI design, and sharing small creative experiments on GitHub.</p></details>
-      <details class="faq-item"><summary>How was this website made?</summary><p>It is a lightweight single-file static website built with modern HTML5, CSS custom properties, Variable Fonts, and vanilla JavaScript — hosted for free on GitHub Pages.</p></details>
-      <details class="faq-item"><summary>Can I change the font style and colours?</summary><p>Yes! Click the settings (sliders) icon in the top navigation bar to customize font size, thickness, width, slant, roundness, and accent colour in real time.</p></details>
-      <details class="faq-item"><summary>How can I connect or support?</summary><p>You can check out my repositories on GitHub or use the support options below.</p></details>
+      <details class="faq-item"><summary>How was this website made?</summary><p>It is a lightweight static website built with modern HTML5, CSS custom properties, Google Sans Flex Variable Font, and vanilla JavaScript — hosted on GitHub Pages.</p></details>
+      <details class="faq-item"><summary>Can I change the font style and colours?</summary><p>Yes! Click the settings (sliders) icon in the top navigation bar to customize font roundness, size, weight, width, and accent colour in real time.</p></details>
+      <details class="faq-item"><summary>How can I contact or support?</summary><p>Use the "Send an Email" button at the top or check out the support section below.</p></details>
     </section>
 
-    <!-- Support Section -->
+    <!-- Support Section (Footer Removed Completely) -->
     <section id="support" data-ambient="red:tri3" class="container">
       <div class="support-banner">
         <div>
           <h2>Say Hi &amp; Support</h2>
-          <p>Thanks for stopping by my personal corner! If you like the design or want to support my future experiments, you can drop a star on GitHub or say hi on Ko-fi.</p>
+          <p>Thanks for stopping by my personal corner! If you like the design or want to support my future experiments, drop a star on GitHub or say hi on Ko-fi.</p>
           <p style="margin-top:20px">
             <a class="btn btn-fill" href="https://ko-fi.com/" target="_blank" rel="noopener">
               <svg class="svg-ic"><use href="#ic-heart"/></svg>Support on Ko-fi
@@ -1052,28 +986,10 @@
     </section>
   </main>
 
-  <!-- Clean Personal Footer -->
-  <footer>
-    <div class="container foot-cols">
-      <div>
-        <p><strong style="color:var(--ink)">Anis Mondal</strong> — Personal web space &amp; interactive UI playground.</p>
-        <p style="margin-top:8px">&copy; <span id="yr"></span> Anis Mondal. Hosted on GitHub Pages.</p>
-      </div>
-      <div>
-        <ul>
-          <li><a href="https://github.com/anis-mondal" target="_blank" rel="noopener">GitHub</a></li>
-          <li><a href="#projects">Projects</a></li>
-          <li><a href="#showcase">Showcase</a></li>
-          <li><a href="#support">Support</a></li>
-        </ul>
-      </div>
-    </div>
-  </footer>
-
   <!-- Floating Mobile Bottom Dock -->
   <div class="float-dock" id="float-dock">
-    <a class="btn btn-fill" href="https://github.com/anis-mondal" target="_blank" rel="noopener">
-      <svg class="svg-ic"><use href="#ic-gh"/></svg>GitHub
+    <a class="btn btn-fill" href="mailto:the.anismondal@gmail.com">
+      <svg class="svg-ic"><use href="#ic-mail"/></svg>Email Me
     </a>
     <button class="btn btn-tonal round" id="dock-settings" type="button" aria-label="Style Settings">
       <svg class="svg-ic"><use href="#ic-tune"/></svg>
@@ -1087,53 +1003,17 @@
       <h3 id="sup-h">Support Anis Mondal</h3>
       <p style="color:var(--ink-muted);font-size:0.93rem">Appreciate you visiting! Pick whichever option works best for you.</p>
       <a class="btn btn-fill" href="https://ko-fi.com/" target="_blank" rel="noopener"><svg class="svg-ic"><use href="#ic-heart"/></svg>Support on Ko-fi</a>
-      <a class="btn btn-tonal" href="https://github.com/anis-mondal" target="_blank" rel="noopener"><svg class="svg-ic"><use href="#ic-gh"/></svg>Follow on GitHub</a>
+      <a class="btn btn-tonal" href="mailto:the.anismondal@gmail.com"><svg class="svg-ic"><use href="#ic-mail"/></svg>Send an Email</a>
     </div>
   </dialog>
 
-  <!-- Typography & Appearance Settings Dialog -->
+  <!-- Typography & Accent Settings Dialog (Populated by ui/typography.js) -->
   <dialog class="m3-dialog" id="settings-dlg" aria-labelledby="set-h">
     <div class="dlg-inner">
       <button class="dlg-close" type="button" data-close aria-label="Close"><svg class="svg-ic"><use href="#ic-close"/></svg></button>
       <h3 id="set-h">Typography &amp; Style</h3>
 
-      <div class="ctl-row">
-        <span class="ctl-label"><span>Font Family</span></span>
-        <div class="seg-bar" style="grid-template-columns:1fr 1fr">
-          <button class="seg-opt" type="button" data-font="flex" aria-pressed="true"><strong>Roboto Flex</strong></button>
-          <button class="seg-opt" type="button" data-font="rounded" aria-pressed="false"><strong>Nunito Rounded</strong></button>
-        </div>
-      </div>
-
-      <div class="ctl-row">
-        <label class="ctl-label" for="r-size"><span>Font Size / Height</span><b id="v-size">16.5px</b></label>
-        <input id="r-size" type="range" min="14" max="20" step="0.5" value="16.5">
-      </div>
-
-      <div class="ctl-row">
-        <label class="ctl-label" for="r-wght"><span>Thickness (Weight)</span><b id="v-wght">460</b></label>
-        <input id="r-wght" type="range" min="300" max="740" step="10" value="460">
-      </div>
-
-      <div class="ctl-row">
-        <label class="ctl-label" for="r-grad"><span>Boldness (Grade)</span><b id="v-grad">0</b></label>
-        <input id="r-grad" type="range" min="-150" max="150" step="10" value="0">
-      </div>
-
-      <div class="ctl-row">
-        <label class="ctl-label" for="r-wdth"><span>Width (Stretch)</span><b id="v-wdth">100%</b></label>
-        <input id="r-wdth" type="range" min="75" max="125" step="2" value="100">
-      </div>
-
-      <div class="ctl-row">
-        <label class="ctl-label" for="r-slnt"><span>Slant (Italic Angle)</span><b id="v-slnt">0°</b></label>
-        <input id="r-slnt" type="range" min="-10" max="0" step="1" value="0">
-      </div>
-
-      <div class="ctl-row">
-        <label class="ctl-label" for="r-rad"><span>Corner Roundness</span><b id="v-rad">100%</b></label>
-        <input id="r-rad" type="range" min="0.2" max="1.35" step="0.05" value="1">
-      </div>
+      <div id="font-controls-slot"></div>
 
       <div class="ctl-row">
         <span class="ctl-label"><span>Accent Theme</span></span>
@@ -1144,18 +1024,38 @@
           <button class="swatch-btn" data-pick-accent="pink" style="background:#8c455c" aria-label="Pink"></button>
         </div>
       </div>
-
-      <button class="btn btn-tonal" id="reset-prefs" type="button">Reset Defaults</button>
     </div>
   </dialog>
+
+  <!-- External Typography Controller -->
+  <script src="ui/typography.js" defer></script>
 
   <script>
     (() => {
       const USER = 'anis-mondal';
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      document.getElementById('yr').textContent = new Date().getFullYear();
 
-      /* 1. Polar-Wave Shape Engine & Spring Morpher */
+      /* 1. Spring Press Physics (Fixes Stuck Squircle on Mobile & Adds Bounce) */
+      const PRESS_SEL = '.btn, .ic-btn, .seg-opt, .nav-toggle, .m3-card, .step-card, .hub-card, .pill-item, .chip-item, .stat-badge, .car-arrow, .car-pp';
+      let activePressed = null;
+
+      function releasePressed() {
+        if (!activePressed) return;
+        activePressed.classList.remove('is-pressed');
+        activePressed = null;
+      }
+      document.addEventListener('pointerdown', (e) => {
+        const el = e.target.closest?.(PRESS_SEL);
+        if (!el) return;
+        releasePressed();
+        activePressed = el;
+        el.classList.add('is-pressed');
+      }, { passive: true });
+      ['pointerup', 'pointercancel', 'scroll'].forEach(evt =>
+        window.addEventListener(evt, releasePressed, { passive: true })
+      );
+
+      /* 2. Polar-Wave Shape Engine & Spring Morpher */
       const SHAPES = {
         petal9:   [9, 0.058], sun8:     [8, 0.105], blossom6: [6, 0.13],
         clover4:  [4, 0.145], star10:   [10, 0.085], gem7:     [7, 0.09],
@@ -1190,10 +1090,7 @@
         });
         let d = `M${coords[0][0].toFixed(3)},${coords[0][1].toFixed(3)}`;
         for (let i = 0; i < PTS; i++) {
-          const a = coords[(i + PTS - 1) % PTS];
-          const b = coords[i];
-          const c = coords[(i + 1) % PTS];
-          const e = coords[(i + 2) % PTS];
+          const a = coords[(i + PTS - 1) % PTS], b = coords[i], c = coords[(i + 1) % PTS], e = coords[(i + 2) % PTS];
           d += `C${(b[0] + (c[0] - a[0]) / 6).toFixed(3)},${(b[1] + (c[1] - a[1]) / 6).toFixed(3)} ` +
                `${(c[0] - (e[0] - b[0]) / 6).toFixed(3)},${(c[1] - (e[1] - b[1]) / 6).toFixed(3)} ` +
                `${c[0].toFixed(3)},${c[1].toFixed(3)}`;
@@ -1230,14 +1127,12 @@
         }
       }
 
-      /* 2. Rotating & Petal-Count-Morphing Profile Halo */
+      /* 3. 2-Layer Rotating & Petal-Count-Morphing Profile Halo */
       (() => {
         const pMain = document.getElementById('halo-main');
         const pBack = document.getElementById('halo-back');
-        const pAcc  = document.getElementById('halo-accent');
         const rMain = document.getElementById('rot-main');
         const rBack = document.getElementById('rot-back');
-        const rAcc  = document.getElementById('rot-accent');
         if (!pMain) return;
 
         function blendWaves(nA, nB, t, amp = 0.09) {
@@ -1254,7 +1149,6 @@
         if (reduceMotion) {
           pMain.setAttribute('d', blendWaves(9, 9, 0, 0.085));
           pBack.setAttribute('d', blendWaves(6, 6, 0, 0.11));
-          pAcc.setAttribute('d', blendWaves(12, 12, 0, 0.05));
           return;
         }
 
@@ -1272,18 +1166,16 @@
 
           pMain.setAttribute('d', blendWaves(seq[iA], seq[iB], smooth, 0.085));
           pBack.setAttribute('d', blendWaves(seq[(iA + 2) % seq.length], seq[(iB + 2) % seq.length], smooth, 0.115));
-          pAcc.setAttribute('d',  blendWaves(seq[(iA + 4) % seq.length], seq[(iB + 4) % seq.length], smooth, 0.065));
 
           const deg = (dt * 0.016) % 360;
           rMain.setAttribute('transform', `rotate(${deg.toFixed(2)})`);
-          rBack.setAttribute('transform', `rotate(${(-deg * 0.72).toFixed(2)}) scale(1.06)`);
-          rAcc.setAttribute('transform',  `rotate(${(deg * 0.45).toFixed(2)}) scale(1.11)`);
+          rBack.setAttribute('transform', `rotate(${(-deg * 0.72).toFixed(2)}) scale(1.07)`);
           requestAnimationFrame(loop);
         };
         requestAnimationFrame(loop);
       })();
 
-      /* 3. Interactive Icon Blob Morphing on Hover / Tap */
+      /* 4. Interactive Icon Blob Morphing */
       const iconStore = new WeakMap();
       function initIconBlob(ico) {
         if (iconStore.has(ico)) return iconStore.get(ico);
@@ -1302,7 +1194,6 @@
         iconStore.set(ico, state);
         return state;
       }
-
       function hydrateAllIcons(scope = document) {
         scope.querySelectorAll('.m3-ico').forEach(initIconBlob);
       }
@@ -1325,7 +1216,7 @@
         if (!ico) return;
         host._hot = true;
         toggleIconHot(ico, true);
-        if (e.pointerType !== 'mouse') setTimeout(() => { toggleIconHot(ico, false); host._hot = false; }, 1100);
+        if (e.pointerType !== 'mouse') setTimeout(() => { toggleIconHot(ico, false); host._hot = false; }, 950);
       });
       document.addEventListener('pointerout', (e) => {
         const host = e.target.closest?.(HOVER_SEL);
@@ -1336,19 +1227,14 @@
         host._hot = false;
       });
 
-      /* 4. Scroll-Driven Ambient Background Morphing */
+      /* 5. Scroll-Driven Ambient Background Morphing */
       (() => {
         const canvas = document.querySelector('.ambient-canvas');
         const sections = [...document.querySelectorAll('[data-ambient]')];
         if (!canvas || sections.length < 2) return;
 
-        const pA = canvas.querySelector('.amb-a path');
-        const pB = canvas.querySelector('.amb-b path');
-        const pC = canvas.querySelector('.amb-c path');
-        const gA = canvas.querySelector('.amb-a g');
-        const gB = canvas.querySelector('.amb-b g');
-        const gC = canvas.querySelector('.amb-c g');
-
+        const pA = canvas.querySelector('.amb-a path'), pB = canvas.querySelector('.amb-b path'), pC = canvas.querySelector('.amb-c path');
+        const gA = canvas.querySelector('.amb-a g'), gB = canvas.querySelector('.amb-b g'), gC = canvas.querySelector('.amb-c g');
         const radCache = {};
         const getRad = (name) => radCache[name] || (radCache[name] = computeRadii(name));
         let anchors = [], cur = 0, tgt = 0, raf = 0;
@@ -1360,8 +1246,7 @@
         }
         function probeTone(tone) {
           const el = document.createElement('div');
-          el.className = `tone-${tone}`;
-          el.style.display = 'none';
+          el.className = `tone-${tone}`; el.style.display = 'none';
           document.body.appendChild(el);
           const cs = getComputedStyle(el);
           const res = { ac: hexToRgb(cs.getPropertyValue('--ac')), ap: hexToRgb(cs.getPropertyValue('--ap')) };
@@ -1390,8 +1275,7 @@
         }
         function paint(f) {
           const i = Math.min(anchors.length - 1, Math.floor(f));
-          let t = f - i;
-          t = t * t * (3 - 2 * t);
+          let t = f - i; t = t * t * (3 - 2 * t);
           pA.setAttribute('d', radiiToSvgPath(blendArr(getRad(at(i).shape),     getRad(at(i + 1).shape), t)));
           pB.setAttribute('d', radiiToSvgPath(blendArr(getRad(at(i + 2).shape), getRad(at(i + 3).shape), t)));
           pC.setAttribute('d', radiiToSvgPath(blendArr(getRad(at(i + 4).shape), getRad(at(i + 5).shape), t)));
@@ -1403,8 +1287,7 @@
           gC.style.transform = `scale(${(1 + 0.025 * Math.cos(f * Math.PI)).toFixed(4)})`;
         }
         function tick() {
-          tgt = scrollPos();
-          cur += (tgt - cur) * 0.14;
+          tgt = scrollPos(); cur += (tgt - cur) * 0.14;
           if (Math.abs(tgt - cur) < 0.0008) cur = tgt;
           paint(cur);
           raf = cur !== tgt ? requestAnimationFrame(tick) : 0;
@@ -1419,26 +1302,82 @@
         document.addEventListener('site:theme', () => { measure(); paint(cur); });
       })();
 
-      /* 5. 3D Expressive Carousel */
-      (() => {
-        const car = document.querySelector('.showcase-car');
-        if (!car) return;
+      /* 6. Smart Category Classifier (Client Fallback if data/repos.json isn't generated yet) */
+      function detectCategory(repo) {
+        if (repo.category) return repo.category;
+        const text = `${repo.name} ${repo.description || ''} ${(repo.topics || []).join(' ')} ${repo.language || ''}`.toLowerCase();
+        if (/music|audio|song|player|mp3|flac|sound|beat|radio|spotify/.test(text)) return 'music';
+        if (/game|unity|godot|chess|puzzle|arcade|play|fps|rpg|2d|3d/.test(text)) return 'game';
+        if (/android|apk|kotlin|flutter|mobile|compose|pixel|magisk/.test(text)) return 'android';
+        if (/ai|ml|bot|gpt|gemini|llm|neural|vision|chat/.test(text)) return 'ai';
+        if (/web|html|css|site|portfolio|page|react|next|github\.io|ui|theme/.test(text)) return 'web';
+        if (/tool|cli|script|util|automate|extension|plugin|downloader/.test(text)) return 'tool';
+        return 'code';
+      }
+
+      const CAT_LABELS = {
+        music: 'Music & Audio', game: 'Game Project', android: 'Android App',
+        ai: 'AI & Bot', web: 'Web Project', tool: 'Utility Tool', code: 'Code Repo'
+      };
+
+      /* 7. Dynamic Variable-Count 3D Repo Carousel */
+      function initRepoCarousel(repos) {
+        const car = document.getElementById('repo-carousel');
+        const slidesSlot = document.getElementById('car-slides-slot');
+        const dotsSlot = document.getElementById('car-dots-slot');
+        const countEl = document.getElementById('car-count');
+        if (!car || !repos.length) return;
+
+        const tones = ['pink', 'yellow', 'blue', 'green', 'purple', 'teal'];
+        const shapes = ['petal9', 'sun8', 'gem7', 'clover4', 'star10', 'pent5'];
+
+        slidesSlot.innerHTML = repos.map((r, i) => {
+          const tn = tones[i % tones.length];
+          const sh = shapes[i % shapes.length];
+          const cat = detectCategory(r);
+          return `
+            <figure class="car-slide tone-${tn}" data-tone="${tn}" data-shape="${sh}">
+              <div class="mock-frame">
+                <a class="mock-screen" href="${r.url || r.html_url}" target="_blank" rel="noopener">
+                  <span class="screen-badge">0${i + 1} · ${CAT_LABELS[cat] || 'Project'}</span>
+                  <span class="m3-ico tone-${tn}" data-shape="${sh}">
+                    <svg class="blob-svg"></svg>
+                    <svg class="svg-ic"><use href="#cat-${cat}"/></svg>
+                  </span>
+                  <h4>${r.name}</h4>
+                  <p>${r.description || 'Public project hosted on GitHub.'}</p>
+                  <span class="badge-tag">${r.language || 'Open Source'} · ★ ${r.stars ?? r.stargazers_count ?? 0}</span>
+                </a>
+              </div>
+              <figcaption><b>${r.name}</b>${CAT_LABELS[cat] || 'Repository'}</figcaption>
+            </figure>`;
+        }).join('');
+
+        dotsSlot.innerHTML = repos.map((_, i) =>
+          `<button class="car-dot" type="button" data-idx="${i}" aria-label="Repository ${i + 1}"><i></i></button>`
+        ).join('');
+
+        hydrateAllIcons(slidesSlot);
+
         const stage = car.querySelector('.car-stage');
-        const slides = [...stage.querySelectorAll('.car-slide')];
-        const dots = [...car.querySelectorAll('.car-dot')];
-        const countEl = car.querySelector('.car-count');
+        const slides = [...slidesSlot.querySelectorAll('.car-slide')];
+        const dots = [...dotsSlot.querySelectorAll('.car-dot')];
         const ppBtn = car.querySelector('.car-pp');
         const N = slides.length;
 
         const wA = car.querySelector('.cbg-a'), wB = car.querySelector('.cbg-b'), wC = car.querySelector('.cbg-c');
         const mA = new SpringMorph(wA.querySelector('path'), slides[0].dataset.shape);
-        const mB = new SpringMorph(wB.querySelector('path'), slides[2 % N].dataset.shape);
-        const mC = new SpringMorph(wC.querySelector('path'), slides[4 % N].dataset.shape);
+        const mB = new SpringMorph(wB.querySelector('path'), slides[Math.min(1, N - 1)].dataset.shape);
+        const mC = new SpringMorph(wC.querySelector('path'), slides[Math.min(2, N - 1)].dataset.shape);
         const rA = wA.querySelector('.car-rot'), rB = wB.querySelector('.car-rot'), rC = wC.querySelector('.car-rot');
 
-        let active = 0, playing = !reduceMotion, hov = false, foc = false, seen = true, angle = 0;
+        let active = 0, playing = !reduceMotion && N > 1, hov = false, seen = true, angle = 0;
         const SC = [1, 0.82, 0.66, 0.56], OP = [1, 0.9, 0.48, 0];
-        const relOffset = (i) => { const o = ((i - active) % N + N) % N; return o > N / 2 ? o - N : o; };
+        const relOffset = (i) => {
+          if (N === 1) return 0;
+          const o = ((i - active) % N + N) % N;
+          return o > N / 2 ? o - N : o;
+        };
 
         function layout() {
           const w = slides[0].offsetWidth;
@@ -1454,7 +1393,7 @@
           });
         }
         function updateScene(dir, instant) {
-          const s = slides[active], j = (active + 2) % N, k = (active + 4) % N;
+          const s = slides[active], j = (active + 1) % N, k = (active + 2) % N;
           const ms = (instant || reduceMotion) ? 0 : 920;
           wA.className = `cbg-a tone-${s.dataset.tone}`;
           wB.className = `cbg-b tone-${slides[j].dataset.tone}`;
@@ -1471,12 +1410,13 @@
           slides.forEach(s => { const f = s.querySelector('.mock-frame'); if (f) f.style.transform = ''; });
         }
         function go(idx, dir) {
+          if (N <= 1) return;
           idx = ((idx % N) + N) % N;
           if (idx === active) return;
           let d = idx - active; if (d > N / 2) d -= N; if (d < -N / 2) d += N;
           active = idx; layout(); updateScene(dir || (d > 0 ? 1 : -1), false); updateMarks();
         }
-        function syncPlay() { car.classList.toggle('is-paused', !(playing && !hov && !foc && seen && !document.hidden)); }
+        function syncPlay() { car.classList.toggle('is-paused', !(playing && !hov && seen && !document.hidden)); }
 
         car.querySelector('.prev').addEventListener('click', () => go(active - 1, -1));
         car.querySelector('.next').addEventListener('click', () => go(active + 1, 1));
@@ -1490,29 +1430,32 @@
         document.addEventListener('visibilitychange', syncPlay);
         if ('IntersectionObserver' in window) new IntersectionObserver(en => { seen = en[0].isIntersecting; syncPlay(); }, { threshold: 0.3 }).observe(car);
 
-        let sx = 0, dx = 0, dragging = false, moved = false;
-        stage.addEventListener('pointerdown', (e) => { if (e.target.closest('.car-arrow')) return; dragging = true; moved = false; sx = e.clientX; dx = 0; });
-        stage.addEventListener('pointermove', (e) => {
-          if (dragging) { dx = e.clientX - sx; if (Math.abs(dx) > 8) moved = true; }
-          if (e.pointerType === 'mouse' && !reduceMotion && !dragging) {
-            const frame = slides[active].querySelector('.mock-frame'), r = frame.getBoundingClientRect();
-            const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-            frame.style.transform = (Math.abs(x) > 0.8 || Math.abs(y) > 0.8) ? '' : `perspective(900px) rotateY(${(x * 11).toFixed(2)}deg) rotateX(${(-y * 8).toFixed(2)}deg)`;
+        // Prevent non-active slide link navigation; tap side card to bring it center
+        slidesSlot.addEventListener('click', (e) => {
+          const slide = e.target.closest('.car-slide');
+          if (!slide) return;
+          const idx = slides.indexOf(slide);
+          if (idx !== active) {
+            e.preventDefault();
+            go(idx);
           }
         });
-        stage.addEventListener('pointerleave', () => { slides[active].querySelector('.mock-frame').style.transform = ''; });
-        stage.addEventListener('pointerup', (e) => {
+
+        let sx = 0, dx = 0, dragging = false;
+        stage.addEventListener('pointerdown', (e) => { if (e.target.closest('.car-arrow')) return; dragging = true; sx = e.clientX; dx = 0; });
+        stage.addEventListener('pointermove', (e) => { if (dragging) dx = e.clientX - sx; });
+        stage.addEventListener('pointerup', () => {
           if (!dragging) return; dragging = false;
           if (Math.abs(dx) > 45) go(active + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
-          else if (!moved) { const s = e.target.closest('.car-slide'); if (s) { const i = slides.indexOf(s); if (i !== active) go(i); } }
         });
+
         window.addEventListener('resize', layout);
         ppBtn.classList.toggle('is-paused', !playing);
         layout(); updateScene(0, true); updateMarks(); syncPlay();
         requestAnimationFrame(() => requestAnimationFrame(() => car.classList.add('is-ready')));
-      })();
+      }
 
-      /* 6. Spring-Physics Scroll Reveal */
+      /* 8. Spring-Physics Scroll Reveal */
       function initScrollReveal(scope = document) {
         const popSel = '.m3-card, .step-card, .hub-card, .pill-item';
         const liftSel = '.sec-head, .faq-item, .support-banner, .chip-item';
@@ -1535,7 +1478,7 @@
       }
       initScrollReveal();
 
-      /* 7. Segmented Profile Hub */
+      /* 9. Segmented Profile Hub */
       const HUB_MODES = {
         profile: { desc: 'Main GitHub profile with README, bio, and activity overview.', focus: 'Creative Web & UI', status: 'Learning & Exploring', btn: 'Open GitHub Profile', url: `https://github.com/${USER}` },
         repos:   { desc: 'All public repositories, experiments, and static web projects.', focus: 'HTML, CSS, JS', status: 'Public Open Source', btn: 'View All Repositories', url: `https://github.com/${USER}?tab=repositories` },
@@ -1558,58 +1501,30 @@
         });
       }
 
-      /* 8. Live Typography (Roboto Flex / Nunito), Roundness & Theme Settings */
+      /* 10. Theme & Accent Swatches (Typography handled by ui/typography.js) */
       const root = document.documentElement;
-      const DEFAULTS = { theme: 'light', accent: 'purple', font: 'flex', size: 16.5, wght: 460, grad: 0, wdth: 100, slnt: 0, rad: 1 };
-      let prefs = { ...DEFAULTS };
-      try { prefs = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('anis-site-prefs') || '{}') }; } catch {}
+      let prefs = { theme: 'light', accent: 'purple' };
+      try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem('anis-site-prefs') || '{}') }; } catch {}
 
-      function applyPrefs(animateTheme = false) {
-        if (animateTheme) root.classList.add('theme-anim');
+      function applyTheme(animate = false) {
+        if (animate) root.classList.add('theme-anim');
         root.setAttribute('data-theme', prefs.theme);
         root.setAttribute('data-accent', prefs.accent);
         document.getElementById('meta-theme').content = prefs.theme === 'dark' ? '#110d11' : '#fff7fa';
-
-        root.style.setProperty('--font-main', prefs.font === 'rounded' ? '"Nunito", sans-serif' : '"Roboto Flex", sans-serif');
-        root.style.setProperty('--f-size', `${prefs.size}px`);
-        root.style.setProperty('--f-wght', prefs.wght);
-        root.style.setProperty('--f-grad', prefs.grad);
-        root.style.setProperty('--f-wdth', prefs.wdth);
-        root.style.setProperty('--f-slnt', prefs.slnt);
-        root.style.setProperty('--rad-k', prefs.rad);
-
-        document.getElementById('r-size').value = prefs.size; document.getElementById('v-size').textContent = `${prefs.size}px`;
-        document.getElementById('r-wght').value = prefs.wght; document.getElementById('v-wght').textContent = prefs.wght;
-        document.getElementById('r-grad').value = prefs.grad; document.getElementById('v-grad').textContent = prefs.grad;
-        document.getElementById('r-wdth').value = prefs.wdth; document.getElementById('v-wdth').textContent = `${prefs.wdth}%`;
-        document.getElementById('r-slnt').value = prefs.slnt; document.getElementById('v-slnt').textContent = `${prefs.slnt}°`;
-        document.getElementById('r-rad').value  = prefs.rad;  document.getElementById('v-rad').textContent  = `${Math.round(prefs.rad * 100)}%`;
-
-        document.querySelectorAll('[data-font]').forEach(b => b.setAttribute('aria-pressed', b.dataset.font === prefs.font ? 'true' : 'false'));
         document.querySelectorAll('[data-pick-accent]').forEach(b => b.classList.toggle('is-active', b.dataset.pickAccent === prefs.accent));
         try { localStorage.setItem('anis-site-prefs', JSON.stringify(prefs)); } catch {}
-
         requestAnimationFrame(() => {
           document.dispatchEvent(new CustomEvent('site:theme', { detail: { dark: prefs.theme === 'dark' } }));
-          if (animateTheme) setTimeout(() => root.classList.remove('theme-anim'), 330);
+          if (animate) setTimeout(() => root.classList.remove('theme-anim'), 330);
         });
       }
-      applyPrefs(false);
+      applyTheme(false);
 
-      document.getElementById('theme-btn').addEventListener('click', () => { prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark'; applyPrefs(true); });
-      document.getElementById('r-size').addEventListener('input', e => { prefs.size = +e.target.value; applyPrefs(); });
-      document.getElementById('r-wght').addEventListener('input', e => { prefs.wght = +e.target.value; applyPrefs(); });
-      document.getElementById('r-grad').addEventListener('input', e => { prefs.grad = +e.target.value; applyPrefs(); });
-      document.getElementById('r-wdth').addEventListener('input', e => { prefs.wdth = +e.target.value; applyPrefs(); });
-      document.getElementById('r-slnt').addEventListener('input', e => { prefs.slnt = +e.target.value; applyPrefs(); });
-      document.getElementById('r-rad').addEventListener('input',  e => { prefs.rad  = +e.target.value; applyPrefs(); });
-      document.querySelectorAll('[data-font]').forEach(b => b.addEventListener('click', () => { prefs.font = b.dataset.font; applyPrefs(); }));
-      document.querySelectorAll('[data-pick-accent]').forEach(b => b.addEventListener('click', () => { prefs.accent = b.dataset.pickAccent; applyPrefs(true); }));
-      document.getElementById('reset-prefs').addEventListener('click', () => { prefs = { ...DEFAULTS }; applyPrefs(true); });
+      document.getElementById('theme-btn').addEventListener('click', () => { prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark'; applyTheme(true); });
+      document.querySelectorAll('[data-pick-accent]').forEach(b => b.addEventListener('click', () => { prefs.accent = b.dataset.pickAccent; applyTheme(true); }));
 
-      /* 9. Dialogs, Mobile Menu, Floating Dock & Copy UPI */
-      const supDlg = document.getElementById('support-dlg');
-      const setDlg = document.getElementById('settings-dlg');
+      /* 11. Dialogs, Mobile Menu, Floating Dock & Copy UPI */
+      const supDlg = document.getElementById('support-dlg'), setDlg = document.getElementById('settings-dlg');
       document.getElementById('open-support').addEventListener('click', () => supDlg.showModal());
       ['open-settings', 'hub-open-settings', 'dock-settings'].forEach(id => {
         const el = document.getElementById(id);
@@ -1628,7 +1543,7 @@
 
       const dock = document.getElementById('float-dock'), heroCta = document.querySelector('.cta-stack');
       if (dock && heroCta && 'IntersectionObserver' in window) {
-        const hideTargets = [document.getElementById('support'), document.querySelector('.showcase-car'), document.querySelector('footer')].filter(Boolean);
+        const hideTargets = [document.getElementById('support'), document.querySelector('.showcase-car')].filter(Boolean);
         let heroVisible = true; const hiddenMap = new Map();
         const refreshDock = () => dock.classList.toggle('is-shown', !heroVisible && ![...hiddenMap.values()].some(Boolean));
         new IntersectionObserver(en => { heroVisible = en[0].isIntersecting; refreshDock(); }).observe(heroCta);
@@ -1643,7 +1558,7 @@
         setTimeout(() => { lbl.textContent = 'Copy UPI ID'; }, 2000);
       });
 
-      /* 10. Live GitHub Stats & Auto-Fetched Repositories */
+      /* 12. Load Analyzed Public Repos (GitHub Action JSON -> Live API Fallback) */
       function animateCount(el, target) {
         if (!el || target == null) return;
         if (reduceMotion) { el.textContent = target; return; }
@@ -1656,45 +1571,70 @@
         requestAnimationFrame(step);
       }
 
-      async function fetchGitHub() {
+      function renderRepos(repos, repoCount, followers) {
+        animateCount(document.getElementById('stat-repos'), repoCount);
+        animateCount(document.getElementById('stat-followers'), followers);
+        document.getElementById('gh-stars').textContent = repos.reduce((s, r) => s + (r.stars ?? r.stargazers_count ?? 0), 0);
+
+        const publicRepos = repos.filter(r => !r.private);
+        const topSix = publicRepos.slice(0, 6);
+        initRepoCarousel(topSix);
+
+        const grid = document.getElementById('repo-grid');
+        if (!publicRepos.length) {
+          grid.innerHTML = `<article class="m3-card tone-purple"><span class="m3-ico tone-purple" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-spark"/></svg></span><h3>More Projects Coming Soon</h3><p>Check back later for new experiments!</p></article>`;
+        } else {
+          const tones = ['pink', 'purple', 'blue', 'green', 'yellow', 'orange', 'teal', 'red'];
+          const shapes = ['squircle', 'petal9', 'blossom6', 'sun8', 'clover4', 'star10', 'gem7', 'pent5'];
+          grid.innerHTML = publicRepos.map((r, i) => {
+            const cat = detectCategory(r);
+            return `
+              <a class="m3-card tone-${tones[i % tones.length]}" href="${r.url || r.html_url}" target="_blank" rel="noopener">
+                <span class="m3-ico tone-${tones[i % tones.length]}" data-shape="${shapes[i % shapes.length]}">
+                  <svg class="blob-svg"></svg>
+                  <svg class="svg-ic"><use href="#cat-${cat}"/></svg>
+                </span>
+                <h3>${r.name}</h3>
+                <p>${r.description || 'A small creative project hosted on GitHub.'}</p>
+                <div class="card-foot">
+                  ${r.language ? `<span class="badge-tag">${r.language}</span>` : ''}
+                  <span class="badge-tag">★ ${r.stars ?? r.stargazers_count ?? 0}</span>
+                </div>
+              </a>`;
+          }).join('');
+        }
+        hydrateAllIcons(grid);
+        initScrollReveal(grid);
+      }
+
+      async function loadData() {
+        try {
+          const localRes = await fetch('data/repos.json', { cache: 'no-cache' });
+          if (localRes.ok) {
+            const d = await localRes.json();
+            if (Array.isArray(d.repos) && d.repos.length) {
+              renderRepos(d.repos, d.public_repos ?? d.repos.length, d.followers ?? 0);
+              return;
+            }
+          }
+        } catch {}
+
         try {
           const [uRes, rRes] = await Promise.all([
             fetch(`https://api.github.com/users/${USER}`),
-            fetch(`https://api.github.com/users/${USER}/repos?sort=updated&per_page=8`)
+            fetch(`https://api.github.com/users/${USER}/repos?type=public&sort=updated&per_page=12`)
           ]);
-          if (uRes.ok) {
-            const u = await uRes.json();
-            animateCount(document.getElementById('stat-repos'), u.public_repos ?? 0);
-            animateCount(document.getElementById('stat-followers'), u.followers ?? 0);
-          }
-          if (rRes.ok) {
-            const repos = await rRes.json();
-            document.getElementById('gh-stars').textContent = repos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0);
-            const grid = document.getElementById('repo-grid');
-            if (!repos.length) {
-              grid.innerHTML = `<article class="m3-card tone-purple"><span class="m3-ico tone-purple" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-spark"/></svg></span><h3>More Projects Coming Soon</h3><p>Check back later for new experiments!</p></article>`;
-            } else {
-              const tones = ['pink', 'purple', 'blue', 'green', 'yellow', 'orange', 'teal', 'red'];
-              const shapes = ['squircle', 'petal9', 'blossom6', 'sun8', 'clover4', 'star10', 'gem7', 'pent5'];
-              grid.innerHTML = repos.map((r, i) => `
-                <a class="m3-card tone-${tones[i % tones.length]}" href="${r.html_url}" target="_blank" rel="noopener">
-                  <span class="m3-ico tone-${tones[i % tones.length]}" data-shape="${shapes[i % shapes.length]}"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-folder"/></svg></span>
-                  <h3>${r.name}</h3>
-                  <p>${r.description || 'A small creative project hosted on GitHub.'}</p>
-                  <div class="card-foot">
-                    ${r.language ? `<span class="badge-tag">${r.language}</span>` : ''}
-                    <span class="badge-tag">★ ${r.stargazers_count}</span>
-                  </div>
-                </a>`).join('');
-            }
-            hydrateAllIcons(grid);
-            initScrollReveal(grid);
-          }
+          const u = uRes.ok ? await uRes.json() : {};
+          const rawRepos = rRes.ok ? await rRes.json() : [];
+          const sorted = (Array.isArray(rawRepos) ? rawRepos : [])
+            .filter(r => !r.private)
+            .sort((a, b) => (b.stargazers_count - a.stargazers_count) || (new Date(b.updated_at) - new Date(a.updated_at)));
+          renderRepos(sorted, u.public_repos ?? sorted.length, u.followers ?? 0);
         } catch {
           document.getElementById('gh-stars').textContent = '★';
         }
       }
-      fetchGitHub();
+      loadData();
     })();
   </script>
 </body>
