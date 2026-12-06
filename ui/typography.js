@@ -5,9 +5,7 @@
     wght: 450,
     rond: 100,
     wdth: 100,
-    grad: 0,
-    slnt: 0,
-    rad: 1
+    slnt: 0
   };
 
   let state = { ...DEFAULTS };
@@ -19,13 +17,33 @@
   let rafId = 0;
   let saveTimer = 0;
 
-  function updateSliderTrack(input) {
+  function syncSliderVisual(key) {
+    const input = document.getElementById(`gsf-${key}`);
     if (!input) return;
+    const wrap = input.closest('.m3-slider');
     const min = parseFloat(input.min);
     const max = parseFloat(input.max);
     const val = parseFloat(input.value);
     const pct = ((val - min) / (max - min)) * 100;
-    input.style.setProperty('--pct', `${pct.toFixed(1)}%`);
+
+    const activeTrack = wrap.querySelector('.m3-track-active');
+    const inactiveTrack = wrap.querySelector('.m3-track-inactive');
+    const thumb = wrap.querySelector('.m3-thumb');
+
+    thumb.style.left = `${pct}%`;
+
+    // দুই পাশে ৮ পিক্সেল গ্যাপ রেখে স্লাইডারের অ্যাক্টিভ ও ইনঅ্যাক্টিভ বার দুটোই রাউন্ডেড থাকবে
+    if (pct <= 2) {
+      activeTrack.style.width = '0px';
+    } else {
+      activeTrack.style.width = `calc(${pct}% - 8px)`;
+    }
+
+    if (pct >= 98) {
+      inactiveTrack.style.width = '0px';
+    } else {
+      inactiveTrack.style.width = `calc(${100 - pct}% - 8px)`;
+    }
   }
 
   function paintNow() {
@@ -34,18 +52,14 @@
     root.style.setProperty('--f-wght', state.wght);
     root.style.setProperty('--f-rond', state.rond);
     root.style.setProperty('--f-wdth', state.wdth);
-    root.style.setProperty('--f-grad', state.grad);
     root.style.setProperty('--f-slnt', state.slnt);
-    root.style.setProperty('--rad-k', state.rad);
 
     const labels = {
+      rond: `${state.rond}%`,
       size: `${state.size}px`,
       wght: `${state.wght}`,
-      rond: `${state.rond}%`,
       wdth: `${state.wdth}%`,
-      grad: `${state.grad}`,
-      slnt: `${state.slnt}°`,
-      rad:  `${Math.round(state.rad * 100)}%`
+      slnt: `${state.slnt}°`
     };
 
     Object.entries(labels).forEach(([key, txt]) => {
@@ -53,7 +67,7 @@
       const out = document.getElementById(`gsf-val-${key}`);
       if (input) {
         input.value = state[key];
-        updateSliderTrack(input);
+        syncSliderVisual(key);
       }
       if (out) out.textContent = txt;
     });
@@ -67,49 +81,43 @@
     }, 250);
   }
 
+  function sliderCard(key, title, min, max, step, val) {
+    return `
+      <div class="ctl-row">
+        <label class="ctl-label" for="gsf-${key}"><span>${title}</span><b id="gsf-val-${key}"></b></label>
+        <div class="m3-slider">
+          <div class="m3-track-active"></div>
+          <div class="m3-track-inactive"></div>
+          <div class="m3-thumb"></div>
+          <input id="gsf-${key}" type="range" min="${min}" max="${max}" step="${step}" value="${val}">
+        </div>
+      </div>`;
+  }
+
   function mountControls() {
     const slot = document.getElementById('font-controls-slot');
     if (!slot) return;
 
-    slot.innerHTML = `
-      <div class="ctl-row">
-        <label class="ctl-label" for="gsf-rond"><span>Font Roundness (ROND)</span><b id="gsf-val-rond">100%</b></label>
-        <input id="gsf-rond" type="range" min="0" max="100" step="1" value="${state.rond}">
-      </div>
-      <div class="ctl-row">
-        <label class="ctl-label" for="gsf-size"><span>Font Size / Height</span><b id="gsf-val-size">14.5px</b></label>
-        <input id="gsf-size" type="range" min="13" max="19" step="0.5" value="${state.size}">
-      </div>
-      <div class="ctl-row">
-        <label class="ctl-label" for="gsf-wght"><span>Thickness (Weight)</span><b id="gsf-val-wght">450</b></label>
-        <input id="gsf-wght" type="range" min="200" max="740" step="10" value="${state.wght}">
-      </div>
-      <div class="ctl-row">
-        <label class="ctl-label" for="gsf-wdth"><span>Width (Stretch)</span><b id="gsf-val-wdth">100%</b></label>
-        <input id="gsf-wdth" type="range" min="50" max="150" step="2" value="${state.wdth}">
-      </div>
-      <div class="ctl-row">
-        <label class="ctl-label" for="gsf-grad"><span>Boldness (Grade)</span><b id="gsf-val-grad">0</b></label>
-        <input id="gsf-grad" type="range" min="0" max="100" step="5" value="${state.grad}">
-      </div>
-      <div class="ctl-row">
-        <label class="ctl-label" for="gsf-slnt"><span>Slant (Tilt)</span><b id="gsf-val-slnt">0°</b></label>
-        <input id="gsf-slnt" type="range" min="-10" max="0" step="1" value="${state.slnt}">
-      </div>
-      <div class="ctl-row">
-        <label class="ctl-label" for="gsf-rad"><span>UI Corner Roundness</span><b id="gsf-val-rad">100%</b></label>
-        <input id="gsf-rad" type="range" min="0.2" max="1.35" step="0.05" value="${state.rad}">
-      </div>
-      <button class="btn btn-tonal" id="gsf-reset" type="button" style="width:100%">Reset Font Defaults</button>
-    `;
+    slot.innerHTML =
+      sliderCard('rond', 'Font Roundness (ROND)', 0, 100, 1, state.rond) +
+      sliderCard('size', 'Font Size / Height', 13, 19, 0.5, state.size) +
+      sliderCard('wght', 'Thickness (Weight)', 200, 740, 10, state.wght) +
+      sliderCard('wdth', 'Width (Stretch)', 50, 150, 2, state.wdth) +
+      sliderCard('slnt', 'Slant (Tilt)', -10, 0, 1, state.slnt) +
+      `<button class="btn btn-tonal" id="gsf-reset" type="button" style="width:100%">Reset Font Defaults</button>`;
 
-    ['size', 'wght', 'rond', 'wdth', 'grad', 'slnt', 'rad'].forEach(key => {
+    ['rond', 'size', 'wght', 'wdth', 'slnt'].forEach(key => {
       const input = document.getElementById(`gsf-${key}`);
+      const wrap = input.closest('.m3-slider');
       input.addEventListener('input', (e) => {
         state[key] = parseFloat(e.target.value);
-        updateSliderTrack(input);
+        syncSliderVisual(key);
         scheduleUpdate();
       });
+      input.addEventListener('pointerdown', () => wrap.classList.add('is-dragging'));
+      ['pointerup', 'pointercancel', 'blur'].forEach(evt =>
+        input.addEventListener(evt, () => wrap.classList.remove('is-dragging'))
+      );
     });
 
     document.getElementById('gsf-reset').addEventListener('click', () => {
