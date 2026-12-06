@@ -1,0 +1,55 @@
+{
+  "updated": "2026-12-06T07:26:55.478Z",
+  "public_repos": 7,
+  "followers": 0,
+  "repos": [
+    {
+      "name": "tic-tac-toe",
+      "description": "Tic Tac Toe game built with React and Material 3 design",
+      "url": "https://github.com/anis-mondal/tic-tac-toe",
+      "language": "TypeScript",
+      "stars": 16,
+      "category": "game"
+    },
+    {
+      "name": "Snake-game",
+      "description": "A modern snake game with material U design",
+      "url": "https://github.com/anis-mondal/Snake-game",
+      "language": "HTML",
+      "stars": 10,
+      "category": "game"
+    },
+    {
+      "name": "anis-mondal",
+      "description": "The README repository for my GitHub profile.",
+      "url": "https://github.com/anis-mondal/anis-mondal",
+      "language": "HTML",
+      "stars": 6,
+      "category": "ai"
+    },
+    {
+      "name": "anis-mondal.github.io",
+      "description": "A creative public project on GitHub.",
+      "url": "https://github.com/anis-mondal/anis-mondal.github.io",
+      "language": "",
+      "stars": 0,
+      "category": "web"
+    },
+    {
+      "name": "Music",
+      "description": "A creative public project on GitHub.",
+      "url": "https://github.com/anis-mondal/Music",
+      "language": "Kotlin",
+      "stars": 0,
+      "category": "music"
+    },
+    {
+      "name": "Font-collection",
+      "description": "A creative public project on GitHub.",
+      "url": "https://github.com/anis-mondal/Font-collection",
+      "language": "",
+      "stars": 0,
+      "category": "code"
+    }
+  ]
+}
