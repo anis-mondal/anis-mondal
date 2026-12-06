@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light" data-accent="purple">
 <head>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="https://api.github.com">
+  <link rel="preload" as="image" href="assets/profile.png" fetchpriority="high">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Anis Mondal — Personal Space</title>
@@ -667,6 +671,24 @@
       .stat-badge { padding: 6px 12px 6px 6px; gap: 8px; }
       .stat-badge .m3-ico { width: 38px; height: 38px; }
       .upi-actions { grid-template-columns: 1fr; }
+    }
+  
+    /* Star Icon Center & Perf Patch */
+    .mock-screen .badge-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--ac); color: var(--on-ac);
+      line-height: 1; padding: 6px 13px;
+    }
+    .mock-screen .badge-tag .star-ic {
+      width: 0.95em; height: 0.95em; fill: currentColor; flex: none;
+      transform: translateY(-0.08em);
+    }
+    .ambient-canvas {
+      contain: layout style;
+    }
+    #hub, #hobbies, #showcase, #doing, #support {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 480px;
     }
   </style>
 </head>
