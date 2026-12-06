@@ -1085,7 +1085,7 @@
         }
       }
 
-      /* 3. Interactive 2-Layer Rotating & Petal-Morphing Profile Halo (Press to Sink + Turbo Spin!) */
+    /* 3. Interactive 2-Layer Rotating & Petal-Morphing Profile Halo (Auto-Pause Off-Screen) */
       (() => {
         const stage = document.getElementById('avatar-stage');
         const pMain = document.getElementById('halo-main');
@@ -1124,22 +1124,24 @@
 
         const seq = [6, 8, 10, 12, 10, 8];
         const stepMs = 2600;
-        const start = performance.now();
-        let lastNow = start;
+        let morphElapsed = 0;
+        let lastNow = performance.now();
         let currentDeg = 0;
-        let currentSpeed = 0.016; // Normal gentle speed
+        let currentSpeed = 0.016;
+        let rafId = 0;
+        let inView = true;
 
         const loop = (now) => {
+          if (!inView || document.hidden) { rafId = 0; return; }
           const frameDt = Math.min(50, now - lastNow);
           lastNow = now;
+          morphElapsed += frameDt;
 
-          // Smoothly accelerate when pressed, decelerate back to normal when released
           const targetSpeed = isBoosting ? 0.16 : 0.016;
           currentSpeed += (targetSpeed - currentSpeed) * 0.085;
           currentDeg = (currentDeg + frameDt * currentSpeed) % 360;
 
-          const dt = now - start;
-          const pos = (dt / stepMs) % seq.length;
+          const pos = (morphElapsed / stepMs) % seq.length;
           const iA = Math.floor(pos), iB = (iA + 1) % seq.length;
           const raw = pos - iA, smooth = raw * raw * (3 - 2 * raw);
 
@@ -1148,9 +1150,29 @@
 
           rMain.setAttribute('transform', `rotate(${currentDeg.toFixed(2)})`);
           rBack.setAttribute('transform', `rotate(${(-currentDeg * 0.72).toFixed(2)}) scale(1.07)`);
-          requestAnimationFrame(loop);
+          rafId = requestAnimationFrame(loop);
         };
-        requestAnimationFrame(loop);
+
+        const syncHalo = () => {
+          if (inView && !document.hidden) {
+            if (!rafId) {
+              lastNow = performance.now();
+              rafId = requestAnimationFrame(loop);
+            }
+          } else if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        };
+
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver((entries) => {
+            inView = entries[0].isIntersecting;
+            syncHalo();
+          }, { threshold: 0 }).observe(stage);
+        }
+        document.addEventListener('visibilitychange', syncHalo);
+        syncHalo();
       })();
 
       /* 4. Interactive Funky Icon Blob Morphing */
