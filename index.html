@@ -9,7 +9,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="dns-prefetch" href="https://api.github.com">
-  <link rel="preload" as="image" href="assets/profile.webp" fetchpriority="high">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Anis Mondal — Personal Space</title>
@@ -848,7 +847,7 @@ h1, h2, h3, .brand-link {
     <div class="container">
       <div class="pill-bar">
         <a class="brand-link" href="#" aria-label="Anis Mondal Home">
-          <img width="44" height="44" decoding="async" src="assets/profile.webp" onerror="this.onerror=null;this.src=\'assets/profile.png\'" alt="Profile">
+          <img id="header-avatar-img" width="44" height="44" decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Profile">
           <span class="brand-name">Anis Mondal</span>
         </a>
 
@@ -919,7 +918,7 @@ h1, h2, h3, .brand-link {
           <g id="rot-main"><path id="halo-main"></path></g>
         </svg>
         <div class="avatar-ring">
-          <img id="hero-avatar-img" width="400" height="400" fetchpriority="high" decoding="async" src="assets/profile.webp" onerror="this.onerror=null;this.src=\'https://github.com/anis-mondal.png?size=400\'" alt="Anis Mondal" draggable="false">
+          <img id="hero-avatar-img" width="400" height="400" decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Anis Mondal" draggable="false">
         </div>
       </div>
     </section>
@@ -1847,26 +1846,60 @@ h1, h2, h3, .brand-link {
       window.addEventListener('focus', () => setPagePaused(false));
     })();
   </script>
-  <script id="progressive-avatar-loader">
+  <script id="simple-avatar-cache">
 (() => {
-  const el = document.getElementById('hero-avatar-img');
-  if (!el) return;
-  const upgradeToFullRes = () => {
-    const hq = new Image();
-    hq.decoding = 'async';
-    hq.src = 'assets/profile.png';
-    hq.onload = () => {
-      if (hq.naturalWidth > 0) {
-        el.src = hq.src;
-      }
-    };
-  };
-  if (el.complete && el.naturalWidth > 0) {
-    upgradeToFullRes();
-  } else {
-    el.addEventListener('load', upgradeToFullRes, { once: true });
-    el.addEventListener('error', upgradeToFullRes, { once: true });
+  const IMG_URL = 'assets/profile.png';
+  const FALLBACK_URL = 'https://github.com/anis-mondal.png?size=400';
+  const CACHE_NAME = 'anis-avatar-v1';
+  const TIME_KEY = 'anis-avatar-cached-at';
+  const TTL = 10 * 60 * 1000;
+
+  const targets = [
+    document.getElementById('header-avatar-img'),
+    document.getElementById('hero-avatar-img')
+  ].filter(Boolean);
+
+  function applySrc(url) {
+    targets.forEach((img) => {
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = FALLBACK_URL;
+      };
+      img.src = url;
+    });
   }
+
+  async function loadAvatar() {
+    if (!('caches' in window)) {
+      applySrc(IMG_URL);
+      return;
+    }
+    try {
+      const cache = await caches.open(CACHE_NAME);
+      const savedAt = Number(localStorage.getItem(TIME_KEY) || 0);
+      const isFresh = savedAt > 0 && (Date.now() - savedAt) < TTL;
+
+      if (isFresh) {
+        const cachedRes = await cache.match(IMG_URL);
+        if (cachedRes) {
+          const blob = await cachedRes.blob();
+          applySrc(URL.createObjectURL(blob));
+          return;
+        }
+      }
+
+      const netRes = await fetch(IMG_URL, { cache: savedAt ? 'reload' : 'default' });
+      if (!netRes.ok) throw new Error('HTTP ' + netRes.status);
+      await cache.put(IMG_URL, netRes.clone());
+      try { localStorage.setItem(TIME_KEY, String(Date.now())); } catch {}
+      const blob = await netRes.blob();
+      applySrc(URL.createObjectURL(blob));
+    } catch {
+      applySrc(IMG_URL);
+    }
+  }
+
+  loadAvatar();
 })();
 </script>
 </body>
