@@ -49,8 +49,8 @@
       --ter-c: #ffd9df;
       --on-ter-c: #693843;
 
-      /* Type Scale */
-      --fs-hero: clamp(2.25rem, 5.2vw, 4rem);
+      /* Type Scale (Slightly smaller hero title so "Anis Mondal" stays on one line) */
+      --fs-hero: clamp(2rem, 3.8vw, 3.2rem);
       --fs-h2: clamp(1.75rem, 3.5vw, 2.6rem);
       --fs-h3: 1.15rem;
       --fs-lead: 1.06rem;
@@ -159,7 +159,7 @@
 
     /* Universal No-Select + Smooth Squircle Press Physics */
     .btn, .ic-btn, .seg-opt, .nav-toggle, .step-card, .hub-card,
-    .hobby-pill, .stat-badge, .car-arrow, .car-pp {
+    .hobby-pill, .stat-badge, .car-arrow, .car-pp, .avatar-stage {
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
@@ -200,7 +200,6 @@
       color: var(--on-ac, var(--on-pri-c));
       transition: color 0.38s ease;
     }
-    /* Fixed for BOTH Light & Dark Mode! */
     .m3-ico.is-hot .blob-svg { fill: var(--ap); }
     .m3-ico.is-hot .svg-ic   { color: var(--on-ap); }
 
@@ -230,16 +229,22 @@
       padding: 8px 10px;
     }
     .brand-link {
-      display: inline-flex; align-items: center; justify-content: center;
+      display: inline-flex; align-items: center; gap: 11px;
       text-decoration: none; margin-right: auto;
-      width: 44px; height: 44px; border-radius: 50%; overflow: hidden;
       background: transparent;
       transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .brand-link:active { transform: scale(0.9); }
+    .brand-link:active { transform: scale(0.95); }
     .brand-link img {
-      width: 100%; height: 100%; border-radius: 50%;
-      object-fit: cover; display: block; background: transparent;
+      width: 44px; height: 44px; border-radius: 50%;
+      object-fit: cover; display: block; background: transparent; flex: none;
+    }
+    /* Name hidden on mobile, shown ONLY on Desktop Mode */
+    .brand-name {
+      display: none; font-size: 1.18rem; white-space: nowrap; letter-spacing: -0.01em;
+    }
+    @media (min-width: 901px) {
+      .brand-name { display: inline; }
     }
 
     .main-nav { display: flex; gap: 4px; }
@@ -252,7 +257,7 @@
       .main-nav a:hover { background: var(--sec-c); color: var(--on-sec-c); }
     }
 
-    /* Larger Topbar Icons (Tune, Theme, Hamburger) */
+    /* Larger Topbar Icons */
     .ic-btn {
       display: inline-grid; place-items: center; width: 44px; height: 44px;
       border: 0; background: transparent; color: var(--ink);
@@ -273,9 +278,9 @@
     .nav-toggle .i-close, .nav-toggle[aria-expanded="true"] .i-menu { display: none; }
     .nav-toggle[aria-expanded="true"] .i-close { display: block; }
 
-    /* Buttons (Bigger, Dynamic Bold Text) */
+    /* Buttons */
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 11px;
       min-height: 54px; padding: 12px 24px; text-decoration: none; font-size: 1.06rem;
       border: 0; cursor: pointer; white-space: nowrap;
     }
@@ -285,18 +290,20 @@
 
     .cta-stack { display: flex; flex-direction: column; gap: 10px; max-width: 420px; width: 100%; }
     .cta-stack .btn { width: 100%; }
+    /* Bigger GitHub, Email & Telegram Icons in Hero CTA Buttons */
+    .cta-stack .btn .svg-ic { width: 24px; height: 24px; }
 
-    /* Hero Section (Fixed Padding so Desktop Never Touches Left Edge!) */
+    /* Hero Section */
     .hero-sec {
       overflow-x: clip; display: grid; grid-template-columns: 1.05fr 0.95fr;
       gap: 28px 44px; align-items: center;
       padding-top: 28px; padding-bottom: 40px;
     }
-    h1 { font-size: var(--fs-hero); line-height: 1.06; letter-spacing: -0.02em; }
-    h1 .hl { color: var(--pri); }
+    h1 { font-size: var(--fs-hero); line-height: 1.08; letter-spacing: -0.02em; }
+    h1 .hl { color: var(--pri); white-space: nowrap; }
     .hero-lead { font-size: var(--fs-lead); color: var(--ink-muted); margin: 18px 0 24px; max-width: 34em; }
 
-    /* Side-by-Side Stat Pills (Matched Height & Equal Font Size) */
+    /* Side-by-Side Stat Pills (Exact Same Font Size & Dynamic Boldness as Hero Buttons) */
     .stat-row {
       display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
       margin: 14px 0 0; max-width: 420px; width: 100%;
@@ -304,18 +311,32 @@
     .stat-badge {
       display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0;
       min-height: 54px; padding: 6px 14px 6px 6px; border-radius: 28px;
-      background: var(--ac); color: var(--on-ac); font-size: 0.98rem;
+      background: var(--ac); color: var(--on-ac); font-size: 1.06rem;
     }
-    .stat-badge .stat-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.98rem; }
-    .stat-badge b { font-size: 0.98rem; font-variant-numeric: tabular-nums; }
+    .stat-badge, .stat-badge .stat-txt, .stat-badge b {
+      font-size: 1.06rem;
+      font-variation-settings:
+        "wght" calc(var(--f-wght, 450) + 210),
+        "ROND" var(--f-rond, 100),
+        "wdth" var(--f-wdth, 100),
+        "GRAD" var(--f-grad, 0),
+        "slnt" var(--f-slnt, 0),
+        "opsz" 24;
+    }
+    .stat-badge .stat-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-badge b { font-variant-numeric: tabular-nums; }
     .stat-badge .m3-ico { width: 42px; height: 42px; flex: none; }
 
-    /* 2-Layer Rotating & Petal-Morphing Profile Frame */
+    /* 2-Layer Interactive Rotating & Petal-Morphing Profile Frame */
     .avatar-stage {
       position: relative; width: min(345px, 78vw); aspect-ratio: 1;
       margin: 0 auto; display: grid; place-items: center;
+      cursor: pointer; touch-action: manipulation;
+      transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    /* Slightly Larger Profile + Rotating Flower on Desktop Mode Only */
+    .avatar-stage.is-pressed {
+      transform: scale(0.91) translateY(7px);
+    }
     @media (min-width: 901px) {
       .avatar-stage { width: clamp(390px, 35vw, 455px); }
     }
@@ -329,17 +350,16 @@
     .avatar-ring {
       position: relative; z-index: 2; width: 64%; aspect-ratio: 1;
       border-radius: 50%; overflow: hidden; background: transparent;
+      pointer-events: none;
       transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .avatar-ring:hover { transform: scale(1.05); }
     }
     .avatar-ring img {
       width: 100%; height: 100%; border-radius: 50%;
       object-fit: cover; display: block; background: transparent;
+      pointer-events: none; -webkit-user-drag: none;
     }
 
-    /* Sections (Keep padding-inline intact on .container!) */
+    /* Sections */
     section { padding-top: 48px; padding-bottom: 48px; }
     .sec-head { margin-bottom: 26px; max-width: 44em; }
     h2 { font-size: var(--fs-h2); line-height: 1.12; letter-spacing: -0.015em; }
@@ -647,12 +667,10 @@
     <defs>
       <symbol id="ic-gh" viewBox="0 0 24 24"><path d="M12 .3C5.37.3 0 5.67 0 12.3c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58v-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .31.21.69.83.57C20.56 22.09 24 17.59 24 12.3 24 5.67 18.63.3 12 .3Z"/></symbol>
       <symbol id="ic-mail" viewBox="0 0 24 24"><path d="M4 4h16a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Zm8 8.3L20.4 7a1 1 0 0 0-1.1-1.66L12 10 4.7 5.34A1 1 0 1 0 3.6 7L12 12.3Z"/></symbol>
-      <!-- Solid Rounded Telegram Icon -->
       <symbol id="ic-telegram" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.6 6.8-1.5 7.2c-.1.5-.4.6-.9.4l-2.4-1.8-1.2 1.1c-.1.1-.3.2-.5.2l.2-2.5 4.5-4c.2-.2 0-.3-.3-.1l-5.5 3.5-2.4-.7c-.5-.2-.5-.5.1-.8l9.3-3.6c.4-.1.8.1.6.7Z"/></symbol>
       <symbol id="ic-rupee" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4 6.2a.9.9 0 0 1-.9.9h-1.6c.2.4.4.8.4 1.3h1.2a.9.9 0 1 1 0 1.8h-1.3a3.6 3.6 0 0 1-3.4 2.7l3.3 3.1a.95.95 0 0 1-1.3 1.4l-4.6-4.3a.9.9 0 0 1-.3-.7v-.5c0-.5.4-.9.9-.9h1.1c.9 0 1.6-.4 1.9-1.1H8.9a.9.9 0 1 1 0-1.8h2.9c-.2-.6-.9-1-1.8-1H8.9a.9.9 0 1 1 0-1.8h6.2a.9.9 0 0 1 .9.9Z"/></symbol>
       <symbol id="ic-graph" viewBox="0 0 24 24"><path d="M15.2 4a1.1 1.1 0 0 0 0 2.2h2.4l-4.9 4.9-2.8-2.8a1.2 1.2 0 0 0-1.7 0l-4.9 4.9a1.1 1.1 0 1 0 1.56 1.56L9.05 10.6l2.8 2.8a1.2 1.2 0 0 0 1.7 0l5.65-5.65v2.45a1.1 1.1 0 1 0 2.2 0V5.1A1.1 1.1 0 0 0 20.3 4h-5.1ZM4.5 17h2a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1-1.5 1.5h-2A1.5 1.5 0 0 1 3 19.5v-1A1.5 1.5 0 0 1 4.5 17Zm6.5-2h2a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-2a1.5 1.5 0 0 1-1.5-1.5v-3A1.5 1.5 0 0 1 11 15Zm6.5-3h2a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-2a1.5 1.5 0 0 1-1.5-1.5v-6a1.5 1.5 0 0 1 1.5-1.5Z"/></symbol>
       <symbol id="ic-tune" viewBox="0 0 24 24"><path d="M4 17h5a1 1 0 0 1 0 2H4a1 1 0 0 1 0-2Zm0-12h9a1 1 0 0 1 0 2H4a1 1 0 0 1 0-2Zm10 15a1 1 0 0 1-1-1v-4a1 1 0 0 1 2 0v1h5a1 1 0 0 1 0 2h-5v1a1 1 0 0 1-1 1ZM8 14a1 1 0 0 1-1-1v-1H4a1 1 0 0 1 0-2h3V9a1 1 0 0 1 2 0v4a1 1 0 0 1-1 1Zm4-2a1 1 0 0 1 1-1h7a1 1 0 0 1 0 2h-7a1 1 0 0 1-1-1Zm5-3a1 1 0 0 1-1-1V4a1 1 0 0 1 2 0v1h2a1 1 0 0 1 0 2h-2v1a1 1 0 0 1-1 1Z"/></symbol>
-      <!-- Soft Rounded Crescent Moon Icon -->
       <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M11.6 3.2c.9-.1 1.5.9 1 1.7a6.4 6.4 0 0 0 6.5 9.5c.9-.2 1.7.6 1.4 1.5A9 9 0 1 1 11.6 3.2Z"/></symbol>
       <symbol id="ic-sun" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2Zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2ZM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0Zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0ZM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 1 0 1.41-1.41L5.99 4.58Zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 1 0 1.41-1.41l-1.06-1.06Zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 1 0 1.41 1.41l1.06-1.06ZM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 1 0 1.41 1.41l1.06-1.06Z"/></symbol>
       <symbol id="ic-menu" viewBox="0 0 24 24"><path d="M4 7a1.2 1.2 0 0 1 1.2-1.2h13.6a1.2 1.2 0 1 1 0 2.4H5.2A1.2 1.2 0 0 1 4 7Zm0 5a1.2 1.2 0 0 1 1.2-1.2h13.6a1.2 1.2 0 1 1 0 2.4H5.2A1.2 1.2 0 0 1 4 12Zm0 5a1.2 1.2 0 0 1 1.2-1.2h13.6a1.2 1.2 0 1 1 0 2.4H5.2A1.2 1.2 0 0 1 4 17Z"/></symbol>
@@ -672,7 +690,6 @@
       <symbol id="ic-fish" viewBox="0 0 24 24"><path d="M21.5 12c-1.8-3.2-5.2-5.2-8.8-5.2-2.7 0-5.1 1.2-6.8 3.1L3.3 7.8a1 1 0 0 0-1.6.8v6.8a1 1 0 0 0 1.6.8l2.6-2.1c1.7 1.9 4.1 3.1 6.8 3.1 3.6 0 7-2 8.8-5.2a.8.8 0 0 0 0-.8ZM16 11.8a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Z"/></symbol>
       <symbol id="ic-garden" viewBox="0 0 24 24"><path d="M12 21a1.1 1.1 0 0 1-1.1-1.1v-5.7C6.8 14 4 11 4 7V5.5A1.5 1.5 0 0 1 5.5 4H7c3.6 0 6.4 2.5 6.9 6 .8-2.4 3-4.2 5.6-4.2h1A1.5 1.5 0 0 1 22 7.3v1c0 3.7-2.8 6.7-6.5 7v4.6A1.1 1.1 0 0 1 14.4 21H12Z"/></symbol>
       <symbol id="ic-anime" viewBox="0 0 24 24"><path d="M5 4h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5v1.5h2.5a1 1 0 1 1 0 2h-9a1 1 0 1 1 0-2H10V18H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Zm5.2 4.3a1 1 0 0 0-1.5.86v3.7a1 1 0 0 0 1.5.86l3.2-1.85a1 1 0 0 0 0-1.72l-3.2-1.85Z"/></symbol>
-      <!-- Clean Multi-Tree Forest Icon for Nature -->
       <symbol id="ic-nature" viewBox="0 0 24 24"><path d="M8.8 3.2c.4-.6 1.2-.6 1.6 0l3.7 5.8c.4.6 0 1.4-.8 1.4h-1l2.8 4.4c.4.6 0 1.4-.8 1.4h-3.5v4.3a1 1 0 1 1-2 0v-4.3H4.7c-.8 0-1.2-.8-.8-1.4L6.7 10.4h-1c-.8 0-1.2-.8-.8-1.4l3.9-5.8Zm8.4 3.6c.4-.6 1.2-.6 1.6 0l3.3 5.2c.4.6 0 1.4-.8 1.4h-.8l1.6 2.6c.4.6 0 1.4-.8 1.4H19v3.1a1 1 0 1 1-2 0v-3.1h-1.4l1.3-2.1c.6-.9.2-2.1-.6-2.7l-1.5-2.3 2.4-3.5Z"/></symbol>
       <symbol id="ic-camera" viewBox="0 0 24 24"><path d="M9.4 4h5.2c.7 0 1.3.4 1.6 1l.8 1.5H19a3 3 0 0 1 3 3v7.5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9.5a3 3 0 0 1 3-3h2l.8-1.5c.3-.6.9-1 1.6-1ZM12 9.2a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></symbol>
 
@@ -694,12 +711,13 @@
     <div class="amb-c"><svg viewBox="-1.05 -1.05 2.1 2.1"><g><path></path></g></svg></div>
   </div>
 
-  <!-- Flat Material You Expressive Top Bar -->
+  <!-- Flat Material You Expressive Top Bar (Name Shown on Desktop Mode Only) -->
   <header class="topbar">
     <div class="container">
       <div class="pill-bar">
-        <a class="brand-link" href="#" aria-label="Home">
+        <a class="brand-link" href="#" aria-label="Anis Mondal Home">
           <img src="assets/profile.png" onerror="this.src='https://github.com/anis-mondal.png?size=160'" alt="Profile">
+          <span class="brand-name">Anis Mondal</span>
         </a>
 
         <nav class="main-nav" id="main-nav" aria-label="Main">
@@ -728,7 +746,7 @@
   </header>
 
   <main>
-    <!-- Hero Section (Starts with Green Ambient Shape on BOTH Mobile & Desktop!) -->
+    <!-- Hero Section -->
     <section class="container hero-sec" data-ambient="green:sun8">
       <div>
         <h1>Hey, I'm <span class="hl">Anis Mondal</span></h1>
@@ -743,14 +761,13 @@
             <svg class="svg-ic"><use href="#ic-mail"/></svg>
             Send an Email
           </a>
-          <!-- Direct Telegram DM Button (Username Only — Phone Number Protected) -->
           <a class="btn btn-ter" href="https://t.me/cipher0x00" target="_blank" rel="noopener">
             <svg class="svg-ic"><use href="#ic-telegram"/></svg>
             Message on Telegram
           </a>
         </div>
 
-        <!-- Side-by-Side Stat Pills -->
+        <!-- Side-by-Side Stat Pills (Same Size & Boldness as Buttons Above) -->
         <div class="stat-row">
           <span class="stat-badge tone-green">
             <span class="m3-ico sm" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-folder"/></svg></span>
@@ -763,14 +780,14 @@
         </div>
       </div>
 
-      <!-- 2-Layer Rotating & Petal-Morphing Profile Halo -->
-      <div class="avatar-stage" aria-label="Anis Mondal Profile Picture">
+      <!-- 2-Layer Interactive Rotating & Petal-Morphing Profile Halo (Hold to Press & Spin Faster!) -->
+      <div class="avatar-stage" id="avatar-stage" aria-label="Anis Mondal Profile Picture">
         <svg class="halo-svg" viewBox="-1.18 -1.18 2.36 2.36" aria-hidden="true">
           <g id="rot-back"><path id="halo-back"></path></g>
           <g id="rot-main"><path id="halo-main"></path></g>
         </svg>
         <div class="avatar-ring">
-          <img src="assets/profile.png" onerror="this.src='https://github.com/anis-mondal.png?size=400'" alt="Anis Mondal">
+          <img src="assets/profile.png" onerror="this.src='https://github.com/anis-mondal.png?size=400'" alt="Anis Mondal" draggable="false">
         </div>
       </div>
     </section>
@@ -805,10 +822,10 @@
         <article class="hub-card tone-blue">
           <span class="m3-ico tone-blue" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-graph"/></svg></span>
           <div class="hub-top"><h3>GitHub Activity</h3><span class="badge-tag live">Live Stats</span></div>
-          <p id="act-desc">All-time public commits, recent pushes, and overall open-source activity.</p>
+          <p id="act-desc">All-time public commits, membership timeline, and stars earned on GitHub.</p>
           <dl class="hub-meta">
             <dt id="act-k1">All-Time Commits</dt><dd id="act-v1">Loading…</dd>
-            <dt id="act-k2">Recent Activity</dt><dd id="act-v2">Loading…</dd>
+            <dt id="act-k2">Member Since</dt><dd id="act-v2">Loading…</dd>
             <dt id="act-k3">Stars Earned</dt><dd id="act-v3">Loading…</dd>
           </dl>
           <div class="seg-bar" id="act-seg" role="group" aria-label="Select activity view">
@@ -926,10 +943,10 @@
     </section>
   </main>
 
-  <!-- Floating Mobile Bottom Dock -->
+  <!-- Floating Mobile Bottom Dock (Email Me Restored) -->
   <div class="float-dock" id="float-dock">
-    <a class="btn btn-fill" href="https://t.me/cipher0x00" target="_blank" rel="noopener">
-      <svg class="svg-ic"><use href="#ic-telegram"/></svg>Telegram
+    <a class="btn btn-fill" href="mailto:the.anismondal@gmail.com">
+      <svg class="svg-ic"><use href="#ic-mail"/></svg>Email Me
     </a>
     <button class="btn btn-tonal round" id="dock-settings" type="button" aria-label="Style Settings">
       <svg class="svg-ic"><use href="#ic-tune"/></svg>
@@ -1058,13 +1075,25 @@
         }
       }
 
-      /* 3. 2-Layer Rotating & Petal-Count-Morphing Profile Halo */
+      /* 3. Interactive 2-Layer Rotating & Petal-Morphing Profile Halo (Press to Sink + Turbo Spin!) */
       (() => {
+        const stage = document.getElementById('avatar-stage');
         const pMain = document.getElementById('halo-main');
         const pBack = document.getElementById('halo-back');
         const rMain = document.getElementById('rot-main');
         const rBack = document.getElementById('rot-back');
-        if (!pMain) return;
+        if (!stage || !pMain) return;
+
+        let isBoosting = false;
+        const startBoost = () => { isBoosting = true; stage.classList.add('is-pressed'); };
+        const endBoost = () => { isBoosting = false; stage.classList.remove('is-pressed'); };
+
+        stage.addEventListener('pointerdown', startBoost, { passive: true });
+        stage.addEventListener('contextmenu', (e) => e.preventDefault());
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(evt =>
+          stage.addEventListener(evt, endBoost, { passive: true })
+        );
+        window.addEventListener('pointerup', endBoost, { passive: true });
 
         function blendWaves(nA, nB, t, amp = 0.09) {
           const out = new Array(PTS);
@@ -1086,8 +1115,19 @@
         const seq = [6, 8, 10, 12, 10, 8];
         const stepMs = 2600;
         const start = performance.now();
+        let lastNow = start;
+        let currentDeg = 0;
+        let currentSpeed = 0.016; // Normal gentle speed
 
         const loop = (now) => {
+          const frameDt = Math.min(50, now - lastNow);
+          lastNow = now;
+
+          // Smoothly accelerate when pressed, decelerate back to normal when released
+          const targetSpeed = isBoosting ? 0.16 : 0.016;
+          currentSpeed += (targetSpeed - currentSpeed) * 0.085;
+          currentDeg = (currentDeg + frameDt * currentSpeed) % 360;
+
           const dt = now - start;
           const pos = (dt / stepMs) % seq.length;
           const iA = Math.floor(pos), iB = (iA + 1) % seq.length;
@@ -1096,9 +1136,8 @@
           pMain.setAttribute('d', blendWaves(seq[iA], seq[iB], smooth, 0.085));
           pBack.setAttribute('d', blendWaves(seq[(iA + 2) % seq.length], seq[(iB + 2) % seq.length], smooth, 0.115));
 
-          const deg = (dt * 0.016) % 360;
-          rMain.setAttribute('transform', `rotate(${deg.toFixed(2)})`);
-          rBack.setAttribute('transform', `rotate(${(-deg * 0.72).toFixed(2)}) scale(1.07)`);
+          rMain.setAttribute('transform', `rotate(${currentDeg.toFixed(2)})`);
+          rBack.setAttribute('transform', `rotate(${(-currentDeg * 0.72).toFixed(2)}) scale(1.07)`);
           requestAnimationFrame(loop);
         };
         requestAnimationFrame(loop);
@@ -1433,9 +1472,9 @@
         });
       }
 
-      /* 10. Segmented GitHub Activity Hub */
+      /* 10. Segmented GitHub Activity Hub (Member Since replaces Recent Activity) */
       const actStats = {
-        commits: '—', recentEvents: '—', totalPrs: '0', totalIssues: '0',
+        commits: '—', joined: 'GitHub Member', totalPrs: '0', totalIssues: '0',
         totalStars: '0', topLangs: 'HTML, CSS, JS', primaryLang: 'HTML', repoCount: '0'
       };
       let currentActTab = 'contrib';
@@ -1444,9 +1483,9 @@
         currentActTab = tab;
         const modes = {
           contrib: {
-            desc: 'All-time public commits, recent pushes, and overall open-source activity.',
+            desc: 'All-time public commits, membership timeline, and stars earned on GitHub.',
             k1: 'All-Time Commits', v1: actStats.commits,
-            k2: 'Recent Activity',  v2: actStats.recentEvents,
+            k2: 'Member Since',     v2: actStats.joined,
             k3: 'Stars Earned',     v3: actStats.totalStars,
             btn: 'Explore Contributions', url: `https://github.com/${USER}`
           },
@@ -1576,16 +1615,19 @@
 
       async function loadGitHubActivity() {
         try {
-          const [commitRes, prRes, issueRes, evRes] = await Promise.all([
+          const [userRes, commitRes, prRes, issueRes] = await Promise.all([
+            fetch(`https://api.github.com/users/${USER}`),
             fetch(`https://api.github.com/search/commits?q=author:${USER}`),
             fetch(`https://api.github.com/search/issues?q=author:${USER}+type:pr+is:public`),
-            fetch(`https://api.github.com/search/issues?q=author:${USER}+type:issue+is:public`),
-            fetch(`https://api.github.com/users/${USER}/events/public?per_page=100`)
+            fetch(`https://api.github.com/search/issues?q=author:${USER}+type:issue+is:public`)
           ]);
+          if (userRes.ok) {
+            const u = await userRes.json();
+            if (u.created_at) actStats.joined = `Since ${new Date(u.created_at).getFullYear()}`;
+          }
           if (commitRes.ok) { const d = await commitRes.json(); actStats.commits = `${(d.total_count ?? 0).toLocaleString()} commits`; }
           if (prRes.ok)     { const d = await prRes.json();     actStats.totalPrs = `${d.total_count ?? 0} PRs`; }
           if (issueRes.ok)  { const d = await issueRes.json();  actStats.totalIssues = `${d.total_count ?? 0} issues`; }
-          if (evRes.ok)     { const evs = await evRes.json();   if (Array.isArray(evs)) actStats.recentEvents = `${evs.length} recent events`; }
           paintActivityCard(currentActTab);
         } catch {
           paintActivityCard(currentActTab);
