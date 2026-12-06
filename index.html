@@ -142,9 +142,9 @@
     .container { max-width: 1160px; margin: 0 auto; padding-inline: 24px; }
     :focus-visible { outline: 3px solid var(--pri); outline-offset: 3px; border-radius: 12px; }
 
-    /* Universal No-Select + Spring Bounce for Interactive Cards & Pills */
+    /* Universal No-Select + Expressive Spring Press */
     .btn, .ic-btn, .seg-opt, .nav-toggle, .m3-card, .step-card, .hub-card,
-    .pill-item, .chip-item, .stat-badge, .faq-item summary, .car-arrow, .car-pp {
+    .pill-item, .chip-item, .stat-badge, .car-arrow, .car-pp {
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
@@ -164,13 +164,11 @@
       border-radius: calc(16px * var(--rad-k, 1)) !important;
     }
 
-    /* Rounded-Corner Icons & Morphing Blob Containers */
+    /* Solid Filled Rounded-Corner Icons & Morphing Blob Containers */
     .svg-ic {
-      width: 1.3em; height: 1.3em; flex: none;
-      fill: none; stroke: currentColor; stroke-width: 2.1;
-      stroke-linecap: round; stroke-linejoin: round;
+      width: 1.32em; height: 1.32em; flex: none;
+      fill: currentColor; stroke: none;
     }
-    .svg-ic.solid { fill: currentColor; stroke: none; }
 
     .m3-ico {
       position: relative; display: inline-grid; place-items: center;
@@ -180,7 +178,7 @@
     .m3-ico .blob-svg {
       position: absolute; inset: 0; width: 100%; height: 100%;
       fill: var(--ac, var(--pri-c));
-      transition: fill 0.45s ease, transform 0.78s cubic-bezier(0.2, 0.9, 0.25, 1);
+      transition: fill 0.45s ease, transform 0.72s cubic-bezier(0.34, 1.45, 0.45, 1);
     }
     .m3-ico .svg-ic {
       position: relative; width: 48%; height: 48%;
@@ -188,6 +186,12 @@
       transition: color 0.45s ease;
     }
     .m3-ico.is-hot { --ac: var(--ap); --on-ac: var(--on-ap); }
+
+    /* Stat Badge Inner Blob Contrast Fix (Matches PixelMusic Vibrant Style) */
+    .stat-badge .m3-ico .blob-svg { fill: var(--ap); }
+    .stat-badge .m3-ico .svg-ic   { color: var(--on-ap); }
+    .stat-badge .m3-ico.is-hot .blob-svg { fill: var(--on-ac); }
+    .stat-badge .m3-ico.is-hot .svg-ic   { color: var(--ac); }
 
     /* Scroll-Driven Morphing Ambient Background */
     .ambient-canvas {
@@ -200,15 +204,13 @@
     .amb-b { width: clamp(220px, 30vw, 430px); left: calc(clamp(220px, 30vw, 430px) * -0.36); bottom: -6vh; }
     .amb-c { width: clamp(96px, 11vw, 175px); right: 7vw; bottom: 12vh; }
 
-    /* Top Floating Pill App Bar (Circular Transparent Avatar Only, No Name) */
+    /* Flat Material You Expressive Floating Header (No Border, No Blur) */
     .topbar { position: sticky; top: 0; z-index: 40; padding: 12px 0; }
     .pill-bar {
       position: relative; display: flex; align-items: center; gap: 10px;
-      background: color-mix(in srgb, var(--surf-high) 86%, transparent);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      background: var(--surf-high);
       border-radius: calc(999px * var(--rad-k, 1));
-      padding: 8px 10px 8px 10px;
-      border: 1px solid color-mix(in srgb, var(--line-soft) 35%, transparent);
+      padding: 8px 10px;
     }
     .brand-link {
       display: inline-flex; align-items: center; justify-content: center;
@@ -261,7 +263,6 @@
     .btn-fill { background: var(--pri); color: var(--on-pri); }
     .btn-tonal { background: var(--sec-c); color: var(--on-sec-c); }
     .btn-ter { background: var(--ter-c); color: var(--on-ter-c); }
-    .pill-bar .btn-sup { height: 42px; padding: 0 18px; font-size: 0.92rem; }
 
     .cta-stack { display: flex; flex-direction: column; gap: 10px; max-width: 420px; width: 100%; }
     .cta-stack .btn { width: 100%; }
@@ -271,7 +272,7 @@
       font-size: 0.82rem; padding: 3px 9px 3px 7px; border-radius: 999px;
       font-variant-numeric: tabular-nums;
     }
-    .star-badge .svg-ic { width: 1em; height: 1em; fill: #e3b341; stroke: #e3b341; }
+    .star-badge .svg-ic { width: 1em; height: 1em; fill: #e3b341; }
     html[data-theme="dark"] .star-badge { background: rgba(255, 217, 223, 0.16); }
 
     /* Hero Section */
@@ -289,16 +290,21 @@
     h1 .hl { color: var(--pri); }
     .hero-lead { font-size: var(--fs-lead); color: var(--ink-muted); margin: 20px 0 26px; max-width: 34em; }
 
-    .stat-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 22px 0 12px; }
-    .stat-badge {
-      display: inline-flex; align-items: center; gap: 12px;
-      padding: 7px 20px 7px 7px; border-radius: 999px;
-      background: var(--ac); color: var(--on-ac); font-size: 0.94rem;
+    /* Side-by-Side 2-Column Stat Pills */
+    .stat-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      margin: 18px 0 10px; max-width: 420px; width: 100%;
     }
-    .stat-badge b { font-size: 1.18rem; }
-    .stat-badge .m3-ico { --ac: var(--ap); --on-ac: var(--on-ap); width: 42px; height: 42px; }
+    .stat-badge {
+      display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0;
+      padding: 6px 14px 6px 6px; border-radius: 999px;
+      background: var(--ac); color: var(--on-ac); font-size: 0.88rem;
+    }
+    .stat-badge span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-badge b { font-size: 1.08rem; }
+    .stat-badge .m3-ico { width: 38px; height: 38px; flex: none; }
 
-    /* 2-Layer Rotating & Petal-Morphing Profile Frame (Transparent Background!) */
+    /* 2-Layer Rotating & Petal-Morphing Profile Frame (Transparent) */
     .avatar-stage {
       position: relative; width: min(350px, 80vw); aspect-ratio: 1;
       margin: 0 auto; display: grid; place-items: center;
@@ -312,8 +318,7 @@
 
     .avatar-ring {
       position: relative; z-index: 2; width: 64%; aspect-ratio: 1;
-      border-radius: 50%; overflow: hidden;
-      background: transparent; /* ব্যাকগ্রাউন্ডলেস ছবির জন্য পুরো স্বচ্ছ */
+      border-radius: 50%; overflow: hidden; background: transparent;
       transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     @media (hover: hover) and (pointer: fine) {
@@ -359,7 +364,7 @@
     .hub-meta { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; font-size: var(--fs-body); }
     .hub-meta dt { color: var(--ink-muted); }
     .hub-meta dd { margin: 0; }
-    .hub-card .btn { position: relative; z-index: 1; }
+    .hub-card .btn { position: relative; z-index: 1; margin-top: auto; }
     .hub-card .btn.pop-pulse { animation: btnPop 0.32s cubic-bezier(0.34, 1.4, 0.42, 1); }
     @keyframes btnPop { 0% { transform: scale(1); } 45% { transform: scale(1.035); } 100% { transform: scale(1); } }
 
@@ -517,39 +522,21 @@
     }
     .step-card p { color: var(--ink-muted); }
 
-    /* FAQ Accordion */
-    details.faq-item {
-      background: var(--surf); border-radius: calc(28px * var(--rad-k, 1));
-      padding: 0 24px; margin-bottom: 12px; transition: background 0.2s;
-    }
-    details.faq-item[open] { background: var(--surf-high); }
-    details.faq-item summary {
-      list-style: none; cursor: pointer; padding: 20px 42px 20px 0;
-      font-size: 0.98rem; position: relative;
-    }
-    details.faq-item summary::-webkit-details-marker { display: none; }
-    details.faq-item summary::after {
-      content: "+"; position: absolute; right: 0; top: 50%; transform: translateY(-50%);
-      width: 32px; height: 32px; display: grid; place-items: center;
-      border-radius: 50%; background: var(--pri-c); color: var(--on-pri-c); font-size: 1.25rem;
-    }
-    details.faq-item[open] summary::after { content: "–"; }
-    details.faq-item p { padding: 0 0 20px; color: var(--ink-muted); }
-
-    /* Support Banner */
+    /* Support Banner (UPI Only) */
     .support-banner {
       background: var(--pri-c); color: var(--on-pri-c);
       border-radius: calc(44px * var(--rad-k, 1)); padding: clamp(26px, 5vw, 52px);
-      display: grid; grid-template-columns: 1.2fr 1fr; gap: 30px; align-items: center;
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: center;
     }
-    .support-banner p { margin-top: 10px; opacity: 0.9; }
+    .support-banner p { margin-top: 10px; opacity: 0.92; }
     .upi-box {
       background: var(--bg); color: var(--ink);
-      border-radius: calc(30px * var(--rad-k, 1)); padding: 20px 22px;
+      border-radius: calc(30px * var(--rad-k, 1)); padding: 22px;
       display: flex; flex-direction: column; gap: 12px;
     }
     .upi-box small { color: var(--ink-muted); }
-    .upi-box code { font-family: inherit; font-size: 1.08rem; word-break: break-all; }
+    .upi-box code { font-family: inherit; font-size: 1.1rem; word-break: break-all; }
+    .upi-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     /* Floating Mobile Bottom Dock */
     .float-dock {
@@ -568,35 +555,72 @@
     .float-dock .btn { padding: 12px 22px; }
     .float-dock .btn.round { padding: 0; width: 46px; height: 46px; border-radius: 50%; }
 
-    /* Dialog Modals */
+    /* Material You Expressive Settings Modal & Sliders */
     dialog.m3-dialog {
       border: 0; padding: 0; background: transparent;
-      max-width: min(92vw, 470px); width: 100%; color: var(--ink);
+      max-width: min(92vw, 460px); width: 100%; color: var(--ink);
     }
-    dialog.m3-dialog::backdrop { background: rgba(20, 10, 20, 0.52); backdrop-filter: blur(4px); }
-    dialog.m3-dialog[open] { animation: dlgPop 0.32s cubic-bezier(0.34, 1.32, 0.42, 1); }
-    @keyframes dlgPop { from { opacity: 0; transform: translateY(14px) scale(0.95); } to { opacity: 1; transform: none; } }
+    dialog.m3-dialog::backdrop { background: rgba(16, 10, 16, 0.58); }
+    dialog.m3-dialog[open] { animation: dlgPop 0.34s cubic-bezier(0.34, 1.38, 0.42, 1); }
+    @keyframes dlgPop { from { opacity: 0; transform: translateY(18px) scale(0.94); } to { opacity: 1; transform: none; } }
 
     .dlg-inner {
-      position: relative; background: var(--surf-low);
-      border-radius: calc(32px * var(--rad-k, 1)); padding: 24px;
+      position: relative; background: var(--surf);
+      border-radius: calc(36px * var(--rad-k, 1)); padding: 24px;
       display: flex; flex-direction: column; gap: 14px;
       max-height: 88vh; overflow-y: auto;
     }
     .dlg-close {
-      position: absolute; top: 14px; right: 14px; width: 36px; height: 36px;
-      border: 0; border-radius: 999px; background: var(--surf-high); color: var(--ink);
+      position: absolute; top: 16px; right: 16px; width: 38px; height: 38px;
+      border: 0; border-radius: 999px; background: var(--surf-highest); color: var(--ink);
       display: grid; place-items: center; cursor: pointer;
     }
-    .ctl-row { display: flex; flex-direction: column; gap: 4px; }
-    .ctl-label { display: flex; justify-content: space-between; font-size: 0.88rem; }
-    .ctl-row input[type="range"] { width: 100%; accent-color: var(--pri); cursor: pointer; }
-    .swatch-list { display: flex; gap: 10px; flex-wrap: wrap; }
-    .swatch-btn {
-      width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; cursor: pointer;
-      transition: transform 0.15s;
+    .ctl-row {
+      display: flex; flex-direction: column; gap: 8px;
+      background: var(--surf-high); padding: 12px 16px;
+      border-radius: calc(22px * var(--rad-k, 1));
     }
-    .swatch-btn.is-active { border-color: var(--ink); }
+    .ctl-label { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; }
+    .ctl-label b {
+      background: var(--pri-c); color: var(--on-pri-c);
+      padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; font-variant-numeric: tabular-nums;
+    }
+
+    /* Material 3 Expressive Thick Track + Vertical Pill Handle Slider */
+    .ctl-row input[type="range"] {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 14px; border-radius: 999px; outline: none; cursor: pointer;
+      background: linear-gradient(
+        to right,
+        var(--pri) 0%,
+        var(--pri) var(--pct, 50%),
+        var(--surf-highest) var(--pct, 50%),
+        var(--surf-highest) 100%
+      );
+      touch-action: pan-y;
+    }
+    .ctl-row input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 6px; height: 26px; border-radius: 999px;
+      background: var(--pri);
+      box-shadow: 0 0 0 4px var(--surf-high);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .ctl-row input[type="range"]:active::-webkit-slider-thumb {
+      transform: scaleX(1.35) scaleY(1.1);
+    }
+    .ctl-row input[type="range"]::-moz-range-thumb {
+      width: 6px; height: 26px; border: 0; border-radius: 999px;
+      background: var(--pri);
+      box-shadow: 0 0 0 4px var(--surf-high);
+    }
+
+    .swatch-list { display: flex; gap: 10px; flex-wrap: wrap; padding-top: 2px; }
+    .swatch-btn {
+      width: 38px; height: 38px; border-radius: 50%; border: 3px solid transparent; cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-radius 0.22s;
+    }
+    .swatch-btn.is-active { border-color: var(--ink); border-radius: 13px; transform: scale(1.06); }
 
     /* Spring-Physics Scroll Reveal */
     html.has-js .fx-reveal { opacity: 0; transform: translate3d(0, 26px, 0); }
@@ -652,44 +676,46 @@
     }
     @media (max-width: 480px) {
       .container { padding-inline: 16px; }
-      .pill-bar .btn-sup span { display: none; }
-      .pill-bar .btn-sup { width: 42px; padding: 0; }
+      .stat-badge { padding: 5px 10px 5px 5px; gap: 8px; font-size: 0.82rem; }
+      .stat-badge .m3-ico { width: 32px; height: 32px; }
+      .upi-actions { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Rounded-Corner SVG Icon Set (UI + Smart Repo Categories) -->
+  <!-- Solid Filled Rounded-Corner SVG Icon Set (PixelMusic Expressive Style) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-      <symbol id="ic-gh" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
-      <symbol id="ic-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="m4 7 6.8 5.1a2 2 0 0 0 2.4 0L20 7"/></symbol>
-      <symbol id="ic-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
-      <symbol id="ic-tune" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></symbol>
-      <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
-      <symbol id="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
-      <symbol id="ic-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-      <symbol id="ic-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
-      <symbol id="ic-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9L12 3Z"/></symbol>
-      <symbol id="ic-folder" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/></symbol>
-      <symbol id="ic-group" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
-      <symbol id="ic-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
-      <symbol id="ic-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="3"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
-      <symbol id="ic-prev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
-      <symbol id="ic-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
-      <symbol id="ic-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="2"/><rect x="14" y="4" width="4" height="16" rx="2"/></symbol>
-      <symbol id="ic-play" viewBox="0 0 24 24"><path d="M7 5.5a1.5 1.5 0 0 1 2.3-1.3l10.2 6.5a1.5 1.5 0 0 1 0 2.6L9.3 19.8A1.5 1.5 0 0 1 7 18.5v-13Z"/></symbol>
+      <symbol id="ic-gh" viewBox="0 0 24 24"><path d="M12 .3C5.37.3 0 5.67 0 12.3c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58v-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .31.21.69.83.57C20.56 22.09 24 17.59 24 12.3 24 5.67 18.63.3 12 .3Z"/></symbol>
+      <symbol id="ic-mail" viewBox="0 0 24 24"><path d="M4 4h16a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Zm8 8.3L20.4 7a1 1 0 0 0-1.1-1.66L12 10 4.7 5.34A1 1 0 1 0 3.6 7L12 12.3Z"/></symbol>
+      <symbol id="ic-pay" viewBox="0 0 24 24"><path d="M20 4H4a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h16a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3Zm-9 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm8-1a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></symbol>
+      <symbol id="ic-tune" viewBox="0 0 24 24"><path d="M4 17h5a1 1 0 0 1 0 2H4a1 1 0 0 1 0-2Zm0-12h9a1 1 0 0 1 0 2H4a1 1 0 0 1 0-2Zm10 15a1 1 0 0 1-1-1v-4a1 1 0 0 1 2 0v1h5a1 1 0 0 1 0 2h-5v1a1 1 0 0 1-1 1ZM8 14a1 1 0 0 1-1-1v-1H4a1 1 0 0 1 0-2h3V9a1 1 0 0 1 2 0v4a1 1 0 0 1-1 1Zm4-2a1 1 0 0 1 1-1h7a1 1 0 0 1 0 2h-7a1 1 0 0 1-1-1Zm5-3a1 1 0 0 1-1-1V4a1 1 0 0 1 2 0v1h2a1 1 0 0 1 0 2h-2v1a1 1 0 0 1-1 1Z"/></symbol>
+      <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.4 5.4 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1Z"/></symbol>
+      <symbol id="ic-sun" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2Zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2ZM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0Zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0ZM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 1 0 1.41-1.41L5.99 4.58Zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 1 0 1.41-1.41l-1.06-1.06Zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 1 0 1.41 1.41l1.06-1.06ZM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 1 0 1.41 1.41l1.06-1.06Z"/></symbol>
+      <symbol id="ic-menu" viewBox="0 0 24 24"><path d="M4 7a1.2 1.2 0 0 1 1.2-1.2h13.6a1.2 1.2 0 1 1 0 2.4H5.2A1.2 1.2 0 0 1 4 7Zm0 5a1.2 1.2 0 0 1 1.2-1.2h13.6a1.2 1.2 0 1 1 0 2.4H5.2A1.2 1.2 0 0 1 4 12Zm0 5a1.2 1.2 0 0 1 1.2-1.2h13.6a1.2 1.2 0 1 1 0 2.4H5.2A1.2 1.2 0 0 1 4 17Z"/></symbol>
+      <symbol id="ic-close" viewBox="0 0 24 24"><path d="M18.3 5.71a1.1 1.1 0 0 0-1.56 0L12 10.45 7.26 5.71a1.1 1.1 0 0 0-1.56 1.56L10.45 12l-4.74 4.74a1.1 1.1 0 1 0 1.56 1.56L12 13.55l4.74 4.74a1.1 1.1 0 0 0 1.56-1.56L13.55 12l4.74-4.74a1.1 1.1 0 0 0 0-1.55Z"/></symbol>
+      <symbol id="ic-star" viewBox="0 0 24 24"><path d="M12 2.4c.5 0 .95.28 1.17.73l2.48 5.02 5.54.81c.5.07.91.42 1.06.9.16.48.03 1.01-.33 1.36l-4.01 3.91.95 5.52c.08.5-.12 1-.53 1.29a1.3 1.3 0 0 1-1.39.1L12 19.44l-4.95 2.6a1.3 1.3 0 0 1-1.39-.1c-.41-.29-.61-.79-.53-1.29l.95-5.52-4.01-3.91a1.3 1.3 0 0 1-.33-1.36c.15-.48.56-.83 1.06-.9l5.54-.81 2.48-5.02c.22-.45.67-.73 1.18-.73Z"/></symbol>
+      <symbol id="ic-folder" viewBox="0 0 24 24"><path d="M4.5 4h4.7a2.5 2.5 0 0 1 1.77.73L12.5 6.3h7A2.5 2.5 0 0 1 22 8.8v8.7a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 17.5v-11A2.5 2.5 0 0 1 4.5 4Z"/></symbol>
+      <symbol id="ic-group" viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-3.6 0-7 1.8-7 4.2V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 16 19v-1.8C16 14.8 12.6 13 9 13Zm8-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm.5 2.2c1.9.6 4.5 1.9 4.5 4v1.8a1.5 1.5 0 0 1-1.5 1.5H18v-2c0-2.1-.9-3.9-2.4-5.1.6-.2 1.3-.2 1.9-.2Z"/></symbol>
+      <symbol id="ic-spark" viewBox="0 0 24 24"><path d="M12 2c.5 0 .93.33 1.07.81l1.56 5.25 5.25 1.56a1.12 1.12 0 0 1 0 2.15l-5.25 1.56-1.56 5.25a1.12 1.12 0 0 1-2.15 0l-1.56-5.25-5.25-1.56a1.12 1.12 0 0 1 0-2.15l5.25-1.56 1.56-5.25C11.07 2.33 11.5 2 12 2Z"/></symbol>
+      <symbol id="ic-activity" viewBox="0 0 24 24"><path d="M7 3a3 3 0 1 0 1.5 5.6v6.8a3 3 0 1 0 2 0V8.6A3 3 0 0 0 7 3Zm10 12a3 3 0 0 0-1 .18V10a3 3 0 0 0-3-3h-1.2l1.1-1.1a1 1 0 1 0-1.4-1.4l-2.8 2.8a1 1 0 0 0 0 1.4l2.8 2.8a1 1 0 1 0 1.4-1.4L11.8 9H13a1 1 0 0 1 1 1v5.18A3 3 0 1 0 17 15Z"/></symbol>
+      <symbol id="ic-copy" viewBox="0 0 24 24"><path d="M9 2h9a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3ZM4 7a1 1 0 0 1 1 1v11a1 1 0 0 0 1 1h9a1 1 0 1 1 0 2H6a3 3 0 0 1-3-3V8a1 1 0 0 1 1-1Z"/></symbol>
+      <symbol id="ic-prev" viewBox="0 0 24 24"><path d="M15.7 6.3a1.2 1.2 0 0 1 0 1.7L11.7 12l4 4a1.2 1.2 0 0 1-1.7 1.7l-4.85-4.85a1.2 1.2 0 0 1 0-1.7L14 6.3a1.2 1.2 0 0 1 1.7 0Z"/></symbol>
+      <symbol id="ic-next" viewBox="0 0 24 24"><path d="M8.3 6.3a1.2 1.2 0 0 0 0 1.7l4 4-4 4a1.2 1.2 0 1 0 1.7 1.7l4.85-4.85a1.2 1.2 0 0 0 0-1.7L10 6.3a1.2 1.2 0 0 0-1.7 0Z"/></symbol>
+      <symbol id="ic-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.5" height="15" rx="2.2"/><rect x="13.5" y="4.5" width="4.5" height="15" rx="2.2"/></symbol>
+      <symbol id="ic-play" viewBox="0 0 24 24"><path d="M7.5 5.4c0-1.2 1.3-1.9 2.3-1.3l10 6.6c.9.6.9 2 0 2.6l-10 6.6c-1 .6-2.3-.1-2.3-1.3V5.4Z"/></symbol>
+      <symbol id="ic-palette" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c1.2 0 2.1-1 2.1-2.1 0-.5-.2-1-.5-1.3-.3-.3-.4-.7-.4-1.1 0-1 .8-1.8 1.8-1.8h2.2c2.7 0 4.8-2.2 4.8-4.9C22 5.9 17.5 2 12 2ZM6.5 12.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></symbol>
+      <symbol id="ic-bolt" viewBox="0 0 24 24"><path d="M13.3 2.4c.5-.6 1.5-.1 1.4.7l-.9 6.4h4.7c.9 0 1.4 1.1.8 1.8l-8.6 10.3c-.5.6-1.5.1-1.4-.7l.9-6.4H5.5c-.9 0-1.4-1.1-.8-1.8l8.6-10.3Z"/></symbol>
 
-      <!-- Smart Repo Category Rounded Icons -->
-      <symbol id="cat-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
-      <symbol id="cat-game" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="5"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></symbol>
-      <symbol id="cat-android" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3.5"/><path d="M12 18h.01"/></symbol>
-      <symbol id="cat-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></symbol>
-      <symbol id="cat-ai" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 7V4M9 13h.01M15 13h.01M9 16h6"/></symbol>
-      <symbol id="cat-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></symbol>
-      <symbol id="cat-code" viewBox="0 0 24 24"><path d="m8 16-4-4 4-4M16 8l4 4-4 4M13.5 5l-3 14"/></symbol>
-      <symbol id="ic-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".8"/><circle cx="17.5" cy="10.5" r=".8"/><circle cx="8.5" cy="7.5" r=".8"/><circle cx="6.5" cy="12.5" r=".8"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.7-.7 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7h2c3 0 5.4-2.4 5.4-5.4C22 6.1 17.5 2 12 2Z"/></symbol>
-      <symbol id="ic-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-12h-7l0-8Z"/></symbol>
+      <!-- Smart Repo Category Filled Rounded Icons -->
+      <symbol id="cat-music" viewBox="0 0 24 24"><path d="M19 3.2 10 5a2 2 0 0 0-1.6 2v8.2a3.5 3.5 0 1 0 2 3.2V9.8l7.6-1.5v4.9a3.5 3.5 0 1 0 2 3.2V4.8c0-1.1-1-1.8-2-1.6Z"/></symbol>
+      <symbol id="cat-game" viewBox="0 0 24 24"><path d="M6.5 6h11A4.5 4.5 0 0 1 22 10.5v3a4.5 4.5 0 0 1-4.5 4.5h-11A4.5 4.5 0 0 1 2 13.5v-3A4.5 4.5 0 0 1 6.5 6ZM9 9.5a1 1 0 0 0-1 1V11H7.5a1 1 0 1 0 0 2H8v.5a1 1 0 1 0 2 0V13h.5a1 1 0 1 0 0-2H10v-.5a1 1 0 0 0-1-1Zm6.2 1.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm2.6 1.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"/></symbol>
+      <symbol id="cat-android" viewBox="0 0 24 24"><path d="M7.5 2h9A2.5 2.5 0 0 1 19 4.5v15a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 19.5v-15A2.5 2.5 0 0 1 7.5 2ZM12 19.2a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Z"/></symbol>
+      <symbol id="cat-web" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 6h-3.1a14 14 0 0 0-1.5-3.6A8 8 0 0 1 18.9 8ZM12 4.1c.9 1.1 1.6 2.4 2 3.9h-4c.4-1.5 1.1-2.8 2-3.9ZM4.3 14a8 8 0 0 1 0-4h3.5a16 16 0 0 0 0 4H4.3Zm.8 2h3.1c.3 1.3.8 2.5 1.5 3.6A8 8 0 0 1 5.1 16Zm3.1-8H5.1a8 8 0 0 1 4.6-3.6c-.7 1.1-1.2 2.3-1.5 3.6Zm3.8 11.9c-.9-1.1-1.6-2.4-2-3.9h4c-.4 1.5-1.1 2.8-2 3.9Zm2.3-5.9H9.7a14 14 0 0 1 0-4h4.6a14 14 0 0 1 0 4Zm0 5.6c.7-1.1 1.2-2.3 1.5-3.6h3.1a8 8 0 0 1-4.6 3.6Zm1.9-5.6a16 16 0 0 0 0-4h3.5a8 8 0 0 1 0 4h-3.5Z"/></symbol>
+      <symbol id="cat-ai" viewBox="0 0 24 24"><path d="M12 2a1 1 0 0 1 1 1v2h3a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4h3V3a1 1 0 0 1 1-1ZM9 11a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm-6 5a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2H9Z"/></symbol>
+      <symbol id="cat-tool" viewBox="0 0 24 24"><path d="M21.4 6.6a6 6 0 0 1-7.8 7.8l-6.7 6.7a2.2 2.2 0 1 1-3.1-3.1l6.7-6.7a6 6 0 0 1 7.8-7.8l-3.4 3.4 2.8 2.8 3.7-3.1Z"/></symbol>
+      <symbol id="cat-code" viewBox="0 0 24 24"><path d="M8.7 16.7a1.2 1.2 0 0 1-1.7 0l-4.2-4.2a1.2 1.2 0 0 1 0-1.7L7 6.6a1.2 1.2 0 0 1 1.7 1.7L5.3 11.7l3.4 3.3a1.2 1.2 0 0 1 0 1.7Zm6.6 0a1.2 1.2 0 0 1 0-1.7l3.4-3.3-3.4-3.4a1.2 1.2 0 0 1 1.7-1.7l4.2 4.2a1.2 1.2 0 0 1 0 1.7L17 16.7a1.2 1.2 0 0 1-1.7 0Z"/></symbol>
     </defs>
   </svg>
 
@@ -700,7 +726,7 @@
     <div class="amb-c"><svg viewBox="-1.05 -1.05 2.1 2.1"><g><path></path></g></svg></div>
   </div>
 
-  <!-- Top Navigation Bar (Avatar Only, Transparent Circle) -->
+  <!-- Flat Material You Expressive Top Bar (No Border, No Blur, No Heart) -->
   <header class="topbar">
     <div class="container">
       <div class="pill-bar">
@@ -710,16 +736,11 @@
 
         <nav class="main-nav" id="main-nav" aria-label="Main">
           <a href="#hub">Overview</a>
+          <a href="#showcase">Top Repos</a>
           <a href="#projects">Projects</a>
-          <a href="#showcase">Showcase</a>
           <a href="#stack">Interests</a>
-          <a href="#faq">FAQ</a>
           <a href="#support">Support</a>
         </nav>
-
-        <button class="btn btn-fill btn-sup" id="open-support" type="button" aria-label="Support">
-          <svg class="svg-ic"><use href="#ic-heart"/></svg><span>Support</span>
-        </button>
 
         <button class="ic-btn" id="open-settings" type="button" title="Typography & Style Settings" aria-label="Style Settings">
           <svg class="svg-ic"><use href="#ic-tune"/></svg>
@@ -754,7 +775,6 @@
             <svg class="svg-ic"><use href="#ic-gh"/></svg>
             Visit GitHub Profile
           </a>
-          <!-- Direct Email Compose Button (Gmail / Default Mail App) -->
           <a class="btn btn-tonal" href="mailto:the.anismondal@gmail.com">
             <svg class="svg-ic"><use href="#ic-mail"/></svg>
             Send an Email
@@ -766,13 +786,14 @@
           </a>
         </div>
 
+        <!-- Side-by-Side Stat Pills with Vibrant Morphing Blobs -->
         <div class="stat-row">
           <span class="stat-badge tone-green">
-            <span class="m3-ico tone-green sm" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-folder"/></svg></span>
-            <span><b id="stat-repos">--</b> public repos</span>
+            <span class="m3-ico sm" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-folder"/></svg></span>
+            <span><b id="stat-repos">--</b> repos</span>
           </span>
           <span class="stat-badge tone-orange">
-            <span class="m3-ico tone-orange sm" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-group"/></svg></span>
+            <span class="m3-ico sm" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-group"/></svg></span>
             <span><b id="stat-followers">--</b> followers</span>
           </span>
         </div>
@@ -800,17 +821,18 @@
       </ul>
     </section>
 
-    <!-- Interactive Profile Hub -->
+    <!-- Interactive Profile & GitHub Activity Hub -->
     <section id="hub" data-ambient="green:clover4" class="container">
       <div class="sec-head">
         <h2>Quick Profile Hub</h2>
-        <p>Live status synced from GitHub, plus quick mode switcher to explore what I'm into.</p>
+        <p>Live GitHub snapshot, pull requests, recent activity, and top coding languages.</p>
       </div>
       <div class="dual-grid">
+        <!-- Card 1: GitHub Snapshot -->
         <article class="hub-card tone-green">
           <span class="m3-ico tone-green" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-gh"/></svg></span>
           <div class="hub-top"><h3>GitHub Snapshot</h3><span class="badge-tag live">Live Sync</span></div>
-          <p id="hub-desc">Switch tabs below to inspect different parts of my GitHub profile.</p>
+          <p id="hub-desc">Main GitHub profile with README, bio, and activity overview.</p>
           <dl class="hub-meta">
             <dt>Handle</dt><dd>@anis-mondal</dd>
             <dt>Focus</dt><dd id="hub-focus">Creative Web &amp; UI</dd>
@@ -827,18 +849,25 @@
           </a>
         </article>
 
+        <!-- Card 2: GitHub Activity (Replaces Live Typography Lab) -->
         <article class="hub-card tone-blue">
-          <span class="m3-ico tone-blue" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-tune"/></svg></span>
-          <div class="hub-top"><h3>Live Typography Lab</h3><span class="badge-tag">Google Sans Flex</span></div>
-          <p>Open the style panel anytime to tune font roundness (ROND), size, weight, width, grade, slant, and accent colours live.</p>
+          <span class="m3-ico tone-blue" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-activity"/></svg></span>
+          <div class="hub-top"><h3>GitHub Activity</h3><span class="badge-tag live">Live Stats</span></div>
+          <p id="act-desc">Total pull requests, recent open-source contributions, and top languages.</p>
           <dl class="hub-meta">
-            <dt>Typography</dt><dd>Google Sans Flex (Variable)</dd>
-            <dt>Motion</dt><dd>Spring Physics + Morphing</dd>
+            <dt id="act-k1">Pull Requests</dt><dd id="act-v1">Loading…</dd>
+            <dt id="act-k2">Recent Events</dt><dd id="act-v2">Loading…</dd>
+            <dt id="act-k3">Top Languages</dt><dd id="act-v3">Loading…</dd>
           </dl>
-          <button class="btn btn-fill" id="hub-open-settings" type="button" style="margin-top:auto">
-            <svg class="svg-ic"><use href="#ic-tune"/></svg>
-            Customize Site Look
-          </button>
+          <div class="seg-bar" id="act-seg" role="group" aria-label="Select activity view">
+            <button class="seg-opt" type="button" data-act="prs" aria-pressed="true"><strong>PRs</strong><small>pull reqs</small></button>
+            <button class="seg-opt" type="button" data-act="contrib" aria-pressed="false"><strong>Activity</strong><small>recent</small></button>
+            <button class="seg-opt" type="button" data-act="langs" aria-pressed="false"><strong>Stack</strong><small>languages</small></button>
+          </div>
+          <a class="btn btn-fill" id="act-action" href="https://github.com/pulls?q=author%3Aanis-mondal" target="_blank" rel="noopener">
+            <svg class="svg-ic"><use href="#ic-activity"/></svg>
+            <span id="act-btn-text">View Pull Requests</span>
+          </a>
         </article>
       </div>
     </section>
@@ -952,35 +981,24 @@
       </div>
     </section>
 
-    <!-- Personal FAQ Section -->
-    <section id="faq" data-ambient="purple:pent5" class="container">
-      <div class="sec-head">
-        <h2>Quick FAQ</h2>
-      </div>
-      <details class="faq-item"><summary>Who is Anis Mondal?</summary><p>Just a curious student exploring tech, UI design, and sharing small creative experiments on GitHub.</p></details>
-      <details class="faq-item"><summary>How was this website made?</summary><p>It is a lightweight static website built with modern HTML5, CSS custom properties, Google Sans Flex Variable Font, and vanilla JavaScript — hosted on GitHub Pages.</p></details>
-      <details class="faq-item"><summary>Can I change the font style and colours?</summary><p>Yes! Click the settings (sliders) icon in the top navigation bar to customize font roundness, size, weight, width, and accent colour in real time.</p></details>
-      <details class="faq-item"><summary>How can I contact or support?</summary><p>Use the "Send an Email" button at the top or check out the support section below.</p></details>
-    </section>
-
-    <!-- Support Section (Footer Removed Completely) -->
+    <!-- Support Section (UPI Only, Ko-fi & FAQ Removed) -->
     <section id="support" data-ambient="red:tri3" class="container">
       <div class="support-banner">
         <div>
-          <h2>Say Hi &amp; Support</h2>
-          <p>Thanks for stopping by my personal corner! If you like the design or want to support my future experiments, drop a star on GitHub or say hi on Ko-fi.</p>
-          <p style="margin-top:20px">
-            <a class="btn btn-fill" href="https://ko-fi.com/" target="_blank" rel="noopener">
-              <svg class="svg-ic"><use href="#ic-heart"/></svg>Support on Ko-fi
-            </a>
-          </p>
+          <h2>Support My Journey</h2>
+          <p>If you enjoy my projects and would like to support me financially, you can send a small contribution via UPI. Every little bit helps fuel my learning and future creative experiments!</p>
         </div>
         <div class="upi-box">
-          <small>Optional UPI ID</small>
-          <code id="upi-val">yourname@upi</code>
-          <button class="btn btn-tonal" id="upi-copy" type="button">
-            <svg class="svg-ic"><use href="#ic-copy"/></svg><span>Copy UPI ID</span>
-          </button>
+          <small>Donate via UPI (India)</small>
+          <code id="upi-val">the.anismondal@oksbi</code>
+          <div class="upi-actions">
+            <a class="btn btn-fill" href="upi://pay?pa=the.anismondal@oksbi&amp;pn=Anis%20Mondal&amp;cu=INR">
+              <svg class="svg-ic"><use href="#ic-pay"/></svg>Pay via UPI
+            </a>
+            <button class="btn btn-tonal" id="upi-copy" type="button">
+              <svg class="svg-ic"><use href="#ic-copy"/></svg><span>Copy ID</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -996,18 +1014,7 @@
     </button>
   </div>
 
-  <!-- Support Popup Dialog -->
-  <dialog class="m3-dialog" id="support-dlg" aria-labelledby="sup-h">
-    <div class="dlg-inner">
-      <button class="dlg-close" type="button" data-close aria-label="Close"><svg class="svg-ic"><use href="#ic-close"/></svg></button>
-      <h3 id="sup-h">Support Anis Mondal</h3>
-      <p style="color:var(--ink-muted);font-size:0.93rem">Appreciate you visiting! Pick whichever option works best for you.</p>
-      <a class="btn btn-fill" href="https://ko-fi.com/" target="_blank" rel="noopener"><svg class="svg-ic"><use href="#ic-heart"/></svg>Support on Ko-fi</a>
-      <a class="btn btn-tonal" href="mailto:the.anismondal@gmail.com"><svg class="svg-ic"><use href="#ic-mail"/></svg>Send an Email</a>
-    </div>
-  </dialog>
-
-  <!-- Typography & Accent Settings Dialog (Populated by ui/typography.js) -->
+  <!-- Material You Expressive Typography & Accent Settings Dialog -->
   <dialog class="m3-dialog" id="settings-dlg" aria-labelledby="set-h">
     <div class="dlg-inner">
       <button class="dlg-close" type="button" data-close aria-label="Close"><svg class="svg-ic"><use href="#ic-close"/></svg></button>
@@ -1027,7 +1034,7 @@
     </div>
   </dialog>
 
-  <!-- External Typography Controller -->
+  <!-- External Lag-Free Typography Controller -->
   <script src="ui/typography.js" defer></script>
 
   <script>
@@ -1035,7 +1042,7 @@
       const USER = 'anis-mondal';
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      /* 1. Spring Press Physics (Fixes Stuck Squircle on Mobile & Adds Bounce) */
+      /* 1. Expressive Spring Press Physics */
       const PRESS_SEL = '.btn, .ic-btn, .seg-opt, .nav-toggle, .m3-card, .step-card, .hub-card, .pill-item, .chip-item, .stat-badge, .car-arrow, .car-pp';
       let activePressed = null;
 
@@ -1105,7 +1112,7 @@
           this.raf = 0;
           this.el.setAttribute('d', radiiToSvgPath(this.cur));
         }
-        morphTo(targetShape, duration = 760) {
+        morphTo(targetShape, duration = 740) {
           cancelAnimationFrame(this.raf);
           const from = this.cur.slice();
           const to = computeRadii(targetShape);
@@ -1159,10 +1166,8 @@
         const loop = (now) => {
           const dt = now - start;
           const pos = (dt / stepMs) % seq.length;
-          const iA = Math.floor(pos);
-          const iB = (iA + 1) % seq.length;
-          const raw = pos - iA;
-          const smooth = raw * raw * (3 - 2 * raw);
+          const iA = Math.floor(pos), iB = (iA + 1) % seq.length;
+          const raw = pos - iA, smooth = raw * raw * (3 - 2 * raw);
 
           pMain.setAttribute('d', blendWaves(seq[iA], seq[iB], smooth, 0.085));
           pBack.setAttribute('d', blendWaves(seq[(iA + 2) % seq.length], seq[(iB + 2) % seq.length], smooth, 0.115));
@@ -1175,7 +1180,7 @@
         requestAnimationFrame(loop);
       })();
 
-      /* 4. Interactive Icon Blob Morphing */
+      /* 4. Interactive Funky Icon Blob Morphing (Fixed for Touch + Mouse) */
       const iconStore = new WeakMap();
       function initIconBlob(ico) {
         if (iconStore.has(ico)) return iconStore.get(ico);
@@ -1190,7 +1195,7 @@
         }
         const morph = new SpringMorph(path, base);
         const alt = SHAPE_NAMES[(SHAPE_NAMES.indexOf(base) + 4) % SHAPE_NAMES.length];
-        const state = { morph, base, alt, angle: 0, svg };
+        const state = { morph, base, alt, angle: 0, svg, timer: 0 };
         iconStore.set(ico, state);
         return state;
       }
@@ -1202,30 +1207,42 @@
       function toggleIconHot(ico, isHot) {
         const st = initIconBlob(ico);
         if (!st) return;
-        st.morph.morphTo(isHot ? st.alt : st.base, reduceMotion ? 0 : 760);
-        st.angle += isHot ? 34 : -34;
-        if (!reduceMotion) st.svg.style.transform = `rotate(${st.angle}deg) scale(${isHot ? 1.1 : 1})`;
+        clearTimeout(st.timer);
+        st.morph.morphTo(isHot ? st.alt : st.base, reduceMotion ? 0 : 720);
+        st.angle += isHot ? 38 : -38;
+        if (!reduceMotion) st.svg.style.transform = `rotate(${st.angle}deg) scale(${isHot ? 1.12 : 1})`;
         ico.classList.toggle('is-hot', isHot);
       }
 
       const HOVER_SEL = '.m3-card, .step-card, .pill-item, .stat-badge, .chip-item, .hub-card, .m3-ico';
       document.addEventListener('pointerover', (e) => {
+        if (e.pointerType !== 'mouse') return;
         const host = e.target.closest?.(HOVER_SEL);
         if (!host || host._hot) return;
         const ico = host.classList.contains('m3-ico') ? host : host.querySelector('.m3-ico');
         if (!ico) return;
         host._hot = true;
         toggleIconHot(ico, true);
-        if (e.pointerType !== 'mouse') setTimeout(() => { toggleIconHot(ico, false); host._hot = false; }, 950);
       });
       document.addEventListener('pointerout', (e) => {
+        if (e.pointerType !== 'mouse') return;
         const host = e.target.closest?.(HOVER_SEL);
-        if (!host || !host._hot || e.pointerType !== 'mouse') return;
+        if (!host || !host._hot) return;
         if (e.relatedTarget && host.contains(e.relatedTarget)) return;
         const ico = host.classList.contains('m3-ico') ? host : host.querySelector('.m3-ico');
         if (ico) toggleIconHot(ico, false);
         host._hot = false;
       });
+      document.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse') return;
+        const host = e.target.closest?.(HOVER_SEL);
+        if (!host) return;
+        const ico = host.classList.contains('m3-ico') ? host : host.querySelector('.m3-ico');
+        if (!ico) return;
+        const st = initIconBlob(ico);
+        toggleIconHot(ico, true);
+        st.timer = setTimeout(() => toggleIconHot(ico, false), 850);
+      }, { passive: true });
 
       /* 5. Scroll-Driven Ambient Background Morphing */
       (() => {
@@ -1302,7 +1319,7 @@
         document.addEventListener('site:theme', () => { measure(); paint(cur); });
       })();
 
-      /* 6. Smart Category Classifier (Client Fallback if data/repos.json isn't generated yet) */
+      /* 6. Smart Category Classifier */
       function detectCategory(repo) {
         if (repo.category) return repo.category;
         const text = `${repo.name} ${repo.description || ''} ${(repo.topics || []).join(' ')} ${repo.language || ''}`.toLowerCase();
@@ -1314,7 +1331,6 @@
         if (/tool|cli|script|util|automate|extension|plugin|downloader/.test(text)) return 'tool';
         return 'code';
       }
-
       const CAT_LABELS = {
         music: 'Music & Audio', game: 'Game Project', android: 'Android App',
         ai: 'AI & Bot', web: 'Web Project', tool: 'Utility Tool', code: 'Code Repo'
@@ -1332,9 +1348,7 @@
         const shapes = ['petal9', 'sun8', 'gem7', 'clover4', 'star10', 'pent5'];
 
         slidesSlot.innerHTML = repos.map((r, i) => {
-          const tn = tones[i % tones.length];
-          const sh = shapes[i % shapes.length];
-          const cat = detectCategory(r);
+          const tn = tones[i % tones.length], sh = shapes[i % shapes.length], cat = detectCategory(r);
           return `
             <figure class="car-slide tone-${tn}" data-tone="${tn}" data-shape="${sh}">
               <div class="mock-frame">
@@ -1407,7 +1421,6 @@
         function updateMarks() {
           dots.forEach((d, i) => i === active ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'));
           countEl.textContent = `${active + 1} / ${N}`;
-          slides.forEach(s => { const f = s.querySelector('.mock-frame'); if (f) f.style.transform = ''; });
         }
         function go(idx, dir) {
           if (N <= 1) return;
@@ -1430,15 +1443,11 @@
         document.addEventListener('visibilitychange', syncPlay);
         if ('IntersectionObserver' in window) new IntersectionObserver(en => { seen = en[0].isIntersecting; syncPlay(); }, { threshold: 0.3 }).observe(car);
 
-        // Prevent non-active slide link navigation; tap side card to bring it center
         slidesSlot.addEventListener('click', (e) => {
           const slide = e.target.closest('.car-slide');
           if (!slide) return;
           const idx = slides.indexOf(slide);
-          if (idx !== active) {
-            e.preventDefault();
-            go(idx);
-          }
+          if (idx !== active) { e.preventDefault(); go(idx); }
         });
 
         let sx = 0, dx = 0, dragging = false;
@@ -1458,7 +1467,7 @@
       /* 8. Spring-Physics Scroll Reveal */
       function initScrollReveal(scope = document) {
         const popSel = '.m3-card, .step-card, .hub-card, .pill-item';
-        const liftSel = '.sec-head, .faq-item, .support-banner, .chip-item';
+        const liftSel = '.sec-head, .support-banner, .chip-item';
         const els = [...scope.querySelectorAll(`${popSel}, ${liftSel}`)]
           .filter(el => !el.closest('.showcase-car') && !el.closest('header') && !el.closest('.float-dock') && !el.classList.contains('fx-reveal'));
 
@@ -1478,7 +1487,7 @@
       }
       initScrollReveal();
 
-      /* 9. Segmented Profile Hub */
+      /* 9. Segmented Profile Hub (Card 1) */
       const HUB_MODES = {
         profile: { desc: 'Main GitHub profile with README, bio, and activity overview.', focus: 'Creative Web & UI', status: 'Learning & Exploring', btn: 'Open GitHub Profile', url: `https://github.com/${USER}` },
         repos:   { desc: 'All public repositories, experiments, and static web projects.', focus: 'HTML, CSS, JS', status: 'Public Open Source', btn: 'View All Repositories', url: `https://github.com/${USER}?tab=repositories` },
@@ -1501,7 +1510,60 @@
         });
       }
 
-      /* 10. Theme & Accent Swatches (Typography handled by ui/typography.js) */
+      /* 10. Segmented GitHub Activity Hub (Card 2) */
+      const actStats = {
+        prs: '0', mergedPrs: '0', recentEvents: '0', pushes: '0', topLangs: 'HTML, CSS, JS', primaryLang: 'HTML'
+      };
+      let currentActTab = 'prs';
+
+      function paintActivityCard(tab) {
+        currentActTab = tab;
+        const modes = {
+          prs: {
+            desc: 'Pull requests opened across public open-source repositories.',
+            k1: 'Total PRs', v1: actStats.prs,
+            k2: 'Merged PRs', v2: actStats.mergedPrs,
+            k3: 'Primary Stack', v3: actStats.primaryLang,
+            btn: 'View Pull Requests', url: `https://github.com/pulls?q=author%3A${USER}`
+          },
+          contrib: {
+            desc: 'Recent public push events, commits, and repository updates.',
+            k1: 'Recent Events', v1: actStats.recentEvents,
+            k2: 'Push Updates', v2: actStats.pushes,
+            k3: 'Top Languages', v3: actStats.topLangs,
+            btn: 'See GitHub Activity', url: `https://github.com/${USER}`
+          },
+          langs: {
+            desc: 'Most used programming & markup languages across public repos.',
+            k1: 'Top Languages', v1: actStats.topLangs,
+            k2: 'Primary Tech', v2: actStats.primaryLang,
+            k3: 'Total PRs', v3: actStats.prs,
+            btn: 'Explore Code Repos', url: `https://github.com/${USER}?tab=repositories`
+          }
+        };
+        const m = modes[tab] || modes.prs;
+        document.getElementById('act-desc').textContent = m.desc;
+        document.getElementById('act-k1').textContent = m.k1; document.getElementById('act-v1').textContent = m.v1;
+        document.getElementById('act-k2').textContent = m.k2; document.getElementById('act-v2').textContent = m.v2;
+        document.getElementById('act-k3').textContent = m.k3; document.getElementById('act-v3').textContent = m.v3;
+        document.getElementById('act-btn-text').textContent = m.btn;
+        const actBtn = document.getElementById('act-action');
+        actBtn.href = m.url;
+      }
+
+      const actSeg = document.getElementById('act-seg');
+      if (actSeg) {
+        actSeg.addEventListener('click', (e) => {
+          const btn = e.target.closest('.seg-opt');
+          if (!btn) return;
+          actSeg.querySelectorAll('.seg-opt').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+          paintActivityCard(btn.dataset.act);
+          const actBtn = document.getElementById('act-action');
+          actBtn.classList.remove('pop-pulse'); void actBtn.offsetWidth; actBtn.classList.add('pop-pulse');
+        });
+      }
+
+      /* 11. Theme & Accent Swatches */
       const root = document.documentElement;
       let prefs = { theme: 'light', accent: 'purple' };
       try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem('anis-site-prefs') || '{}') }; } catch {}
@@ -1523,17 +1585,14 @@
       document.getElementById('theme-btn').addEventListener('click', () => { prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark'; applyTheme(true); });
       document.querySelectorAll('[data-pick-accent]').forEach(b => b.addEventListener('click', () => { prefs.accent = b.dataset.pickAccent; applyTheme(true); }));
 
-      /* 11. Dialogs, Mobile Menu, Floating Dock & Copy UPI */
-      const supDlg = document.getElementById('support-dlg'), setDlg = document.getElementById('settings-dlg');
-      document.getElementById('open-support').addEventListener('click', () => supDlg.showModal());
-      ['open-settings', 'hub-open-settings', 'dock-settings'].forEach(id => {
+      /* 12. Settings Dialog, Mobile Menu, Floating Dock & Copy UPI */
+      const setDlg = document.getElementById('settings-dlg');
+      ['open-settings', 'dock-settings'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('click', () => setDlg.showModal());
       });
-      [supDlg, setDlg].forEach(dlg => {
-        dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
-        dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-      });
+      setDlg.querySelector('[data-close]').addEventListener('click', () => setDlg.close());
+      setDlg.addEventListener('click', (e) => { if (e.target === setDlg) setDlg.close(); });
 
       const navBtn = document.getElementById('nav-toggle'), navEl = document.getElementById('main-nav');
       const setNav = (open) => { navEl.classList.toggle('is-open', open); navBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
@@ -1555,10 +1614,10 @@
         const lbl = e.currentTarget.querySelector('span');
         try { await navigator.clipboard.writeText(document.getElementById('upi-val').textContent); lbl.textContent = 'Copied!'; }
         catch { lbl.textContent = 'Copy failed'; }
-        setTimeout(() => { lbl.textContent = 'Copy UPI ID'; }, 2000);
+        setTimeout(() => { lbl.textContent = 'Copy ID'; }, 2000);
       });
 
-      /* 12. Load Analyzed Public Repos (GitHub Action JSON -> Live API Fallback) */
+      /* 13. Load Public Repos & Live GitHub Activity (PRs, Events, Top Languages) */
       function animateCount(el, target) {
         if (!el || target == null) return;
         if (reduceMotion) { el.textContent = target; return; }
@@ -1571,14 +1630,25 @@
         requestAnimationFrame(step);
       }
 
+      function computeTopLanguages(repos) {
+        const counts = {};
+        repos.forEach(r => { if (r.language) counts[r.language] = (counts[r.language] || 0) + 1; });
+        const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+        if (sorted.length) {
+          actStats.primaryLang = sorted[0];
+          actStats.topLangs = sorted.slice(0, 3).join(', ');
+        }
+        paintActivityCard(currentActTab);
+      }
+
       function renderRepos(repos, repoCount, followers) {
         animateCount(document.getElementById('stat-repos'), repoCount);
         animateCount(document.getElementById('stat-followers'), followers);
         document.getElementById('gh-stars').textContent = repos.reduce((s, r) => s + (r.stars ?? r.stargazers_count ?? 0), 0);
 
         const publicRepos = repos.filter(r => !r.private);
-        const topSix = publicRepos.slice(0, 6);
-        initRepoCarousel(topSix);
+        computeTopLanguages(publicRepos);
+        initRepoCarousel(publicRepos.slice(0, 6));
 
         const grid = document.getElementById('repo-grid');
         if (!publicRepos.length) {
@@ -1607,7 +1677,37 @@
         initScrollReveal(grid);
       }
 
+      async function loadGitHubActivity() {
+        try {
+          const [prRes, mergedRes, evRes] = await Promise.all([
+            fetch(`https://api.github.com/search/issues?q=author:${USER}+type:pr+is:public`),
+            fetch(`https://api.github.com/search/issues?q=author:${USER}+type:pr+is:merged+is:public`),
+            fetch(`https://api.github.com/users/${USER}/events/public?per_page=100`)
+          ]);
+          if (prRes.ok) {
+            const d = await prRes.json();
+            actStats.prs = `${d.total_count ?? 0} PRs`;
+          }
+          if (mergedRes.ok) {
+            const d = await mergedRes.json();
+            actStats.mergedPrs = `${d.total_count ?? 0} merged`;
+          }
+          if (evRes.ok) {
+            const evs = await evRes.json();
+            if (Array.isArray(evs)) {
+              actStats.recentEvents = `${evs.length} recent`;
+              const pushCount = evs.filter(e => e.type === 'PushEvent').length;
+              actStats.pushes = `${pushCount} pushes`;
+            }
+          }
+          paintActivityCard(currentActTab);
+        } catch {
+          paintActivityCard(currentActTab);
+        }
+      }
+
       async function loadData() {
+        loadGitHubActivity();
         try {
           const localRes = await fetch('data/repos.json', { cache: 'no-cache' });
           if (localRes.ok) {
