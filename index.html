@@ -412,12 +412,14 @@
     }
 
     /* 3D Expressive Dynamic Top 7 Repo Carousel */
-    .showcase-car { position: relative; overflow-x: clip; --cw: clamp(205px, 25vw, 278px); padding-bottom: 10px; }
+    #showcase .sec-head { margin-bottom: 48px; }
+    .showcase-car { position: relative; overflow-x: clip; --cw: clamp(205px, 25vw, 278px); padding-top: 20px; padding-bottom: 14px; }
     .car-stage {
       position: relative; max-width: 1100px; margin: 0 auto;
-      height: calc(var(--cw) * 1.62 + 34px);
+      height: calc(var(--cw) * 1.62 + 44px);
       touch-action: pan-y; user-select: none; -webkit-user-select: none;
     }
+
     .car-bgs > div { position: absolute; pointer-events: none; z-index: 0; }
     .car-bgs svg { display: block; width: 100%; height: auto; aspect-ratio: 1; fill: var(--ac); transition: fill 0.85s ease; }
     .car-bgs .car-rot { transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1); }
