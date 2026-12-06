@@ -1,44 +1,54 @@
-<h2>Hi, I'm Anis&nbsp;Mondal!&nbsp;<img src="./assets/hi.gif" width="27" style="vertical-align: middle;"></h2>
+<h2>Hi, I'm Anis&nbsp;Mondal!&nbsp;<a href="https://anis-mondal.github.io/anis-mondal/"><img src="./assets/hi.gif" width="27" style="vertical-align: middle;"></a></h2>
 
-<img align="right" src="./assets/cat1.gif" width="147">
-<h3><img src="./assets/me.gif" width="27" style="vertical-align: middle;"> About Me</h3>
+<a href="https://anis-mondal.github.io/anis-mondal/"><img align="right" src="./assets/cat1.gif" width="147"></a>
+<h3><a href="https://anis-mondal.github.io/anis-mondal/"><img src="./assets/me.gif" width="27" style="vertical-align: middle;"></a> About Me</h3>
 
 I'm currently a student and I've recently started learning coding as a hobby.
 
 I am exploring the world of programming, trying to build small projects, and enjoying the process of learning how things work behind the scenes. Every day is a new opportunity to write better code and learn something new!
 
-<h3><img src="./assets/code.gif" width="33" style="vertical-align: middle;"> Tech Stack & Languages</h3>
+<h3><a href="https://anis-mondal.github.io/anis-mondal/"><img src="./assets/code.gif" width="33" style="vertical-align: middle;"></a> Tech Stack & Languages</h3>
 
 <p align="left">
-  <img src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/top-langs.svg?v=13810" alt="Most Used Languages" />
+  <a href="https://anis-mondal.github.io/anis-mondal/">
+    <img src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/top-langs.svg?v=13810" alt="Most Used Languages" />
+  </a>
 </p>
 
-<h3><img src="./assets/fire.gif" width="27" style="vertical-align: middle;"> GitHub Activity & Stats</h3>
+<h3><a href="https://anis-mondal.github.io/anis-mondal/"><img src="./assets/fire.gif" width="27" style="vertical-align: middle;"></a> GitHub Activity & Stats</h3>
 
 <p align="left">
-  <img src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/github-stats.svg?v=13810" alt="GitHub Stats" />
+  <a href="https://anis-mondal.github.io/anis-mondal/">
+    <img src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/github-stats.svg?v=13810" alt="GitHub Stats" />
+  </a>
 </p>
 
 <p align="left">
-  <img src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/streak.svg?v=13810" alt="GitHub Streak" />
+  <a href="https://anis-mondal.github.io/anis-mondal/">
+    <img src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/streak.svg?v=13810" alt="GitHub Streak" />
+  </a>
 </p>
 
 <p align="left">
-  <img src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/profile-details.svg?v=13810" alt="Profile Details" />
+  <a href="https://anis-mondal.github.io/anis-mondal/">
+    <img src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/profile-details.svg?v=13810" alt="Profile Details" />
+  </a>
 </p>
 
-<h3><img src="./assets/snake.gif" width="35" style="vertical-align: middle;"> Contribution Snake</h3>
+<h3><a href="https://anis-mondal.github.io/anis-mondal/"><img src="./assets/snake.gif" width="35" style="vertical-align: middle;"></a> Contribution Snake</h3>
 
 <p align="left">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/github-contribution-grid-snake-dark.svg?v=13810">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/github-contribution-grid-snake.svg?v=13810">
-    <img alt="Contribution Snake" src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/github-contribution-grid-snake.svg?v=13810">
-  </picture>
+  <a href="https://anis-mondal.github.io/anis-mondal/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/github-contribution-grid-snake-dark.svg?v=13810">
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/github-contribution-grid-snake.svg?v=13810">
+      <img alt="Contribution Snake" src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/github-contribution-grid-snake.svg?v=13810">
+    </picture>
+  </a>
 </p>
 
 <div align="center">
-  <a href="https://git.io/typing-svg">
+  <a href="https://anis-mondal.github.io/anis-mondal/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/typing-svg-dark.svg?v=13810">
       <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/typing-svg-light.svg?v=13810">
@@ -46,5 +56,7 @@ I am exploring the world of programming, trying to build small projects, and enj
     </picture>
   </a>
 <div align="center">
-  <img src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/capsule-render.svg?v=13810" />
+  <a href="https://anis-mondal.github.io/anis-mondal/">
+    <img src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/capsule-render.svg?v=13810" />
+  </a>
 </div>
