@@ -114,20 +114,6 @@ h1, h2, h3, .brand-link {
     html.page-paused *::after {
       animation-play-state: paused !important;
     }
-  
-    /* Progressive LQIP Image Loader */
-    .avatar-ring, .brand-link {
-      background: url("data:image/webp;base64,UklGRvgAAABXRUJQVlA4IOwAAADQBQCdASoYABgAPt1ipU8opaMiKA1REBuJbAB40zADWADD1gXxrnCTUQzdG6WycK0xc7Wb6jYAAP66bygFqO5gZZ1KEvyZp6l0bIbuWBs2dUWhIzHx5xaLlLyNNVYjupSgVYrThw51xtLg4jK502lYBssIzTmbYSjy7+PFMaJ+aWRxCiip2eh507eWAOw5/n3FtTAwuw+1dGdqjsrVBN/u4zvUc9bUrFhlblSFRVKbrLPrVQE4RSQbheIAj3rx0774gB2BuoWXJ6WZBQwnAM89Nf7jlxXfspS4i3uIocjWlzYQ2QUvnFFg2vp8AA==") center / cover no-repeat;
-    }
-    .lqip-img {
-      opacity: 0;
-      filter: blur(8px);
-      transition: opacity 0.38s ease, filter 0.38s ease;
-    }
-    .lqip-img.is-loaded {
-      opacity: 1;
-      filter: blur(0);
-    }
   </style>
 
     <script>
@@ -862,7 +848,7 @@ h1, h2, h3, .brand-link {
     <div class="container">
       <div class="pill-bar">
         <a class="brand-link" href="#" aria-label="Anis Mondal Home">
-          <img class="lqip-img" onload="this.classList.add('is-loaded')" width="44" height="44" decoding="async" src="assets/profile.webp" onerror="this.src='https://github.com/anis-mondal.png?size=160'" alt="Profile">
+          <img width="44" height="44" decoding="async" src="assets/profile.webp" onerror="this.onerror=null;this.src=\'assets/profile.png\'" alt="Profile">
           <span class="brand-name">Anis Mondal</span>
         </a>
 
@@ -933,7 +919,7 @@ h1, h2, h3, .brand-link {
           <g id="rot-main"><path id="halo-main"></path></g>
         </svg>
         <div class="avatar-ring">
-          <img class="lqip-img" onload="this.classList.add('is-loaded')" width="400" height="400" fetchpriority="high" decoding="async" src="assets/profile.webp" onerror="this.src='https://github.com/anis-mondal.png?size=400'" alt="Anis Mondal" draggable="false">
+          <img id="hero-avatar-img" width="400" height="400" fetchpriority="high" decoding="async" src="assets/profile.webp" onerror="this.onerror=null;this.src=\'https://github.com/anis-mondal.png?size=400\'" alt="Anis Mondal" draggable="false">
         </div>
       </div>
     </section>
@@ -1861,6 +1847,27 @@ h1, h2, h3, .brand-link {
       window.addEventListener('focus', () => setPagePaused(false));
     })();
   </script>
-  <script>document.querySelectorAll('.lqip-img').forEach(i=>{if(i.complete&&i.naturalWidth>0)i.classList.add('is-loaded');});</script>
+  <script id="progressive-avatar-loader">
+(() => {
+  const el = document.getElementById('hero-avatar-img');
+  if (!el) return;
+  const upgradeToFullRes = () => {
+    const hq = new Image();
+    hq.decoding = 'async';
+    hq.src = 'assets/profile.png';
+    hq.onload = () => {
+      if (hq.naturalWidth > 0) {
+        el.src = hq.src;
+      }
+    };
+  };
+  if (el.complete && el.naturalWidth > 0) {
+    upgradeToFullRes();
+  } else {
+    el.addEventListener('load', upgradeToFullRes, { once: true });
+    el.addEventListener('error', upgradeToFullRes, { once: true });
+  }
+})();
+</script>
 </body>
 </html>
