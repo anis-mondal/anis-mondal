@@ -1529,7 +1529,8 @@
 
       /* 11. Theme & 6 Accent Swatches */
       const root = document.documentElement;
-      let prefs = { theme: 'light', accent: 'purple' };
+      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      let prefs = { theme: systemTheme, accent: 'purple' };
       try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem('anis-site-prefs') || '{}') }; } catch {}
 
       function applyTheme(animate = false) {
