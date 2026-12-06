@@ -1,0 +1,76 @@
+name: Smart Repo Analyzer
+
+on:
+  schedule:
+    - cron: "0 */12 * * *" # প্রতি ১২ ঘণ্টা পর অটো আপডেট হবে
+  workflow_dispatch:       # চাইলে Actions ট্যাব থেকে ম্যানুয়ালি রান করা যাবে
+  push:
+    branches: ["main"]
+    paths: [".github/workflows/sync-repos.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Analyze Public Repos & Assign Category Icons
+        run: |
+          node -e '
+          const fs = require("fs");
+          const USER = "anis-mondal";
+
+          function detectCategory(repo) {
+            const text = `${repo.name} ${repo.description || ""} ${(repo.topics || []).join(" ")} ${repo.language || ""}`.toLowerCase();
+            if (/music|audio|song|player|mp3|flac|sound|beat|radio|spotify/.test(text)) return "music";
+            if (/game|unity|godot|chess|puzzle|arcade|play|fps|rpg|2d|3d/.test(text)) return "game";
+            if (/android|apk|kotlin|flutter|mobile|compose|pixel|magisk/.test(text)) return "android";
+            if (/ai|ml|bot|gpt|gemini|llm|neural|vision|chat/.test(text)) return "ai";
+            if (/web|html|css|site|portfolio|page|react|next|github\.io|ui|theme/.test(text)) return "web";
+            if (/tool|cli|script|util|automate|extension|plugin|downloader/.test(text)) return "tool";
+            return "code";
+          }
+
+          (async () => {
+            const headers = { "Accept": "application/vnd.github+json", "User-Agent": "RepoAnalyzer" };
+            const [uRes, rRes] = await Promise.all([
+              fetch(`https://api.github.com/users/${USER}`, { headers }),
+              fetch(`https://api.github.com/users/${USER}/repos?type=public&sort=updated&per_page=30`, { headers })
+            ]);
+            const user = await uRes.json();
+            const repos = await rRes.json();
+
+            const publicTop = (Array.isArray(repos) ? repos : [])
+              .filter(r => !r.private)
+              .sort((a, b) => (b.stargazers_count - a.stargazers_count) || (new Date(b.updated_at) - new Date(a.updated_at)))
+              .slice(0, 6)
+              .map(r => ({
+                name: r.name,
+                description: r.description || "A creative public project on GitHub.",
+                url: r.html_url,
+                language: r.language || "",
+                stars: r.stargazers_count || 0,
+                category: detectCategory(r)
+              }));
+
+            fs.mkdirSync("data", { recursive: true });
+            fs.writeFileSync("data/repos.json", JSON.stringify({
+              updated: new Date().toISOString(),
+              public_repos: user.public_repos || publicTop.length,
+              followers: user.followers || 0,
+              repos: publicTop
+            }, null, 2));
+          })();
+          '
+
+      - name: Commit data/repos.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/repos.json
+          git diff --staged --quiet || git commit -m "chore: update analyzed repos"
+          git push
