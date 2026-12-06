@@ -4,15 +4,14 @@
 :root {
   --font-main: "Google Sans Flex", system-ui, -apple-system, sans-serif;
 
-  /* Default Font Settings (ছোট এবং ডিফল্ট রাউন্ডেড) */
+  /* Default Font Settings */
   --f-size: 14.5px;
-  --f-wght: 450;   /* Weight: 200 - 740 */
-  --f-rond: 100;   /* Roundness (ROND): 0 (Sharp) - 100 (Full Rounded) */
-  --f-wdth: 100;   /* Width: 50 - 150 */
-  --f-grad: 0;     /* Grade / Boldness: 0 - 100 */
-  --f-slnt: 0;     /* Slant: -10 - 0 */
-  --f-opsz: 18;    /* Optical Size: 6 - 144 */
-  --rad-k: 1;      /* UI Corner Roundness Multiplier */
+  --f-wght: 450;
+  --f-rond: 100;
+  --f-wdth: 100;
+  --f-grad: 0;
+  --f-slnt: 0;
+  --f-opsz: 18;
 }
 
 html {
@@ -31,7 +30,6 @@ body, button, input, select, textarea {
     "opsz" var(--f-opsz);
 }
 
-/* হেডিংগুলো মূল ওজনের চেয়ে একটু মোটা ও স্পষ্ট থাকবে */
 h1, h2, h3, .brand-link {
   font-variation-settings:
     "wght" calc(var(--f-wght) + 260),
@@ -42,37 +40,47 @@ h1, h2, h3, .brand-link {
     "opsz" 72;
 }
 
+/* বাটনের লেখা ডাইনামিকভাবে একটু বেশি বোল্ড থাকবে */
+.btn {
+  font-variation-settings:
+    "wght" calc(var(--f-wght) + 210),
+    "ROND" var(--f-rond),
+    "wdth" var(--f-wdth),
+    "GRAD" var(--f-grad),
+    "slnt" var(--f-slnt),
+    "opsz" 24;
+}
+
 /* =========================================================
-   Pill-to-Squircle Expressive Spring Physics (Mobile-Safe)
+   Pill-to-Squircle Smooth Physics (No Sharp Box Glitch!)
+   border-radius-এ overshoot ছাড়া স্মুথ কার্ভ, transform-এ স্প্রিং বাউন্স
    ========================================================= */
 .btn,
 .ic-btn,
 .seg-opt,
 .nav-toggle {
-  border-radius: calc(999px * var(--rad-k));
+  border-radius: 28px;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
   transition:
-    border-radius 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-radius 0.28s cubic-bezier(0.2, 0.9, 0.25, 1),
     transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
     background-color 0.2s ease,
     color 0.2s ease;
 }
 
-/* শুধু মাউস ডিভাইসেই হোভার ইফেক্ট কাজ করবে, মোবাইলে আটকে যাবে না */
 @media (hover: hover) and (pointer: fine) {
   .btn:hover,
   .ic-btn:hover {
-    border-radius: calc(20px * var(--rad-k));
+    border-radius: 20px;
   }
 }
 
-/* ট্যাপ বা চেপে ধরলে স্কোয়ারকেল + নিচে দেবে যাওয়া, ছাড়লে বাউন্স করে পিল */
 .btn.is-pressed,
 .ic-btn.is-pressed,
 .seg-opt.is-pressed,
 .nav-toggle.is-pressed {
-  border-radius: calc(13px * var(--rad-k)) !important;
-  transform: scale(0.93) translateY(2px);
+  border-radius: 15px !important;
+  transform: scale(0.95) translateY(2px);
 }
