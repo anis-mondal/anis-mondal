@@ -1,0 +1,76 @@
+/* Google Sans Flex (All 6 Variable Axes: opsz, slnt, wdth, wght, GRAD, ROND) */
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,slnt,wdth,wght,GRAD,ROND@6..144,-10..0,25..151,1..1000,0..100,0..100&display=swap');
+
+:root {
+  --font-main: "Google Sans Flex", system-ui, -apple-system, sans-serif;
+
+  /* Default Font Settings (Google Sans Flex Axes) */
+  --f-size: 16.5px;
+  --f-wght: 450;   /* Weight: 100 - 900 */
+  --f-rond: 100;   /* Roundness (ROND): 0 (Sharp) - 100 (Full Rounded) */
+  --f-wdth: 100;   /* Width: 25 - 151 */
+  --f-grad: 0;     /* Grade / Boldness: 0 - 100 */
+  --f-slnt: 0;     /* Slant: -10 - 0 */
+  --f-opsz: 18;    /* Optical Size: 6 - 144 */
+  --rad-k: 1;
+}
+
+html {
+  font-size: var(--f-size);
+}
+
+body, button, input, select, textarea {
+  font-family: var(--font-main);
+  font-synthesis: none; /* ব্রাউজারের বাড়তি নকল ইটালিক বন্ধ রাখে */
+  font-variation-settings:
+    "wght" var(--f-wght),
+    "ROND" var(--f-rond),
+    "wdth" var(--f-wdth),
+    "GRAD" var(--f-grad),
+    "slnt" var(--f-slnt),
+    "opsz" var(--f-opsz);
+}
+
+/* হেডিংগুলো মূল ওজনের চেয়ে একটু মোটা থাকবে, তবে ROND ও অন্যান্য অ্যাক্সিস মেনে চলবে */
+h1, h2, h3, .brand-link {
+  font-variation-settings:
+    "wght" calc(var(--f-wght) + 260),
+    "ROND" var(--f-rond),
+    "wdth" var(--f-wdth),
+    "GRAD" var(--f-grad),
+    "slnt" var(--f-slnt),
+    "opsz" 72;
+}
+
+/* =========================================================
+   Pill-to-Squircle Expressive Button Physics (No React Needed)
+   ক্লিক/চেপে ধরলে Pill -> Squircle হবে, ছেড়ে দিলে স্প্রিং হয়ে Pill
+   ========================================================= */
+.btn,
+.ic-btn,
+.seg-opt,
+.nav-toggle {
+  border-radius: calc(999px * var(--rad-k));
+  transition:
+    border-radius 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.2s ease,
+    color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* মাউস হোভারে হালকা স্কোয়ারকেল আভাস */
+.btn:hover,
+.ic-btn:hover {
+  border-radius: calc(20px * var(--rad-k));
+}
+
+/* ক্লিক বা টাচ করে ধরে রাখলে পূর্ণ Squircle শেপ */
+.btn:active,
+.ic-btn:active,
+.seg-opt:active,
+.nav-toggle:active {
+  border-radius: calc(13px * var(--rad-k)) !important;
+  transform: scale(0.95);
+}
