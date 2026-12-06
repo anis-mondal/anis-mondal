@@ -1694,6 +1694,15 @@
         } catch {}
       }
       loadData();
+      /* স্ক্রিনের বাইরে বা ব্যাকগ্রাউন্ডে গেলে ওয়েবসাইট পজ এবং ফিরলেই আবার চালু */
+      const setPagePaused = (paused) => {
+      document.documentElement.classList.toggle('page-paused', paused);
+      };
+      document.addEventListener('visibilitychange', () => setPagePaused(document.hidden));
+      window.addEventListener('pagehide', () => setPagePaused(true));
+      window.addEventListener('blur', () => setPagePaused(true));
+      window.addEventListener('pageshow', () => setPagePaused(false));
+      window.addEventListener('focus', () => setPagePaused(false));
     })();
   </script>
 </body>
