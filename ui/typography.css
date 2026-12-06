@@ -1,4 +1,50 @@
-/* Pill-to-Squircle Expressive Spring Physics (Mobile-Safe) */
+/* Google Sans Flex (All 6 Variable Axes: opsz, slnt, wdth, wght, GRAD, ROND) */
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,slnt,wdth,wght,GRAD,ROND@6..144,-10..0,25..151,1..1000,0..100,0..100&display=swap');
+
+:root {
+  --font-main: "Google Sans Flex", system-ui, -apple-system, sans-serif;
+
+  /* Default Font Settings (ছোট এবং ডিফল্ট রাউন্ডেড) */
+  --f-size: 14.5px;
+  --f-wght: 450;   /* Weight: 200 - 740 */
+  --f-rond: 100;   /* Roundness (ROND): 0 (Sharp) - 100 (Full Rounded) */
+  --f-wdth: 100;   /* Width: 50 - 150 */
+  --f-grad: 0;     /* Grade / Boldness: 0 - 100 */
+  --f-slnt: 0;     /* Slant: -10 - 0 */
+  --f-opsz: 18;    /* Optical Size: 6 - 144 */
+  --rad-k: 1;      /* UI Corner Roundness Multiplier */
+}
+
+html {
+  font-size: var(--f-size);
+}
+
+body, button, input, select, textarea {
+  font-family: var(--font-main);
+  font-synthesis: none;
+  font-variation-settings:
+    "wght" var(--f-wght),
+    "ROND" var(--f-rond),
+    "wdth" var(--f-wdth),
+    "GRAD" var(--f-grad),
+    "slnt" var(--f-slnt),
+    "opsz" var(--f-opsz);
+}
+
+/* হেডিংগুলো মূল ওজনের চেয়ে একটু মোটা ও স্পষ্ট থাকবে */
+h1, h2, h3, .brand-link {
+  font-variation-settings:
+    "wght" calc(var(--f-wght) + 260),
+    "ROND" var(--f-rond),
+    "wdth" var(--f-wdth),
+    "GRAD" var(--f-grad),
+    "slnt" var(--f-slnt),
+    "opsz" 72;
+}
+
+/* =========================================================
+   Pill-to-Squircle Expressive Spring Physics (Mobile-Safe)
+   ========================================================= */
 .btn,
 .ic-btn,
 .seg-opt,
