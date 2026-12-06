@@ -39,7 +39,7 @@
       --line: #827781;
       --line-soft: #c5b8c2;
 
-      /* Primary Accent (Purple Default) */
+      /* Primary Accent 1: Purple (Default) */
       --pri: #78527c;
       --on-pri: #fff7fa;
       --pri-c: #f5c5f7;
@@ -58,6 +58,7 @@
       --fs-small: 0.82rem;
     }
 
+    /* 5 Additional Accent Themes (Total 6) */
     [data-accent="blue"] {
       --pri: #3f5c96; --pri-c: #d6e2ff; --on-pri-c: #1c3567;
       --sec-c: #dce3f9; --on-sec-c: #39445e;
@@ -69,6 +70,14 @@
     [data-accent="pink"] {
       --pri: #8c455c; --pri-c: #ffd9e2; --on-pri-c: #5d2034;
       --sec-c: #f6dce2; --on-sec-c: #573a42;
+    }
+    [data-accent="orange"] {
+      --pri: #904d2c; --pri-c: #ffdbca; --on-pri-c: #5c280e;
+      --sec-c: #f7dfd3; --on-sec-c: #5c4033;
+    }
+    [data-accent="teal"] {
+      --pri: #126b65; --pri-c: #a8f0e9; --on-pri-c: #004f4a;
+      --sec-c: #cce8e4; --on-sec-c: #2b4c49;
     }
 
     .tone-purple { --ac: #f5c5f7; --on-ac: #5e3a63; --ap: #78527c; --on-ap: #fff7fa; }
@@ -88,7 +97,7 @@
       --surf-low: #171217;
       --surf: #1e181e;
       --surf-high: #251f25;
-      --surf-highest: #2e262e;
+      --surf-highest: #312931;
       --line: #7d727c;
       --line-soft: #4e454e;
 
@@ -110,6 +119,12 @@
     html[data-theme="dark"][data-accent="pink"] {
       --pri: #ffb1c5; --on-pri: #56182c; --pri-c: #732f45; --on-pri-c: #ffd9e2;
     }
+    html[data-theme="dark"][data-accent="orange"] {
+      --pri: #ffb595; --on-pri: #54220a; --pri-c: #73391d; --on-pri-c: #ffdbca;
+    }
+    html[data-theme="dark"][data-accent="teal"] {
+      --pri: #88d6ce; --on-pri: #003b37; --pri-c: #00544f; --on-pri-c: #a8f0e9;
+    }
     html[data-theme="dark"] .tone-purple { --ac: #644667; --on-ac: #fed7ff; --ap: #e0bbe1; --on-ap: #4e3252; }
     html[data-theme="dark"] .tone-pink   { --ac: #734553; --on-ac: #ffdae3; --ap: #f3b6c7; --on-ap: #5e3341; }
     html[data-theme="dark"] .tone-blue   { --ac: #435274; --on-ac: #d9e3ff; --ap: #b7c6ee; --on-ap: #304060; }
@@ -129,7 +144,7 @@
       background: var(--bg);
       color: var(--ink);
       line-height: 1.6;
-      padding-bottom: 64px;
+      padding-bottom: 24px;
     }
     h1, h2, h3, p { margin: 0; }
     a { color: inherit; }
@@ -142,26 +157,26 @@
     .container { max-width: 1160px; margin: 0 auto; padding-inline: 24px; }
     :focus-visible { outline: 3px solid var(--pri); outline-offset: 3px; border-radius: 12px; }
 
-    /* Universal No-Select + Expressive Spring Press */
-    .btn, .ic-btn, .seg-opt, .nav-toggle, .m3-card, .step-card, .hub-card,
-    .pill-item, .chip-item, .stat-badge, .car-arrow, .car-pp {
+    /* Universal No-Select + Expressive Spring Press (Always Soft Squircle, Never Sharp) */
+    .btn, .ic-btn, .seg-opt, .nav-toggle, .step-card, .hub-card,
+    .hobby-pill, .stat-badge, .car-arrow, .car-pp {
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
     }
 
-    .m3-card, .step-card, .hub-card, .pill-item, .chip-item, .stat-badge {
+    .step-card, .hub-card, .hobby-pill, .stat-badge {
       transition:
         transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
         background-color 0.22s ease,
         border-radius 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .m3-card.is-pressed, .step-card.is-pressed, .hub-card.is-pressed {
+    .step-card.is-pressed, .hub-card.is-pressed {
       transform: scale(0.96) translateY(3px) !important;
     }
-    .pill-item.is-pressed, .chip-item.is-pressed, .stat-badge.is-pressed {
-      transform: scale(0.93) translateY(2px) !important;
-      border-radius: calc(16px * var(--rad-k, 1)) !important;
+    .hobby-pill.is-pressed, .stat-badge.is-pressed {
+      transform: scale(0.94) translateY(2px) !important;
+      border-radius: 18px !important;
     }
 
     /* Solid Filled Rounded-Corner Icons & Morphing Blob Containers */
@@ -187,7 +202,7 @@
     }
     .m3-ico.is-hot { --ac: var(--ap); --on-ac: var(--on-ap); }
 
-    /* Stat Badge Inner Blob Contrast Fix (Matches PixelMusic Vibrant Style) */
+    /* Stat Badge Inner Blob Contrast */
     .stat-badge .m3-ico .blob-svg { fill: var(--ap); }
     .stat-badge .m3-ico .svg-ic   { color: var(--on-ap); }
     .stat-badge .m3-ico.is-hot .blob-svg { fill: var(--on-ac); }
@@ -204,12 +219,12 @@
     .amb-b { width: clamp(220px, 30vw, 430px); left: calc(clamp(220px, 30vw, 430px) * -0.36); bottom: -6vh; }
     .amb-c { width: clamp(96px, 11vw, 175px); right: 7vw; bottom: 12vh; }
 
-    /* Flat Material You Expressive Floating Header (No Border, No Blur) */
+    /* Flat Material You Expressive Floating Header */
     .topbar { position: sticky; top: 0; z-index: 40; padding: 12px 0; }
     .pill-bar {
       position: relative; display: flex; align-items: center; gap: 10px;
       background: var(--surf-high);
-      border-radius: calc(999px * var(--rad-k, 1));
+      border-radius: 999px;
       padding: 8px 10px;
     }
     .brand-link {
@@ -257,7 +272,7 @@
     /* Buttons */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-      padding: 13px 22px; text-decoration: none; font-size: 0.98rem;
+      min-height: 52px; padding: 12px 22px; text-decoration: none; font-size: 0.98rem;
       border: 0; cursor: pointer; white-space: nowrap;
     }
     .btn-fill { background: var(--pri); color: var(--on-pri); }
@@ -269,7 +284,7 @@
     .star-badge {
       display: inline-flex; align-items: center; gap: 4px;
       background: rgba(105, 56, 67, 0.13); color: var(--on-ter-c);
-      font-size: 0.82rem; padding: 3px 9px 3px 7px; border-radius: 999px;
+      font-size: 0.84rem; padding: 3px 9px 3px 7px; border-radius: 999px;
       font-variant-numeric: tabular-nums;
     }
     .star-badge .svg-ic { width: 1em; height: 1em; fill: #e3b341; }
@@ -278,33 +293,27 @@
     /* Hero Section */
     .hero-sec {
       overflow-x: clip; display: grid; grid-template-columns: 1.08fr 0.92fr;
-      gap: 28px 40px; align-items: center; padding: 28px 0 44px;
-    }
-    .hero-eyebrow {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--pri-c); color: var(--on-pri-c);
-      font-size: 0.9rem; padding: 6px 16px; border-radius: 999px; margin-bottom: 18px;
-      text-decoration: none;
+      gap: 28px 40px; align-items: center; padding: 28px 0 40px;
     }
     h1 { font-size: var(--fs-hero); line-height: 1.06; letter-spacing: -0.02em; }
     h1 .hl { color: var(--pri); }
-    .hero-lead { font-size: var(--fs-lead); color: var(--ink-muted); margin: 20px 0 26px; max-width: 34em; }
+    .hero-lead { font-size: var(--fs-lead); color: var(--ink-muted); margin: 18px 0 24px; max-width: 34em; }
 
-    /* Side-by-Side 2-Column Stat Pills */
+    /* Side-by-Side Stat Pills (Exact Same Height as CTA Buttons & Same Font Size for Number + Text) */
     .stat-row {
       display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-      margin: 18px 0 10px; max-width: 420px; width: 100%;
+      margin: 14px 0 0; max-width: 420px; width: 100%;
     }
     .stat-badge {
       display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0;
-      padding: 6px 14px 6px 6px; border-radius: 999px;
-      background: var(--ac); color: var(--on-ac); font-size: 0.88rem;
+      min-height: 52px; padding: 6px 14px 6px 6px; border-radius: 999px;
+      background: var(--ac); color: var(--on-ac); font-size: 0.96rem;
     }
-    .stat-badge span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .stat-badge b { font-size: 1.08rem; }
-    .stat-badge .m3-ico { width: 38px; height: 38px; flex: none; }
+    .stat-badge .stat-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.96rem; }
+    .stat-badge b { font-size: 0.96rem; font-variant-numeric: tabular-nums; }
+    .stat-badge .m3-ico { width: 40px; height: 40px; flex: none; }
 
-    /* 2-Layer Rotating & Petal-Morphing Profile Frame (Transparent) */
+    /* 2-Layer Rotating & Petal-Morphing Profile Frame */
     .avatar-stage {
       position: relative; width: min(350px, 80vw); aspect-ratio: 1;
       margin: 0 auto; display: grid; place-items: center;
@@ -329,21 +338,9 @@
       object-fit: cover; display: block; background: transparent;
     }
 
-    /* Interest Chips */
-    .chip-list {
-      grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px;
-      list-style: none; margin: 0; padding: 0;
-    }
-    .chip-item {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--surf); padding: 5px 15px 5px 5px;
-      border-radius: calc(999px * var(--rad-k, 1)); font-size: var(--fs-body);
-      white-space: nowrap;
-    }
-
     /* Sections */
-    section { padding: 52px 0; }
-    .sec-head { margin-bottom: 30px; max-width: 44em; }
+    section { padding: 48px 0; }
+    .sec-head { margin-bottom: 26px; max-width: 44em; }
     h2 { font-size: var(--fs-h2); line-height: 1.12; letter-spacing: -0.015em; }
     .sec-head p { color: var(--ink-muted); margin-top: 10px; font-size: var(--fs-lead); }
 
@@ -351,7 +348,7 @@
     .dual-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }
     .hub-card {
       position: relative; background: var(--surf);
-      border-radius: calc(34px * var(--rad-k, 1)); padding: 28px;
+      border-radius: 34px; padding: 28px;
       display: flex; flex-direction: column; gap: 14px; overflow: hidden;
     }
     .hub-card::after {
@@ -370,7 +367,7 @@
 
     .seg-bar {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
-      background: var(--surf-high); border-radius: calc(24px * var(--rad-k, 1));
+      background: var(--surf-high); border-radius: 24px;
       padding: 4px; position: relative; z-index: 1;
     }
     .seg-opt {
@@ -382,32 +379,22 @@
     .seg-opt strong { font-size: 0.9rem; }
     .seg-opt small { font-size: 0.72rem; opacity: 0.76; }
 
-    /* Strip Pills */
-    .pill-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); gap: 10px; }
-    .pill-item {
-      display: flex; align-items: center; gap: 10px; background: var(--surf-high);
-      padding: 8px 16px 8px 8px; border-radius: 999px; font-size: 0.95rem;
+    /* Hobbies & Interests Flowing Compact Pill Grid */
+    .hobby-list {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      list-style: none; margin: 0; padding: 0;
+    }
+    .hobby-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--surf); padding: 6px 18px 6px 6px;
+      border-radius: 999px; font-size: var(--fs-body); white-space: nowrap;
     }
 
-    /* Repo Cards Grid */
-    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 16px; }
-    .m3-card {
-      background: var(--surf); border-radius: calc(28px * var(--rad-k, 1));
-      padding: 22px; display: flex; flex-direction: column; gap: 10px;
-      text-decoration: none;
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .m3-card:hover { background: var(--surf-high); }
-    }
-    .m3-card h3 { font-size: var(--fs-h3); line-height: 1.3; }
-    .m3-card p { color: var(--ink-muted); font-size: var(--fs-body); line-height: 1.55; }
-    .card-foot { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; padding-top: 6px; }
-
-    /* 3D Expressive Dynamic Repo Carousel */
+    /* 3D Expressive Dynamic Top 7 Repo Carousel */
     .showcase-car { position: relative; overflow-x: clip; --cw: clamp(205px, 25vw, 278px); padding-bottom: 10px; }
     .car-stage {
       position: relative; max-width: 1100px; margin: 0 auto;
-      height: calc(var(--cw) * 1.62 + 110px);
+      height: calc(var(--cw) * 1.62 + 34px);
       touch-action: pan-y; user-select: none; -webkit-user-select: none;
     }
     .car-bgs > div { position: absolute; pointer-events: none; z-index: 0; }
@@ -426,18 +413,17 @@
     html.has-js .showcase-car.is-ready .car-slide {
       transition: transform 0.82s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.55s ease, filter 0.55s ease;
     }
-    html.has-js .car-slide:not(.is-active) figcaption { opacity: 0; }
 
     .mock-frame {
       position: relative; width: 100%; aspect-ratio: 9 / 14;
       background: #1b1720; padding: 8px;
-      border-radius: calc(32px * var(--rad-k, 1));
+      border-radius: 32px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
       transition: box-shadow 0.5s, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .car-slide.is-active .mock-frame { box-shadow: 0 28px 60px rgba(0, 0, 0, 0.34); }
     .mock-screen {
-      width: 100%; height: 100%; border-radius: calc(25px * var(--rad-k, 1));
+      width: 100%; height: 100%; border-radius: 25px;
       background: linear-gradient(155deg, var(--ac), var(--surf-low) 78%);
       padding: 20px 16px; display: flex; flex-direction: column;
       align-items: center; justify-content: center; gap: 12px; text-align: center;
@@ -452,8 +438,6 @@
       font-size: 0.84rem; color: var(--ink); opacity: 0.86;
       display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
     }
-    .car-slide figcaption { margin-top: 16px; font-size: 0.94rem; color: var(--ink-muted); transition: opacity 0.45s; }
-    .car-slide figcaption b { display: block; color: var(--ink); font-size: 1.06rem; }
 
     .car-arrow {
       position: absolute; z-index: 30; top: calc(var(--cw) * 0.82 - 26px);
@@ -463,7 +447,7 @@
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
       transition: border-radius 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
     }
-    .car-arrow.is-pressed { border-radius: 14px; transform: scale(0.9); }
+    .car-arrow.is-pressed { border-radius: 16px; transform: scale(0.9); }
     .car-arrow.prev { left: 4px; }
     .car-arrow.next { right: 4px; }
 
@@ -478,7 +462,7 @@
       display: grid; place-items: center; cursor: pointer;
       transition: border-radius 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.25s;
     }
-    .car-pp.is-pressed { border-radius: 14px; transform: scale(0.9); }
+    .car-pp.is-pressed { border-radius: 16px; transform: scale(0.9); }
     .car-pp .i-play, .car-pp.is-paused .i-pause { display: none; }
     .car-pp.is-paused .i-play { display: block; }
 
@@ -499,43 +483,36 @@
     .showcase-car.is-paused .car-dot[aria-current="true"] i::after { animation-play-state: paused; }
     .car-count { font-size: 0.88rem; color: var(--ink-muted); min-width: 3em; text-align: right; font-variant-numeric: tabular-nums; }
 
-    /* Responsive Table */
-    .tbl-wrap { overflow-x: auto; border-radius: calc(28px * var(--rad-k, 1)); background: var(--surf-low); border: 1px solid var(--line-soft); }
-    table { width: 100%; border-collapse: collapse; min-width: 500px; }
-    th, td { padding: 15px 22px; text-align: left; vertical-align: top; }
-    thead th { background: var(--surf-high); }
-    tbody tr + tr td { border-top: 1px solid var(--line-soft); }
-    td:first-child { white-space: nowrap; }
     .badge-tag {
       display: inline-block; padding: 3px 12px; border-radius: 999px;
       font-size: var(--fs-small); background: var(--sec-c); color: var(--on-sec-c);
       white-space: nowrap;
     }
     .badge-tag.live { background: var(--ac, var(--pri-c)); color: var(--on-ac, var(--on-pri-c)); }
-    .badge-tag.soon { background: var(--ter-c); color: var(--on-ter-c); }
 
-    /* 3-Step Cards */
-    .step-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; }
+    /* 3-Step Cards (What I'm Up To) */
+    .step-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
     .step-card {
-      background: var(--surf); border-radius: calc(30px * var(--rad-k, 1));
+      background: var(--surf); border-radius: 30px;
       padding: 24px; display: flex; flex-direction: column; gap: 10px;
     }
     .step-card p { color: var(--ink-muted); }
 
-    /* Support Banner (UPI Only) */
+    /* Support Banner (Compact Bottom Spacing) */
+    #support { padding-bottom: 18px; }
     .support-banner {
       background: var(--pri-c); color: var(--on-pri-c);
-      border-radius: calc(44px * var(--rad-k, 1)); padding: clamp(26px, 5vw, 52px);
-      display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: center;
+      border-radius: 40px; padding: clamp(24px, 4.5vw, 48px);
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 26px; align-items: center;
     }
     .support-banner p { margin-top: 10px; opacity: 0.92; }
     .upi-box {
       background: var(--bg); color: var(--ink);
-      border-radius: calc(30px * var(--rad-k, 1)); padding: 22px;
+      border-radius: 28px; padding: 20px;
       display: flex; flex-direction: column; gap: 12px;
     }
     .upi-box small { color: var(--ink-muted); }
-    .upi-box code { font-family: inherit; font-size: 1.1rem; word-break: break-all; }
+    .upi-box code { font-family: inherit; font-size: 1.08rem; word-break: break-all; }
     .upi-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     /* Floating Mobile Bottom Dock */
@@ -552,10 +529,10 @@
       transform: translate(-50%, 0); visibility: visible;
       transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.25, 1), visibility 0s;
     }
-    .float-dock .btn { padding: 12px 22px; }
-    .float-dock .btn.round { padding: 0; width: 46px; height: 46px; border-radius: 50%; }
+    .float-dock .btn { min-height: 46px; padding: 10px 20px; }
+    .float-dock .btn.round { min-height: 46px; padding: 0; width: 46px; height: 46px; border-radius: 50%; }
 
-    /* Material You Expressive Settings Modal & Sliders */
+    /* Material You Expressive Settings Modal & True Rounded-Track Sliders */
     dialog.m3-dialog {
       border: 0; padding: 0; background: transparent;
       max-width: min(92vw, 460px); width: 100%; color: var(--ink);
@@ -566,7 +543,7 @@
 
     .dlg-inner {
       position: relative; background: var(--surf);
-      border-radius: calc(36px * var(--rad-k, 1)); padding: 24px;
+      border-radius: 34px; padding: 24px;
       display: flex; flex-direction: column; gap: 14px;
       max-height: 88vh; overflow-y: auto;
     }
@@ -575,10 +552,14 @@
       border: 0; border-radius: 999px; background: var(--surf-highest); color: var(--ink);
       display: grid; place-items: center; cursor: pointer;
     }
+
+    #font-controls-slot {
+      display: flex; flex-direction: column; gap: 12px;
+    }
     .ctl-row {
-      display: flex; flex-direction: column; gap: 8px;
-      background: var(--surf-high); padding: 12px 16px;
-      border-radius: calc(22px * var(--rad-k, 1));
+      display: flex; flex-direction: column; gap: 10px;
+      background: var(--surf-high); padding: 14px 16px;
+      border-radius: 24px;
     }
     .ctl-label { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; }
     .ctl-label b {
@@ -586,41 +567,39 @@
       padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; font-variant-numeric: tabular-nums;
     }
 
-    /* Material 3 Expressive Thick Track + Vertical Pill Handle Slider */
-    .ctl-row input[type="range"] {
-      -webkit-appearance: none; appearance: none;
-      width: 100%; height: 14px; border-radius: 999px; outline: none; cursor: pointer;
-      background: linear-gradient(
-        to right,
-        var(--pri) 0%,
-        var(--pri) var(--pct, 50%),
-        var(--surf-highest) var(--pct, 50%),
-        var(--surf-highest) 100%
-      );
-      touch-action: pan-y;
+    /* Custom Material 3 Expressive Slider (Fully Rounded Ends Next to Handle Gap) */
+    .m3-slider {
+      position: relative; height: 28px; display: flex; align-items: center;
     }
-    .ctl-row input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none; appearance: none;
-      width: 6px; height: 26px; border-radius: 999px;
-      background: var(--pri);
-      box-shadow: 0 0 0 4px var(--surf-high);
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    .m3-track-active {
+      position: absolute; left: 0; height: 14px; border-radius: 999px;
+      background: var(--pri); pointer-events: none;
     }
-    .ctl-row input[type="range"]:active::-webkit-slider-thumb {
-      transform: scaleX(1.35) scaleY(1.1);
+    .m3-track-inactive {
+      position: absolute; right: 0; height: 14px; border-radius: 999px;
+      background: var(--surf-highest); pointer-events: none;
     }
-    .ctl-row input[type="range"]::-moz-range-thumb {
-      width: 6px; height: 26px; border: 0; border-radius: 999px;
-      background: var(--pri);
-      box-shadow: 0 0 0 4px var(--surf-high);
+    .m3-thumb {
+      position: absolute; top: 50%; width: 5px; height: 26px; border-radius: 999px;
+      background: var(--pri); transform: translate(-50%, -50%);
+      pointer-events: none;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .m3-slider.is-dragging .m3-thumb {
+      transform: translate(-50%, -50%) scaleX(1.35) scaleY(1.08);
+    }
+    .m3-slider input[type="range"] {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      margin: 0; opacity: 0; cursor: pointer; z-index: 3; touch-action: pan-y;
     }
 
-    .swatch-list { display: flex; gap: 10px; flex-wrap: wrap; padding-top: 2px; }
+    .swatch-list { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; padding-top: 2px; }
     .swatch-btn {
-      width: 38px; height: 38px; border-radius: 50%; border: 3px solid transparent; cursor: pointer;
+      width: 100%; aspect-ratio: 1; max-width: 40px; justify-self: center;
+      border-radius: 50%; border: 3px solid transparent; cursor: pointer;
       transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-radius 0.22s;
     }
-    .swatch-btn.is-active { border-color: var(--ink); border-radius: 13px; transform: scale(1.06); }
+    .swatch-btn.is-active { border-color: var(--ink); border-radius: 13px; transform: scale(1.08); }
 
     /* Spring-Physics Scroll Reveal */
     html.has-js .fx-reveal { opacity: 0; transform: translate3d(0, 26px, 0); }
@@ -646,7 +625,7 @@
       .main-nav.is-open {
         display: flex; flex-direction: column; position: absolute;
         top: calc(100% + 10px); left: 0; right: 0; padding: 10px; gap: 2px;
-        background: var(--surf-high); border-radius: calc(30px * var(--rad-k, 1));
+        background: var(--surf-high); border-radius: 30px;
         box-shadow: 0 14px 34px rgba(0, 0, 0, 0.25); z-index: 50;
       }
       .main-nav.is-open a { padding: 14px 18px; font-size: 1.02rem; border-radius: 18px; }
@@ -657,39 +636,28 @@
     }
     @media (max-width: 760px) {
       .float-dock { display: flex; }
-      section { padding: 40px 0; }
-      body { padding-bottom: 104px; }
-    }
-    @media (max-width: 680px) {
-      .tbl-wrap { overflow: visible; background: none; border: 0; }
-      table, tbody, td { display: block; min-width: 0; }
-      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-      tbody tr {
-        display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; align-items: center;
-        background: var(--surf); border-radius: calc(26px * var(--rad-k, 1));
-        padding: 16px 20px; margin-bottom: 12px;
-      }
-      tbody tr + tr td { border-top: 0; }
-      td { padding: 0; white-space: normal; }
-      td:nth-child(2) { justify-self: end; }
-      td:nth-child(3) { grid-column: 1 / -1; color: var(--ink-muted); font-size: 0.94rem; }
+      section { padding: 38px 0; }
+      body { padding-bottom: 24px; }
     }
     @media (max-width: 480px) {
       .container { padding-inline: 16px; }
-      .stat-badge { padding: 5px 10px 5px 5px; gap: 8px; font-size: 0.82rem; }
-      .stat-badge .m3-ico { width: 32px; height: 32px; }
+      .stat-badge { padding: 6px 12px 6px 6px; gap: 8px; }
+      .stat-badge .m3-ico { width: 36px; height: 36px; }
       .upi-actions { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Solid Filled Rounded-Corner SVG Icon Set (PixelMusic Expressive Style) -->
+  <!-- Solid Filled Rounded-Corner SVG Icon Set -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <symbol id="ic-gh" viewBox="0 0 24 24"><path d="M12 .3C5.37.3 0 5.67 0 12.3c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58v-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .31.21.69.83.57C20.56 22.09 24 17.59 24 12.3 24 5.67 18.63.3 12 .3Z"/></symbol>
       <symbol id="ic-mail" viewBox="0 0 24 24"><path d="M4 4h16a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Zm8 8.3L20.4 7a1 1 0 0 0-1.1-1.66L12 10 4.7 5.34A1 1 0 1 0 3.6 7L12 12.3Z"/></symbol>
-      <symbol id="ic-pay" viewBox="0 0 24 24"><path d="M20 4H4a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h16a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3Zm-9 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm8-1a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></symbol>
+      <!-- Rounded Rupee Coin Icon for UPI -->
+      <symbol id="ic-rupee" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4 6.2a.9.9 0 0 1-.9.9h-1.6c.2.4.4.8.4 1.3h1.2a.9.9 0 1 1 0 1.8h-1.3a3.6 3.6 0 0 1-3.4 2.7l3.3 3.1a.95.95 0 0 1-1.3 1.4l-4.6-4.3a.9.9 0 0 1-.3-.7v-.5c0-.5.4-.9.9-.9h1.1c.9 0 1.6-.4 1.9-1.1H8.9a.9.9 0 1 1 0-1.8h2.9c-.2-.6-.9-1-1.8-1H8.9a.9.9 0 1 1 0-1.8h6.2a.9.9 0 0 1 .9.9Z"/></symbol>
+      <!-- Rounded Graph + Upward Arrow Icon for GitHub Activity -->
+      <symbol id="ic-graph" viewBox="0 0 24 24"><path d="M15.2 4a1.1 1.1 0 0 0 0 2.2h2.4l-4.9 4.9-2.8-2.8a1.2 1.2 0 0 0-1.7 0l-4.9 4.9a1.1 1.1 0 1 0 1.56 1.56L9.05 10.6l2.8 2.8a1.2 1.2 0 0 0 1.7 0l5.65-5.65v2.45a1.1 1.1 0 1 0 2.2 0V5.1A1.1 1.1 0 0 0 20.3 4h-5.1ZM4.5 17h2a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1-1.5 1.5h-2A1.5 1.5 0 0 1 3 19.5v-1A1.5 1.5 0 0 1 4.5 17Zm6.5-2h2a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-2a1.5 1.5 0 0 1-1.5-1.5v-3A1.5 1.5 0 0 1 11 15Zm6.5-3h2a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-2a1.5 1.5 0 0 1-1.5-1.5v-6a1.5 1.5 0 0 1 1.5-1.5Z"/></symbol>
       <symbol id="ic-tune" viewBox="0 0 24 24"><path d="M4 17h5a1 1 0 0 1 0 2H4a1 1 0 0 1 0-2Zm0-12h9a1 1 0 0 1 0 2H4a1 1 0 0 1 0-2Zm10 15a1 1 0 0 1-1-1v-4a1 1 0 0 1 2 0v1h5a1 1 0 0 1 0 2h-5v1a1 1 0 0 1-1 1ZM8 14a1 1 0 0 1-1-1v-1H4a1 1 0 0 1 0-2h3V9a1 1 0 0 1 2 0v4a1 1 0 0 1-1 1Zm4-2a1 1 0 0 1 1-1h7a1 1 0 0 1 0 2h-7a1 1 0 0 1-1-1Zm5-3a1 1 0 0 1-1-1V4a1 1 0 0 1 2 0v1h2a1 1 0 0 1 0 2h-2v1a1 1 0 0 1-1 1Z"/></symbol>
       <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.4 5.4 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1Z"/></symbol>
       <symbol id="ic-sun" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2Zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2ZM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0Zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0ZM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 1 0 1.41-1.41L5.99 4.58Zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 1 0 1.41-1.41l-1.06-1.06Zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 1 0 1.41 1.41l1.06-1.06ZM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 1 0 1.41 1.41l1.06-1.06Z"/></symbol>
@@ -699,14 +667,21 @@
       <symbol id="ic-folder" viewBox="0 0 24 24"><path d="M4.5 4h4.7a2.5 2.5 0 0 1 1.77.73L12.5 6.3h7A2.5 2.5 0 0 1 22 8.8v8.7a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 17.5v-11A2.5 2.5 0 0 1 4.5 4Z"/></symbol>
       <symbol id="ic-group" viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-3.6 0-7 1.8-7 4.2V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 16 19v-1.8C16 14.8 12.6 13 9 13Zm8-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm.5 2.2c1.9.6 4.5 1.9 4.5 4v1.8a1.5 1.5 0 0 1-1.5 1.5H18v-2c0-2.1-.9-3.9-2.4-5.1.6-.2 1.3-.2 1.9-.2Z"/></symbol>
       <symbol id="ic-spark" viewBox="0 0 24 24"><path d="M12 2c.5 0 .93.33 1.07.81l1.56 5.25 5.25 1.56a1.12 1.12 0 0 1 0 2.15l-5.25 1.56-1.56 5.25a1.12 1.12 0 0 1-2.15 0l-1.56-5.25-5.25-1.56a1.12 1.12 0 0 1 0-2.15l5.25-1.56 1.56-5.25C11.07 2.33 11.5 2 12 2Z"/></symbol>
-      <symbol id="ic-activity" viewBox="0 0 24 24"><path d="M7 3a3 3 0 1 0 1.5 5.6v6.8a3 3 0 1 0 2 0V8.6A3 3 0 0 0 7 3Zm10 12a3 3 0 0 0-1 .18V10a3 3 0 0 0-3-3h-1.2l1.1-1.1a1 1 0 1 0-1.4-1.4l-2.8 2.8a1 1 0 0 0 0 1.4l2.8 2.8a1 1 0 1 0 1.4-1.4L11.8 9H13a1 1 0 0 1 1 1v5.18A3 3 0 1 0 17 15Z"/></symbol>
       <symbol id="ic-copy" viewBox="0 0 24 24"><path d="M9 2h9a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3ZM4 7a1 1 0 0 1 1 1v11a1 1 0 0 0 1 1h9a1 1 0 1 1 0 2H6a3 3 0 0 1-3-3V8a1 1 0 0 1 1-1Z"/></symbol>
       <symbol id="ic-prev" viewBox="0 0 24 24"><path d="M15.7 6.3a1.2 1.2 0 0 1 0 1.7L11.7 12l4 4a1.2 1.2 0 0 1-1.7 1.7l-4.85-4.85a1.2 1.2 0 0 1 0-1.7L14 6.3a1.2 1.2 0 0 1 1.7 0Z"/></symbol>
       <symbol id="ic-next" viewBox="0 0 24 24"><path d="M8.3 6.3a1.2 1.2 0 0 0 0 1.7l4 4-4 4a1.2 1.2 0 1 0 1.7 1.7l4.85-4.85a1.2 1.2 0 0 0 0-1.7L10 6.3a1.2 1.2 0 0 0-1.7 0Z"/></symbol>
       <symbol id="ic-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.5" height="15" rx="2.2"/><rect x="13.5" y="4.5" width="4.5" height="15" rx="2.2"/></symbol>
       <symbol id="ic-play" viewBox="0 0 24 24"><path d="M7.5 5.4c0-1.2 1.3-1.9 2.3-1.3l10 6.6c.9.6.9 2 0 2.6l-10 6.6c-1 .6-2.3-.1-2.3-1.3V5.4Z"/></symbol>
-      <symbol id="ic-palette" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c1.2 0 2.1-1 2.1-2.1 0-.5-.2-1-.5-1.3-.3-.3-.4-.7-.4-1.1 0-1 .8-1.8 1.8-1.8h2.2c2.7 0 4.8-2.2 4.8-4.9C22 5.9 17.5 2 12 2ZM6.5 12.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></symbol>
-      <symbol id="ic-bolt" viewBox="0 0 24 24"><path d="M13.3 2.4c.5-.6 1.5-.1 1.4.7l-.9 6.4h4.7c.9 0 1.4 1.1.8 1.8l-8.6 10.3c-.5.6-1.5.1-1.4-.7l.9-6.4H5.5c-.9 0-1.4-1.1-.8-1.8l8.6-10.3Z"/></symbol>
+
+      <!-- Hobbies & Currently Doing Filled Rounded Icons -->
+      <symbol id="ic-study" viewBox="0 0 24 24"><path d="M12 3.2 2.2 8.1a1 1 0 0 0 0 1.8l9.8 4.9 7.8-3.9v5.2a1 1 0 1 0 2 0V9.5c0-.4-.2-.8-.6-.95L12 3.2Zm-6.8 9.2v3.7c0 1.6 3.1 3.4 6.8 3.4s6.8-1.8 6.8-3.4v-3.7l-6.8 3.4-6.8-3.4Z"/></symbol>
+      <symbol id="ic-draw" viewBox="0 0 24 24"><path d="M18.4 2.8a2.6 2.6 0 0 1 3.7 3.7l-9.9 9.9-4.5.9.9-4.5 9.8-10ZM4.5 18.2c0-1.4 1.1-2.5 2.5-2.5.4 0 .7.1 1 .2l1.8 1.8c.2.3.2.7.2 1 0 1.9-1.6 3.3-3.6 3.3H4.5a1 1 0 0 1-.8-1.6c.5-.6.8-1.4.8-2.2Z"/></symbol>
+      <symbol id="ic-travel" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm3.7 7.7-2 5.4c-.2.5-.6.9-1.1 1.1l-5.4 2c-.9.3-1.7-.5-1.4-1.4l2-5.4c.2-.5.6-.9 1.1-1.1l5.4-2c.9-.3 1.7.5 1.4 1.4ZM12 10.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Z"/></symbol>
+      <symbol id="ic-fish" viewBox="0 0 24 24"><path d="M21.5 12c-1.8-3.2-5.2-5.2-8.8-5.2-2.7 0-5.1 1.2-6.8 3.1L3.3 7.8a1 1 0 0 0-1.6.8v6.8a1 1 0 0 0 1.6.8l2.6-2.1c1.7 1.9 4.1 3.1 6.8 3.1 3.6 0 7-2 8.8-5.2a.8.8 0 0 0 0-.8ZM16 11.8a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Z"/></symbol>
+      <symbol id="ic-garden" viewBox="0 0 24 24"><path d="M12 21a1.1 1.1 0 0 1-1.1-1.1v-5.7C6.8 14 4 11 4 7V5.5A1.5 1.5 0 0 1 5.5 4H7c3.6 0 6.4 2.5 6.9 6 .8-2.4 3-4.2 5.6-4.2h1A1.5 1.5 0 0 1 22 7.3v1c0 3.7-2.8 6.7-6.5 7v4.6A1.1 1.1 0 0 1 14.4 21H12Z"/></symbol>
+      <symbol id="ic-anime" viewBox="0 0 24 24"><path d="M5 4h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5v1.5h2.5a1 1 0 1 1 0 2h-9a1 1 0 1 1 0-2H10V18H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Zm5.2 4.3a1 1 0 0 0-1.5.86v3.7a1 1 0 0 0 1.5.86l3.2-1.85a1 1 0 0 0 0-1.72l-3.2-1.85Z"/></symbol>
+      <symbol id="ic-nature" viewBox="0 0 24 24"><path d="M13.3 5.2a1.4 1.4 0 0 0-2.4 0L5.2 14.5A1.4 1.4 0 0 0 6.4 16.6h11.2a1.4 1.4 0 0 0 1.2-2.1l-5.5-9.3ZM11 18h2v2.8a1 1 0 1 1-2 0V18Zm6.8-6.4 3.4 5.5a1.2 1.2 0 0 1-1 1.9h-3.1l.7-7.4Z"/></symbol>
+      <symbol id="ic-camera" viewBox="0 0 24 24"><path d="M9.4 4h5.2c.7 0 1.3.4 1.6 1l.8 1.5H19a3 3 0 0 1 3 3v7.5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9.5a3 3 0 0 1 3-3h2l.8-1.5c.3-.6.9-1 1.6-1ZM12 9.2a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></symbol>
 
       <!-- Smart Repo Category Filled Rounded Icons -->
       <symbol id="cat-music" viewBox="0 0 24 24"><path d="M19 3.2 10 5a2 2 0 0 0-1.6 2v8.2a3.5 3.5 0 1 0 2 3.2V9.8l7.6-1.5v4.9a3.5 3.5 0 1 0 2 3.2V4.8c0-1.1-1-1.8-2-1.6Z"/></symbol>
@@ -726,7 +701,7 @@
     <div class="amb-c"><svg viewBox="-1.05 -1.05 2.1 2.1"><g><path></path></g></svg></div>
   </div>
 
-  <!-- Flat Material You Expressive Top Bar (No Border, No Blur, No Heart) -->
+  <!-- Flat Material You Expressive Top Bar -->
   <header class="topbar">
     <div class="container">
       <div class="pill-bar">
@@ -736,9 +711,9 @@
 
         <nav class="main-nav" id="main-nav" aria-label="Main">
           <a href="#hub">Overview</a>
+          <a href="#hobbies">Hobbies</a>
           <a href="#showcase">Top Repos</a>
-          <a href="#projects">Projects</a>
-          <a href="#stack">Interests</a>
+          <a href="#doing">Now</a>
           <a href="#support">Support</a>
         </nav>
 
@@ -760,13 +735,9 @@
   </header>
 
   <main>
-    <!-- Hero Section -->
+    <!-- Hero Section (Eyebrow & Bottom Chips Removed) -->
     <section class="container hero-sec" data-ambient="purple:sun8">
       <div>
-        <a class="hero-eyebrow" href="#showcase">
-          <svg class="svg-ic"><use href="#ic-spark"/></svg>
-          Student · Creative Explorer · GitHub &rarr;
-        </a>
         <h1>Hey, I'm <span class="hl">Anis Mondal</span></h1>
         <p class="hero-lead">Welcome to my personal corner on the web. I am a student who loves experimenting with expressive UI, open-source tools, and building fun small projects on GitHub.</p>
 
@@ -786,15 +757,15 @@
           </a>
         </div>
 
-        <!-- Side-by-Side Stat Pills with Vibrant Morphing Blobs -->
+        <!-- Side-by-Side Stat Pills (Matched Height & Equal Font Size) -->
         <div class="stat-row">
           <span class="stat-badge tone-green">
             <span class="m3-ico sm" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-folder"/></svg></span>
-            <span><b id="stat-repos">--</b> repos</span>
+            <span class="stat-txt"><b id="stat-repos">--</b> repos</span>
           </span>
           <span class="stat-badge tone-orange">
             <span class="m3-ico sm" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-group"/></svg></span>
-            <span><b id="stat-followers">--</b> followers</span>
+            <span class="stat-txt"><b id="stat-followers">--</b> followers</span>
           </span>
         </div>
       </div>
@@ -809,23 +780,13 @@
           <img src="assets/profile.png" onerror="this.src='https://github.com/anis-mondal.png?size=400'" alt="Anis Mondal">
         </div>
       </div>
-
-      <!-- Morphing Chips -->
-      <ul class="chip-list">
-        <li class="chip-item"><span class="m3-ico tone-pink sm" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#cat-music"/></svg></span>Music Enthusiast</li>
-        <li class="chip-item"><span class="m3-ico tone-purple sm" data-shape="sun8"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-palette"/></svg></span>Expressive UI</li>
-        <li class="chip-item"><span class="m3-ico tone-blue sm" data-shape="gem7"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#cat-code"/></svg></span>Web Experiments</li>
-        <li class="chip-item"><span class="m3-ico tone-green sm" data-shape="clover4"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#cat-android"/></svg></span>Android Tweaks</li>
-        <li class="chip-item"><span class="m3-ico tone-yellow sm" data-shape="star10"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-bolt"/></svg></span>Fast Learner</li>
-        <li class="chip-item"><span class="m3-ico tone-teal sm" data-shape="scallo12"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-spark"/></svg></span>Open Source</li>
-      </ul>
     </section>
 
     <!-- Interactive Profile & GitHub Activity Hub -->
     <section id="hub" data-ambient="green:clover4" class="container">
       <div class="sec-head">
         <h2>Quick Profile Hub</h2>
-        <p>Live GitHub snapshot, pull requests, recent activity, and top coding languages.</p>
+        <p>Live GitHub snapshot, contributions, issues, pull requests, and coding stack.</p>
       </div>
       <div class="dual-grid">
         <!-- Card 1: GitHub Snapshot -->
@@ -849,50 +810,53 @@
           </a>
         </article>
 
-        <!-- Card 2: GitHub Activity (Replaces Live Typography Lab) -->
+        <!-- Card 2: GitHub Activity (New Graph Icon & Unique Non-Repeating Stats) -->
         <article class="hub-card tone-blue">
-          <span class="m3-ico tone-blue" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-activity"/></svg></span>
+          <span class="m3-ico tone-blue" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-graph"/></svg></span>
           <div class="hub-top"><h3>GitHub Activity</h3><span class="badge-tag live">Live Stats</span></div>
-          <p id="act-desc">Total pull requests, recent open-source contributions, and top languages.</p>
+          <p id="act-desc">All-time public contributions, pull requests, issues, and coding stack.</p>
           <dl class="hub-meta">
-            <dt id="act-k1">Pull Requests</dt><dd id="act-v1">Loading…</dd>
-            <dt id="act-k2">Recent Events</dt><dd id="act-v2">Loading…</dd>
-            <dt id="act-k3">Top Languages</dt><dd id="act-v3">Loading…</dd>
+            <dt id="act-k1">All-Time Commits</dt><dd id="act-v1">Loading…</dd>
+            <dt id="act-k2">Total PRs</dt><dd id="act-v2">Loading…</dd>
+            <dt id="act-k3">Total Issues</dt><dd id="act-v3">Loading…</dd>
           </dl>
           <div class="seg-bar" id="act-seg" role="group" aria-label="Select activity view">
-            <button class="seg-opt" type="button" data-act="prs" aria-pressed="true"><strong>PRs</strong><small>pull reqs</small></button>
-            <button class="seg-opt" type="button" data-act="contrib" aria-pressed="false"><strong>Activity</strong><small>recent</small></button>
+            <button class="seg-opt" type="button" data-act="contrib" aria-pressed="true"><strong>Contrib</strong><small>all-time</small></button>
+            <button class="seg-opt" type="button" data-act="issues" aria-pressed="false"><strong>Issues</strong><small>PRs &amp; bugs</small></button>
             <button class="seg-opt" type="button" data-act="langs" aria-pressed="false"><strong>Stack</strong><small>languages</small></button>
           </div>
-          <a class="btn btn-fill" id="act-action" href="https://github.com/pulls?q=author%3Aanis-mondal" target="_blank" rel="noopener">
-            <svg class="svg-ic"><use href="#ic-activity"/></svg>
-            <span id="act-btn-text">View Pull Requests</span>
+          <a class="btn btn-fill" id="act-action" href="https://github.com/anis-mondal" target="_blank" rel="noopener">
+            <svg class="svg-ic"><use href="#ic-graph"/></svg>
+            <span id="act-btn-text">Explore Contributions</span>
           </a>
         </article>
       </div>
     </section>
 
-    <!-- Platforms / Tools Strip -->
-    <section class="container" data-ambient="blue:scallo12">
+    <!-- Hobbies & Interests (Compact Flowing Pill Cards) -->
+    <section id="hobbies" class="container" data-ambient="blue:scallo12">
       <div class="sec-head">
-        <h2>Things I Hang Around</h2>
-        <p>Platforms, tools, and creative spaces I enjoy exploring every day.</p>
+        <h2>Hobbies &amp; Interests</h2>
+        <p>A few things I enjoy doing in my daily routine outside of studies.</p>
       </div>
-      <div class="pill-strip">
-        <span class="pill-item"><span class="m3-ico tone-purple sm" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-gh"/></svg></span>GitHub Pages</span>
-        <span class="pill-item"><span class="m3-ico tone-pink sm" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-palette"/></svg></span>Material 3 UI</span>
-        <span class="pill-item"><span class="m3-ico tone-green sm" data-shape="clover4"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#cat-android"/></svg></span>Android Apps</span>
-        <span class="pill-item"><span class="m3-ico tone-orange sm" data-shape="sun8"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#cat-music"/></svg></span>Music &amp; Audio</span>
-        <span class="pill-item"><span class="m3-ico tone-teal sm" data-shape="gem7"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#cat-code"/></svg></span>Web Experiments</span>
-      </div>
+      <ul class="hobby-list">
+        <li class="hobby-pill"><span class="m3-ico tone-purple sm" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#cat-code"/></svg></span>Coding</li>
+        <li class="hobby-pill"><span class="m3-ico tone-pink sm" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-draw"/></svg></span>Drawing</li>
+        <li class="hobby-pill"><span class="m3-ico tone-blue sm" data-shape="sun8"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-travel"/></svg></span>Traveling</li>
+        <li class="hobby-pill"><span class="m3-ico tone-teal sm" data-shape="gem7"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-fish"/></svg></span>Fishing</li>
+        <li class="hobby-pill"><span class="m3-ico tone-green sm" data-shape="clover4"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-garden"/></svg></span>Gardening</li>
+        <li class="hobby-pill"><span class="m3-ico tone-orange sm" data-shape="star10"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-anime"/></svg></span>Anime</li>
+        <li class="hobby-pill"><span class="m3-ico tone-yellow sm" data-shape="pent5"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-nature"/></svg></span>Nature</li>
+        <li class="hobby-pill"><span class="m3-ico tone-red sm" data-shape="scallo12"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-camera"/></svg></span>Photography</li>
+      </ul>
     </section>
 
-    <!-- Dynamic Top 6 Public Repositories 3D Carousel -->
+    <!-- Dynamic Top 7 Public Repositories 3D Carousel (Duplicate Figcaption Removed) -->
     <section id="showcase" data-ambient="orange:blossom6">
       <div class="container">
         <div class="sec-head">
           <h2>Top Public Repositories</h2>
-          <p>Automatically analyzed with smart rounded category icons. Swipe, tap a side card, or click the active card to open on GitHub.</p>
+          <p>A collection of my top public projects and experiments on GitHub.</p>
         </div>
       </div>
 
@@ -923,65 +887,32 @@
       </div>
     </section>
 
-    <!-- Auto-Synced GitHub Projects Grid -->
-    <section id="projects" data-ambient="pink:petal9" class="container">
+    <!-- What I'm Up To (3 Personal Cards in English) -->
+    <section id="doing" data-ambient="yellow:gem7" class="container">
       <div class="sec-head">
-        <h2>All Public Projects</h2>
-        <p>Tap or hover any card to feel the spring physics and icon shape morphing.</p>
-      </div>
-      <div class="card-grid" id="repo-grid">
-        <article class="m3-card tone-purple">
-          <span class="m3-ico tone-purple" data-shape="squircle"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-folder"/></svg></span>
-          <h3>Loading Repositories...</h3>
-          <p>Fetching public projects for @anis-mondal.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- Responsive Table Section -->
-    <section id="stack" data-ambient="teal:star10" class="container">
-      <div class="sec-head">
-        <h2>Currently Exploring</h2>
-        <p>A quick look at the topics and hobbies I spend time on right now.</p>
-      </div>
-      <div class="tbl-wrap">
-        <table>
-          <thead><tr><th>Area</th><th>Status</th><th>Details</th></tr></thead>
-          <tbody>
-            <tr><td>Web UI Design</td><td><span class="badge-tag">Active</span></td><td>Experimenting with Material 3 Expressive styles, SVG morphing, and spring physics.</td></tr>
-            <tr><td>GitHub &amp; Actions</td><td><span class="badge-tag">Active</span></td><td>Automating smart repo categorization and hosting static pages on GitHub.</td></tr>
-            <tr><td>Android &amp; Apps</td><td><span class="badge-tag">Hobby</span></td><td>Exploring clean mobile interfaces, customization, and open-source tools.</td></tr>
-            <tr><td>Future Projects</td><td><span class="badge-tag soon">Coming soon</span></td><td>More small, fun interactive utilities and web pages will be added here over time.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- 3-Step Section -->
-    <section id="journey" data-ambient="yellow:gem7" class="container">
-      <div class="sec-head">
-        <h2>How This Space Works</h2>
+        <h2>What I'm Up To</h2>
+        <p>A quick glimpse into what keeps me busy these days.</p>
       </div>
       <div class="step-grid">
         <div class="step-card tone-green">
-          <span class="m3-ico tone-green" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-spark"/></svg></span>
-          <h3>1. Built for Fun</h3>
-          <p>Created as a personal playground to experiment with smooth animations and clean design.</p>
+          <span class="m3-ico tone-green" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-study"/></svg></span>
+          <h3>Studying</h3>
+          <p>I'm currently a student focusing on my studies and working hard to reach a great place in the future.</p>
         </div>
         <div class="step-card tone-blue">
-          <span class="m3-ico tone-blue" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-tune"/></svg></span>
-          <h3>2. Live Customizable</h3>
-          <p>Tap the tune icon at the top to adjust Google Sans Flex roundness, weight, width, and themes.</p>
+          <span class="m3-ico tone-blue" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#cat-code"/></svg></span>
+          <h3>Coding &amp; UI/UX</h3>
+          <p>I'm a beginner in coding who enjoys building small automations. I'm also a big UI/UX enthusiast and love Material You Expressive design.</p>
         </div>
         <div class="step-card tone-orange">
-          <span class="m3-ico tone-orange" data-shape="sun8"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-gh"/></svg></span>
-          <h3>3. Smart Auto-Sync</h3>
-          <p>Public repositories are automatically analyzed and matched with rounded category icons.</p>
+          <span class="m3-ico tone-orange" data-shape="sun8"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-anime"/></svg></span>
+          <h3>Free Time</h3>
+          <p>I spend most of my free time tinkering with code, watching anime, and drawing whenever inspiration strikes.</p>
         </div>
       </div>
     </section>
 
-    <!-- Support Section (UPI Only, Ko-fi & FAQ Removed) -->
+    <!-- Support Section (UPI with Rupee Icon & Compact Bottom Spacing) -->
     <section id="support" data-ambient="red:tri3" class="container">
       <div class="support-banner">
         <div>
@@ -993,7 +924,7 @@
           <code id="upi-val">the.anismondal@oksbi</code>
           <div class="upi-actions">
             <a class="btn btn-fill" href="upi://pay?pa=the.anismondal@oksbi&amp;pn=Anis%20Mondal&amp;cu=INR">
-              <svg class="svg-ic"><use href="#ic-pay"/></svg>Pay via UPI
+              <svg class="svg-ic"><use href="#ic-rupee"/></svg>Pay via UPI
             </a>
             <button class="btn btn-tonal" id="upi-copy" type="button">
               <svg class="svg-ic"><use href="#ic-copy"/></svg><span>Copy ID</span>
@@ -1014,7 +945,7 @@
     </button>
   </div>
 
-  <!-- Material You Expressive Typography & Accent Settings Dialog -->
+  <!-- Material You Expressive Typography & 6 Accent Themes Dialog -->
   <dialog class="m3-dialog" id="settings-dlg" aria-labelledby="set-h">
     <div class="dlg-inner">
       <button class="dlg-close" type="button" data-close aria-label="Close"><svg class="svg-ic"><use href="#ic-close"/></svg></button>
@@ -1029,6 +960,8 @@
           <button class="swatch-btn" data-pick-accent="blue" style="background:#3f5c96" aria-label="Blue"></button>
           <button class="swatch-btn" data-pick-accent="green" style="background:#2f6a43" aria-label="Green"></button>
           <button class="swatch-btn" data-pick-accent="pink" style="background:#8c455c" aria-label="Pink"></button>
+          <button class="swatch-btn" data-pick-accent="orange" style="background:#904d2c" aria-label="Orange"></button>
+          <button class="swatch-btn" data-pick-accent="teal" style="background:#126b65" aria-label="Teal"></button>
         </div>
       </div>
     </div>
@@ -1043,7 +976,7 @@
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       /* 1. Expressive Spring Press Physics */
-      const PRESS_SEL = '.btn, .ic-btn, .seg-opt, .nav-toggle, .m3-card, .step-card, .hub-card, .pill-item, .chip-item, .stat-badge, .car-arrow, .car-pp';
+      const PRESS_SEL = '.btn, .ic-btn, .seg-opt, .nav-toggle, .step-card, .hub-card, .hobby-pill, .stat-badge, .car-arrow, .car-pp';
       let activePressed = null;
 
       function releasePressed() {
@@ -1180,7 +1113,7 @@
         requestAnimationFrame(loop);
       })();
 
-      /* 4. Interactive Funky Icon Blob Morphing (Fixed for Touch + Mouse) */
+      /* 4. Interactive Funky Icon Blob Morphing */
       const iconStore = new WeakMap();
       function initIconBlob(ico) {
         if (iconStore.has(ico)) return iconStore.get(ico);
@@ -1214,7 +1147,7 @@
         ico.classList.toggle('is-hot', isHot);
       }
 
-      const HOVER_SEL = '.m3-card, .step-card, .pill-item, .stat-badge, .chip-item, .hub-card, .m3-ico';
+      const HOVER_SEL = '.step-card, .hobby-pill, .stat-badge, .hub-card, .m3-ico';
       document.addEventListener('pointerover', (e) => {
         if (e.pointerType !== 'mouse') return;
         const host = e.target.closest?.(HOVER_SEL);
@@ -1336,7 +1269,7 @@
         ai: 'AI & Bot', web: 'Web Project', tool: 'Utility Tool', code: 'Code Repo'
       };
 
-      /* 7. Dynamic Variable-Count 3D Repo Carousel */
+      /* 7. Dynamic Variable-Count Top 7 3D Repo Carousel (No Duplicate Figcaption) */
       function initRepoCarousel(repos) {
         const car = document.getElementById('repo-carousel');
         const slidesSlot = document.getElementById('car-slides-slot');
@@ -1344,8 +1277,8 @@
         const countEl = document.getElementById('car-count');
         if (!car || !repos.length) return;
 
-        const tones = ['pink', 'yellow', 'blue', 'green', 'purple', 'teal'];
-        const shapes = ['petal9', 'sun8', 'gem7', 'clover4', 'star10', 'pent5'];
+        const tones = ['pink', 'yellow', 'blue', 'green', 'purple', 'teal', 'orange'];
+        const shapes = ['petal9', 'sun8', 'gem7', 'clover4', 'star10', 'pent5', 'blossom6'];
 
         slidesSlot.innerHTML = repos.map((r, i) => {
           const tn = tones[i % tones.length], sh = shapes[i % shapes.length], cat = detectCategory(r);
@@ -1363,7 +1296,6 @@
                   <span class="badge-tag">${r.language || 'Open Source'} · ★ ${r.stars ?? r.stargazers_count ?? 0}</span>
                 </a>
               </div>
-              <figcaption><b>${r.name}</b>${CAT_LABELS[cat] || 'Repository'}</figcaption>
             </figure>`;
         }).join('');
 
@@ -1466,8 +1398,8 @@
 
       /* 8. Spring-Physics Scroll Reveal */
       function initScrollReveal(scope = document) {
-        const popSel = '.m3-card, .step-card, .hub-card, .pill-item';
-        const liftSel = '.sec-head, .support-banner, .chip-item';
+        const popSel = '.step-card, .hub-card, .hobby-pill';
+        const liftSel = '.sec-head, .support-banner';
         const els = [...scope.querySelectorAll(`${popSel}, ${liftSel}`)]
           .filter(el => !el.closest('.showcase-car') && !el.closest('header') && !el.closest('.float-dock') && !el.classList.contains('fx-reveal'));
 
@@ -1476,7 +1408,7 @@
           if (el.matches(popSel)) el.classList.add('fx-pop');
           const sibs = el.parentElement ? [...el.parentElement.children].filter(x => x.classList.contains('fx-reveal')) : [];
           const idx = sibs.indexOf(el);
-          if (idx > 0) el.style.transitionDelay = `${Math.min(idx * 60, 300)}ms`;
+          if (idx > 0) el.style.transitionDelay = `${Math.min(idx * 55, 280)}ms`;
         });
         if (reduceMotion || !('IntersectionObserver' in window)) { els.forEach(el => el.classList.add('is-in')); return; }
         const io = new IntersectionObserver(entries => {
@@ -1510,45 +1442,51 @@
         });
       }
 
-      /* 10. Segmented GitHub Activity Hub (Card 2) */
+      /* 10. Segmented GitHub Activity Hub (Card 2 — Distinct Stats, No Duplicates) */
       const actStats = {
-        prs: '0', mergedPrs: '0', recentEvents: '0', pushes: '0', topLangs: 'HTML, CSS, JS', primaryLang: 'HTML'
+        commits: '—',
+        recentEvents: '—',
+        totalPrs: '0',
+        totalIssues: '0',
+        totalStars: '0',
+        topLangs: 'HTML, CSS, JS',
+        primaryLang: 'HTML',
+        repoCount: '0'
       };
-      let currentActTab = 'prs';
+      let currentActTab = 'contrib';
 
       function paintActivityCard(tab) {
         currentActTab = tab;
         const modes = {
-          prs: {
-            desc: 'Pull requests opened across public open-source repositories.',
-            k1: 'Total PRs', v1: actStats.prs,
-            k2: 'Merged PRs', v2: actStats.mergedPrs,
-            k3: 'Primary Stack', v3: actStats.primaryLang,
-            btn: 'View Pull Requests', url: `https://github.com/pulls?q=author%3A${USER}`
-          },
           contrib: {
-            desc: 'Recent public push events, commits, and repository updates.',
-            k1: 'Recent Events', v1: actStats.recentEvents,
-            k2: 'Push Updates', v2: actStats.pushes,
-            k3: 'Top Languages', v3: actStats.topLangs,
-            btn: 'See GitHub Activity', url: `https://github.com/${USER}`
+            desc: 'All-time public commits, recent pushes, and overall open-source activity.',
+            k1: 'All-Time Commits', v1: actStats.commits,
+            k2: 'Recent Activity',  v2: actStats.recentEvents,
+            k3: 'Stars Earned',     v3: actStats.totalStars,
+            btn: 'Explore Contributions', url: `https://github.com/${USER}`
+          },
+          issues: {
+            desc: 'Public pull requests and issues opened across GitHub repositories.',
+            k1: 'Total PRs',        v1: actStats.totalPrs,
+            k2: 'Total Issues',     v2: actStats.totalIssues,
+            k3: 'Public Repos',     v3: actStats.repoCount,
+            btn: 'View PRs & Issues', url: `https://github.com/pulls?q=author%3A${USER}`
           },
           langs: {
-            desc: 'Most used programming & markup languages across public repos.',
-            k1: 'Top Languages', v1: actStats.topLangs,
-            k2: 'Primary Tech', v2: actStats.primaryLang,
-            k3: 'Total PRs', v3: actStats.prs,
-            btn: 'Explore Code Repos', url: `https://github.com/${USER}?tab=repositories`
+            desc: 'Most used programming and markup languages across my public repos.',
+            k1: 'Top Languages',    v1: actStats.topLangs,
+            k2: 'Primary Stack',    v2: actStats.primaryLang,
+            k3: 'Design Style',     v3: 'Material You',
+            btn: 'Browse Code Stack', url: `https://github.com/${USER}?tab=repositories`
           }
         };
-        const m = modes[tab] || modes.prs;
+        const m = modes[tab] || modes.contrib;
         document.getElementById('act-desc').textContent = m.desc;
         document.getElementById('act-k1').textContent = m.k1; document.getElementById('act-v1').textContent = m.v1;
         document.getElementById('act-k2').textContent = m.k2; document.getElementById('act-v2').textContent = m.v2;
         document.getElementById('act-k3').textContent = m.k3; document.getElementById('act-v3').textContent = m.v3;
         document.getElementById('act-btn-text').textContent = m.btn;
-        const actBtn = document.getElementById('act-action');
-        actBtn.href = m.url;
+        document.getElementById('act-action').href = m.url;
       }
 
       const actSeg = document.getElementById('act-seg');
@@ -1563,7 +1501,7 @@
         });
       }
 
-      /* 11. Theme & Accent Swatches */
+      /* 11. Theme & 6 Accent Swatches */
       const root = document.documentElement;
       let prefs = { theme: 'light', accent: 'purple' };
       try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem('anis-site-prefs') || '{}') }; } catch {}
@@ -1617,7 +1555,7 @@
         setTimeout(() => { lbl.textContent = 'Copy ID'; }, 2000);
       });
 
-      /* 13. Load Public Repos & Live GitHub Activity (PRs, Events, Top Languages) */
+      /* 13. Load Top 7 Public Repos & Live GitHub Activity */
       function animateCount(el, target) {
         if (!el || target == null) return;
         if (reduceMotion) { el.textContent = target; return; }
@@ -1630,74 +1568,54 @@
         requestAnimationFrame(step);
       }
 
-      function computeTopLanguages(repos) {
-        const counts = {};
-        repos.forEach(r => { if (r.language) counts[r.language] = (counts[r.language] || 0) + 1; });
-        const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(x => x[0]);
-        if (sorted.length) {
-          actStats.primaryLang = sorted[0];
-          actStats.topLangs = sorted.slice(0, 3).join(', ');
-        }
-        paintActivityCard(currentActTab);
-      }
-
-      function renderRepos(repos, repoCount, followers) {
+      function processRepos(repos, repoCount, followers) {
         animateCount(document.getElementById('stat-repos'), repoCount);
         animateCount(document.getElementById('stat-followers'), followers);
-        document.getElementById('gh-stars').textContent = repos.reduce((s, r) => s + (r.stars ?? r.stargazers_count ?? 0), 0);
 
         const publicRepos = repos.filter(r => !r.private);
-        computeTopLanguages(publicRepos);
-        initRepoCarousel(publicRepos.slice(0, 6));
+        const totalStars = publicRepos.reduce((s, r) => s + (r.stars ?? r.stargazers_count ?? 0), 0);
+        document.getElementById('gh-stars').textContent = totalStars;
 
-        const grid = document.getElementById('repo-grid');
-        if (!publicRepos.length) {
-          grid.innerHTML = `<article class="m3-card tone-purple"><span class="m3-ico tone-purple" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-spark"/></svg></span><h3>More Projects Coming Soon</h3><p>Check back later for new experiments!</p></article>`;
-        } else {
-          const tones = ['pink', 'purple', 'blue', 'green', 'yellow', 'orange', 'teal', 'red'];
-          const shapes = ['squircle', 'petal9', 'blossom6', 'sun8', 'clover4', 'star10', 'gem7', 'pent5'];
-          grid.innerHTML = publicRepos.map((r, i) => {
-            const cat = detectCategory(r);
-            return `
-              <a class="m3-card tone-${tones[i % tones.length]}" href="${r.url || r.html_url}" target="_blank" rel="noopener">
-                <span class="m3-ico tone-${tones[i % tones.length]}" data-shape="${shapes[i % shapes.length]}">
-                  <svg class="blob-svg"></svg>
-                  <svg class="svg-ic"><use href="#cat-${cat}"/></svg>
-                </span>
-                <h3>${r.name}</h3>
-                <p>${r.description || 'A small creative project hosted on GitHub.'}</p>
-                <div class="card-foot">
-                  ${r.language ? `<span class="badge-tag">${r.language}</span>` : ''}
-                  <span class="badge-tag">★ ${r.stars ?? r.stargazers_count ?? 0}</span>
-                </div>
-              </a>`;
-          }).join('');
+        actStats.repoCount = `${repoCount} public`;
+        actStats.totalStars = `${totalStars} stars`;
+
+        const counts = {};
+        publicRepos.forEach(r => { if (r.language) counts[r.language] = (counts[r.language] || 0) + 1; });
+        const sortedLangs = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+        if (sortedLangs.length) {
+          actStats.primaryLang = sortedLangs[0];
+          actStats.topLangs = sortedLangs.slice(0, 3).join(', ');
         }
-        hydrateAllIcons(grid);
-        initScrollReveal(grid);
+        paintActivityCard(currentActTab);
+
+        // Top 7 (variable if fewer than 7)
+        initRepoCarousel(publicRepos.slice(0, 7));
       }
 
       async function loadGitHubActivity() {
         try {
-          const [prRes, mergedRes, evRes] = await Promise.all([
+          const [commitRes, prRes, issueRes, evRes] = await Promise.all([
+            fetch(`https://api.github.com/search/commits?q=author:${USER}`),
             fetch(`https://api.github.com/search/issues?q=author:${USER}+type:pr+is:public`),
-            fetch(`https://api.github.com/search/issues?q=author:${USER}+type:pr+is:merged+is:public`),
+            fetch(`https://api.github.com/search/issues?q=author:${USER}+type:issue+is:public`),
             fetch(`https://api.github.com/users/${USER}/events/public?per_page=100`)
           ]);
+          if (commitRes.ok) {
+            const d = await commitRes.json();
+            actStats.commits = `${(d.total_count ?? 0).toLocaleString()} commits`;
+          }
           if (prRes.ok) {
             const d = await prRes.json();
-            actStats.prs = `${d.total_count ?? 0} PRs`;
+            actStats.totalPrs = `${d.total_count ?? 0} PRs`;
           }
-          if (mergedRes.ok) {
-            const d = await mergedRes.json();
-            actStats.mergedPrs = `${d.total_count ?? 0} merged`;
+          if (issueRes.ok) {
+            const d = await issueRes.json();
+            actStats.totalIssues = `${d.total_count ?? 0} issues`;
           }
           if (evRes.ok) {
             const evs = await evRes.json();
             if (Array.isArray(evs)) {
-              actStats.recentEvents = `${evs.length} recent`;
-              const pushCount = evs.filter(e => e.type === 'PushEvent').length;
-              actStats.pushes = `${pushCount} pushes`;
+              actStats.recentEvents = `${evs.length} recent events`;
             }
           }
           paintActivityCard(currentActTab);
@@ -1713,7 +1631,7 @@
           if (localRes.ok) {
             const d = await localRes.json();
             if (Array.isArray(d.repos) && d.repos.length) {
-              renderRepos(d.repos, d.public_repos ?? d.repos.length, d.followers ?? 0);
+              processRepos(d.repos, d.public_repos ?? d.repos.length, d.followers ?? 0);
               return;
             }
           }
@@ -1722,14 +1640,14 @@
         try {
           const [uRes, rRes] = await Promise.all([
             fetch(`https://api.github.com/users/${USER}`),
-            fetch(`https://api.github.com/users/${USER}/repos?type=public&sort=updated&per_page=12`)
+            fetch(`https://api.github.com/users/${USER}/repos?type=public&sort=updated&per_page=15`)
           ]);
           const u = uRes.ok ? await uRes.json() : {};
           const rawRepos = rRes.ok ? await rRes.json() : [];
           const sorted = (Array.isArray(rawRepos) ? rawRepos : [])
             .filter(r => !r.private)
             .sort((a, b) => (b.stargazers_count - a.stargazers_count) || (new Date(b.updated_at) - new Date(a.updated_at)));
-          renderRepos(sorted, u.public_repos ?? sorted.length, u.followers ?? 0);
+          processRepos(sorted, u.public_repos ?? sorted.length, u.followers ?? 0);
         } catch {
           document.getElementById('gh-stars').textContent = '★';
         }
