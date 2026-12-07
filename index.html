@@ -1947,12 +1947,12 @@ h1, h2, h3, .brand-link {
       const TM_N = 72;
       const TM_TILT = -33 * Math.PI / 180;
 
-      // Sun center circle (r=4.85) & Plump Rounded-Horn Moon (R=9.5, tipR=1.30, equal visual size)
+      // Sun center circle (r=4.15) & Plump Rounded-Horn Moon (R=9.5, tipR=1.30, equal visual size)
       const TM_SUN_PTS = (() => {
         const pts = [];
         for (let i = 0; i < TM_N; i++) {
           const a = TM_TILT + (Math.PI * 2 * i) / TM_N;
-          pts.push([12 + 4.85 * Math.cos(a), 12 + 4.85 * Math.sin(a)]);
+          pts.push([12 + 4.15 * Math.cos(a), 12 + 4.15 * Math.sin(a)]);
         }
         return pts;
       })();
@@ -2079,10 +2079,10 @@ h1, h2, h3, .brand-link {
         let frameDt = Math.min(0.036, Math.max(0.002, (now - tmLast) / 1000));
         tmLast = now;
         // Slightly slower, ultra-smooth expressive spring (~1.4s graceful settle)
-        const kMorph = 20;
-        const dMorph = 6.2;
-        const kDip = 88;
-        const dDip = 13;
+        const kMorph = 38;
+        const dMorph = 8.4;
+        const kDip = 115;
+        const dDip = 14.8;
 
         while (frameDt > 0) {
           const dt = Math.min(0.004, frameDt);
