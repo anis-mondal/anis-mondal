@@ -794,43 +794,19 @@ h1, h2, h3, .brand-link {
     .tone-indigo { --ac: #d8d6ff; --on-ac: #2b2a66; --ap: #4e4d94; --on-ap: #f8f7ff; }
     html[data-theme="dark"] .tone-indigo { --ac: #3b3a78; --on-ac: #e3e1ff; --ap: #bebcff; --on-ap: #22215c; }
   
-    /* Expressive Pill-to-Squircle & Circle-to-Squircle (In-Place Press, No Downward Shift) */
+    /* Silky Spring-Driven Pill & Circle Morph Base */
     .btn, .hobby-pill, .stat-badge, .seg-opt {
-      border-radius: 999px;
-      transition:
-        border-radius 0.26s cubic-bezier(0.2, 0.9, 0.25, 1),
-        transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
-        background-color 0.2s ease,
-        color 0.2s ease;
+      border-radius: 28px;
+      will-change: border-radius, transform;
     }
     .ic-btn, .nav-toggle, .car-arrow, .car-pp, .float-dock .btn.round, .dlg-close {
-      border-radius: 50%;
-      transition:
-        border-radius 0.26s cubic-bezier(0.2, 0.9, 0.25, 1),
-        transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
-        background-color 0.2s ease,
-        color 0.2s ease;
+      border-radius: 26px;
+      will-change: border-radius, transform;
     }
-    @media (hover: hover) and (pointer: fine) {
-      .btn:hover, .hobby-pill:hover, .stat-badge:hover, .seg-opt:hover {
-        border-radius: 18px;
-      }
-      .ic-btn:hover, .nav-toggle:hover, .car-arrow:hover, .car-pp:hover,
-      .float-dock .btn.round:hover, .dlg-close:hover {
-        border-radius: 16px;
-      }
-    }
-    .btn.is-pressed, .btn:active,
-    .hobby-pill.is-pressed, .stat-badge.is-pressed, .seg-opt.is-pressed {
-      border-radius: 14px !important;
-      transform: scale(0.95) !important;
-    }
-    .ic-btn.is-pressed, .ic-btn:active,
-    .nav-toggle.is-pressed, .nav-toggle[aria-expanded="true"],
-    .car-arrow.is-pressed, .car-pp.is-pressed,
-    .float-dock .btn.round.is-pressed, .dlg-close:active {
-      border-radius: 12px !important;
-      transform: scale(0.93) !important;
+    html.has-js .btn, html.has-js .hobby-pill, html.has-js .stat-badge, html.has-js .seg-opt,
+    html.has-js .ic-btn, html.has-js .nav-toggle, html.has-js .car-arrow, html.has-js .car-pp,
+    html.has-js .float-dock .btn.round, html.has-js .dlg-close {
+      transition: background-color 0.2s ease, color 0.2s ease !important;
     }
     /* Slightly larger Rupee icon in Pay via UPI button */
     .upi-actions a.btn .svg-ic {
@@ -1173,25 +1149,147 @@ h1, h2, h3, .brand-link {
       const USER = 'anis-mondal';
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      /* 1. Expressive Spring Press Physics */
-      const PRESS_SEL = '.btn, .ic-btn, .seg-opt, .nav-toggle, .step-card, .hub-card, .hobby-pill, .stat-badge, .car-arrow, .car-pp';
-      let activePressed = null;
+      /* 1. True 60/120fps Material 3 Expressive Spring Morph Engine (Pills & Circles) */
+      const PILL_SEL = '.btn:not(.round), .hobby-pill, .stat-badge, .seg-opt';
+      const CIRCLE_SEL = '.ic-btn, .nav-toggle, .car-arrow, .car-pp, .float-dock .btn.round, .dlg-close';
+      const MORPH_SEL = `${PILL_SEL}, ${CIRCLE_SEL}`;
+      const CARD_SEL = '.step-card, .hub-card';
+      const springMap = new WeakMap();
 
-      function releasePressed() {
-        if (!activePressed) return;
-        activePressed.classList.remove('is-pressed');
-        activePressed = null;
+      function getSpring(el) {
+        let st = springMap.get(el);
+        if (st) return st;
+        const isCircle = el.matches(CIRCLE_SEL);
+        const restR = Math.max(18, Math.round((el.offsetHeight || (isCircle ? 46 : 54)) / 2));
+        st = {
+          isCircle,
+          restR,
+          r: restR, vr: 0, targetR: restR,
+          s: 1, vs: 0, targetS: 1,
+          raf: 0, last: 0, holdTimer: 0, pressedAt: 0,
+          hovered: false, pressed: false
+        };
+        springMap.set(el, st);
+        return st;
       }
+
+      function runSpring(el, st) {
+        if (reduceMotion) {
+          st.r = st.targetR; st.s = st.targetS; st.vr = 0; st.vs = 0;
+          el.style.borderRadius = `${st.r.toFixed(2)}px`;
+          el.style.transform = st.s === 1 ? '' : `scale(${st.s.toFixed(4)})`;
+          return;
+        }
+        if (st.raf) return;
+        st.last = performance.now();
+        const step = (now) => {
+          const dt = Math.min(0.032, Math.max(0.004, (now - st.last) / 1000));
+          st.last = now;
+          const kR = st.pressed ? 340 : 250;
+          const dR = st.pressed ? 23 : 17.5;
+          const kS = st.pressed ? 420 : 300;
+          const dS = st.pressed ? 26 : 19;
+
+          st.vr += ((st.targetR - st.r) * kR - st.vr * dR) * dt;
+          st.r += st.vr * dt;
+          st.vs += ((st.targetS - st.s) * kS - st.vs * dS) * dt;
+          st.s += st.vs * dt;
+
+          const clampedR = Math.max(8, Math.min(st.restR + 2, st.r));
+          el.style.borderRadius = `${clampedR.toFixed(2)}px`;
+          el.style.transform = `scale(${st.s.toFixed(4)})`;
+
+          const doneR = Math.abs(st.targetR - st.r) < 0.08 && Math.abs(st.vr) < 0.4;
+          const doneS = Math.abs(st.targetS - st.s) < 0.0008 && Math.abs(st.vs) < 0.01;
+          if (doneR && doneS) {
+            st.r = st.targetR; st.s = st.targetS; st.vr = 0; st.vs = 0;
+            el.style.borderRadius = `${st.r.toFixed(2)}px`;
+            el.style.transform = st.s === 1 ? '' : `scale(${st.s.toFixed(4)})`;
+            st.raf = 0;
+          } else {
+            st.raf = requestAnimationFrame(step);
+          }
+        };
+        st.raf = requestAnimationFrame(step);
+      }
+
+      function syncSpringTarget(el) {
+        const st = getSpring(el);
+        st.restR = Math.max(18, Math.round((el.offsetHeight || (st.isCircle ? 46 : 54)) / 2));
+        const expanded = el.getAttribute('aria-expanded') === 'true';
+        if (st.pressed) {
+          st.targetR = st.isCircle ? 12 : 13;
+          st.targetS = st.isCircle ? 0.92 : 0.95;
+        } else if (expanded) {
+          st.targetR = 14;
+          st.targetS = 1;
+        } else if (st.hovered) {
+          st.targetR = st.isCircle ? 16 : 18;
+          st.targetS = 1;
+        } else {
+          st.targetR = st.restR;
+          st.targetS = 1;
+        }
+        runSpring(el, st);
+      }
+
+      let activeMorphEl = null;
+      let activeCardEl = null;
+
+      function releaseActive(immediate = false) {
+        if (activeCardEl) {
+          activeCardEl.classList.remove('is-pressed');
+          activeCardEl = null;
+        }
+        if (!activeMorphEl) return;
+        const el = activeMorphEl;
+        activeMorphEl = null;
+        const st = getSpring(el);
+        const elapsed = performance.now() - st.pressedAt;
+        const minHold = immediate ? 0 : Math.max(0, 115 - elapsed);
+        clearTimeout(st.holdTimer);
+        const finish = () => { st.pressed = false; syncSpringTarget(el); };
+        if (minHold > 0) st.holdTimer = setTimeout(finish, minHold);
+        else finish();
+      }
+
       document.addEventListener('pointerdown', (e) => {
-        const el = e.target.closest?.(PRESS_SEL);
-        if (!el) return;
-        releasePressed();
-        activePressed = el;
-        el.classList.add('is-pressed');
+        const morphEl = e.target.closest?.(MORPH_SEL);
+        if (morphEl) {
+          releaseActive(true);
+          activeMorphEl = morphEl;
+          const st = getSpring(morphEl);
+          clearTimeout(st.holdTimer);
+          st.pressed = true;
+          st.pressedAt = performance.now();
+          syncSpringTarget(morphEl);
+          return;
+        }
+        const cardEl = e.target.closest?.(CARD_SEL);
+        if (cardEl) {
+          releaseActive(true);
+          activeCardEl = cardEl;
+          cardEl.classList.add('is-pressed');
+        }
       }, { passive: true });
-      ['pointerup', 'pointercancel', 'scroll'].forEach(evt =>
-        window.addEventListener(evt, releasePressed, { passive: true })
-      );
+
+      document.addEventListener('pointerover', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const el = e.target.closest?.(MORPH_SEL);
+        if (!el) return;
+        const st = getSpring(el);
+        if (!st.hovered) { st.hovered = true; syncSpringTarget(el); }
+      });
+      document.addEventListener('pointerout', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const el = e.target.closest?.(MORPH_SEL);
+        if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
+        const st = getSpring(el);
+        if (st.hovered) { st.hovered = false; syncSpringTarget(el); }
+      });
+      ['pointerup', 'pointercancel'].forEach(evt => window.addEventListener(evt, () => releaseActive(false), { passive: true }));
+      window.addEventListener('scroll', () => releaseActive(true), { passive: true });
+
 
       /* 2. Polar-Wave Shape Engine & Spring Morpher */
       const SHAPES = {
