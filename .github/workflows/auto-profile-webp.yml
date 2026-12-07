@@ -1,289 +1,84 @@
-name: One-Time 95+ Performance & Cleanup Optimization
+name: One-Time Setup Universal Social Preview Meta Tags
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/perf-optimize-95.yml"]
+    paths: [".github/workflows/setup-social-meta.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  optimize-performance:
+  inject-social-meta:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Apply 95+ Performance Optimizations & Remove AniList Sync
+      - name: Inject Universal Social Media Meta Tags into index.html
         run: |
           python3 - << 'EOF'
           import re
 
+          SITE_URL = "https://anis-mondal.vercel.app"
+          IMG_URL = f"{SITE_URL}/assets/og-preview.jpg"
+          TITLE = "Anis Mondal — Portfolio"
+          DESC = (
+              "Welcome to my personal corner on the web. I am a student who loves "
+              "experimenting with expressive UI, open-source tools, and building fun small projects on GitHub."
+          )
+
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          # 1A. Preload hero profile.webp right under dns-prefetch for fast LCP
-          preload_tag = '<link rel="preload" as="image" href="assets/profile.webp" fetchpriority="high">'
-          if not re.search(r'<link\b[^>]*rel="preload"[^>]*href="assets/profile\.webp"', html, re.IGNORECASE):
-              dns_matches = list(re.finditer(r'<link\b[^>]*rel="dns-prefetch"[^>]*>', html, re.IGNORECASE))
-              if dns_matches:
-                  pos = dns_matches[-1].end()
-                  html = html[:pos] + "\n  " + preload_tag + html[pos:]
-              else:
-                  head_end = html.find("</head>")
-                  if head_end != -1:
-                      html = html[:head_end] + "  " + preload_tag + "\n" + html[head_end:]
+          # Remove any older social preview tags so there are never duplicates
+          strip_patterns = [
+              r'[ \t]*<!--\s*Social Media / (?:WhatsApp|Universal) Link Preview[^>]*-->\s*\n?',
+              r'[ \t]*<meta\b[^>]*property="og:[^"]*"[^>]*>\s*\n?',
+              r'[ \t]*<meta\b[^>]*name="twitter:[^"]*"[^>]*>\s*\n?',
+              r'[ \t]*<meta\b[^>]*itemprop="(?:name|description|image)"[^>]*>\s*\n?',
+              r'[ \t]*<link\b[^>]*rel="image_src"[^>]*>\s*\n?',
+          ]
+          for pat in strip_patterns:
+              html = re.sub(pat, '', html, flags=re.IGNORECASE)
 
-          # 1B. Load assets/profile.webp directly in header & hero <img> tags
-          header_img_new = (
-              '<img id="header-avatar-img" width="44" height="44" decoding="async" '
-              'src="assets/profile.webp" onerror="this.onerror=null;this.src=\'assets/profile.png\'" alt="Profile">'
-          )
-          hero_img_new = (
-              '<img id="hero-avatar-img" width="400" height="400" fetchpriority="high" decoding="async" '
-              'src="assets/profile.webp" onerror="this.onerror=null;this.src=\'https://github.com/anis-mondal.png?size=400\'" '
-              'alt="Anis Mondal" draggable="false">'
-          )
-          html, c_hdr = re.subn(r'<img\b[^>]*\bid="header-avatar-img"[^>]*>', header_img_new, html, count=1, flags=re.IGNORECASE)
-          html, c_hero = re.subn(r'<img\b[^>]*\bid="hero-avatar-img"[^>]*>', hero_img_new, html, count=1, flags=re.IGNORECASE)
-          print(f"Updated avatar <img> tags: header={c_hdr}, hero={c_hero}")
-
-          # 1C. Replace smart-avatar-cache with lightweight idle-deferred PNG upgrade (10-min TTL)
-          new_cache_iife = "\n".join([
-              "(() => {",
-              "  const PNG_URL = 'assets/profile.png';",
-              "  const CACHE_NAME = 'anis-avatar-cache-v2';",
-              "  const PNG_TIME_KEY = 'anis-png-cached-at';",
-              "  const TTL = 10 * 60 * 1000;",
-              "  const heroImg = document.getElementById('hero-avatar-img');",
-              "  if (!heroImg) return;",
-              "",
-              "  const upgradeToPng = async () => {",
-              "    try {",
-              "      let finalSrc = PNG_URL;",
-              "      if ('caches' in window) {",
-              "        const cache = await caches.open(CACHE_NAME);",
-              "        const savedAt = Number(localStorage.getItem(PNG_TIME_KEY) || 0);",
-              "        let res = (savedAt > 0 && (Date.now() - savedAt) < TTL) ? await cache.match(PNG_URL) : null;",
-              "        if (!res) {",
-              "          res = await fetch(PNG_URL);",
-              "          if (res.ok) {",
-              "            await cache.put(PNG_URL, res.clone());",
-              "            try { localStorage.setItem(PNG_TIME_KEY, String(Date.now())); } catch {}",
-              "          }",
-              "        }",
-              "        if (res && res.ok) finalSrc = URL.createObjectURL(await res.blob());",
-              "      }",
-              "      const pre = new Image();",
-              "      pre.decoding = 'async';",
-              "      pre.src = finalSrc;",
-              "      pre.onload = () => { if (pre.naturalWidth > 0) heroImg.src = finalSrc; };",
-              "    } catch {}",
-              "  };",
-              "",
-              "  const runIdle = () => {",
-              "    if ('requestIdleCallback' in window) requestIdleCallback(() => upgradeToPng(), { timeout: 2000 });",
-              "    else setTimeout(upgradeToPng, 500);",
-              "  };",
-              "",
-              "  if (heroImg.complete && heroImg.naturalWidth > 0) runIdle();",
-              "  else heroImg.addEventListener('load', runIdle, { once: true });",
-              "})();"
+          meta_block = "\n".join([
+              "  <!-- Social Media / Universal Link Preview (WhatsApp, Telegram, Facebook, X, LinkedIn, Discord, Slack, iMessage) -->",
+              f'  <link rel="image_src" href="{IMG_URL}">',
+              f'  <meta itemprop="name" content="{TITLE}">',
+              f'  <meta itemprop="description" content="{DESC}">',
+              f'  <meta itemprop="image" content="{IMG_URL}">',
+              '  <meta property="og:type" content="website">',
+              '  <meta property="og:locale" content="en_US">',
+              '  <meta property="og:site_name" content="Anis Mondal">',
+              f'  <meta property="og:title" content="{TITLE}">',
+              f'  <meta property="og:description" content="{DESC}">',
+              f'  <meta property="og:url" content="{SITE_URL}/">',
+              f'  <meta property="og:image" content="{IMG_URL}">',
+              f'  <meta property="og:image:url" content="{IMG_URL}">',
+              f'  <meta property="og:image:secure_url" content="{IMG_URL}">',
+              '  <meta property="og:image:type" content="image/jpeg">',
+              '  <meta property="og:image:width" content="1200">',
+              '  <meta property="og:image:height" content="630">',
+              '  <meta property="og:image:alt" content="Anis Mondal Portfolio — Desktop Light Mode Preview">',
+              '  <meta name="twitter:card" content="summary_large_image">',
+              f'  <meta name="twitter:url" content="{SITE_URL}/">',
+              f'  <meta name="twitter:title" content="{TITLE}">',
+              f'  <meta name="twitter:description" content="{DESC}">',
+              f'  <meta name="twitter:image" content="{IMG_URL}">',
+              f'  <meta name="twitter:image:src" content="{IMG_URL}">',
+              '  <meta name="twitter:image:alt" content="Anis Mondal Portfolio — Desktop Light Mode Preview">',
           ])
 
-          cache_by_id = re.compile(r'<script\b[^>]*\bid="smart-avatar-cache"[^>]*>[\s\S]*?</script>', re.IGNORECASE)
-          replaced_cache = False
-          if cache_by_id.search(html):
-              html = cache_by_id.sub(lambda _: f'<script id="smart-avatar-cache">\n{new_cache_iife}\n  </script>', html, count=1)
-              replaced_cache = True
-          else:
-              for sm in re.finditer(r'<script\b[^>]*>([\s\S]*?)</script>', html, re.IGNORECASE):
-                  body = sm.group(1)
-                  if 'anis-avatar-cache' in body and len(body) < 4000 and 'runSpring' not in body:
-                      html = html[:sm.start()] + f'<script id="smart-avatar-cache">\n{new_cache_iife}\n  </script>' + html[sm.end():]
-                      replaced_cache = True
-                      break
-          if not replaced_cache:
-              pos = html.find('anis-avatar-cache')
-              if pos != -1:
-                  iife_start = html.rfind('(() => {', 0, pos)
-                  if iife_start != -1:
-                      depth = 0
-                      i = iife_start + len('(() => ')
-                      while i < len(html):
-                          if html[i] == '{':
-                              depth += 1
-                          elif html[i] == '}':
-                              depth -= 1
-                              if depth == 0:
-                                  tail = re.match(r'\s*\)\(\);?', html[i + 1:])
-                                  if tail:
-                                      html = html[:iife_start] + new_cache_iife + html[i + 1 + tail.end():]
-                                      replaced_cache = True
-                                  break
-                          i += 1
-          if not replaced_cache:
-              body_end = html.rfind("</body>")
-              if body_end != -1:
-                  html = html[:body_end] + f'  <script id="smart-avatar-cache">\n{new_cache_iife}\n  </script>\n' + html[body_end:]
-          print(f"Smart avatar cache updated: replaced_existing={replaced_cache}")
-
-          # 2. Strip static will-change inside <style> blocks to save mobile GPU memory
-          def strip_static_will_change(style_match):
-              return re.sub(r'[ \t]*will-change:\s*[^;]+;\s*\n?', '', style_match.group(0))
-
-          html = re.sub(r'<style\b[^>]*>[\s\S]*?</style>', strip_static_will_change, html, flags=re.IGNORECASE)
-
-          # 3. Strip GPU-heavy filter: blur(...) from heroCharWave & heroWordWave keyframes
-          for kf_name in ("heroCharWave", "heroWordWave"):
-              m = re.search(rf'@keyframes\s+{kf_name}\s*\{{', html)
-              if not m:
-                  continue
-              depth = 1
-              i = m.end()
-              while i < len(html) and depth > 0:
-                  if html[i] == '{':
-                      depth += 1
-                  elif html[i] == '}':
-                      depth -= 1
-                  i += 1
-              if depth == 0:
-                  kf_block = html[m.start():i]
-                  cleaned = re.sub(r'[ \t]*filter:\s*blur\([^)]*\);\s*\n?', '', kf_block)
-                  cleaned = re.sub(r'[ \t]*60%\s*\{\s*\}\s*\n?', '', cleaned)
-                  html = html[:m.start()] + cleaned + html[i:]
-
-          # 4. Restore content-visibility: auto + touch-action + ambient containment + dynamic reveal layer
-          html = re.sub(
-              r'\s*/\* Performance Optimizations: Content-Visibility[\s\S]*?(?=\n\s*</style>)',
-              '',
-              html
-          )
-          html = re.sub(
-              r'\s*#hub,\s*#hobbies,\s*#showcase,\s*#doing,\s*#support\s*\{[^}]*content-visibility[^}]*\}',
-              '',
-              html
-          )
-          perf_css = "\n".join([
-              "",
-              "    /* Performance Optimizations: Content-Visibility, Touch-Action & Layer Containment */",
-              "    #hub, #hobbies, #showcase, #doing, #support {",
-              "      content-visibility: auto;",
-              "      contain-intrinsic-size: auto 480px;",
-              "    }",
-              "    .btn, .ic-btn, .hobby-pill, .stat-badge, .seg-opt, .nav-toggle, .car-arrow, .car-pp, .dlg-close {",
-              "      touch-action: manipulation;",
-              "    }",
-              "    .ambient-bg, .amb {",
-              "      contain: layout style paint;",
-              "    }",
-              "    html.has-js .fx-reveal.is-in {",
-              "      will-change: opacity, transform;",
-              "    }",
-              "  </style>"
-          ])
-          idx = html.rfind("</style>")
-          if idx == -1:
-              raise SystemExit("ERROR: </style> not found in index.html")
-          html = html[:idx] + perf_css + html[idx + len("</style>"):]
-
-          # 5. Dynamic will-change in runSpring(el, st): enable only during motion, clear on settle
-          if "el.style.willChange =" not in html:
-              html, c_rs1 = re.subn(
-                  r'(if\s*\(st\.raf\)\s*return;\s*\n)([ \t]*)(st\.last\s*=\s*performance\.now\(\);)',
-                  r"\1\2el.style.willChange = st.isCard ? 'transform' : 'transform, border-radius';\n\2\3",
-                  html,
-                  count=1
-              )
-              html, c_rs2 = re.subn(
-                  r'(if\s*\(doneR\s*&&\s*doneX\s*&&\s*doneY\)\s*\{[\s\S]*?)([ \t]*st\.raf\s*=\s*0;)',
-                  r"\1            el.style.willChange = '';\n\2",
-                  html,
-                  count=1
-              )
-              print(f"Dynamic will-change in runSpring: start={c_rs1}, end={c_rs2}")
-
-          # 6. Dynamic will-change for Sun <-> Moon SVG morph
-          if "tmSvg.style.willChange" not in html:
-              html, c_tm1 = re.subn(
-                  r'(if\s*\(!tmRaf\)\s*\{\s*\n)([ \t]*)(tmLast\s*=\s*performance\.now\(\);)',
-                  r"\1\2if (tmSvg) tmSvg.style.willChange = 'transform';\n\2\3",
-                  html,
-                  count=1
-              )
-              html, c_tm2 = re.subn(
-                  r'(if\s*\(doneMorph\s*&&\s*doneDip\s*&&\s*doneScale\)\s*\{[\s\S]*?)([ \t]*tmRaf\s*=\s*0;)',
-                  r"\1          if (tmSvg) tmSvg.style.willChange = '';\n\2",
-                  html,
-                  count=1
-              )
-              print(f"Dynamic will-change in theme morph: start={c_tm1}, end={c_tm2}")
-
-          # 7. Cache polar wave trig arrays in blendWaves (cuts halo CPU cost & GC allocations)
-          if "WAVE_CACHE" not in html:
-              fast_blend_waves = "\n".join([
-                  "        const WAVE_CACHE = new Map();",
-                  "        function getWaveRadii(n, amp) {",
-                  "          const key = `${n}_${amp}`;",
-                  "          let arr = WAVE_CACHE.get(key);",
-                  "          if (!arr) {",
-                  "            arr = new Float32Array(PTS);",
-                  "            const inv = 1 / (1 + amp);",
-                  "            for (let i = 0; i < PTS; i++) {",
-                  "              arr[i] = (1 + amp * Math.cos((Math.PI * 2 * n * i) / PTS)) * inv;",
-                  "            }",
-                  "            WAVE_CACHE.set(key, arr);",
-                  "          }",
-                  "          return arr;",
-                  "        }",
-                  "        const BLEND_BUF = new Array(PTS);",
-                  "        function blendWaves(nA, nB, t, amp = 0.09) {",
-                  "          const wA = getWaveRadii(nA, amp), wB = getWaveRadii(nB, amp);",
-                  "          for (let i = 0; i < PTS; i++) BLEND_BUF[i] = wA[i] + (wB[i] - wA[i]) * t;",
-                  "          return radiiToSvgPath(BLEND_BUF, 1.0);",
-                  "        }"
-              ])
-              bw_re = re.compile(
-                  r'[ \t]*function blendWaves\(nA,\s*nB,\s*t,\s*amp\s*=\s*0\.09\)\s*\{[\s\S]*?return radiiToSvgPath\(out,\s*1\.0\);\s*\}'
-              )
-              html, c_bw = bw_re.subn(lambda _: fast_blend_waves, html, count=1)
-              print(f"Cached blendWaves trig lookup: {c_bw}")
-
-          # 8. Batch DOM reads before writes in initScrollReveal (prevents layout thrashing)
-          old_rv_raf = re.compile(
-              r'requestAnimationFrame\(\(\)\s*=>\s*\{\s*els\.forEach\(el\s*=>\s*\{\s*if\s*\(el\.getBoundingClientRect\(\)\.top\s*<\s*innerHeight\s*\*\s*0\.92\)\s*\{\s*revealEl\(el\);\s*io\.unobserve\(el\);\s*\}\s*\}\);\s*\}\);'
-          )
-          batched_rv_raf = "\n".join([
-              "requestAnimationFrame(() => {",
-              "          const thresholdY = innerHeight * 0.92;",
-              "          const visible = els.filter(el => el.getBoundingClientRect().top < thresholdY);",
-              "          visible.forEach(el => { revealEl(el); io.unobserve(el); });",
-              "        });"
-          ])
-          html, c_rv = old_rv_raf.subn(lambda _: batched_rv_raf, html, count=1)
-          print(f"Batched initScrollReveal reads: {c_rv}")
-
-          # 9. Remove AniList auto-sync JS & data-anilist-id — keep only static redirect link
-          html, c_sync = re.subn(
-              r'\s*/\* Auto-Sync AniList Username by Permanent ID \*/[\s\S]*?\}\)\(\);',
-              '',
-              html
-          )
-          html, c_attr = re.subn(r'\s+data-anilist-id="[^"]*"', '', html)
-          html = re.sub(
-              r'(<a\b[^>]*\bclass="[^"]*\bhobby-pill\b[^"]*"[^>]*?)href="https://anilist\.co/user/[^"]*"',
-              r'\1href="https://anilist.co/user/lee200/"',
-              html,
-              count=1,
-              flags=re.IGNORECASE
-          )
-          print(f"Removed AniList sync JS={c_sync}, data-anilist-id={c_attr}")
+          head_end = re.search(r'</head>', html, re.IGNORECASE)
+          if not head_end:
+              raise SystemExit("ERROR: </head> not found in index.html")
+          html = html[:head_end.start()] + meta_block + "\n" + html[head_end.start():]
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
-          print("All 95+ performance optimizations & AniList cleanup applied successfully!")
+          print("Universal social preview meta tags injected into index.html!")
           EOF
 
       - name: Commit Updated index.html
@@ -291,6 +86,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "perf: optimize LCP, GPU layers, halo trig cache, content-visibility & remove AniList sync"
+          git diff --staged --quiet || git commit -m "feat: add universal social media preview meta tags for all platforms"
           git pull --rebase origin main
           git push
