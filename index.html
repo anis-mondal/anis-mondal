@@ -825,6 +825,25 @@ h1, h2, h3, .brand-link {
       width: 52%;
       height: 52%;
     }
+  
+    /* Spring-Physics Sun/Moon Theme Icon Swap */
+    .theme-toggle {
+      position: relative;
+      overflow: hidden;
+    }
+    .theme-toggle .i-sun,
+    .theme-toggle .i-moon {
+      display: block !important;
+      grid-area: 1 / 1;
+      will-change: transform, opacity;
+      pointer-events: none;
+      transform-origin: center center;
+    }
+    html[data-theme="light"] .theme-toggle .i-sun,
+    html[data-theme="dark"] .theme-toggle .i-moon {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0) rotate(-65deg) scale(0.55);
+    }
   </style>
 </head>
 <body>
@@ -1907,7 +1926,115 @@ h1, h2, h3, .brand-link {
       }
       applyTheme(false);
 
-      document.getElementById('theme-btn').addEventListener('click', () => { prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark'; applyTheme(true); });
+      /* Spring-Physics Rotating Sun/Moon Swap */
+      const themeBtn = document.getElementById('theme-btn');
+      const moonIc = themeBtn?.querySelector('.i-moon');
+      const sunIc = themeBtn?.querySelector('.i-sun');
+      const iconSprings = new Map();
+
+      function setIconInstant(el, visible) {
+        if (!el) return;
+        const st = {
+          y: visible ? 0 : 24, vy: 0, ty: visible ? 0 : 24,
+          rot: visible ? 0 : -70, vrot: 0, trot: visible ? 0 : -70,
+          sc: visible ? 1 : 0.52, vsc: 0, tsc: visible ? 1 : 0.52,
+          op: visible ? 1 : 0, vop: 0, top: visible ? 1 : 0,
+          entering: visible, raf: 0, last: 0
+        };
+        iconSprings.set(el, st);
+        el.style.opacity = String(st.op);
+        el.style.transform = `translate3d(0, ${st.y}px, 0) rotate(${st.rot}deg) scale(${st.sc})`;
+      }
+
+      function runThemeIconSpring(el) {
+        const st = iconSprings.get(el);
+        if (!st) return;
+        if (reduceMotion) {
+          st.y = st.ty; st.rot = st.trot; st.sc = st.tsc; st.op = st.top;
+          st.vy = st.vrot = st.vsc = st.vop = 0;
+          el.style.opacity = String(st.op);
+          el.style.transform = `translate3d(0, ${st.y}px, 0) rotate(${st.rot}deg) scale(${st.sc})`;
+          return;
+        }
+        if (st.raf) return;
+        st.last = performance.now();
+        const tick = (now) => {
+          let frameDt = Math.min(0.036, Math.max(0.002, (now - st.last) / 1000));
+          st.last = now;
+          const kPos = st.entering ? 190 : 230;
+          const dPos = st.entering ? 14.5 : 22;
+          const kRot = st.entering ? 175 : 210;
+          const dRot = st.entering ? 14 : 21;
+          const kOp  = st.entering ? 240 : 300;
+          const dOp  = 24;
+
+          while (frameDt > 0) {
+            const dt = Math.min(0.004, frameDt);
+            frameDt -= dt;
+            st.vy   += ((st.ty - st.y) * kPos - st.vy * dPos) * dt;
+            st.y    += st.vy * dt;
+            st.vrot += ((st.trot - st.rot) * kRot - st.vrot * dRot) * dt;
+            st.rot  += st.vrot * dt;
+            st.vsc  += ((st.tsc - st.sc) * kPos - st.vsc * dPos) * dt;
+            st.sc   += st.vsc * dt;
+            st.vop  += ((st.top - st.op) * kOp - st.vop * dOp) * dt;
+            st.op   += st.vop * dt;
+          }
+
+          const cOp = Math.max(0, Math.min(1, st.op));
+          el.style.opacity = cOp.toFixed(3);
+          el.style.transform = `translate3d(0, ${st.y.toFixed(2)}px, 0) rotate(${st.rot.toFixed(2)}deg) scale(${st.sc.toFixed(4)})`;
+
+          const done = Math.abs(st.ty - st.y) < 0.06 && Math.abs(st.vy) < 0.3
+            && Math.abs(st.trot - st.rot) < 0.12 && Math.abs(st.vrot) < 0.5
+            && Math.abs(st.tsc - st.sc) < 0.001 && Math.abs(st.top - cOp) < 0.01;
+          if (done) {
+            st.y = st.ty; st.rot = st.trot; st.sc = st.tsc; st.op = st.top;
+            st.vy = st.vrot = st.vsc = st.vop = 0;
+            el.style.opacity = String(st.op);
+            el.style.transform = `translate3d(0, ${st.y}px, 0) rotate(${st.rot}deg) scale(${st.sc})`;
+            st.raf = 0;
+          } else {
+            st.raf = requestAnimationFrame(tick);
+          }
+        };
+        st.raf = requestAnimationFrame(tick);
+      }
+
+      function animateThemeIcons(isDark) {
+        if (!moonIc || !sunIc) return;
+        const enteringEl = isDark ? sunIc : moonIc;
+        const leavingEl = isDark ? moonIc : sunIc;
+
+        const leaveSt = iconSprings.get(leavingEl);
+        if (leaveSt) {
+          leaveSt.entering = false;
+          leaveSt.ty = 24; leaveSt.trot = 70; leaveSt.tsc = 0.52; leaveSt.top = 0;
+          runThemeIconSpring(leavingEl);
+        }
+
+        const enterSt = iconSprings.get(enteringEl);
+        if (enterSt) {
+          if (enterSt.op < 0.15) {
+            enterSt.y = 26; enterSt.vy = 0;
+            enterSt.rot = -75; enterSt.vrot = 0;
+            enterSt.sc = 0.48; enterSt.vsc = 0;
+            enterSt.op = 0; enterSt.vop = 0;
+          }
+          enterSt.entering = true;
+          enterSt.ty = 0; enterSt.trot = 0; enterSt.tsc = 1; enterSt.top = 1;
+          runThemeIconSpring(enteringEl);
+        }
+      }
+
+      setIconInstant(sunIc, prefs.theme === 'dark');
+      setIconInstant(moonIc, prefs.theme !== 'dark');
+
+      themeBtn.addEventListener('click', () => {
+        prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(true);
+        animateThemeIcons(prefs.theme === 'dark');
+      });
       document.querySelectorAll('[data-pick-accent]').forEach(b => b.addEventListener('click', () => { prefs.accent = b.dataset.pickAccent; applyTheme(true); }));
 
       /* 12. Settings Dialog, Mobile Menu, Floating Dock & Copy UPI */
