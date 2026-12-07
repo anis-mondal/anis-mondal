@@ -1,22 +1,22 @@
-name: One-Time Perfect Plump Moon & Ray Sun Morph
+name: One-Time Fix Scroll Reveal & Theme Icon Morph
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/perfect-theme-morph.yml"]
+    paths: [".github/workflows/fix-scroll-and-theme.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  perfect-theme-morph:
+  fix-scroll-and-theme:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Upgrade Theme Icon to Plump Rounded Moon & Pill-Ray Sun Morph
+      - name: Restore Buttery Scroll Reveal & Upgrade Plump Moon / Pill-Ray Sun
         run: |
           python3 - << 'EOF'
           import re
@@ -24,31 +24,134 @@ jobs:
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          # 1. Replace #theme-btn SVG with unified path-morphing body + 8 pill-ray lines
+          # 1. Remove content-visibility: auto on animated sections (prevents scroll-reveal clipping/jumps)
+          html = re.sub(
+              r'\s*#hub,\s*#hobbies,\s*#showcase,\s*#doing,\s*#support\s*\{[^}]*content-visibility[^}]*\}',
+              '',
+              html
+          )
+
+          # 2. Scope !important press-spring transition override to :not(.fx-reveal) so scroll reveal works smoothly
+          old_imp_re = re.compile(
+              r'html\.has-js\s+\.btn,[\s\S]*?transition:\s*background-color[^;]+!important;\s*\}'
+          )
+          scoped_imp = "\n".join([
+              "html.has-js :is(.btn, .hobby-pill, .stat-badge, .seg-opt, .ic-btn, .nav-toggle, .car-arrow, .car-pp, .float-dock .btn.round, .dlg-close, .step-card, .hub-card):not(.fx-reveal) {",
+              "      transition: background-color 0.22s ease, color 0.22s ease !important;",
+              "    }"
+          ])
+          html, c_imp = old_imp_re.subn(lambda _: scoped_imp, html, count=1)
+          print(f"Scoped press-spring transition rule: {c_imp}")
+
+          # 3. Ensure smooth Material 3 spring scroll-reveal CSS matches the original spring curve
+          new_rv_css = "\n".join([
+              "    /* Spring-Physics Scroll Reveal */",
+              "    html.has-js .fx-reveal { opacity: 0; transform: translate3d(0, 26px, 0); will-change: opacity, transform; }",
+              "    html.has-js .fx-reveal.is-in {",
+              "      opacity: 1; transform: none;",
+              "      transition: opacity 0.5s cubic-bezier(0.2, 0, 0, 1), transform 0.62s cubic-bezier(0.34, 1.32, 0.42, 1);",
+              "    }",
+              "    html.has-js .fx-reveal.fx-pop { transform: translate3d(0, 34px, 0) scale(0.94); }",
+              "    html.has-js .fx-reveal.fx-pop.is-in {",
+              "      opacity: 1; transform: none;",
+              "      transition: opacity 0.45s cubic-bezier(0.2, 0, 0, 1), transform 0.7s cubic-bezier(0.34, 1.4, 0.42, 1);",
+              "    }"
+          ])
+          rv_css_re = re.compile(
+              r'[ \t]*/\* Spring-Physics Scroll Reveal \*/[\s\S]*?html\.has-js \.fx-reveal\.fx-pop\.is-in\s*\{[^}]*\}'
+          )
+          html, c_rv_css = rv_css_re.subn(lambda _: new_rv_css, html, count=1)
+          print(f"Updated scroll-reveal CSS: {c_rv_css}")
+
+          # 4. Upgrade initScrollReveal() to hand off cleanly to press-spring after reveal finishes
+          new_rv_js = "\n".join([
+              "      /* 8. Spring-Physics Scroll Reveal */",
+              "      function initScrollReveal(scope = document) {",
+              "        const popSel = '.step-card, .hub-card, .hobby-pill';",
+              "        const liftSel = '.sec-head, .support-banner';",
+              "        const els = [...scope.querySelectorAll(`${popSel}, ${liftSel}`)]",
+              "          .filter(el => !el.closest('.showcase-car') && !el.closest('header') && !el.closest('.float-dock') && !el.dataset.rvDone);",
+              "",
+              "        els.forEach(el => {",
+              "          el.classList.add('fx-reveal');",
+              "          if (el.matches(popSel)) el.classList.add('fx-pop');",
+              "          const sibs = el.parentElement ? [...el.parentElement.children].filter(x => x.classList.contains('fx-reveal')) : [];",
+              "          const idx = sibs.indexOf(el);",
+              "          if (idx > 0) el.style.transitionDelay = `${Math.min(idx * 60, 300)}ms`;",
+              "        });",
+              "",
+              "        const revealEl = (el) => {",
+              "          if (el.dataset.rvDone) return;",
+              "          el.dataset.rvDone = '1';",
+              "          el.classList.add('is-in');",
+              "          const delayMs = parseFloat(el.style.transitionDelay) || 0;",
+              "          setTimeout(() => {",
+              "            el.classList.remove('fx-reveal', 'fx-pop', 'is-in');",
+              "            el.style.transitionDelay = '';",
+              "          }, delayMs + 760);",
+              "        };",
+              "",
+              "        if (reduceMotion || !('IntersectionObserver' in window)) {",
+              "          els.forEach(el => {",
+              "            el.dataset.rvDone = '1';",
+              "            el.classList.remove('fx-reveal', 'fx-pop', 'is-in');",
+              "            el.style.transitionDelay = '';",
+              "          });",
+              "          return;",
+              "        }",
+              "",
+              "        const io = new IntersectionObserver(entries => {",
+              "          entries.forEach(en => {",
+              "            if (!en.isIntersecting) return;",
+              "            revealEl(en.target);",
+              "            io.unobserve(en.target);",
+              "          });",
+              "        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });",
+              "",
+              "        els.forEach(el => io.observe(el));",
+              "        requestAnimationFrame(() => {",
+              "          els.forEach(el => {",
+              "            if (el.getBoundingClientRect().top < innerHeight * 0.92) {",
+              "              revealEl(el);",
+              "              io.unobserve(el);",
+              "            }",
+              "          });",
+              "        });",
+              "      }",
+              "      initScrollReveal();"
+          ])
+          rv_js_re = re.compile(
+              r'[ \t]*/\* 8\. Spring-Physics Scroll Reveal \*/[\s\S]*?initScrollReveal\(\);'
+          )
+          html, c_rv_js = rv_js_re.subn(lambda _: new_rv_js, html, count=1)
+          if c_rv_js == 0:
+              raise SystemExit("ERROR: Could not find initScrollReveal block.")
+          print(f"Updated initScrollReveal JS: {c_rv_js}")
+
+          # 5. Replace #theme-btn SVG with filled rounded <rect> pill-rays + plump 72-pt <path> body
           rays_markup = "".join(
-              '<line x1="12" y1="12" x2="12" y2="12" stroke="currentColor" stroke-width="0" stroke-linecap="round"/>'
+              '<rect x="0" y="0" width="0" height="0" rx="0" ry="0" fill="currentColor"/>'
               for _ in range(8)
           )
-          new_svg = (
+          new_theme_svg = (
               '<svg class="svg-ic morph-theme-svg" viewBox="0 0 24 24" aria-hidden="true">'
               '<g id="tm-rays">' + rays_markup + '</g>'
               '<g id="tm-body-wrap"><path id="tm-body" fill="currentColor" d=""/></g>'
               '</svg>'
           )
-
           btn_re = re.compile(
               r'(<button\b[^>]*id="theme-btn"[^>]*>)[\s\S]*?(</button>)',
               re.IGNORECASE
           )
-          html, c = btn_re.subn(
-              lambda m: m.group(1) + "\n          " + new_svg + "\n        " + m.group(2),
+          html, c_btn = btn_re.subn(
+              lambda m: m.group(1) + "\n          " + new_theme_svg + "\n        " + m.group(2),
               html,
               count=1
           )
-          if c == 0:
+          if c_btn == 0:
               raise SystemExit("ERROR: Could not find #theme-btn button.")
 
-          # 2. Ensure clean CSS for .morph-theme-svg
+          # 6. Ensure .morph-theme-svg CSS is clean and explicit
           if "/* True SVG Shape-Morphing Sun <-> Moon Icon */" not in html:
               morph_css = "\n".join([
                   "",
@@ -66,31 +169,31 @@ jobs:
                   raise SystemExit("ERROR: </style> not found.")
               html = html[:idx] + morph_css + html[idx + len("</style>"):]
 
-          # 3. Replace Sun <-> Moon spring morph engine with plump rounded moon + pill rays
-          new_js = "\n".join([
+          # 7. Inject Plump Rounded Moon + Elongated Pill-Ray Sun (Equal Size, Slower Silky Spring)
+          new_theme_js = "\n".join([
               "      /* True SVG Shape-Morphing Sun <-> Moon Spring Engine */",
               "      const themeBtn = document.getElementById('theme-btn');",
               "      const tmSvg = themeBtn?.querySelector('.morph-theme-svg');",
               "      const tmBody = document.getElementById('tm-body');",
               "      const tmBodyWrap = document.getElementById('tm-body-wrap');",
               "      const tmRaysGroup = document.getElementById('tm-rays');",
-              "      const tmRayLines = tmRaysGroup ? [...tmRaysGroup.querySelectorAll('line')] : [];",
-              "      const TM_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315].map(a => a * Math.PI / 180);",
+              "      const tmRayRects = tmRaysGroup ? [...tmRaysGroup.querySelectorAll('rect')] : [];",
+              "      const TM_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];",
               "      const TM_N = 72;",
-              "      const TM_TILT = -35 * Math.PI / 180;",
+              "      const TM_TILT = -33 * Math.PI / 180;",
               "",
-              "      // Precompute 72-point Sun core circle (r=4.9) & plump rounded-tip Moon (R=9.4, tip_r=1.25)",
+              "      // Sun center circle (r=4.85) & Plump Rounded-Horn Moon (R=9.5, tipR=1.30, equal visual size)",
               "      const TM_SUN_PTS = (() => {",
               "        const pts = [];",
               "        for (let i = 0; i < TM_N; i++) {",
               "          const a = TM_TILT + (Math.PI * 2 * i) / TM_N;",
-              "          pts.push([12 + 4.9 * Math.cos(a), 12 + 4.9 * Math.sin(a)]);",
+              "          pts.push([12 + 4.85 * Math.cos(a), 12 + 4.85 * Math.sin(a)]);",
               "        }",
               "        return pts;",
               "      })();",
               "",
               "      const TM_MOON_PTS = (() => {",
-              "        const R = 9.4, rCut = 6.5, d = 7.4, tipR = 1.25;",
+              "        const R = 9.5, rCut = 6.5, d = 7.65, tipR = 1.30;",
               "        const a = R - tipR, b = rCut + tipR;",
               "        const fx = (d * d + a * a - b * b) / (2 * d);",
               "        const fy = Math.sqrt(a * a - fx * fx);",
@@ -121,7 +224,7 @@ jobs:
               "              const u = L > 0 ? Math.min(1, Math.max(0, (target - acc) / L)) : 0;",
               "              const ang = a0 + (a1 - a0) * u;",
               "              const x = cx + r * Math.cos(ang), y = cy + r * Math.sin(ang);",
-              "              pts.push([12 + x * cosT - y * sinT + 0.4, 12 + x * sinT + y * cosT - 0.05]);",
+              "              pts.push([12 + x * cosT - y * sinT + 0.45, 12 + x * sinT + y * cosT - 0.1]);",
               "              break;",
               "            }",
               "            acc += L;",
@@ -141,7 +244,7 @@ jobs:
               "        return d + 'Z';",
               "      }",
               "",
-              "      // p = 1 -> Plump Rounded Moon (light theme), p = 0 -> Rounded Pill-Ray Sun (dark theme)",
+              "      // p = 1 -> Plump Rounded Moon (light theme), p = 0 -> Elongated Rounded-Ray Sun (dark theme)",
               "      let tmP = prefs.theme === 'dark' ? 0 : 1;",
               "      let tmV = 0;",
               "      let tmTarget = tmP;",
@@ -155,13 +258,13 @@ jobs:
               "        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));",
               "        const smooth = (t) => t * t * (3 - 2 * t);",
               "",
-              "        // Subtle in-place vertical dip (~1.6px) while transforming",
+              "        // Subtle in-place vertical dip (~1.6px) while morphing",
               "        if (tmSvg) {",
               "          const safeDip = clamp(dipY, -1.0, 2.4);",
               "          tmSvg.style.transform = `translate3d(0, ${safeDip.toFixed(2)}px, 0)`;",
               "        }",
               "",
-              "        // Smooth morph between Sun center circle and Plump Rounded-Tip Moon",
+              "        // Smooth morph between Sun central disc and Plump Rounded-Tip Moon",
               "        const m = clamp(p, -0.05, 1.05);",
               "        const curPts = new Array(TM_N);",
               "        for (let i = 0; i < TM_N; i++) {",
@@ -170,33 +273,39 @@ jobs:
               "        }",
               "        tmBody.setAttribute('d', tmPtsToPath(curPts));",
               "        if (tmBodyWrap) {",
-              "          const bodyRot = (1 - p) * -42;",
+              "          const bodyRot = (1 - p) * -40;",
               "          tmBodyWrap.setAttribute('transform', `rotate(${bodyRot.toFixed(2)} 12 12)`);",
               "        }",
               "",
-              "        // 8 Elongated Rounded Pill Rays: contract into dots -> tuck into center / emerge -> stretch into rays",
+              "        // 8 Filled Elongated Rounded Pill Rays (shrink to dots -> merge into core / bloom -> stretch to rays)",
               "        const sRaw = clamp((0.76 - p) / 0.76, 0, 1.08);",
               "        const s = sRaw <= 1 ? smooth(sRaw) : sRaw;",
-              "        const lenEase = sRaw <= 1 ? smooth(clamp((sRaw - 0.30) / 0.70, 0, 1)) : 1 + (sRaw - 1) * 0.6;",
-              "        const rInner = 3.2 + 4.25 * s;",
-              "        const rOuter = rInner + 1.92 * Math.max(0, lenEase);",
-              "        const strokeW = s <= 0.02 ? 0 : 2.15 * Math.min(1.06, Math.pow(s, 0.55));",
-              "        const rayRot = (p * 45) * Math.PI / 180;",
+              "        const stretch = sRaw <= 1 ? smooth(clamp((sRaw - 0.28) / 0.72, 0, 1)) : 1 + (sRaw - 1) * 0.55;",
+              "        const thick = s <= 0.02 ? 0 : 2.1 * Math.min(1.06, Math.pow(s, 0.52));",
+              "        const pillLen = thick + 1.65 * Math.max(0, stretch);",
+              "        const orbitMid = 3.2 + 5.45 * s;",
+              "        const rayRotDeg = p * 48;",
               "",
-              "        for (let i = 0; i < tmRayLines.length; i++) {",
-              "          const ln = tmRayLines[i];",
-              "          if (strokeW <= 0.05) {",
-              "            ln.setAttribute('stroke-width', '0');",
-              "            ln.style.opacity = '0';",
+              "        for (let i = 0; i < tmRayRects.length; i++) {",
+              "          const rc = tmRayRects[i];",
+              "          if (thick <= 0.08) {",
+              "            rc.style.opacity = '0';",
+              "            rc.setAttribute('width', '0');",
+              "            rc.setAttribute('height', '0');",
               "          } else {",
-              "            const ang = TM_ANGLES[i] + rayRot;",
-              "            const ca = Math.cos(ang), sa = Math.sin(ang);",
-              "            ln.setAttribute('x1', (12 + ca * rInner).toFixed(2));",
-              "            ln.setAttribute('y1', (12 + sa * rInner).toFixed(2));",
-              "            ln.setAttribute('x2', (12 + ca * rOuter).toFixed(2));",
-              "            ln.setAttribute('y2', (12 + sa * rOuter).toFixed(2));",
-              "            ln.setAttribute('stroke-width', strokeW.toFixed(2));",
-              "            ln.style.opacity = String(Math.min(1, s * 2.2));",
+              "            const deg = TM_ANGLES[i] + rayRotDeg;",
+              "            const rad = deg * Math.PI / 180;",
+              "            const cx = 12 + Math.cos(rad) * orbitMid;",
+              "            const cy = 12 + Math.sin(rad) * orbitMid;",
+              "            const rx = thick / 2;",
+              "            rc.style.opacity = String(Math.min(1, s * 2.2));",
+              "            rc.setAttribute('x', (-pillLen / 2).toFixed(2));",
+              "            rc.setAttribute('y', (-thick / 2).toFixed(2));",
+              "            rc.setAttribute('width', pillLen.toFixed(2));",
+              "            rc.setAttribute('height', thick.toFixed(2));",
+              "            rc.setAttribute('rx', rx.toFixed(2));",
+              "            rc.setAttribute('ry', rx.toFixed(2));",
+              "            rc.setAttribute('transform', `translate(${cx.toFixed(2)} ${cy.toFixed(2)}) rotate(${deg.toFixed(2)})`);",
               "          }",
               "        }",
               "      }",
@@ -204,11 +313,11 @@ jobs:
               "      function stepSunMoon(now) {",
               "        let frameDt = Math.min(0.036, Math.max(0.002, (now - tmLast) / 1000));",
               "        tmLast = now;",
-              "        // Slightly slower, ultra-smooth expressive spring (~1.2s graceful settle)",
-              "        const kMorph = 26;",
-              "        const dMorph = 7.2;",
-              "        const kDip = 95;",
-              "        const dDip = 13.5;",
+              "        // Slightly slower, ultra-smooth expressive spring (~1.4s graceful settle)",
+              "        const kMorph = 20;",
+              "        const dMorph = 6.2;",
+              "        const kDip = 88;",
+              "        const dDip = 13;",
               "",
               "        while (frameDt > 0) {",
               "          const dt = Math.min(0.004, frameDt);",
@@ -221,7 +330,7 @@ jobs:
               "",
               "        renderSunMoon(tmP, tmDip);",
               "",
-              "        const doneMorph = Math.abs(tmTarget - tmP) < 0.0006 && Math.abs(tmV) < 0.003;",
+              "        const doneMorph = Math.abs(tmTarget - tmP) < 0.0005 && Math.abs(tmV) < 0.0025;",
               "        const doneDip = Math.abs(tmDip) < 0.02 && Math.abs(tmDipV) < 0.08;",
               "        if (doneMorph && doneDip) {",
               "          tmP = tmTarget; tmV = 0;",
@@ -240,7 +349,7 @@ jobs:
               "          renderSunMoon(tmP, 0);",
               "          return;",
               "        }",
-              "        tmDipV = 26;",
+              "        tmDipV = 24;",
               "        if (!tmRaf) {",
               "          tmLast = performance.now();",
               "          tmRaf = requestAnimationFrame(stepSunMoon);",
@@ -256,16 +365,23 @@ jobs:
               "      });"
           ])
 
-          pattern = re.compile(
-              r'      /\* True SVG Shape-Morphing Sun <-> Moon Spring Engine \*/[\s\S]*?morphThemeIcon\(prefs\.theme === \'dark\'\);\s*\}\);'
+          theme_js_re = re.compile(
+              r'[ \t]*/\* (?:True SVG Shape-Morphing Sun <-> Moon Spring Engine|Spring-Physics Rotating Sun/Moon Swap) \*/[\s\S]*?themeBtn\.addEventListener\(\'click\',[\s\S]*?\}\);'
           )
-          html, count = pattern.subn(lambda _: new_js, html, count=1)
-          if count == 0:
-              raise SystemExit("ERROR: Could not locate existing Sun/Moon morph JS block.")
+          fallback_re = re.compile(
+              r"[ \t]*document\.getElementById\('theme-btn'\)\.addEventListener\('click',[^\n]+\);"
+          )
+
+          if theme_js_re.search(html):
+              html = theme_js_re.sub(lambda _: new_theme_js, html, count=1)
+          elif fallback_re.search(html):
+              html = fallback_re.sub(lambda _: new_theme_js, html, count=1)
+          else:
+              raise SystemExit("ERROR: Could not find existing #theme-btn click handler.")
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
-          print("Upgraded to plump rounded moon & pill-ray sun spring morph!")
+          print("Scroll reveal restored & plump moon / pill-ray sun morph applied successfully!")
           EOF
 
       - name: Commit Updated index.html
@@ -273,6 +389,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "feat: plump rounded moon, pill-ray sun & slower silky spring morph"
+          git diff --staged --quiet || git commit -m "fix: restore smooth scroll reveal and upgrade plump moon + pill-ray sun morph"
           git pull --rebase origin main
           git push
