@@ -1,22 +1,22 @@
-name: One-Time Link Anime Pill to AniList
+name: One-Time Fix AniList Profile Link for Apps
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/link-anime-anilist.yml"]
+    paths: [".github/workflows/fix-anilist-link.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  link-anime:
+  fix-anilist-link:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Make Anime Hobby Pill Open AniList Profile
+      - name: Use Username URL with Automatic Permanent-ID Sync
         run: |
           python3 - << 'EOF'
           import json
@@ -24,9 +24,9 @@ jobs:
           import urllib.request
 
           username = "lee200"
-          anilist_url = f"https://anilist.co/user/{username}/"
+          username_url = f"https://anilist.co/user/{username}/"
+          uid = None
 
-          # Fetch permanent numeric AniList User ID so the link survives future username changes
           try:
               payload = json.dumps({
                   "query": "query ($name: String) { User(name: $name) { id name } }",
@@ -44,86 +44,76 @@ jobs:
               )
               with urllib.request.urlopen(req, timeout=10) as resp:
                   data = json.loads(resp.read().decode("utf-8"))
-                  uid = data.get("data", {}).get("User", {}).get("id")
-                  if uid:
-                      anilist_url = f"https://anilist.co/user/{uid}/"
-                      print(f"Resolved permanent AniList ID URL: {anilist_url}")
+                  user = data.get("data", {}).get("User") or {}
+                  if user.get("id"):
+                      uid = str(user["id"])
+                  if user.get("name"):
+                      username_url = f"https://anilist.co/user/{user['name']}/"
+                  print(f"Resolved AniList user: {username_url} (id={uid})")
           except Exception as err:
-              print(f"AniList ID lookup skipped ({err}), falling back to: {anilist_url}")
+              print(f"AniList API lookup skipped ({err}); using {username_url}")
 
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          # 1. Ensure clickable hobby pill link matches the exact visual styling of other pills
-          if "/* Clickable Hobby Pill Link */" not in html:
-              link_css = "\n".join([
-                  "",
-                  "    /* Clickable Hobby Pill Link */",
-                  "    a.hobby-pill {",
-                  "      text-decoration: none;",
-                  "      color: inherit;",
-                  "      cursor: pointer;",
-                  "    }",
-                  "  </style>"
-              ])
-              idx = html.rfind("</style>")
-              if idx == -1:
-                  raise SystemExit("ERROR: </style> not found in index.html")
-              html = html[:idx] + link_css + html[idx + len("</style>"):]
-
-          # 2. Convert the Anime .hobby-pill into an accessible link while keeping all classes & animations
-          icon_pos = html.find('href="#ic-anime"')
-          if icon_pos == -1:
-              icon_pos = html.find('#ic-anime')
-          if icon_pos == -1:
-              raise SystemExit("ERROR: Could not find #ic-anime icon inside Hobbies section.")
-
-          open_re = re.compile(
-              r'<(li|div|span|a|button)\b([^>]*\bclass="[^"]*\bhobby-pill\b[^"]*"[^>]*)>',
+          # 1. Update Anime hobby-pill href back to username URL + store permanent data-anilist-id
+          link_re = re.compile(
+              r'(<a\b[^>]*\bclass="[^"]*\bhobby-pill\b[^"]*"[^>]*?)href="https://anilist\.co/user/[^"]*"([^>]*>[\s\S]*?#ic-anime)',
               re.IGNORECASE
           )
-          matches = [m for m in open_re.finditer(html, 0, icon_pos)]
-          if not matches:
-              raise SystemExit("ERROR: Could not find .hobby-pill wrapper around #ic-anime.")
 
-          m = matches[-1]
-          tag = m.group(1).lower()
-          attrs = m.group(2)
+          def repl(match):
+              before = re.sub(r'\s+data-anilist-id="[^"]*"', '', match.group(1))
+              after = re.sub(r'\s+data-anilist-id="[^"]*"', '', match.group(2))
+              id_attr = f' data-anilist-id="{uid}"' if uid else ''
+              return f'{before}href="{username_url}"{id_attr}{after}'
 
-          token_re = re.compile(rf'<(/?){tag}\b[^>]*>', re.IGNORECASE)
-          depth = 1
-          close_start = close_end = -1
-          for tm in token_re.finditer(html, m.end()):
-              is_close = tm.group(1) == '/'
-              is_self = tm.group(0).endswith('/>')
-              if is_close:
-                  depth -= 1
-                  if depth == 0:
-                      close_start, close_end = tm.start(), tm.end()
-                      break
-              elif not is_self:
-                  depth += 1
+          html, count = link_re.subn(repl, html, count=1)
+          if count == 0:
+              raise SystemExit("ERROR: Could not find Anime AniList link in index.html")
 
-          if close_start == -1:
-              raise SystemExit(f"ERROR: Could not find closing </{tag}> tag for Anime hobby pill.")
-
-          inner = html[m.end():close_start]
-          clean_attrs = re.sub(r'\s+(?:href|target|rel|aria-label)="[^"]*"', '', attrs)
-          link_attrs = (
-              f'{clean_attrs} href="{anilist_url}" target="_blank" '
-              f'rel="noopener noreferrer" aria-label="Anime — AniList Profile"'
-          )
-
-          if tag == "li":
-              replacement = f'<li style="list-style:none;display:contents"><a{link_attrs}>{inner}</a></li>'
-          else:
-              replacement = f'<a{link_attrs}>{inner}</a>'
-
-          html = html[:m.start()] + replacement + html[close_end:]
+          # 2. Add lightweight auto-sync JS so future AniList username changes update the link automatically
+          if "/* Auto-Sync AniList Username by Permanent ID */" not in html:
+              sync_js = "\n".join([
+                  "",
+                  "      /* Auto-Sync AniList Username by Permanent ID */",
+                  "      (() => {",
+                  "        const link = document.querySelector('a.hobby-pill[data-anilist-id]');",
+                  "        if (!link) return;",
+                  "        const uid = Number(link.dataset.anilistId);",
+                  "        if (!uid) return;",
+                  "        const cacheKey = `anilist_uname_${uid}`;",
+                  "        try {",
+                  "          const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');",
+                  "          if (cached && cached.name) {",
+                  "            link.href = `https://anilist.co/user/${encodeURIComponent(cached.name)}/`;",
+                  "            if (Date.now() - cached.t < 86400000) return;",
+                  "          }",
+                  "        } catch {}",
+                  "        fetch('https://graphql.anilist.co', {",
+                  "          method: 'POST',",
+                  "          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },",
+                  "          body: JSON.stringify({ query: 'query($id:Int){User(id:$id){name}}', variables: { id: uid } })",
+                  "        })",
+                  "          .then(r => r.ok ? r.json() : null)",
+                  "          .then(d => {",
+                  "            const name = d?.data?.User?.name;",
+                  "            if (!name) return;",
+                  "            link.href = `https://anilist.co/user/${encodeURIComponent(name)}/`;",
+                  "            try { localStorage.setItem(cacheKey, JSON.stringify({ name, t: Date.now() })); } catch {}",
+                  "          })",
+                  "          .catch(() => {});",
+                  "      })();",
+                  "    </script>"
+              ])
+              idx = html.rfind("</script>")
+              if idx == -1:
+                  raise SystemExit("ERROR: </script> not found in index.html")
+              html = html[:idx] + sync_js + html[idx + len("</script>"):]
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
-          print(f"Linked Anime hobby pill to {anilist_url} successfully!")
+          print(f"Updated Anime link to {username_url} with permanent ID sync!")
           EOF
 
       - name: Commit Updated index.html
@@ -131,6 +121,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "feat: link Anime hobby pill to AniList profile"
+          git diff --staged --quiet || git commit -m "fix: use AniList username URL for app compatibility with auto-sync ID"
           git pull --rebase origin main
           git push
