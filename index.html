@@ -2079,10 +2079,10 @@ h1, h2, h3, .brand-link {
         let frameDt = Math.min(0.036, Math.max(0.002, (now - tmLast) / 1000));
         tmLast = now;
         // Slightly slower, ultra-smooth expressive spring (~1.4s graceful settle)
-        const kMorph = 38;
-        const dMorph = 8.4;
-        const kDip = 115;
-        const dDip = 14.8;
+        const kMorph = 56;
+        const dMorph = 10.2;
+        const kDip = 145;
+        const dDip = 16.8;
 
         while (frameDt > 0) {
           const dt = Math.min(0.004, frameDt);
