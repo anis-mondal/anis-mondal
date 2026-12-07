@@ -1947,7 +1947,7 @@ h1, h2, h3, .brand-link {
       const TM_N = 72;
       const TM_TILT = -33 * Math.PI / 180;
 
-      // Sun center circle (r=4.15) & Plump Rounded-Horn Moon (R=9.5, tipR=1.30, equal visual size)
+      // Sun center circle (r=4.15) & Plump Rounded-Horn Moon (R=9.5, tipR=1.30)
       const TM_SUN_PTS = (() => {
         const pts = [];
         for (let i = 0; i < TM_N; i++) {
@@ -2015,22 +2015,25 @@ h1, h2, h3, .brand-link {
       let tmTarget = tmP;
       let tmDip = 0;
       let tmDipV = 0;
+      let tmScale = 1;
+      let tmScaleV = 0;
       let tmRaf = 0;
       let tmLast = 0;
 
-      function renderSunMoon(p, dipY = 0) {
+      function renderSunMoon(p, dipY = 0, scale = 1) {
         if (!tmBody) return;
         const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
         const smooth = (t) => t * t * (3 - 2 * t);
 
-        // Subtle in-place vertical dip (~1.6px) while morphing
+        // Subtle in-place vertical dip + lively elastic scale bounce
         if (tmSvg) {
-          const safeDip = clamp(dipY, -1.0, 2.4);
-          tmSvg.style.transform = `translate3d(0, ${safeDip.toFixed(2)}px, 0)`;
+          const safeDip = clamp(dipY, -1.2, 2.2);
+          const safeSc = clamp(scale, 0.80, 1.18);
+          tmSvg.style.transform = `translate3d(0, ${safeDip.toFixed(2)}px, 0) scale(${safeSc.toFixed(4)})`;
         }
 
-        // Smooth morph between Sun central disc and Plump Rounded-Tip Moon
-        const m = clamp(p, -0.05, 1.05);
+        // Allow safe spring overshoot (-0.12 .. 1.12) so Moon & Sun visibly flex & bounce
+        const m = clamp(p, -0.12, 1.12);
         const curPts = new Array(TM_N);
         for (let i = 0; i < TM_N; i++) {
           const sPt = TM_SUN_PTS[i], mPt = TM_MOON_PTS[i];
@@ -2038,18 +2041,18 @@ h1, h2, h3, .brand-link {
         }
         tmBody.setAttribute('d', tmPtsToPath(curPts));
         if (tmBodyWrap) {
-          const bodyRot = (1 - p) * -40;
+          const bodyRot = (1 - p) * -44;
           tmBodyWrap.setAttribute('transform', `rotate(${bodyRot.toFixed(2)} 12 12)`);
         }
 
-        // 8 Filled Elongated Rounded Pill Rays (shrink to dots -> merge into core / bloom -> stretch to rays)
-        const sRaw = clamp((0.76 - p) / 0.76, 0, 1.08);
-        const s = sRaw <= 1 ? smooth(sRaw) : sRaw;
-        const stretch = sRaw <= 1 ? smooth(clamp((sRaw - 0.28) / 0.72, 0, 1)) : 1 + (sRaw - 1) * 0.55;
-        const thick = s <= 0.02 ? 0 : 2.1 * Math.min(1.06, Math.pow(s, 0.52));
+        // 8 Filled Rounded Pill Rays with playful overshoot bloom & rotational spring bounce
+        const sRaw = clamp((0.76 - p) / 0.76, 0, 1.22);
+        const s = sRaw <= 1 ? smooth(sRaw) : 1 + (sRaw - 1) * 0.65;
+        const stretch = sRaw <= 1 ? smooth(clamp((sRaw - 0.28) / 0.72, 0, 1)) : 1 + (sRaw - 1) * 0.6;
+        const thick = s <= 0.02 ? 0 : 2.1 * Math.min(1.10, Math.pow(Math.max(0, s), 0.52));
         const pillLen = thick + 1.65 * Math.max(0, stretch);
         const orbitMid = 3.2 + 5.45 * s;
-        const rayRotDeg = p * 48;
+        const rayRotDeg = p * 54;
 
         for (let i = 0; i < tmRayRects.length; i++) {
           const rc = tmRayRects[i];
@@ -2078,11 +2081,13 @@ h1, h2, h3, .brand-link {
       function stepSunMoon(now) {
         let frameDt = Math.min(0.036, Math.max(0.002, (now - tmLast) / 1000));
         tmLast = now;
-        // Slightly slower, ultra-smooth expressive spring (~1.4s graceful settle)
-        const kMorph = 56;
-        const dMorph = 10.2;
-        const kDip = 145;
-        const dDip = 16.8;
+        // +40% faster natural frequency (k=110) + underdamped bouncy spring (d=9.8, ~18.8% overshoot)
+        const kMorph = 110;
+        const dMorph = 9.8;
+        const kDip = 185;
+        const dDip = 13.5;
+        const kScale = 185;
+        const dScale = 11.2;
 
         while (frameDt > 0) {
           const dt = Math.min(0.004, frameDt);
@@ -2091,16 +2096,20 @@ h1, h2, h3, .brand-link {
           tmP += tmV * dt;
           tmDipV += ((0 - tmDip) * kDip - tmDipV * dDip) * dt;
           tmDip += tmDipV * dt;
+          tmScaleV += ((1 - tmScale) * kScale - tmScaleV * dScale) * dt;
+          tmScale += tmScaleV * dt;
         }
 
-        renderSunMoon(tmP, tmDip);
+        renderSunMoon(tmP, tmDip, tmScale);
 
-        const doneMorph = Math.abs(tmTarget - tmP) < 0.0005 && Math.abs(tmV) < 0.0025;
+        const doneMorph = Math.abs(tmTarget - tmP) < 0.0005 && Math.abs(tmV) < 0.003;
         const doneDip = Math.abs(tmDip) < 0.02 && Math.abs(tmDipV) < 0.08;
-        if (doneMorph && doneDip) {
+        const doneScale = Math.abs(1 - tmScale) < 0.0008 && Math.abs(tmScaleV) < 0.008;
+        if (doneMorph && doneDip && doneScale) {
           tmP = tmTarget; tmV = 0;
           tmDip = 0; tmDipV = 0;
-          renderSunMoon(tmP, 0);
+          tmScale = 1; tmScaleV = 0;
+          renderSunMoon(tmP, 0, 1);
           tmRaf = 0;
         } else {
           tmRaf = requestAnimationFrame(stepSunMoon);
@@ -2110,18 +2119,21 @@ h1, h2, h3, .brand-link {
       function morphThemeIcon(isDark) {
         tmTarget = isDark ? 0 : 1;
         if (reduceMotion) {
-          tmP = tmTarget; tmV = 0; tmDip = 0; tmDipV = 0;
-          renderSunMoon(tmP, 0);
+          tmP = tmTarget; tmV = 0; tmDip = 0; tmDipV = 0; tmScale = 1; tmScaleV = 0;
+          renderSunMoon(tmP, 0, 1);
           return;
         }
-        tmDipV = 24;
+        // Crisp squash-and-pop elastic impulse + tiny vertical dip
+        tmDipV = 28;
+        tmScale = 0.86;
+        tmScaleV = 2.6;
         if (!tmRaf) {
           tmLast = performance.now();
           tmRaf = requestAnimationFrame(stepSunMoon);
         }
       }
 
-      renderSunMoon(tmP, 0);
+      renderSunMoon(tmP, 0, 1);
 
       themeBtn.addEventListener('click', () => {
         prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
