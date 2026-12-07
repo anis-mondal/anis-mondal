@@ -1913,41 +1913,54 @@ h1, h2, h3, .brand-link {
 
       /* True SVG Shape-Morphing Sun <-> Moon Spring Engine */
       const themeBtn = document.getElementById('theme-btn');
+      const tmSvg = themeBtn?.querySelector('.morph-theme-svg');
       const tmCore = document.getElementById('tm-core');
       const tmCutout = document.getElementById('tm-cutout');
       const tmRaysGroup = document.getElementById('tm-rays');
       const tmRayDots = tmRaysGroup ? [...tmRaysGroup.querySelectorAll('circle')] : [];
       const TM_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315].map(a => a * Math.PI / 180);
 
-      // p = 1 -> Moon (shown in light theme), p = 0 -> Sun (shown in dark theme)
+      // p = 1 -> Moon (light theme), p = 0 -> Sun (dark theme)
       let tmP = prefs.theme === 'dark' ? 0 : 1;
       let tmV = 0;
       let tmTarget = tmP;
+      let tmDip = 0;
+      let tmDipV = 0;
       let tmRaf = 0;
       let tmLast = 0;
 
-      function renderSunMoon(p) {
+      function renderSunMoon(p, dipY = 0) {
         if (!tmCore || !tmCutout) return;
         const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+        const smooth = (t) => t * t * (3 - 2 * t);
 
-        // Central disc: 5.0 (Sun) <-> 8.4 (Moon)
-        const coreR = 5.0 + 3.4 * clamp(p, -0.1, 1.08);
+        // Very subtle downward dip (~2px) in place, then springs smoothly back to 0
+        if (tmSvg) {
+          const safeDip = clamp(dipY, -1.2, 3.2);
+          tmSvg.style.transform = `translate3d(0, ${safeDip.toFixed(2)}px, 0)`;
+        }
+
+        // Phase 1: Central disc smoothly expands/contracts (Sun 4.9 <-> Moon 8.35)
+        const coreT = clamp(p, -0.08, 1.08);
+        const coreR = 4.9 + 3.45 * coreT;
         tmCore.setAttribute('r', coreR.toFixed(2));
 
-        // Crescent cutout glides in smoothly to carve the Moon
-        const m = clamp((p - 0.14) / 0.86, 0, 1.08);
-        const cutR = 7.8 * Math.max(0, m);
-        const cutX = 21.8 + (15.4 - 21.8) * m;
-        const cutY = 2.2 + (8.6 - 2.2) * m;
+        // Phase 2: Crescent cutout carves in clearly as p moves 0.35 -> 1.0
+        const mRaw = clamp((p - 0.32) / 0.68, 0, 1.08);
+        const m = mRaw <= 1 ? smooth(mRaw) : mRaw;
+        const cutR = 7.7 * Math.max(0, m);
+        const cutX = 21.4 + (15.5 - 21.4) * m;
+        const cutY = 2.6 + (8.5 - 2.6) * m;
         tmCutout.setAttribute('r', cutR.toFixed(2));
         tmCutout.setAttribute('cx', cutX.toFixed(2));
         tmCutout.setAttribute('cy', cutY.toFixed(2));
 
-        // 8 Sun dots burst outward from the core / pull back in & merge into the Moon
-        const s = clamp((0.84 - p) / 0.84, 0, 1.14);
-        const orbit = 2.4 + 6.35 * s;
-        const dotR = Math.max(0, 1.38 * Math.min(1.16, s * 1.14));
-        const rotRad = (p * 72) * Math.PI / 180;
+        // Phase 3: 8 Sun dots emerge from the core / swirl back in as p moves 0.72 -> 0.0
+        const sRaw = clamp((0.72 - p) / 0.72, 0, 1.12);
+        const s = sRaw <= 1 ? smooth(sRaw) : sRaw;
+        const orbit = 2.8 + 6.0 * s;
+        const dotR = Math.max(0, 1.38 * Math.min(1.12, s * 1.15));
+        const rotRad = (p * 95) * Math.PI / 180;
 
         for (let i = 0; i < tmRayDots.length; i++) {
           const ang = TM_ANGLES[i] + rotRad;
@@ -1962,19 +1975,30 @@ h1, h2, h3, .brand-link {
       function stepSunMoon(now) {
         let frameDt = Math.min(0.036, Math.max(0.002, (now - tmLast) / 1000));
         tmLast = now;
-        // Expressive underdamped spring for fluid dot-bloom & crescent morph
-        const k = 148;
-        const d = 12.6;
+        // Slower, expressive spring so every stage of Moon <-> Sun morph is clearly visible
+        const kMorph = 44;
+        const dMorph = 8.2;
+        // Gentle vertical spring for the tiny ~2px in-place dip
+        const kDip = 125;
+        const dDip = 14;
+
         while (frameDt > 0) {
           const dt = Math.min(0.004, frameDt);
           frameDt -= dt;
-          tmV += ((tmTarget - tmP) * k - tmV * d) * dt;
+          tmV += ((tmTarget - tmP) * kMorph - tmV * dMorph) * dt;
           tmP += tmV * dt;
+          tmDipV += ((0 - tmDip) * kDip - tmDipV * dDip) * dt;
+          tmDip += tmDipV * dt;
         }
-        renderSunMoon(tmP);
-        if (Math.abs(tmTarget - tmP) < 0.001 && Math.abs(tmV) < 0.005) {
+
+        renderSunMoon(tmP, tmDip);
+
+        const doneMorph = Math.abs(tmTarget - tmP) < 0.0008 && Math.abs(tmV) < 0.004;
+        const doneDip = Math.abs(tmDip) < 0.02 && Math.abs(tmDipV) < 0.1;
+        if (doneMorph && doneDip) {
           tmP = tmTarget; tmV = 0;
-          renderSunMoon(tmP);
+          tmDip = 0; tmDipV = 0;
+          renderSunMoon(tmP, 0);
           tmRaf = 0;
         } else {
           tmRaf = requestAnimationFrame(stepSunMoon);
@@ -1984,17 +2008,19 @@ h1, h2, h3, .brand-link {
       function morphThemeIcon(isDark) {
         tmTarget = isDark ? 0 : 1;
         if (reduceMotion) {
-          tmP = tmTarget; tmV = 0;
-          renderSunMoon(tmP);
+          tmP = tmTarget; tmV = 0; tmDip = 0; tmDipV = 0;
+          renderSunMoon(tmP, 0);
           return;
         }
+        // Give a very subtle downward impulse (~2px max dip) while morphing
+        tmDipV = 36;
         if (!tmRaf) {
           tmLast = performance.now();
           tmRaf = requestAnimationFrame(stepSunMoon);
         }
       }
 
-      renderSunMoon(tmP);
+      renderSunMoon(tmP, 0);
 
       themeBtn.addEventListener('click', () => {
         prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
