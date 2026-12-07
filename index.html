@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="dns-prefetch" href="https://api.github.com">
+  <link rel="preload" as="image" href="assets/profile.webp" fetchpriority="high">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Anis Mondal — Personal Space</title>
@@ -531,8 +532,7 @@ h1, h2, h3, .brand-link {
     html.has-js .car-slide {
       position: absolute; left: 50%; top: 12px; width: var(--cw);
       margin-left: calc(var(--cw) / -2); transform-origin: 50% 45%;
-      cursor: pointer; will-change: transform, opacity;
-    }
+      cursor: pointer;}
     html.has-js .showcase-car.is-ready .car-slide {
       transition: transform 0.82s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.55s ease, filter 0.55s ease;
     }
@@ -725,7 +725,7 @@ h1, h2, h3, .brand-link {
     .swatch-btn.is-active { border-color: var(--ink); border-radius: 13px; transform: scale(1.08); }
 
     /* Spring-Physics Scroll Reveal */
-    html.has-js .fx-reveal { opacity: 0; transform: translate3d(0, 26px, 0); will-change: opacity, transform; }
+    html.has-js .fx-reveal { opacity: 0; transform: translate3d(0, 26px, 0);}
     html.has-js .fx-reveal.is-in {
       opacity: 1; transform: none;
       transition: opacity 0.5s cubic-bezier(0.2, 0, 0, 1), transform 0.62s cubic-bezier(0.34, 1.32, 0.42, 1);
@@ -790,13 +790,11 @@ h1, h2, h3, .brand-link {
     /* Buttery Spring-Driven Pill, Circle & Card Morph Base */
     .btn, .hobby-pill, .stat-badge, .seg-opt {
       border-radius: 28px;
-      will-change: transform, border-radius;
-      transform-origin: center center;
+transform-origin: center center;
     }
     .ic-btn, .nav-toggle, .car-arrow, .car-pp, .float-dock .btn.round, .dlg-close {
       border-radius: 26px;
-      will-change: transform, border-radius;
-      transform-origin: center center;
+transform-origin: center center;
     }
     html.has-js :is(.btn, .hobby-pill, .stat-badge, .seg-opt, .ic-btn, .nav-toggle, .car-arrow, .car-pp, .float-dock .btn.round, .dlg-close, .step-card, .hub-card):not(.fx-reveal) {
       transition: background-color 0.22s ease, color 0.22s ease !important;
@@ -841,44 +839,34 @@ h1, h2, h3, .brand-link {
     .hero-ch {
       display: inline-block;
       transform-origin: 50% 75%;
-      will-change: transform, opacity, filter;
-      animation: heroCharWave 0.64s cubic-bezier(0.22, 1.28, 0.36, 1) var(--d, 0ms) both;
+animation: heroCharWave 0.64s cubic-bezier(0.22, 1.28, 0.36, 1) var(--d, 0ms) both;
     }
     .hero-wd {
       display: inline-block;
-      will-change: transform, opacity, filter;
-      animation: heroWordWave 0.54s cubic-bezier(0.22, 1.12, 0.36, 1) var(--d, 0ms) both;
+animation: heroWordWave 0.54s cubic-bezier(0.22, 1.12, 0.36, 1) var(--d, 0ms) both;
     }
     .hero-block-in {
-      will-change: transform, opacity;
-      animation: heroBlockRise 0.62s cubic-bezier(0.22, 1.22, 0.36, 1) var(--d, 0ms) both;
+animation: heroBlockRise 0.62s cubic-bezier(0.22, 1.22, 0.36, 1) var(--d, 0ms) both;
     }
     @keyframes heroCharWave {
       0% {
         opacity: 0;
         transform: translate3d(0, 16px, 0) rotate(9.5deg) scale(0.92);
-        filter: blur(4px);
-      }
-      60% {
-        filter: blur(0px);
-      }
-      100% {
+}
+100% {
         opacity: 1;
         transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
-        filter: blur(0px);
-      }
+}
     }
     @keyframes heroWordWave {
       0% {
         opacity: 0;
         transform: translate3d(0, 11px, 0);
-        filter: blur(3px);
-      }
+}
       100% {
         opacity: 1;
         transform: translate3d(0, 0, 0);
-        filter: blur(0px);
-      }
+}
     }
     @keyframes heroBlockRise {
       0% {
@@ -910,6 +898,21 @@ h1, h2, h3, .brand-link {
       text-decoration: none;
       color: inherit;
       cursor: pointer;
+    }
+  
+    /* Performance Optimizations: Content-Visibility, Touch-Action & Layer Containment */
+    #hub, #hobbies, #showcase, #doing, #support {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 480px;
+    }
+    .btn, .ic-btn, .hobby-pill, .stat-badge, .seg-opt, .nav-toggle, .car-arrow, .car-pp, .dlg-close {
+      touch-action: manipulation;
+    }
+    .ambient-bg, .amb {
+      contain: layout style paint;
+    }
+    html.has-js .fx-reveal.is-in {
+      will-change: opacity, transform;
     }
   </style>
 </head>
@@ -970,7 +973,7 @@ h1, h2, h3, .brand-link {
     <div class="container">
       <div class="pill-bar">
         <a class="brand-link" href="#" aria-label="Anis Mondal Home">
-          <img id="header-avatar-img" width="44" height="44" decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Profile">
+          <img id="header-avatar-img" width="44" height="44" decoding="async" src="assets/profile.webp" onerror="this.onerror=null;this.src='assets/profile.png'" alt="Profile">
           <span class="brand-name">Anis Mondal</span>
         </a>
 
@@ -1040,7 +1043,7 @@ h1, h2, h3, .brand-link {
           <g id="rot-main"><path id="halo-main"></path></g>
         </svg>
         <div class="avatar-ring">
-          <img id="hero-avatar-img" width="400" height="400" fetchpriority="high" decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Anis Mondal" draggable="false">
+          <img id="hero-avatar-img" width="400" height="400" fetchpriority="high" decoding="async" src="assets/profile.webp" onerror="this.onerror=null;this.src='https://github.com/anis-mondal.png?size=400'" alt="Anis Mondal" draggable="false">
         </div>
       </div>
     </section>
@@ -1106,7 +1109,7 @@ h1, h2, h3, .brand-link {
         <li class="hobby-pill"><span class="m3-ico tone-blue sm" data-shape="sun8"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-travel"/></svg></span>Traveling</li>
         <li class="hobby-pill"><span class="m3-ico tone-teal sm" data-shape="gem7"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-fish"/></svg></span>Fishing</li>
         <li class="hobby-pill"><span class="m3-ico tone-green sm" data-shape="clover4"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-garden"/></svg></span>Gardening</li>
-        <li style="list-style:none;display:contents"><a class="hobby-pill" href="https://anilist.co/user/lee200/" data-anilist-id="8395618" target="_blank" rel="noopener noreferrer" aria-label="Anime — AniList Profile"><span class="m3-ico tone-orange sm" data-shape="star10"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-anime"/></svg></span>Anime</a></li>
+        <li style="list-style:none;display:contents"><a class="hobby-pill" href="https://anilist.co/user/lee200/" target="_blank" rel="noopener noreferrer" aria-label="Anime — AniList Profile"><span class="m3-ico tone-orange sm" data-shape="star10"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-anime"/></svg></span>Anime</a></li>
         <li class="hobby-pill"><span class="m3-ico tone-yellow sm" data-shape="pent5"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-nature"/></svg></span>Nature</li>
         <li class="hobby-pill"><span class="m3-ico tone-indigo sm" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#cat-music"/></svg></span>Music</li>
         <li class="hobby-pill"><span class="m3-ico tone-red sm" data-shape="scallo12"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-camera"/></svg></span>Photography</li>
@@ -1277,6 +1280,7 @@ h1, h2, h3, .brand-link {
           return;
         }
         if (st.raf) return;
+        el.style.willChange = st.isCard ? 'transform' : 'transform, border-radius';
         st.last = performance.now();
         const step = (now) => {
           let frameDt = Math.min(0.036, Math.max(0.002, (now - st.last) / 1000));
@@ -1316,6 +1320,7 @@ h1, h2, h3, .brand-link {
             st.vr = st.vsx = st.vsy = 0;
             if (!st.isCard) el.style.borderRadius = `${st.r.toFixed(2)}px`;
             el.style.transform = (st.sx === 1 && st.sy === 1) ? '' : `scale3d(${st.sx.toFixed(4)}, ${st.sy.toFixed(4)}, 1)`;
+            el.style.willChange = '';
             st.raf = 0;
           } else {
             st.raf = requestAnimationFrame(step);
@@ -1592,15 +1597,25 @@ h1, h2, h3, .brand-link {
         );
         window.addEventListener('pointerup', endBoost, { passive: true });
 
-        function blendWaves(nA, nB, t, amp = 0.09) {
-          const out = new Array(PTS);
-          for (let i = 0; i < PTS; i++) {
-            const th = (Math.PI * 2 * i) / PTS;
-            const r1 = (1 + amp * Math.cos(nA * th)) / (1 + amp);
-            const r2 = (1 + amp * Math.cos(nB * th)) / (1 + amp);
-            out[i] = r1 + (r2 - r1) * t;
+        const WAVE_CACHE = new Map();
+        function getWaveRadii(n, amp) {
+          const key = `${n}_${amp}`;
+          let arr = WAVE_CACHE.get(key);
+          if (!arr) {
+            arr = new Float32Array(PTS);
+            const inv = 1 / (1 + amp);
+            for (let i = 0; i < PTS; i++) {
+              arr[i] = (1 + amp * Math.cos((Math.PI * 2 * n * i) / PTS)) * inv;
+            }
+            WAVE_CACHE.set(key, arr);
           }
-          return radiiToSvgPath(out, 1.0);
+          return arr;
+        }
+        const BLEND_BUF = new Array(PTS);
+        function blendWaves(nA, nB, t, amp = 0.09) {
+          const wA = getWaveRadii(nA, amp), wB = getWaveRadii(nB, amp);
+          for (let i = 0; i < PTS; i++) BLEND_BUF[i] = wA[i] + (wB[i] - wA[i]) * t;
+          return radiiToSvgPath(BLEND_BUF, 1.0);
         }
 
         stage.classList.add('hero-loaded');
@@ -2050,12 +2065,9 @@ h1, h2, h3, .brand-link {
 
         els.forEach(el => io.observe(el));
         requestAnimationFrame(() => {
-          els.forEach(el => {
-            if (el.getBoundingClientRect().top < innerHeight * 0.92) {
-              revealEl(el);
-              io.unobserve(el);
-            }
-          });
+          const thresholdY = innerHeight * 0.92;
+          const visible = els.filter(el => el.getBoundingClientRect().top < thresholdY);
+          visible.forEach(el => { revealEl(el); io.unobserve(el); });
         });
       }
       initScrollReveal();
@@ -2330,6 +2342,7 @@ h1, h2, h3, .brand-link {
           tmDip = 0; tmDipV = 0;
           tmScale = 1; tmScaleV = 0;
           renderSunMoon(tmP, 0, 1);
+          if (tmSvg) tmSvg.style.willChange = '';
           tmRaf = 0;
         } else {
           tmRaf = requestAnimationFrame(stepSunMoon);
@@ -2348,6 +2361,7 @@ h1, h2, h3, .brand-link {
         tmScale = 0.86;
         tmScaleV = 2.6;
         if (!tmRaf) {
+          if (tmSvg) tmSvg.style.willChange = 'transform';
           tmLast = performance.now();
           tmRaf = requestAnimationFrame(stepSunMoon);
         }
@@ -2509,124 +2523,44 @@ h1, h2, h3, .brand-link {
   </script>
   <script id="smart-avatar-cache">
 (() => {
-  const WEBP_URL = 'assets/profile.webp';
   const PNG_URL = 'assets/profile.png';
-  const FALLBACK_URL = 'https://github.com/anis-mondal.png?size=400';
   const CACHE_NAME = 'anis-avatar-cache-v2';
-  const WEBP_TIME_KEY = 'anis-webp-cached-at';
   const PNG_TIME_KEY = 'anis-png-cached-at';
   const TTL = 10 * 60 * 1000;
-
-  const headerImg = document.getElementById('header-avatar-img');
   const heroImg = document.getElementById('hero-avatar-img');
+  if (!heroImg) return;
 
-  function setImg(el, url, fallback) {
-    if (!el) return;
-    el.onerror = () => {
-      el.onerror = null;
-      if (fallback) el.src = fallback;
-    };
-    el.src = url;
-  }
-
-  async function getCachedAsset(url, timeKey) {
-    if (!('caches' in window)) return url;
-    const cache = await caches.open(CACHE_NAME);
-    const savedAt = Number(localStorage.getItem(timeKey) || 0);
-    const isFresh = savedAt > 0 && (Date.now() - savedAt) < TTL;
-
-    if (isFresh) {
-      const cached = await cache.match(url);
-      if (cached) {
-        return URL.createObjectURL(await cached.blob());
-      }
-    }
-
-    const res = await fetch(url, { cache: savedAt ? 'reload' : 'default' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    await cache.put(url, res.clone());
-    try { localStorage.setItem(timeKey, String(Date.now())); } catch {}
-    return URL.createObjectURL(await res.blob());
-  }
-
-  async function initAvatars() {
-    const webpTask = getCachedAsset(WEBP_URL, WEBP_TIME_KEY).catch(() => WEBP_URL);
-
-    // Top floating header always uses lightweight profile.webp (cached for 10 mins)
-    webpTask.then((webpSrc) => setImg(headerImg, webpSrc, PNG_URL));
-
-    if (!heroImg) return;
-
-    // Check if full-res PNG is already fresh within 10 mins
-    let pngAlreadyFresh = false;
-    if ('caches' in window) {
-      const pngSavedAt = Number(localStorage.getItem(PNG_TIME_KEY) || 0);
-      if (pngSavedAt > 0 && (Date.now() - pngSavedAt) < TTL) {
+  const upgradeToPng = async () => {
+    try {
+      let finalSrc = PNG_URL;
+      if ('caches' in window) {
         const cache = await caches.open(CACHE_NAME);
-        if (await cache.match(PNG_URL)) pngAlreadyFresh = true;
-      }
-    }
-
-    if (pngAlreadyFresh) {
-      // Within 10 mins: load full-res PNG directly from cache without WebP step
-      const pngSrc = await getCachedAsset(PNG_URL, PNG_TIME_KEY).catch(() => PNG_URL);
-      setImg(heroImg, pngSrc, FALLBACK_URL);
-    } else {
-      // First load or after 10 mins: show fast WebP first, then upgrade to full-res PNG
-      const webpSrc = await webpTask;
-      setImg(heroImg, webpSrc, FALLBACK_URL);
-
-      const upgradeToPng = async () => {
-        try {
-          const pngSrc = await getCachedAsset(PNG_URL, PNG_TIME_KEY);
-          const preloader = new Image();
-          preloader.decoding = 'async';
-          preloader.src = pngSrc;
-          preloader.onload = () => {
-            if (preloader.naturalWidth > 0) setImg(heroImg, pngSrc, FALLBACK_URL);
-          };
-        } catch {}
-      };
-
-      if (heroImg.complete && heroImg.naturalWidth > 0) {
-        upgradeToPng();
-      } else {
-        heroImg.addEventListener('load', upgradeToPng, { once: true });
-      }
-    }
-  }
-
-  initAvatars();
-})();
-
-      /* Auto-Sync AniList Username by Permanent ID */
-      (() => {
-        const link = document.querySelector('a.hobby-pill[data-anilist-id]');
-        if (!link) return;
-        const uid = Number(link.dataset.anilistId);
-        if (!uid) return;
-        const cacheKey = `anilist_uname_${uid}`;
-        try {
-          const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
-          if (cached && cached.name) {
-            link.href = `https://anilist.co/user/${encodeURIComponent(cached.name)}/`;
-            if (Date.now() - cached.t < 86400000) return;
+        const savedAt = Number(localStorage.getItem(PNG_TIME_KEY) || 0);
+        let res = (savedAt > 0 && (Date.now() - savedAt) < TTL) ? await cache.match(PNG_URL) : null;
+        if (!res) {
+          res = await fetch(PNG_URL);
+          if (res.ok) {
+            await cache.put(PNG_URL, res.clone());
+            try { localStorage.setItem(PNG_TIME_KEY, String(Date.now())); } catch {}
           }
-        } catch {}
-        fetch('https://graphql.anilist.co', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({ query: 'query($id:Int){User(id:$id){name}}', variables: { id: uid } })
-        })
-          .then(r => r.ok ? r.json() : null)
-          .then(d => {
-            const name = d?.data?.User?.name;
-            if (!name) return;
-            link.href = `https://anilist.co/user/${encodeURIComponent(name)}/`;
-            try { localStorage.setItem(cacheKey, JSON.stringify({ name, t: Date.now() })); } catch {}
-          })
-          .catch(() => {});
-      })();
-    </script>
+        }
+        if (res && res.ok) finalSrc = URL.createObjectURL(await res.blob());
+      }
+      const pre = new Image();
+      pre.decoding = 'async';
+      pre.src = finalSrc;
+      pre.onload = () => { if (pre.naturalWidth > 0) heroImg.src = finalSrc; };
+    } catch {}
+  };
+
+  const runIdle = () => {
+    if ('requestIdleCallback' in window) requestIdleCallback(() => upgradeToPng(), { timeout: 2000 });
+    else setTimeout(upgradeToPng, 500);
+  };
+
+  if (heroImg.complete && heroImg.naturalWidth > 0) runIdle();
+  else heroImg.addEventListener('load', runIdle, { once: true });
+})();
+  </script>
 </body>
 </html>
