@@ -1,22 +1,22 @@
-name: One-Time Tune Sun Core Size & Morph Speed
+name: One-Time Slightly Increase Theme Morph Speed
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/tune-sun-speed.yml"]
+    paths: [".github/workflows/bump-theme-speed.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  tune-theme-morph:
+  bump-theme-speed:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Shrink Sun Core Slightly & Increase Morph Speed
+      - name: Slightly Speed Up Sun/Moon Morph Spring
         run: |
           python3 - << 'EOF'
           import re
@@ -24,27 +24,18 @@ jobs:
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          # 1. Slightly reduce Sun center circle radius (4.85 -> 4.15)
-          html, c1 = re.subn(
-              r'pts\.push\(\[12 \+ [0-9.]+ \* Math\.cos\(a\), 12 \+ [0-9.]+ \* Math\.sin\(a\)\]\);',
-              'pts.push([12 + 4.15 * Math.cos(a), 12 + 4.15 * Math.sin(a)]);',
-              html,
-              count=1
-          )
-          html = re.sub(r'Sun center circle \(r=[0-9.]+\)', 'Sun center circle (r=4.15)', html, count=1)
+          # Slightly increase morph spring speed (38/8.4 -> 56/10.2, ~22% snappier with same smooth feel)
+          html, c1 = re.subn(r'const kMorph = [0-9.]+;', 'const kMorph = 56;', html, count=1)
+          html, c2 = re.subn(r'const dMorph = [0-9.]+;', 'const dMorph = 10.2;', html, count=1)
+          html, c3 = re.subn(r'const kDip = [0-9.]+;', 'const kDip = 145;', html, count=1)
+          html, c4 = re.subn(r'const dDip = [0-9.]+;', 'const dDip = 16.8;', html, count=1)
 
-          # 2. Increase Sun <-> Moon morph spring speed moderately (k=38, d=8.4) & sync subtle dip
-          html, c2 = re.subn(r'const kMorph = [0-9.]+;', 'const kMorph = 38;', html, count=1)
-          html, c3 = re.subn(r'const dMorph = [0-9.]+;', 'const dMorph = 8.4;', html, count=1)
-          html, c4 = re.subn(r'const kDip = [0-9.]+;', 'const kDip = 115;', html, count=1)
-          html, c5 = re.subn(r'const dDip = [0-9.]+;', 'const dDip = 14.8;', html, count=1)
-
-          if not (c1 and c2 and c3):
-              raise SystemExit(f"ERROR: Patch target missing (c1={c1}, c2={c2}, c3={c3})")
+          if not (c1 and c2):
+              raise SystemExit(f"ERROR: Could not locate spring constants (c1={c1}, c2={c2})")
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
-          print("Updated Sun core radius to 4.15 and increased morph spring speed cleanly!")
+          print("Increased Sun/Moon morph spring speed to k=56, d=10.2 cleanly!")
           EOF
 
       - name: Commit Updated index.html
@@ -52,6 +43,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "style: shrink sun core slightly and speed up theme morph spring"
+          git diff --staged --quiet || git commit -m "style: slightly increase sun/moon morph spring speed"
           git pull --rebase origin main
           git push
