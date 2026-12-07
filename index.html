@@ -104,7 +104,7 @@ h1, h2, h3, .brand-link {
 .seg-opt.is-pressed,
 .nav-toggle.is-pressed {
   border-radius: 15px !important;
-  transform: scale(0.95) translateY(2px);
+  transform: scale(0.95);
 }
   
     /* Pause All Animations When Tab Is Hidden */
@@ -275,10 +275,10 @@ h1, h2, h3, .brand-link {
         border-radius 0.28s cubic-bezier(0.2, 0.9, 0.25, 1);
     }
     .step-card.is-pressed, .hub-card.is-pressed {
-      transform: scale(0.96) translateY(3px) !important;
+      transform: scale(0.96) !important;
     }
     .hobby-pill.is-pressed, .stat-badge.is-pressed {
-      transform: scale(0.95) translateY(2px) !important;
+      transform: scale(0.95) !important;
       border-radius: 16px !important;
     }
 
@@ -793,6 +793,59 @@ h1, h2, h3, .brand-link {
     /* Distinct Indigo Accent for Music Hobby */
     .tone-indigo { --ac: #d8d6ff; --on-ac: #2b2a66; --ap: #4e4d94; --on-ap: #f8f7ff; }
     html[data-theme="dark"] .tone-indigo { --ac: #3b3a78; --on-ac: #e3e1ff; --ap: #bebcff; --on-ap: #22215c; }
+  
+    /* Expressive Pill-to-Squircle & Circle-to-Squircle (In-Place Press, No Downward Shift) */
+    .btn, .hobby-pill, .stat-badge, .seg-opt {
+      border-radius: 999px;
+      transition:
+        border-radius 0.26s cubic-bezier(0.2, 0.9, 0.25, 1),
+        transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 0.2s ease,
+        color 0.2s ease;
+    }
+    .ic-btn, .nav-toggle, .car-arrow, .car-pp, .float-dock .btn.round, .dlg-close {
+      border-radius: 50%;
+      transition:
+        border-radius 0.26s cubic-bezier(0.2, 0.9, 0.25, 1),
+        transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 0.2s ease,
+        color 0.2s ease;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .btn:hover, .hobby-pill:hover, .stat-badge:hover, .seg-opt:hover {
+        border-radius: 18px;
+      }
+      .ic-btn:hover, .nav-toggle:hover, .car-arrow:hover, .car-pp:hover,
+      .float-dock .btn.round:hover, .dlg-close:hover {
+        border-radius: 16px;
+      }
+    }
+    .btn.is-pressed, .btn:active,
+    .hobby-pill.is-pressed, .stat-badge.is-pressed, .seg-opt.is-pressed {
+      border-radius: 14px !important;
+      transform: scale(0.95) !important;
+    }
+    .ic-btn.is-pressed, .ic-btn:active,
+    .nav-toggle.is-pressed, .nav-toggle[aria-expanded="true"],
+    .car-arrow.is-pressed, .car-pp.is-pressed,
+    .float-dock .btn.round.is-pressed, .dlg-close:active {
+      border-radius: 12px !important;
+      transform: scale(0.93) !important;
+    }
+    /* Slightly larger Rupee icon in Pay via UPI button */
+    .upi-actions a.btn .svg-ic {
+      width: 1.52em;
+      height: 1.52em;
+    }
+    /* Bigger 3D Carousel Flower Blob & Inner Icon */
+    .mock-screen .m3-ico {
+      width: 76px;
+      height: 76px;
+    }
+    .mock-screen .m3-ico .svg-ic {
+      width: 52%;
+      height: 52%;
+    }
   </style>
 </head>
 <body>
@@ -801,9 +854,9 @@ h1, h2, h3, .brand-link {
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <symbol id="ic-gh" viewBox="0 0 24 24"><path d="M12 .3C5.37.3 0 5.67 0 12.3c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58v-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .31.21.69.83.57C20.56 22.09 24 17.59 24 12.3 24 5.67 18.63.3 12 .3Z"/></symbol>
-      <symbol id="ic-mail" viewBox="0 0 24 24"><path d="M4 4h16a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Zm8 8.3L20.4 7a1 1 0 0 0-1.1-1.66L12 10 4.7 5.34A1 1 0 1 0 3.6 7L12 12.3Z"/></symbol>
+      <symbol id="ic-mail" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 4h16a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3ZM12.95 11.95L20.4 7.2a1 1 0 0 0-1.08-1.68L12.75 9.7Q12 10.18 11.25 9.7L4.68 5.52A1 1 0 0 0 3.6 7.2l7.45 4.75Q12 12.55 12.95 11.95Z"/></symbol>
       <symbol id="ic-telegram" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.6 6.8-1.5 7.2c-.1.5-.4.6-.9.4l-2.4-1.8-1.2 1.1c-.1.1-.3.2-.5.2l.2-2.5 4.5-4c.2-.2 0-.3-.3-.1l-5.5 3.5-2.4-.7c-.5-.2-.5-.5.1-.8l9.3-3.6c.4-.1.8.1.6.7Z"/></symbol>
-      <symbol id="ic-rupee" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4 6.2a.9.9 0 0 1-.9.9h-1.6c.2.4.4.8.4 1.3h1.2a.9.9 0 1 1 0 1.8h-1.3a3.6 3.6 0 0 1-3.4 2.7l3.3 3.1a.95.95 0 0 1-1.3 1.4l-4.6-4.3a.9.9 0 0 1-.3-.7v-.5c0-.5.4-.9.9-.9h1.1c.9 0 1.6-.4 1.9-1.1H8.9a.9.9 0 1 1 0-1.8h2.9c-.2-.6-.9-1-1.8-1H8.9a.9.9 0 1 1 0-1.8h6.2a.9.9 0 0 1 .9.9Z"/></symbol>
+      <symbol id="ic-rupee" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1.5a10.5 10.5 0 1 0 0 21 10.5 10.5 0 0 0 0-21ZM9 6.6h6a.75.75 0 0 1 0 1.5h-2.15c.5.35.85.8 1.02 1.3H15a.75.75 0 0 1 0 1.5h-1.08c-.3 1.65-1.55 2.75-3.35 3.02l3.45 2.65a.78.78 0 0 1-1.02 1.18l-4.4-3.55a.75.75 0 0 1 .48-1.33h.92c1.15 0 1.98-.75 2.22-1.97H9a.75.75 0 0 1 0-1.5h3.15c-.28-.75-.98-1.3-1.95-1.3H9a.75.75 0 0 1 0-1.5Z"/></symbol>
       <symbol id="ic-graph" viewBox="0 0 24 24"><path d="M15.2 4a1.1 1.1 0 0 0 0 2.2h2.4l-4.9 4.9-2.8-2.8a1.2 1.2 0 0 0-1.7 0l-4.9 4.9a1.1 1.1 0 1 0 1.56 1.56L9.05 10.6l2.8 2.8a1.2 1.2 0 0 0 1.7 0l5.65-5.65v2.45a1.1 1.1 0 1 0 2.2 0V5.1A1.1 1.1 0 0 0 20.3 4h-5.1ZM4.5 17h2a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1-1.5 1.5h-2A1.5 1.5 0 0 1 3 19.5v-1A1.5 1.5 0 0 1 4.5 17Zm6.5-2h2a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-2a1.5 1.5 0 0 1-1.5-1.5v-3A1.5 1.5 0 0 1 11 15Zm6.5-3h2a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-2a1.5 1.5 0 0 1-1.5-1.5v-6a1.5 1.5 0 0 1 1.5-1.5Z"/></symbol>
       <symbol id="ic-tune" viewBox="0 0 24 24"><path d="M4 17h5a1 1 0 0 1 0 2H4a1 1 0 0 1 0-2Zm0-12h9a1 1 0 0 1 0 2H4a1 1 0 0 1 0-2Zm10 15a1 1 0 0 1-1-1v-4a1 1 0 0 1 2 0v1h5a1 1 0 0 1 0 2h-5v1a1 1 0 0 1-1 1ZM8 14a1 1 0 0 1-1-1v-1H4a1 1 0 0 1 0-2h3V9a1 1 0 0 1 2 0v4a1 1 0 0 1-1 1Zm4-2a1 1 0 0 1 1-1h7a1 1 0 0 1 0 2h-7a1 1 0 0 1-1-1Zm5-3a1 1 0 0 1-1-1V4a1 1 0 0 1 2 0v1h2a1 1 0 0 1 0 2h-2v1a1 1 0 0 1-1 1Z"/></symbol>
       <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M11.6 3.2c.9-.1 1.5.9 1 1.7a6.4 6.4 0 0 0 6.5 9.5c.9-.2 1.7.6 1.4 1.5A9 9 0 1 1 11.6 3.2Z"/></symbol>
@@ -832,9 +885,10 @@ h1, h2, h3, .brand-link {
       <symbol id="cat-music" viewBox="0 0 24 24"><path d="M19 3.2 10 5a2 2 0 0 0-1.6 2v8.2a3.5 3.5 0 1 0 2 3.2V9.8l7.6-1.5v4.9a3.5 3.5 0 1 0 2 3.2V4.8c0-1.1-1-1.8-2-1.6Z"/></symbol>
       <symbol id="cat-game" viewBox="0 0 24 24"><path d="M6.5 6h11A4.5 4.5 0 0 1 22 10.5v3a4.5 4.5 0 0 1-4.5 4.5h-11A4.5 4.5 0 0 1 2 13.5v-3A4.5 4.5 0 0 1 6.5 6ZM9 9.5a1 1 0 0 0-1 1V11H7.5a1 1 0 1 0 0 2H8v.5a1 1 0 1 0 2 0V13h.5a1 1 0 1 0 0-2H10v-.5a1 1 0 0 0-1-1Zm6.2 1.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm2.6 1.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"/></symbol>
       <symbol id="cat-android" viewBox="0 0 24 24"><path d="M7.5 2h9A2.5 2.5 0 0 1 19 4.5v15a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 19.5v-15A2.5 2.5 0 0 1 7.5 2ZM12 19.2a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Z"/></symbol>
-      <symbol id="cat-web" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 6h-3.1a14 14 0 0 0-1.5-3.6A8 8 0 0 1 18.9 8ZM12 4.1c.9 1.1 1.6 2.4 2 3.9h-4c.4-1.5 1.1-2.8 2-3.9ZM4.3 14a8 8 0 0 1 0-4h3.5a16 16 0 0 0 0 4H4.3Zm.8 2h3.1c.3 1.3.8 2.5 1.5 3.6A8 8 0 0 1 5.1 16Zm3.1-8H5.1a8 8 0 0 1 4.6-3.6c-.7 1.1-1.2 2.3-1.5 3.6Zm3.8 11.9c-.9-1.1-1.6-2.4-2-3.9h4c-.4 1.5-1.1 2.8-2 3.9Zm2.3-5.9H9.7a14 14 0 0 1 0-4h4.6a14 14 0 0 1 0 4Zm0 5.6c.7-1.1 1.2-2.3 1.5-3.6h3.1a8 8 0 0 1-4.6 3.6Zm1.9-5.6a16 16 0 0 0 0-4h3.5a8 8 0 0 1 0 4h-3.5Z"/></symbol>
+      <symbol id="cat-web" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM10.3 9.85h3.4a1.1 1.1 0 0 1 1.1 1.1v2.1a1.1 1.1 0 0 1-1.1 1.1h-3.4a1.1 1.1 0 0 1-1.1-1.1v-2.1a1.1 1.1 0 0 1 1.1-1.1ZM10.3 8.15h3.4c.7 0 1.1-.55.9-1.22-.45-1.5-1.35-2.63-2.6-2.98-1.25.35-2.15 1.48-2.6 2.98-.2.67.2 1.22.9 1.22ZM10.3 15.85h3.4c.7 0 1.1.55.9 1.22-.45 1.5-1.35 2.63-2.6 2.98-1.25-.35-2.15-1.48-2.6-2.98-.2-.67.2-1.22.9-1.22ZM6.4 9.85H5c-.62 0-1.1.48-1.15 1.1-.08.7-.08 1.4 0 2.1.05.62.53 1.1 1.15 1.1h1.4c.6 0 1.08-.48 1.08-1.08v-2.14c0-.6-.48-1.08-1.08-1.08ZM17.6 9.85H19c.62 0 1.1.48 1.15 1.1.08.7.08 1.4 0 2.1-.05.62-.53 1.1-1.15 1.1h-1.4c-.6 0-1.08-.48-1.08-1.08v-2.14c0-.6.48-1.08 1.08-1.08ZM5.4 8.15h1.9c.55 0 .92-.48.8-1.02-.15-.65-.1-1.35.15-1.95.15-.38-.22-.78-.62-.62-1.32.55-2.35 1.55-2.92 2.82-.18.42.15.77.69.77ZM18.6 8.15h-1.9c-.55 0-.92-.48-.8-1.02.15-.65.1-1.35-.15-1.95-.15-.38.22-.78.62-.62 1.32.55 2.35 1.55 2.92 2.82.18.42-.15.77-.69.77ZM5.4 15.85h1.9c.55 0 .92.48.8 1.02-.15.65-.1 1.35.15 1.95.15.38-.22.78-.62.62-1.32-.55-2.35-1.55-2.92-2.82-.18-.42.15-.77.69-.77ZM18.6 15.85h-1.9c-.55 0-.92.48-.8 1.02.15.65.1 1.35-.15 1.95-.15.38.22.78.62.62 1.32-.55 2.35-1.55 2.92-2.82.18-.42-.15-.77-.69-.77Z"/></symbol>
       <symbol id="cat-ai" viewBox="0 0 24 24"><path d="M12 2a1 1 0 0 1 1 1v2h3a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4h3V3a1 1 0 0 1 1-1ZM9 11a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm-6 5a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2H9Z"/></symbol>
       <symbol id="cat-tool" viewBox="0 0 24 24"><path d="M21.4 6.6a6 6 0 0 1-7.8 7.8l-6.7 6.7a2.2 2.2 0 1 1-3.1-3.1l6.7-6.7a6 6 0 0 1 7.8-7.8l-3.4 3.4 2.8 2.8 3.7-3.1Z"/></symbol>
+      <symbol id="cat-profile" viewBox="0 0 24 24"><path d="M12 11.2a4.1 4.1 0 1 0 0-8.2 4.1 4.1 0 0 0 0 8.2Zm0 2.3c-4.2 0-7.6 2.15-7.6 4.85 0 1.25 1 2.15 2.25 2.15h10.7c1.25 0 2.25-.9 2.25-2.15 0-2.7-3.4-4.85-7.6-4.85Z"/></symbol>
       <symbol id="cat-code" viewBox="0 0 24 24"><path d="M8.7 16.7a1.2 1.2 0 0 1-1.7 0l-4.2-4.2a1.2 1.2 0 0 1 0-1.7L7 6.6a1.2 1.2 0 0 1 1.7 1.7L5.3 11.7l3.4 3.3a1.2 1.2 0 0 1 0 1.7Zm6.6 0a1.2 1.2 0 0 1 0-1.7l3.4-3.3-3.4-3.4a1.2 1.2 0 0 1 1.7-1.7l4.2 4.2a1.2 1.2 0 0 1 0 1.7L17 16.7a1.2 1.2 0 0 1-1.7 0Z"/></symbol>
     </defs>
   </svg>
@@ -1443,17 +1497,20 @@ h1, h2, h3, .brand-link {
       /* 6. Smart Category Classifier */
       function detectCategory(repo) {
         if (repo.category) return repo.category;
-        const text = `${repo.name} ${repo.description || ''} ${(repo.topics || []).join(' ')} ${repo.language || ''}`.toLowerCase();
-        if (/music|audio|song|player|mp3|flac|sound|beat|radio|spotify/.test(text)) return 'music';
-        if (/game|unity|godot|chess|puzzle|arcade|play|fps|rpg|2d|3d/.test(text)) return 'game';
-        if (/android|apk|kotlin|flutter|mobile|compose|pixel|magisk/.test(text)) return 'android';
-        if (/ai|ml|bot|gpt|gemini|llm|neural|vision|chat/.test(text)) return 'ai';
-        if (/web|html|css|site|portfolio|page|react|next|github\.io|ui|theme/.test(text)) return 'web';
-        if (/tool|cli|script|util|automate|extension|plugin|downloader/.test(text)) return 'tool';
+        const rName = (repo.name || '').toLowerCase();
+        const rDesc = (repo.description || '').toLowerCase();
+        if (rName === USER.toLowerCase() || /github profile|readme repository/.test(rDesc)) return 'profile';
+        const text = `${rName} ${rDesc} ${(repo.topics || []).join(' ')} ${repo.language || ''}`.toLowerCase();
+        if (/\b(music|audio|song|player|mp3|flac|sound|beat|radio|spotify)\b/.test(text)) return 'music';
+        if (/\b(game|unity|godot|chess|puzzle|arcade|play|fps|rpg|2d|3d)\b/.test(text)) return 'game';
+        if (/\b(android|apk|kotlin|flutter|mobile|compose|pixel|magisk)\b/.test(text)) return 'android';
+        if (/\b(ai|ml|bot|gpt|gemini|llm|neural|vision|chat)\b/.test(text)) return 'ai';
+        if (/\b(web|html|css|site|portfolio|page|react|next|ui|theme)\b|github\.io/.test(text)) return 'web';
+        if (/\b(tool|cli|script|util|automate|extension|plugin|downloader)\b/.test(text)) return 'tool';
         return 'code';
       }
       const CAT_LABELS = {
-        music: 'Music & Audio', game: 'Game Project', android: 'Android App',
+        profile: 'Profile', music: 'Music & Audio', game: 'Game Project', android: 'Android App',
         ai: 'AI & Bot', web: 'Web Project', tool: 'Utility Tool', code: 'Code Repo'
       };
 
@@ -1547,7 +1604,32 @@ h1, h2, h3, .brand-link {
           idx = ((idx % N) + N) % N;
           if (idx === active) return;
           let d = idx - active; if (d > N / 2) d -= N; if (d < -N / 2) d += N;
-          active = idx; layout(); updateScene(dir || (d > 0 ? 1 : -1), false); updateMarks();
+          const prevOffsets = slides.map((_, i) => relOffset(i));
+          active = idx;
+          if (N >= 4) {
+            slides.forEach((s, i) => {
+              const newOff = relOffset(i);
+              if (Math.abs(newOff - prevOffsets[i]) > 2) {
+                const used = new Set(slides.map(sl => sl.dataset.shape));
+                const pool = SHAPE_NAMES.filter(sh => !used.has(sh));
+                if (pool.length) {
+                  const nextShape = pool[Math.floor(Math.random() * pool.length)];
+                  s.dataset.shape = nextShape;
+                  const ico = s.querySelector('.m3-ico');
+                  if (ico) {
+                    ico.dataset.shape = nextShape;
+                    const st = initIconBlob(ico);
+                    if (st) {
+                      st.base = nextShape;
+                      st.alt = SHAPE_NAMES[(SHAPE_NAMES.indexOf(nextShape) + 4) % SHAPE_NAMES.length];
+                      st.morph.morphTo(nextShape, 0);
+                    }
+                  }
+                }
+              }
+            });
+          }
+          layout(); updateScene(dir || (d > 0 ? 1 : -1), false); updateMarks();
         }
         function syncPlay() { car.classList.toggle('is-paused', !(playing && !hov && seen && !document.hidden)); }
 
