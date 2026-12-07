@@ -11,7 +11,7 @@ I am exploring the world of programming, trying to build small projects, and enj
 
 <p align="left">
   <a href="https://anis-mondal.vercel.app/">
-    <img src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/top-langs.svg?v=614" alt="Most Used Languages" />
+    <img src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/top-langs.svg?v=12670" alt="Most Used Languages" />
   </a>
 </p>
 
@@ -19,19 +19,19 @@ I am exploring the world of programming, trying to build small projects, and enj
 
 <p align="left">
   <a href="https://anis-mondal.vercel.app/">
-    <img src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/github-stats.svg?v=614" alt="GitHub Stats" />
+    <img src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/github-stats.svg?v=12670" alt="GitHub Stats" />
   </a>
 </p>
 
 <p align="left">
   <a href="https://anis-mondal.vercel.app/">
-    <img src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/streak.svg?v=614" alt="GitHub Streak" />
+    <img src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/streak.svg?v=12670" alt="GitHub Streak" />
   </a>
 </p>
 
 <p align="left">
   <a href="https://anis-mondal.vercel.app/">
-    <img src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/profile-details.svg?v=614" alt="Profile Details" />
+    <img src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/profile-details.svg?v=12670" alt="Profile Details" />
   </a>
 </p>
 
@@ -40,9 +40,9 @@ I am exploring the world of programming, trying to build small projects, and enj
 <p align="left">
   <a href="https://anis-mondal.vercel.app/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/github-contribution-grid-snake-dark.svg?v=614">
-      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/github-contribution-grid-snake.svg?v=614">
-      <img alt="Contribution Snake" src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/github-contribution-grid-snake.svg?v=614">
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/github-contribution-grid-snake-dark.svg?v=12670">
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/github-contribution-grid-snake.svg?v=12670">
+      <img alt="Contribution Snake" src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/github-contribution-grid-snake.svg?v=12670">
     </picture>
   </a>
 </p>
@@ -50,13 +50,13 @@ I am exploring the world of programming, trying to build small projects, and enj
 <div align="center">
   <a href="https://anis-mondal.vercel.app/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/typing-svg-dark.svg?v=614">
-      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/typing-svg-light.svg?v=614">
-      <img alt="Typing SVG" src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/typing-svg-light.svg?v=614">
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/typing-svg-dark.svg?v=12670">
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/typing-svg-light.svg?v=12670">
+      <img alt="Typing SVG" src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/typing-svg-light.svg?v=12670">
     </picture>
   </a>
 <div align="center">
   <a href="https://anis-mondal.vercel.app/">
-    <img src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/capsule-render.svg?v=614" />
+    <img src="https://raw.githubusercontent.com/anis-mondal/anis-mondal/output/capsule-render.svg?v=12670" />
   </a>
 </div>
