@@ -1,391 +1,136 @@
-name: One-Time PR - Hero Wave Text & Spring Avatar Intro
+name: One-Time Link Anime Pill to AniList
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/hero-wave-intro.yml"]
+    paths: [".github/workflows/link-anime-anilist.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
-  hero-intro-pr:
+  link-anime:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Apply Hero Character Wave & Spring Avatar Spin-In Intro
+      - name: Make Anime Hobby Pill Open AniList Profile
         run: |
           python3 - << 'EOF'
+          import json
           import re
+          import urllib.request
+
+          username = "lee200"
+          anilist_url = f"https://anilist.co/user/{username}/"
+
+          # Fetch permanent numeric AniList User ID so the link survives future username changes
+          try:
+              payload = json.dumps({
+                  "query": "query ($name: String) { User(name: $name) { id name } }",
+                  "variables": {"name": username}
+              }).encode("utf-8")
+              req = urllib.request.Request(
+                  "https://graphql.anilist.co",
+                  data=payload,
+                  headers={
+                      "Content-Type": "application/json",
+                      "Accept": "application/json",
+                      "User-Agent": "Mozilla/5.0"
+                  },
+                  method="POST"
+              )
+              with urllib.request.urlopen(req, timeout=10) as resp:
+                  data = json.loads(resp.read().decode("utf-8"))
+                  uid = data.get("data", {}).get("User", {}).get("id")
+                  if uid:
+                      anilist_url = f"https://anilist.co/user/{uid}/"
+                      print(f"Resolved permanent AniList ID URL: {anilist_url}")
+          except Exception as err:
+              print(f"AniList ID lookup skipped ({err}), falling back to: {anilist_url}")
 
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          # 1. Remove previous hero intro CSS block if re-running
-          html = re.sub(
-              r'\s*/\* Hero Intro Wave & Avatar Spring Entrance \*/[\s\S]*?(?=\n\s*</style>)',
-              '',
-              html
+          # 1. Ensure clickable hobby pill link matches the exact visual styling of other pills
+          if "/* Clickable Hobby Pill Link */" not in html:
+              link_css = "\n".join([
+                  "",
+                  "    /* Clickable Hobby Pill Link */",
+                  "    a.hobby-pill {",
+                  "      text-decoration: none;",
+                  "      color: inherit;",
+                  "      cursor: pointer;",
+                  "    }",
+                  "  </style>"
+              ])
+              idx = html.rfind("</style>")
+              if idx == -1:
+                  raise SystemExit("ERROR: </style> not found in index.html")
+              html = html[:idx] + link_css + html[idx + len("</style>"):]
+
+          # 2. Convert the Anime .hobby-pill into an accessible link while keeping all classes & animations
+          icon_pos = html.find('href="#ic-anime"')
+          if icon_pos == -1:
+              icon_pos = html.find('#ic-anime')
+          if icon_pos == -1:
+              raise SystemExit("ERROR: Could not find #ic-anime icon inside Hobbies section.")
+
+          open_re = re.compile(
+              r'<(li|div|span|a|button)\b([^>]*\bclass="[^"]*\bhobby-pill\b[^"]*"[^>]*)>',
+              re.IGNORECASE
+          )
+          matches = [m for m in open_re.finditer(html, 0, icon_pos)]
+          if not matches:
+              raise SystemExit("ERROR: Could not find .hobby-pill wrapper around #ic-anime.")
+
+          m = matches[-1]
+          tag = m.group(1).lower()
+          attrs = m.group(2)
+
+          token_re = re.compile(rf'<(/?){tag}\b[^>]*>', re.IGNORECASE)
+          depth = 1
+          close_start = close_end = -1
+          for tm in token_re.finditer(html, m.end()):
+              is_close = tm.group(1) == '/'
+              is_self = tm.group(0).endswith('/>')
+              if is_close:
+                  depth -= 1
+                  if depth == 0:
+                      close_start, close_end = tm.start(), tm.end()
+                      break
+              elif not is_self:
+                  depth += 1
+
+          if close_start == -1:
+              raise SystemExit(f"ERROR: Could not find closing </{tag}> tag for Anime hobby pill.")
+
+          inner = html[m.end():close_start]
+          clean_attrs = re.sub(r'\s+(?:href|target|rel|aria-label)="[^"]*"', '', attrs)
+          link_attrs = (
+              f'{clean_attrs} href="{anilist_url}" target="_blank" '
+              f'rel="noopener noreferrer" aria-label="Anime — AniList Profile"'
           )
 
-          # 2. Inject Hero Wave & Avatar Entrance CSS right before the last </style>
-          hero_css = "\n".join([
-              "",
-              "    /* Hero Intro Wave & Avatar Spring Entrance */",
-              "    html.has-js .hero-sec h1:not(.hero-ready),",
-              "    html.has-js .hero-sec .hero-lead:not(.hero-ready) {",
-              "      opacity: 0;",
-              "    }",
-              "    html.has-js .avatar-stage:not(.hero-loaded) {",
-              "      opacity: 0;",
-              "      transform: scale3d(0.72, 0.72, 1);",
-              "      transition: none !important;",
-              "    }",
-              "    .hero-word {",
-              "      display: inline-block;",
-              "      white-space: nowrap;",
-              "    }",
-              "    .hero-ch {",
-              "      display: inline-block;",
-              "      transform-origin: 50% 75%;",
-              "      will-change: transform, opacity, filter;",
-              "      animation: heroCharWave 0.64s cubic-bezier(0.22, 1.28, 0.36, 1) var(--d, 0ms) both;",
-              "    }",
-              "    .hero-wd {",
-              "      display: inline-block;",
-              "      will-change: transform, opacity, filter;",
-              "      animation: heroWordWave 0.54s cubic-bezier(0.22, 1.12, 0.36, 1) var(--d, 0ms) both;",
-              "    }",
-              "    .hero-block-in {",
-              "      will-change: transform, opacity;",
-              "      animation: heroBlockRise 0.62s cubic-bezier(0.22, 1.22, 0.36, 1) var(--d, 0ms) both;",
-              "    }",
-              "    @keyframes heroCharWave {",
-              "      0% {",
-              "        opacity: 0;",
-              "        transform: translate3d(0, 16px, 0) rotate(9.5deg) scale(0.92);",
-              "        filter: blur(4px);",
-              "      }",
-              "      60% {",
-              "        filter: blur(0px);",
-              "      }",
-              "      100% {",
-              "        opacity: 1;",
-              "        transform: translate3d(0, 0, 0) rotate(0deg) scale(1);",
-              "        filter: blur(0px);",
-              "      }",
-              "    }",
-              "    @keyframes heroWordWave {",
-              "      0% {",
-              "        opacity: 0;",
-              "        transform: translate3d(0, 11px, 0);",
-              "        filter: blur(3px);",
-              "      }",
-              "      100% {",
-              "        opacity: 1;",
-              "        transform: translate3d(0, 0, 0);",
-              "        filter: blur(0px);",
-              "      }",
-              "    }",
-              "    @keyframes heroBlockRise {",
-              "      0% {",
-              "        opacity: 0;",
-              "        transform: translate3d(0, 18px, 0) scale(0.97);",
-              "      }",
-              "      100% {",
-              "        opacity: 1;",
-              "        transform: translate3d(0, 0, 0) scale(1);",
-              "      }",
-              "    }",
-              "    @media (prefers-reduced-motion: reduce) {",
-              "      html.has-js .hero-sec h1:not(.hero-ready),",
-              "      html.has-js .hero-sec .hero-lead:not(.hero-ready),",
-              "      html.has-js .avatar-stage:not(.hero-loaded) {",
-              "        opacity: 1 !important;",
-              "        transform: none !important;",
-              "      }",
-              "      .hero-ch, .hero-wd, .hero-block-in {",
-              "        animation: none !important;",
-              "        opacity: 1 !important;",
-              "        transform: none !important;",
-              "        filter: none !important;",
-              "      }",
-              "    }",
-              "  </style>"
-          ])
+          if tag == "li":
+              replacement = f'<li style="list-style:none;display:contents"><a{link_attrs}>{inner}</a></li>'
+          else:
+              replacement = f'<a{link_attrs}>{inner}</a>'
 
-          idx = html.rfind("</style>")
-          if idx == -1:
-              raise SystemExit("ERROR: </style> not found in index.html")
-          html = html[:idx] + hero_css + html[idx + len("</style>"):]
-
-          # 3. Replace Section 3 (Profile Halo) to add synchronized Hero Wave + Spring Avatar Spin-In
-          new_section3 = "\n".join([
-              "    /* 3. Interactive 2-Layer Rotating & Petal-Morphing Profile Halo + Hero Entrance */",
-              "      (() => {",
-              "        // 3A. Per-Character Tilted Wave Reveal for Hero H1 & Word Wave for Lead",
-              "        const heroH1 = document.querySelector('.hero-sec h1');",
-              "        const heroLead = document.querySelector('.hero-sec .hero-lead');",
-              "        const heroCta = document.querySelector('.hero-sec .cta-stack');",
-              "        const heroStats = document.querySelector('.hero-sec .stat-row');",
-              "",
-              "        if (!reduceMotion && heroH1 && !heroH1.classList.contains('hero-ready')) {",
-              "          let chIdx = 0;",
-              "          const wrapTextNode = (node, target) => {",
-              "            const parts = node.nodeValue.split(/(\\s+)/);",
-              "            parts.forEach(part => {",
-              "              if (!part) return;",
-              "              if (/^\\s+$/.test(part)) {",
-              "                target.appendChild(document.createTextNode(part));",
-              "              } else {",
-              "                const wSpan = document.createElement('span');",
-              "                wSpan.className = 'hero-word';",
-              "                for (const ch of part) {",
-              "                  const cSpan = document.createElement('span');",
-              "                  cSpan.className = 'hero-ch';",
-              "                  cSpan.style.setProperty('--d', `${chIdx * 26}ms`);",
-              "                  cSpan.textContent = ch;",
-              "                  wSpan.appendChild(cSpan);",
-              "                  chIdx++;",
-              "                }",
-              "                target.appendChild(wSpan);",
-              "              }",
-              "            });",
-              "          };",
-              "          const frag = document.createDocumentFragment();",
-              "          [...heroH1.childNodes].forEach(node => {",
-              "            if (node.nodeType === 3) {",
-              "              wrapTextNode(node, frag);",
-              "            } else if (node.nodeType === 1) {",
-              "              const clone = node.cloneNode(false);",
-              "              [...node.childNodes].forEach(sub => {",
-              "                if (sub.nodeType === 3) wrapTextNode(sub, clone);",
-              "                else clone.appendChild(sub.cloneNode(true));",
-              "              });",
-              "              frag.appendChild(clone);",
-              "            }",
-              "          });",
-              "          heroH1.textContent = '';",
-              "          heroH1.appendChild(frag);",
-              "          heroH1.classList.add('hero-ready');",
-              "        } else if (heroH1) {",
-              "          heroH1.classList.add('hero-ready');",
-              "        }",
-              "",
-              "        if (!reduceMotion && heroLead && !heroLead.classList.contains('hero-ready')) {",
-              "          const parts = heroLead.textContent.split(/(\\s+)/);",
-              "          const frag = document.createDocumentFragment();",
-              "          let wIdx = 0;",
-              "          parts.forEach(part => {",
-              "            if (!part) return;",
-              "            if (/^\\s+$/.test(part)) {",
-              "              frag.appendChild(document.createTextNode(part));",
-              "            } else {",
-              "              const s = document.createElement('span');",
-              "              s.className = 'hero-wd';",
-              "              s.style.setProperty('--d', `${150 + wIdx * 18}ms`);",
-              "              s.textContent = part;",
-              "              frag.appendChild(s);",
-              "              wIdx++;",
-              "            }",
-              "          });",
-              "          heroLead.textContent = '';",
-              "          heroLead.appendChild(frag);",
-              "          heroLead.classList.add('hero-ready');",
-              "        } else if (heroLead) {",
-              "          heroLead.classList.add('hero-ready');",
-              "        }",
-              "",
-              "        if (!reduceMotion) {",
-              "          [[heroCta, 240], [heroStats, 340]].forEach(([el, delay]) => {",
-              "            if (!el) return;",
-              "            el.style.setProperty('--d', `${delay}ms`);",
-              "            el.classList.add('hero-block-in');",
-              "            setTimeout(() => {",
-              "              el.classList.remove('hero-block-in');",
-              "              el.style.removeProperty('--d');",
-              "            }, delay + 720);",
-              "          });",
-              "        }",
-              "",
-              "        // 3B. 2-Layer Rotating & Petal-Morphing Profile Halo with Bouncy Spring Intro & Spin Deceleration",
-              "        const stage = document.getElementById('avatar-stage');",
-              "        const pMain = document.getElementById('halo-main');",
-              "        const pBack = document.getElementById('halo-back');",
-              "        const rMain = document.getElementById('rot-main');",
-              "        const rBack = document.getElementById('rot-back');",
-              "        if (!stage || !pMain) return;",
-              "",
-              "        let isBoosting = false;",
-              "        let introActive = !reduceMotion;",
-              "        let introScale = introActive ? 0.72 : 1;",
-              "        let introScaleV = introActive ? 0.52 : 0;",
-              "        let introOp = introActive ? 0 : 1;",
-              "",
-              "        const finishIntro = () => {",
-              "          if (!introActive) return;",
-              "          introActive = false;",
-              "          introScale = 1; introScaleV = 0; introOp = 1;",
-              "          stage.style.transform = '';",
-              "          stage.style.opacity = '';",
-              "          stage.style.transition = '';",
-              "        };",
-              "",
-              "        const startBoost = () => { finishIntro(); isBoosting = true; stage.classList.add('is-pressed'); };",
-              "        const endBoost = () => { isBoosting = false; stage.classList.remove('is-pressed'); };",
-              "",
-              "        stage.addEventListener('pointerdown', startBoost, { passive: true });",
-              "        stage.addEventListener('contextmenu', (e) => e.preventDefault());",
-              "        ['pointerup', 'pointercancel', 'pointerleave'].forEach(evt =>",
-              "          stage.addEventListener(evt, endBoost, { passive: true })",
-              "        );",
-              "        window.addEventListener('pointerup', endBoost, { passive: true });",
-              "",
-              "        function blendWaves(nA, nB, t, amp = 0.09) {",
-              "          const out = new Array(PTS);",
-              "          for (let i = 0; i < PTS; i++) {",
-              "            const th = (Math.PI * 2 * i) / PTS;",
-              "            const r1 = (1 + amp * Math.cos(nA * th)) / (1 + amp);",
-              "            const r2 = (1 + amp * Math.cos(nB * th)) / (1 + amp);",
-              "            out[i] = r1 + (r2 - r1) * t;",
-              "          }",
-              "          return radiiToSvgPath(out, 1.0);",
-              "        }",
-              "",
-              "        stage.classList.add('hero-loaded');",
-              "        if (reduceMotion) {",
-              "          pMain.setAttribute('d', blendWaves(9, 9, 0, 0.085));",
-              "          pBack.setAttribute('d', blendWaves(6, 6, 0, 0.11));",
-              "          return;",
-              "        }",
-              "",
-              "        stage.style.transition = 'none';",
-              "        stage.style.opacity = '0';",
-              "        stage.style.transform = 'scale3d(0.72, 0.72, 1)';",
-              "",
-              "        const seq = [6, 8, 10, 12, 10, 8];",
-              "        const stepMs = 2600;",
-              "        let morphElapsed = 0;",
-              "        let lastNow = performance.now();",
-              "        let currentDeg = 0;",
-              "        let currentSpeed = 0.26;",
-              "        let introSpinPhase = true;",
-              "        let rafId = 0;",
-              "        let inView = true;",
-              "",
-              "        const loop = (now) => {",
-              "          if (!inView || document.hidden) { rafId = 0; return; }",
-              "          const frameDt = Math.min(40, Math.max(2, now - lastNow));",
-              "          lastNow = now;",
-              "          morphElapsed += frameDt;",
-              "",
-              "          if (introActive) {",
-              "            let rem = frameDt / 1000;",
-              "            while (rem > 0) {",
-              "              const dt = Math.min(0.004, rem);",
-              "              rem -= dt;",
-              "              introScaleV += ((1 - introScale) * 88 - introScaleV * 8.8) * dt;",
-              "              introScale += introScaleV * dt;",
-              "            }",
-              "            introOp = Math.min(1, introOp + frameDt / 240);",
-              "            stage.style.opacity = introOp.toFixed(3);",
-              "            stage.style.transform = `scale3d(${introScale.toFixed(4)}, ${introScale.toFixed(4)}, 1)`;",
-              "            if (Math.abs(1 - introScale) < 0.0012 && Math.abs(introScaleV) < 0.008 && introOp >= 1) {",
-              "              finishIntro();",
-              "            }",
-              "          }",
-              "",
-              "          const targetSpeed = isBoosting ? 0.16 : 0.016;",
-              "          if (introSpinPhase && !isBoosting) {",
-              "            const decay = 1 - Math.exp(-frameDt / 420);",
-              "            currentSpeed += (targetSpeed - currentSpeed) * decay;",
-              "            if (Math.abs(currentSpeed - targetSpeed) < 0.0015) {",
-              "              currentSpeed = targetSpeed;",
-              "              introSpinPhase = false;",
-              "            }",
-              "          } else {",
-              "            introSpinPhase = false;",
-              "            currentSpeed += (targetSpeed - currentSpeed) * 0.085;",
-              "          }",
-              "          currentDeg = (currentDeg + frameDt * currentSpeed) % 360;",
-              "",
-              "          const pos = (morphElapsed / stepMs) % seq.length;",
-              "          const iA = Math.floor(pos), iB = (iA + 1) % seq.length;",
-              "          const raw = pos - iA, smooth = raw * raw * (3 - 2 * raw);",
-              "",
-              "          pMain.setAttribute('d', blendWaves(seq[iA], seq[iB], smooth, 0.085));",
-              "          pBack.setAttribute('d', blendWaves(seq[(iA + 2) % seq.length], seq[(iB + 2) % seq.length], smooth, 0.115));",
-              "",
-              "          rMain.setAttribute('transform', `rotate(${currentDeg.toFixed(2)})`);",
-              "          rBack.setAttribute('transform', `rotate(${(-currentDeg * 0.72).toFixed(2)}) scale(1.07)`);",
-              "          rafId = requestAnimationFrame(loop);",
-              "        };",
-              "",
-              "        const syncHalo = () => {",
-              "          if (inView && !document.hidden) {",
-              "            if (!rafId) {",
-              "              lastNow = performance.now();",
-              "              rafId = requestAnimationFrame(loop);",
-              "            }",
-              "          } else if (rafId) {",
-              "            cancelAnimationFrame(rafId);",
-              "            rafId = 0;",
-              "          }",
-              "        };",
-              "",
-              "        if ('IntersectionObserver' in window) {",
-              "          new IntersectionObserver((entries) => {",
-              "            inView = entries[0].isIntersecting;",
-              "            syncHalo();",
-              "          }, { threshold: 0 }).observe(stage);",
-              "        }",
-              "        document.addEventListener('visibilitychange', syncHalo);",
-              "        syncHalo();",
-              "      })();"
-          ])
-
-          halo_re = re.compile(
-              r'[ \t]*/\* 3\. Interactive 2-Layer Rotating & Petal-Morphing Profile Halo[\s\S]*?(?=\n[ \t]*/\* 4\. Interactive Funky Icon Blob Morphing)'
-          )
-          html, count = halo_re.subn(lambda _: new_section3 + "\n", html, count=1)
-          if count == 0:
-              raise SystemExit("ERROR: Could not locate Section 3 Profile Halo block in index.html")
+          html = html[:m.start()] + replacement + html[close_end:]
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
-          print("Hero wave & spring avatar intro applied to index.html!")
+          print(f"Linked Anime hobby pill to {anilist_url} successfully!")
           EOF
 
-      - name: Push New Branch & Create Pull Request
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit Updated index.html
         run: |
-          BRANCH="feat/hero-wave-intro"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-
-          if git diff --quiet index.html; then
-            echo "No changes in index.html."
-            exit 0
-          fi
-
-          git checkout -B "$BRANCH"
           git add index.html
-          git commit -m "feat: add tilted character wave hero reveal and bouncy spin-in avatar intro"
-          git push -u origin "$BRANCH" --force
-
-          OPEN_PRS=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq 'length')
-          if [ "$OPEN_PRS" = "0" ]; then
-            gh pr create \
-              --repo "$GITHUB_REPOSITORY" \
-              --base main \
-              --head "$BRANCH" \
-              --title "Add Hero Character Wave Reveal & Bouncy Avatar Intro" \
-              --body "Updates \`index.html\` on a separate branch with:\n- Per-character tilted wave reveal for the hero heading\n- Word-by-word wave reveal for the hero description\n- Bouncy spring scale-in and fast-to-normal spin deceleration for the profile avatar halo\n\nMerge to apply to \`main\`, or click **Revert** after merging if needed."
-          else
-            echo "Open Pull Request already exists for $BRANCH — updated branch commit."
-          fi
+          git diff --staged --quiet || git commit -m "feat: link Anime hobby pill to AniList profile"
+          git pull --rebase origin main
+          git push
