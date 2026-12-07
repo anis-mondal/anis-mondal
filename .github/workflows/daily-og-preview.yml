@@ -1,0 +1,130 @@
+name: Daily Light-Mode Social Preview Image
+
+on:
+  schedule:
+    # Runs daily at 1:00 AM IST (19:30 UTC)
+    - cron: "30 19 * * *"
+  push:
+    branches: ["main"]
+    paths: [".github/workflows/daily-og-preview.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate-og-image:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Remove Old Preview & Capture Fresh Light-Mode 1200x630 Image
+        run: |
+          npm install --no-save playwright-core
+          mkdir -p assets
+          rm -f assets/og-preview.jpg
+
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          SERVER_PID=$!
+          sleep 2
+
+          node - << 'EOF'
+          const fs = require('fs');
+          const { chromium } = require('playwright-core');
+
+          (async () => {
+            const chromeCandidates = [
+              '/usr/bin/google-chrome',
+              '/usr/bin/google-chrome-stable',
+              '/usr/bin/chromium',
+              '/usr/bin/chromium-browser'
+            ];
+            const executablePath = chromeCandidates.find(p => fs.existsSync(p));
+            if (!executablePath) {
+              throw new Error('No preinstalled Chrome/Chromium found on runner.');
+            }
+
+            const browser = await chromium.launch({
+              executablePath,
+              args: ['--no-sandbox', '--disable-setuid-sandbox']
+            });
+
+            const context = await browser.newContext({
+              viewport: { width: 1200, height: 630 },
+              deviceScaleFactor: 1,
+              colorScheme: 'light'
+            });
+
+            const page = await context.newPage();
+
+            // Force Light Mode & Purple accent before page scripts run
+            await page.addInitScript(() => {
+              try {
+                const raw = localStorage.getItem('anis_prefs') || '{}';
+                const p = JSON.parse(raw);
+                p.theme = 'light';
+                p.accent = 'purple';
+                localStorage.setItem('anis_prefs', JSON.stringify(p));
+              } catch {}
+            });
+
+            await page.goto('http://127.0.0.1:8765/index.html', {
+              waitUntil: 'networkidle',
+              timeout: 30000
+            });
+
+            // Guarantee Light Mode is active & wait for fonts + images to finish decoding
+            await page.evaluate(async () => {
+              const root = document.documentElement;
+              if (root.getAttribute('data-theme') !== 'light') {
+                const btn = document.getElementById('theme-btn');
+                if (btn) btn.click();
+                else root.setAttribute('data-theme', 'light');
+              }
+              root.setAttribute('data-accent', 'purple');
+              if (document.fonts && document.fonts.ready) {
+                await document.fonts.ready;
+              }
+              const imgs = [...document.querySelectorAll('img')];
+              await Promise.all(imgs.map(img => (
+                img.complete && img.naturalWidth > 0
+                  ? Promise.resolve()
+                  : new Promise(r => {
+                      img.addEventListener('load', r, { once: true });
+                      img.addEventListener('error', r, { once: true });
+                      setTimeout(r, 3000);
+                    })
+              )));
+            });
+
+            // Wait for hero wave & avatar spring entrance animations to settle cleanly
+            await page.waitForTimeout(2400);
+
+            // Capture JPEG safely under WhatsApp's 300KB preview limit
+            const outPath = 'assets/og-preview.jpg';
+            for (const q of [88, 78, 68]) {
+              await page.screenshot({ path: outPath, type: 'jpeg', quality: q });
+              if (fs.statSync(outPath).size <= 280 * 1024) break;
+            }
+            console.log(`Captured Light-Mode ${outPath} (${Math.round(fs.statSync(outPath).size / 1024)} KB)`);
+
+            await browser.close();
+          })();
+          EOF
+
+          kill $SERVER_PID || true
+
+      - name: Commit Fresh Preview Image
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add assets/og-preview.jpg
+          git diff --staged --quiet || git commit -m "chore: refresh daily light-mode og-preview image"
+          git pull --rebase origin main
+          git push
