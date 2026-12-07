@@ -823,6 +823,87 @@ h1, h2, h3, .brand-link {
       overflow: visible;
       pointer-events: none;
     }
+  
+    /* Hero Intro Wave & Avatar Spring Entrance */
+    html.has-js .hero-sec h1:not(.hero-ready),
+    html.has-js .hero-sec .hero-lead:not(.hero-ready) {
+      opacity: 0;
+    }
+    html.has-js .avatar-stage:not(.hero-loaded) {
+      opacity: 0;
+      transform: scale3d(0.72, 0.72, 1);
+      transition: none !important;
+    }
+    .hero-word {
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .hero-ch {
+      display: inline-block;
+      transform-origin: 50% 75%;
+      will-change: transform, opacity, filter;
+      animation: heroCharWave 0.64s cubic-bezier(0.22, 1.28, 0.36, 1) var(--d, 0ms) both;
+    }
+    .hero-wd {
+      display: inline-block;
+      will-change: transform, opacity, filter;
+      animation: heroWordWave 0.54s cubic-bezier(0.22, 1.12, 0.36, 1) var(--d, 0ms) both;
+    }
+    .hero-block-in {
+      will-change: transform, opacity;
+      animation: heroBlockRise 0.62s cubic-bezier(0.22, 1.22, 0.36, 1) var(--d, 0ms) both;
+    }
+    @keyframes heroCharWave {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 16px, 0) rotate(9.5deg) scale(0.92);
+        filter: blur(4px);
+      }
+      60% {
+        filter: blur(0px);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+        filter: blur(0px);
+      }
+    }
+    @keyframes heroWordWave {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 11px, 0);
+        filter: blur(3px);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        filter: blur(0px);
+      }
+    }
+    @keyframes heroBlockRise {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html.has-js .hero-sec h1:not(.hero-ready),
+      html.has-js .hero-sec .hero-lead:not(.hero-ready),
+      html.has-js .avatar-stage:not(.hero-loaded) {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .hero-ch, .hero-wd, .hero-block-in {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1384,8 +1465,94 @@ h1, h2, h3, .brand-link {
         }
       }
 
-    /* 3. Interactive 2-Layer Rotating & Petal-Morphing Profile Halo (Auto-Pause Off-Screen) */
+    /* 3. Interactive 2-Layer Rotating & Petal-Morphing Profile Halo + Hero Entrance */
       (() => {
+        // 3A. Per-Character Tilted Wave Reveal for Hero H1 & Word Wave for Lead
+        const heroH1 = document.querySelector('.hero-sec h1');
+        const heroLead = document.querySelector('.hero-sec .hero-lead');
+        const heroCta = document.querySelector('.hero-sec .cta-stack');
+        const heroStats = document.querySelector('.hero-sec .stat-row');
+
+        if (!reduceMotion && heroH1 && !heroH1.classList.contains('hero-ready')) {
+          let chIdx = 0;
+          const wrapTextNode = (node, target) => {
+            const parts = node.nodeValue.split(/(\s+)/);
+            parts.forEach(part => {
+              if (!part) return;
+              if (/^\s+$/.test(part)) {
+                target.appendChild(document.createTextNode(part));
+              } else {
+                const wSpan = document.createElement('span');
+                wSpan.className = 'hero-word';
+                for (const ch of part) {
+                  const cSpan = document.createElement('span');
+                  cSpan.className = 'hero-ch';
+                  cSpan.style.setProperty('--d', `${chIdx * 26}ms`);
+                  cSpan.textContent = ch;
+                  wSpan.appendChild(cSpan);
+                  chIdx++;
+                }
+                target.appendChild(wSpan);
+              }
+            });
+          };
+          const frag = document.createDocumentFragment();
+          [...heroH1.childNodes].forEach(node => {
+            if (node.nodeType === 3) {
+              wrapTextNode(node, frag);
+            } else if (node.nodeType === 1) {
+              const clone = node.cloneNode(false);
+              [...node.childNodes].forEach(sub => {
+                if (sub.nodeType === 3) wrapTextNode(sub, clone);
+                else clone.appendChild(sub.cloneNode(true));
+              });
+              frag.appendChild(clone);
+            }
+          });
+          heroH1.textContent = '';
+          heroH1.appendChild(frag);
+          heroH1.classList.add('hero-ready');
+        } else if (heroH1) {
+          heroH1.classList.add('hero-ready');
+        }
+
+        if (!reduceMotion && heroLead && !heroLead.classList.contains('hero-ready')) {
+          const parts = heroLead.textContent.split(/(\s+)/);
+          const frag = document.createDocumentFragment();
+          let wIdx = 0;
+          parts.forEach(part => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+              frag.appendChild(document.createTextNode(part));
+            } else {
+              const s = document.createElement('span');
+              s.className = 'hero-wd';
+              s.style.setProperty('--d', `${150 + wIdx * 18}ms`);
+              s.textContent = part;
+              frag.appendChild(s);
+              wIdx++;
+            }
+          });
+          heroLead.textContent = '';
+          heroLead.appendChild(frag);
+          heroLead.classList.add('hero-ready');
+        } else if (heroLead) {
+          heroLead.classList.add('hero-ready');
+        }
+
+        if (!reduceMotion) {
+          [[heroCta, 240], [heroStats, 340]].forEach(([el, delay]) => {
+            if (!el) return;
+            el.style.setProperty('--d', `${delay}ms`);
+            el.classList.add('hero-block-in');
+            setTimeout(() => {
+              el.classList.remove('hero-block-in');
+              el.style.removeProperty('--d');
+            }, delay + 720);
+          });
+        }
+
+        // 3B. 2-Layer Rotating & Petal-Morphing Profile Halo with Bouncy Spring Intro & Spin Deceleration
         const stage = document.getElementById('avatar-stage');
         const pMain = document.getElementById('halo-main');
         const pBack = document.getElementById('halo-back');
@@ -1394,7 +1561,21 @@ h1, h2, h3, .brand-link {
         if (!stage || !pMain) return;
 
         let isBoosting = false;
-        const startBoost = () => { isBoosting = true; stage.classList.add('is-pressed'); };
+        let introActive = !reduceMotion;
+        let introScale = introActive ? 0.72 : 1;
+        let introScaleV = introActive ? 0.52 : 0;
+        let introOp = introActive ? 0 : 1;
+
+        const finishIntro = () => {
+          if (!introActive) return;
+          introActive = false;
+          introScale = 1; introScaleV = 0; introOp = 1;
+          stage.style.transform = '';
+          stage.style.opacity = '';
+          stage.style.transition = '';
+        };
+
+        const startBoost = () => { finishIntro(); isBoosting = true; stage.classList.add('is-pressed'); };
         const endBoost = () => { isBoosting = false; stage.classList.remove('is-pressed'); };
 
         stage.addEventListener('pointerdown', startBoost, { passive: true });
@@ -1415,29 +1596,61 @@ h1, h2, h3, .brand-link {
           return radiiToSvgPath(out, 1.0);
         }
 
+        stage.classList.add('hero-loaded');
         if (reduceMotion) {
           pMain.setAttribute('d', blendWaves(9, 9, 0, 0.085));
           pBack.setAttribute('d', blendWaves(6, 6, 0, 0.11));
           return;
         }
 
+        stage.style.transition = 'none';
+        stage.style.opacity = '0';
+        stage.style.transform = 'scale3d(0.72, 0.72, 1)';
+
         const seq = [6, 8, 10, 12, 10, 8];
         const stepMs = 2600;
         let morphElapsed = 0;
         let lastNow = performance.now();
         let currentDeg = 0;
-        let currentSpeed = 0.016;
+        let currentSpeed = 0.26;
+        let introSpinPhase = true;
         let rafId = 0;
         let inView = true;
 
         const loop = (now) => {
           if (!inView || document.hidden) { rafId = 0; return; }
-          const frameDt = Math.min(50, now - lastNow);
+          const frameDt = Math.min(40, Math.max(2, now - lastNow));
           lastNow = now;
           morphElapsed += frameDt;
 
+          if (introActive) {
+            let rem = frameDt / 1000;
+            while (rem > 0) {
+              const dt = Math.min(0.004, rem);
+              rem -= dt;
+              introScaleV += ((1 - introScale) * 88 - introScaleV * 8.8) * dt;
+              introScale += introScaleV * dt;
+            }
+            introOp = Math.min(1, introOp + frameDt / 240);
+            stage.style.opacity = introOp.toFixed(3);
+            stage.style.transform = `scale3d(${introScale.toFixed(4)}, ${introScale.toFixed(4)}, 1)`;
+            if (Math.abs(1 - introScale) < 0.0012 && Math.abs(introScaleV) < 0.008 && introOp >= 1) {
+              finishIntro();
+            }
+          }
+
           const targetSpeed = isBoosting ? 0.16 : 0.016;
-          currentSpeed += (targetSpeed - currentSpeed) * 0.085;
+          if (introSpinPhase && !isBoosting) {
+            const decay = 1 - Math.exp(-frameDt / 420);
+            currentSpeed += (targetSpeed - currentSpeed) * decay;
+            if (Math.abs(currentSpeed - targetSpeed) < 0.0015) {
+              currentSpeed = targetSpeed;
+              introSpinPhase = false;
+            }
+          } else {
+            introSpinPhase = false;
+            currentSpeed += (targetSpeed - currentSpeed) * 0.085;
+          }
           currentDeg = (currentDeg + frameDt * currentSpeed) % 360;
 
           const pos = (morphElapsed / stepMs) % seq.length;
