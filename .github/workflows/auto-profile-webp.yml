@@ -1,98 +1,88 @@
-name: One-Time Apply Top Social Meta Tags
+name: Auto Convert Profile PNG to WebP
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/apply-top-social-meta.yml"]
+    paths:
+      - "assets/profile.png"
+      - ".github/workflows/auto-profile-webp.yml"
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: auto-profile-webp
+  cancel-in-progress: true
+
 jobs:
-  apply-social-meta:
+  convert-profile-webp:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Move Social Meta Tags to Top of Head in index.html
+      - name: Install Image Processing Library (Pillow)
+        run: |
+          python3 -m pip install --quiet Pillow || (sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil)
+
+      - name: Delete Old profile.webp & Convert New profile.png to WebP
         run: |
           python3 - << 'EOF'
           import datetime
+          import os
           import re
+          from PIL import Image, ImageOps
 
-          SITE_URL = "https://anis-mondal.vercel.app"
-          VER = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M")
-          IMG_URL = f"{SITE_URL}/assets/og-preview.jpg?v={VER}"
-          TITLE = "Anis Mondal — Portfolio"
-          DESC = (
-              "Welcome to my personal corner on the web. I am a student who loves "
-              "experimenting with expressive UI, open-source tools, and building fun small projects on GitHub."
-          )
+          src_png = "assets/profile.png"
+          out_webp = "assets/profile.webp"
 
-          with open("index.html", "r", encoding="utf-8") as f:
-              html = f.read()
+          if not os.path.exists(src_png):
+              raise SystemExit(f"ERROR: {src_png} not found!")
 
-          # Remove any existing social preview meta tags from <head>
-          strip_patterns = [
-              r'[ \t]*<!--\s*Social Media / (?:WhatsApp|Universal) Link Preview[^>]*-->\s*\n?',
-              r'[ \t]*<meta\b[^>]*property="og:[^"]*"[^>]*>\s*\n?',
-              r'[ \t]*<meta\b[^>]*name="twitter:[^"]*"[^>]*>\s*\n?',
-              r'[ \t]*<meta\b[^>]*itemprop="(?:name|description|image)"[^>]*>\s*\n?',
-              r'[ \t]*<link\b[^>]*rel="image_src"[^>]*>\s*\n?',
-          ]
-          for pat in strip_patterns:
-              html = re.sub(pat, '', html, flags=re.IGNORECASE)
+          # 1. Remove old profile.webp if it exists
+          if os.path.exists(out_webp):
+              os.remove(out_webp)
+              print(f"Removed old {out_webp}")
 
-          meta_block = "\n".join([
-              "  <!-- Social Media / Universal Link Preview (WhatsApp, Telegram, Facebook, X, LinkedIn, Discord, Slack, iMessage) -->",
-              f'  <link rel="image_src" href="{IMG_URL}">',
-              f'  <meta itemprop="name" content="{TITLE}">',
-              f'  <meta itemprop="description" content="{DESC}">',
-              f'  <meta itemprop="image" content="{IMG_URL}">',
-              '  <meta property="og:type" content="website">',
-              '  <meta property="og:locale" content="en_US">',
-              '  <meta property="og:site_name" content="Anis Mondal">',
-              f'  <meta property="og:title" content="{TITLE}">',
-              f'  <meta property="og:description" content="{DESC}">',
-              f'  <meta property="og:image" content="{IMG_URL}">',
-              f'  <meta property="og:image:url" content="{IMG_URL}">',
-              f'  <meta property="og:image:secure_url" content="{IMG_URL}">',
-              '  <meta property="og:image:type" content="image/jpeg">',
-              '  <meta property="og:image:width" content="1200">',
-              '  <meta property="og:image:height" content="630">',
-              '  <meta property="og:image:alt" content="Anis Mondal Portfolio — Desktop Light Mode Preview">',
-              '  <meta name="twitter:card" content="summary_large_image">',
-              f'  <meta name="twitter:title" content="{TITLE}">',
-              f'  <meta name="twitter:description" content="{DESC}">',
-              f'  <meta name="twitter:image" content="{IMG_URL}">',
-              f'  <meta name="twitter:image:src" content="{IMG_URL}">',
-              '  <meta name="twitter:image:alt" content="Anis Mondal Portfolio — Desktop Light Mode Preview">',
-          ])
+          # 2. Convert new profile.png -> optimized Retina-ready profile.webp
+          with Image.open(src_png) as img:
+              img = ImageOps.exif_transpose(img)
+              if img.mode not in ("RGB", "RGBA"):
+                  img = img.convert("RGBA" if "transparency" in img.info else "RGB")
 
-          # Insert immediately after </title> (before any large <style> blocks)
-          title_end = re.search(r'</title>', html, re.IGNORECASE)
-          if title_end:
-              pos = title_end.end()
-              html = html[:pos] + "\n" + meta_block + html[pos:]
-          else:
-              head_open = re.search(r'<head\b[^>]*>', html, re.IGNORECASE)
-              if not head_open:
-                  raise SystemExit("ERROR: <head> not found in index.html")
-              pos = head_open.end()
-              html = html[:pos] + "\n" + meta_block + html[pos:]
+              # Cap at 800x800 (2x Retina for 400x400 hero avatar) to keep WebP ultra-fast
+              max_dim = 800
+              if max(img.size) > max_dim:
+                  img.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
 
-          with open("index.html", "w", encoding="utf-8") as f:
-              f.write(html)
-          print(f"Placed social meta tags right after </title> with image URL: {IMG_URL}")
+              img.save(out_webp, format="WEBP", quality=88, method=6)
+
+          kb = round(os.path.getsize(out_webp) / 1024, 1)
+          print(f"Generated fresh {out_webp} ({kb} KB)")
+
+          # 3. Bump avatar cache version in index.html so visitors get the new photo immediately
+          if os.path.exists("index.html"):
+              ver = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M")
+              with open("index.html", "r", encoding="utf-8") as f:
+                  html = f.read()
+              updated_html, count = re.subn(
+                  r"anis-avatar-cache-v[0-9A-Za-z_-]+",
+                  f"anis-avatar-cache-v{ver}",
+                  html
+              )
+              if count > 0:
+                  with open("index.html", "w", encoding="utf-8") as f:
+                      f.write(updated_html)
+                  print(f"Bumped avatar cache key to anis-avatar-cache-v{ver}")
           EOF
 
-      - name: Commit Updated index.html
+      - name: Commit Updated profile.webp
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html
-          git diff --staged --quiet || git commit -m "fix: move social meta tags to top of head with cache-busted image URL"
+          git add assets/profile.webp
+          [ -f index.html ] && git add index.html
+          git diff --staged --quiet || git commit -m "chore: regenerate optimized profile.webp from updated profile.png"
           git pull --rebase origin main
           git push
