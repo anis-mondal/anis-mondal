@@ -1106,7 +1106,7 @@ h1, h2, h3, .brand-link {
         <li class="hobby-pill"><span class="m3-ico tone-blue sm" data-shape="sun8"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-travel"/></svg></span>Traveling</li>
         <li class="hobby-pill"><span class="m3-ico tone-teal sm" data-shape="gem7"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-fish"/></svg></span>Fishing</li>
         <li class="hobby-pill"><span class="m3-ico tone-green sm" data-shape="clover4"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-garden"/></svg></span>Gardening</li>
-        <li style="list-style:none;display:contents"><a class="hobby-pill" href="https://anilist.co/user/8395618/" target="_blank" rel="noopener noreferrer" aria-label="Anime — AniList Profile"><span class="m3-ico tone-orange sm" data-shape="star10"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-anime"/></svg></span>Anime</a></li>
+        <li style="list-style:none;display:contents"><a class="hobby-pill" href="https://anilist.co/user/lee200/" data-anilist-id="8395618" target="_blank" rel="noopener noreferrer" aria-label="Anime — AniList Profile"><span class="m3-ico tone-orange sm" data-shape="star10"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-anime"/></svg></span>Anime</a></li>
         <li class="hobby-pill"><span class="m3-ico tone-yellow sm" data-shape="pent5"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-nature"/></svg></span>Nature</li>
         <li class="hobby-pill"><span class="m3-ico tone-indigo sm" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#cat-music"/></svg></span>Music</li>
         <li class="hobby-pill"><span class="m3-ico tone-red sm" data-shape="scallo12"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-camera"/></svg></span>Photography</li>
@@ -2598,6 +2598,35 @@ h1, h2, h3, .brand-link {
 
   initAvatars();
 })();
-</script>
+
+      /* Auto-Sync AniList Username by Permanent ID */
+      (() => {
+        const link = document.querySelector('a.hobby-pill[data-anilist-id]');
+        if (!link) return;
+        const uid = Number(link.dataset.anilistId);
+        if (!uid) return;
+        const cacheKey = `anilist_uname_${uid}`;
+        try {
+          const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+          if (cached && cached.name) {
+            link.href = `https://anilist.co/user/${encodeURIComponent(cached.name)}/`;
+            if (Date.now() - cached.t < 86400000) return;
+          }
+        } catch {}
+        fetch('https://graphql.anilist.co', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ query: 'query($id:Int){User(id:$id){name}}', variables: { id: uid } })
+        })
+          .then(r => r.ok ? r.json() : null)
+          .then(d => {
+            const name = d?.data?.User?.name;
+            if (!name) return;
+            link.href = `https://anilist.co/user/${encodeURIComponent(name)}/`;
+            try { localStorage.setItem(cacheKey, JSON.stringify({ name, t: Date.now() })); } catch {}
+          })
+          .catch(() => {});
+      })();
+    </script>
 </body>
 </html>
