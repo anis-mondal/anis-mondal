@@ -1,28 +1,31 @@
-name: One-Time Setup Universal Social Preview Meta Tags
+name: One-Time Move Social Meta Tags to Top of Head
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/setup-social-meta.yml"]
+    paths: [".github/workflows/fix-social-preview-top.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  inject-social-meta:
+  fix-social-meta-top:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Inject Universal Social Media Meta Tags into index.html
+      - name: Place Social Meta Tags at Top of Head & Add Cache-Buster
         run: |
           python3 - << 'EOF'
+          import datetime
+          import os
           import re
 
           SITE_URL = "https://anis-mondal.vercel.app"
-          IMG_URL = f"{SITE_URL}/assets/og-preview.jpg"
+          VER = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M")
+          IMG_URL = f"{SITE_URL}/assets/og-preview.jpg?v={VER}"
           TITLE = "Anis Mondal — Portfolio"
           DESC = (
               "Welcome to my personal corner on the web. I am a student who loves "
@@ -32,7 +35,7 @@ jobs:
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          # Remove any older social preview tags so there are never duplicates
+          # Remove existing social preview meta tags from anywhere in <head>
           strip_patterns = [
               r'[ \t]*<!--\s*Social Media / (?:WhatsApp|Universal) Link Preview[^>]*-->\s*\n?',
               r'[ \t]*<meta\b[^>]*property="og:[^"]*"[^>]*>\s*\n?',
@@ -54,7 +57,6 @@ jobs:
               '  <meta property="og:site_name" content="Anis Mondal">',
               f'  <meta property="og:title" content="{TITLE}">',
               f'  <meta property="og:description" content="{DESC}">',
-              f'  <meta property="og:url" content="{SITE_URL}/">',
               f'  <meta property="og:image" content="{IMG_URL}">',
               f'  <meta property="og:image:url" content="{IMG_URL}">',
               f'  <meta property="og:image:secure_url" content="{IMG_URL}">',
@@ -63,7 +65,6 @@ jobs:
               '  <meta property="og:image:height" content="630">',
               '  <meta property="og:image:alt" content="Anis Mondal Portfolio — Desktop Light Mode Preview">',
               '  <meta name="twitter:card" content="summary_large_image">',
-              f'  <meta name="twitter:url" content="{SITE_URL}/">',
               f'  <meta name="twitter:title" content="{TITLE}">',
               f'  <meta name="twitter:description" content="{DESC}">',
               f'  <meta name="twitter:image" content="{IMG_URL}">',
@@ -71,21 +72,55 @@ jobs:
               '  <meta name="twitter:image:alt" content="Anis Mondal Portfolio — Desktop Light Mode Preview">',
           ])
 
-          head_end = re.search(r'</head>', html, re.IGNORECASE)
-          if not head_end:
-              raise SystemExit("ERROR: </head> not found in index.html")
-          html = html[:head_end.start()] + meta_block + "\n" + html[head_end.start():]
+          # Insert immediately after </title> (before any large <style> blocks)
+          title_end = re.search(r'</title>', html, re.IGNORECASE)
+          if title_end:
+              pos = title_end.end()
+              html = html[:pos] + "\n" + meta_block + html[pos:]
+          else:
+              head_open = re.search(r'<head\b[^>]*>', html, re.IGNORECASE)
+              if not head_open:
+                  raise SystemExit("ERROR: <head> not found in index.html")
+              pos = head_open.end()
+              html = html[:pos] + "\n" + meta_block + html[pos:]
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
-          print("Universal social preview meta tags injected into index.html!")
+          print(f"Placed social meta tags right after </title> with image URL: {IMG_URL}")
+
+          # Also update daily-og-preview.yml so each 1:00 AM run refreshes ?v=YYYYMMDD in index.html
+          daily_wf = ".github/workflows/daily-og-preview.yml"
+          if os.path.exists(daily_wf):
+              with open(daily_wf, "r", encoding="utf-8") as f:
+                  wf = f.read()
+              if "Refresh og:image version" not in wf:
+                  bump_step = "\n".join([
+                      "      - name: Refresh og:image version query in index.html",
+                      "        run: |",
+                      "          python3 - << 'PYEOF'",
+                      "          import datetime, re",
+                      "          ver = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d')",
+                      "          with open('index.html', 'r', encoding='utf-8') as f:",
+                      "              h = f.read()",
+                      "          h = re.sub(r'(assets/og-preview\\.jpg)(?:\\?v=[0-9]+)?', rf'\\1?v={ver}', h)",
+                      "          with open('index.html', 'w', encoding='utf-8') as f:",
+                      "              f.write(h)",
+                      "          PYEOF",
+                      ""
+                  ])
+                  wf = wf.replace("      - name: Commit Fresh Preview Image", bump_step + "      - name: Commit Fresh Preview Image", 1)
+                  wf = wf.replace("git add assets/og-preview.jpg", "git add assets/og-preview.jpg index.html", 1)
+                  with open(daily_wf, "w", encoding="utf-8") as f:
+                      f.write(wf)
+                  print("Updated daily-og-preview.yml to auto-bump image cache version daily.")
           EOF
 
-      - name: Commit Updated index.html
+      - name: Commit Updated Files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "feat: add universal social media preview meta tags for all platforms"
+          [ -f .github/workflows/daily-og-preview.yml ] && git add .github/workflows/daily-og-preview.yml
+          git diff --staged --quiet || git commit -m "fix: move social meta tags to top of head with cache-busted image URL"
           git pull --rebase origin main
           git push
