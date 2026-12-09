@@ -1,36 +1,114 @@
-name: One-Time PixelMusic-Style Count-Up Animation for Views, Followers & Commits
+name: One-Time Full Hero Commits, Views & Activity Repos Upgrade
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/animate-hero-counters.yml"]
+    paths: [".github/workflows/full-hero-stats-upgrade.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  upgrade-counter-animation:
+  upgrade-all-hero-stats:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Upgrade Hero Stat Counter Animation to Full Total Roll-Up
+      - name: Apply All Hero Stats, Compact Counter Animation, Views Fallback & Activity Repos
         run: |
           python3 - << 'EOF'
+          import json
+          import os
           import re
+
+          # Ensure vercel.json rewrite proxy exists for ad-blocker-resistant GoatCounter views
+          if not os.path.exists("vercel.json"):
+              vercel_cfg = {
+                  "rewrites": [
+                      {"source": "/pulse/script.js", "destination": "https://gc.zgo.at/count.js"},
+                      {"source": "/pulse/:path*", "destination": "https://anis-mondal.goatcounter.com/:path*"}
+                  ]
+              }
+              with open("vercel.json", "w", encoding="utf-8") as vf:
+                  json.dump(vercel_cfg, vf, indent=2)
+                  vf.write("\n")
+              print("Created vercel.json with /pulse proxy rewrites.")
 
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          new_anim_block = "\n".join([
+          # 1. Add rounded filled Eye icon (#ic-eye) right after #ic-group
+          eye_symbol = (
+              '<symbol id="ic-eye" viewBox="0 0 24 24">'
+              '<path fill-rule="evenodd" d="M12 4.5C6.4 4.5 2.1 8.2 1.1 11.4c-.15.4-.15.8 0 1.2C2.1 15.8 6.4 19.5 12 19.5s9.9-3.7 10.9-6.9c.15-.4.15-.8 0-1.2C21.9 8.2 17.6 4.5 12 4.5Zm0 11.5a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-2.1a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8Z"/>'
+              '</symbol>'
+          )
+          if 'id="ic-eye"' not in html:
+              html, c_eye = re.subn(
+                  r'(<symbol id="ic-group"[^>]*>.*?</symbol>)',
+                  r'\1\n      ' + eye_symbol,
+                  html,
+                  count=1
+              )
+              if c_eye == 0:
+                  raise SystemExit("ERROR: Could not locate #ic-group icon symbol in index.html.")
+
+          # 2. Replace hero .stat-row with Commits pill + Views pill (with followers fallback IDs)
+          new_stat_row = "\n".join([
+              '<div class="stat-row">',
+              '          <span class="stat-badge tone-green">',
+              '            <span class="m3-ico sm" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-graph"/></svg></span>',
+              '            <span class="stat-txt"><b id="stat-commits">--</b> commits</span>',
+              '          </span>',
+              '          <span class="stat-badge tone-orange" id="view-stat-badge">',
+              '            <span class="m3-ico sm" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic" id="view-stat-ic"><use href="#ic-eye"/></svg></span>',
+              '            <span class="stat-txt"><b id="stat-views">--</b> <span id="view-stat-lbl">views</span></span>',
+              '          </span>',
+              '        </div>'
+          ])
+          html, c_sr = re.subn(
+              r'<div class="stat-row">[\s\S]*?</div>',
+              lambda _: new_stat_row,
+              html,
+              count=1
+          )
+          if c_sr == 0:
+              raise SystemExit("ERROR: Could not locate .stat-row in index.html.")
+
+          # 3. Replace All-Time Commits -> Public Repos inside GitHub Activity card (HTML + paintActivityCard JS)
+          html = html.replace(
+              '<p id="act-desc">All-time public commits, membership timeline, and stars earned on GitHub.</p>',
+              '<p id="act-desc">Public repositories, membership timeline, and stars earned on GitHub.</p>'
+          )
+          html = html.replace(
+              '<dt id="act-k1">All-Time Commits</dt>',
+              '<dt id="act-k1">Public Repos</dt>'
+          )
+          html = html.replace(
+              "desc: 'All-time public commits, membership timeline, and stars earned on GitHub.',",
+              "desc: 'Public repositories, membership timeline, and stars earned on GitHub.',"
+          )
+          html = re.sub(
+              r"k1:\s*'All-Time Commits',\s*v1:\s*actStats\.commits,",
+              "k1: 'Public Repos',     v1: actStats.repoCount,",
+              html
+          )
+
+          # 4. Upgrade Section 13: PixelMusic-style count-up animation with 1.1k / 1.5k / 2k compact format,
+          #    commits pill, GoatCounter views pill + smooth followers fallback animation
+          new_section13_head = "\n".join([
+              "      /* 13. Load Top 7 Public Repos & Live GitHub Activity */",
               "      const pageBootAt = performance.now();",
-              "      function formatTotal(n) {",
-              "        return Math.round(n).toLocaleString();",
+              "      function formatCompact(n) {",
+              "        const num = Math.max(0, Math.round(Number(n) || 0));",
+              "        if (num >= 1e6) return (Math.round(num / 1e5) / 10) + 'M';",
+              "        if (num >= 1e3) return (Math.round(num / 1e2) / 10) + 'k';",
+              "        return String(num);",
               "      }",
               "",
-              "      function animateCount(el, target, fmt = formatTotal) {",
+              "      function animateCount(el, target, fmt = formatCompact) {",
               "        if (!el || target == null) return;",
               "        if (el._countRaf) { cancelAnimationFrame(el._countRaf); el._countRaf = 0; }",
               "        if (el._countTimer) { clearTimeout(el._countTimer); el._countTimer = 0; }",
@@ -40,7 +118,6 @@ jobs:
               "",
               "        el.textContent = fmt(0);",
               "        const startRoll = () => {",
-              "          // Start rolling right after .stat-row finishes its hero entrance fade-in",
               "          const minDelay = Math.max(0, 420 - (performance.now() - pageBootAt));",
               "          el._countTimer = setTimeout(() => {",
               "            el._countTimer = 0;",
@@ -69,29 +146,136 @@ jobs:
               "        } else {",
               "          startRoll();",
               "        }",
+              "      }",
+              "",
+              "      let cachedFollowers = 0;",
+              "      let viewsLoaded = false;",
+              "      let viewsFailed = false;",
+              "",
+              "      function fallbackToFollowers() {",
+              "        if (viewsLoaded) return;",
+              "        const ic = document.querySelector('#view-stat-ic use');",
+              "        const lbl = document.getElementById('view-stat-lbl');",
+              "        if (ic) ic.setAttribute('href', '#ic-group');",
+              "        if (lbl) lbl.textContent = 'followers';",
+              "        animateCount(document.getElementById('stat-views'), cachedFollowers, formatCompact);",
+              "      }",
+              "",
+              "      function processRepos(repos, repoCount, followers) {",
+              "        cachedFollowers = followers ?? 0;",
+              "        if (viewsFailed && !viewsLoaded) fallbackToFollowers();",
+              "",
+              "        const publicRepos = repos.filter(r => !r.private);",
+              "        const totalStars = publicRepos.reduce((s, r) => s + (r.stars ?? r.stargazers_count ?? 0), 0);",
+              "",
+              "        actStats.repoCount = `${repoCount} public`;",
+              "        actStats.totalStars = `${totalStars} stars`;",
+              "",
+              "        const counts = {};",
+              "        publicRepos.forEach(r => { if (r.language) counts[r.language] = (counts[r.language] || 0) + 1; });",
+              "        const sortedLangs = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(x => x[0]);",
+              "        if (sortedLangs.length) {",
+              "          actStats.primaryLang = sortedLangs[0];",
+              "          actStats.topLangs = sortedLangs.slice(0, 3).join(', ');",
+              "        }",
+              "        paintActivityCard(currentActTab);",
+              "        initRepoCarousel(publicRepos.slice(0, 7));",
+              "      }",
+              "",
+              "      async function loadTotalViews() {",
+              "        const endpoints = [",
+              "          '/pulse/counter/TOTAL.json',",
+              "          'https://anis-mondal.goatcounter.com/counter/TOTAL.json'",
+              "        ];",
+              "        for (const url of endpoints) {",
+              "          try {",
+              "            const res = await fetch(url, { cache: 'no-cache' });",
+              "            if (!res.ok) continue;",
+              "            const data = await res.json();",
+              "            const total = parseInt(String(data.count || '0').replace(/\\D/g, ''), 10);",
+              "            if (!Number.isNaN(total)) {",
+              "              viewsLoaded = true;",
+              "              viewsFailed = false;",
+              "              const ic = document.querySelector('#view-stat-ic use');",
+              "              const lbl = document.getElementById('view-stat-lbl');",
+              "              if (ic) ic.setAttribute('href', '#ic-eye');",
+              "              if (lbl) lbl.textContent = 'views';",
+              "              animateCount(document.getElementById('stat-views'), total, formatCompact);",
+              "              return;",
+              "            }",
+              "          } catch {}",
+              "        }",
+              "        viewsFailed = true;",
+              "        fallbackToFollowers();",
               "      }"
           ])
 
-          pat = re.compile(
-              r'(?:[ \t]*const pageBootAt = performance\.now\(\);\s*\n)?'
-              r'(?:[ \t]*function format(?:Compact|Total)\(n\)[\s\S]*?\n[ \t]*\}\s*\n+)?'
-              r'[ \t]*function animateCount\([^)]*\)[\s\S]*?'
-              r'(?=\n[ \t]*(?:let cachedFollowers|function processRepos))'
+          s13_re = re.compile(
+              r'[ \t]*/\* 13\. Load Top 7 Public Repos & Live GitHub Activity \*/[\s\S]*?initRepoCarousel\(publicRepos\.slice\(0,\s*7\)\);\s*\}'
           )
-          html, count = pat.subn(lambda _: new_anim_block + "\n", html, count=1)
-          if count == 0:
-              raise SystemExit("ERROR: Could not locate animateCount block in index.html.")
+          html, c_s13 = s13_re.subn(lambda _: new_section13_head, html, count=1)
+          if c_s13 == 0:
+              raise SystemExit("ERROR: Could not locate Section 13 block in index.html.")
+
+          # 5. Update userRes & commitRes in loadGitHubActivity()
+          user_re = re.compile(
+              r'if\s*\(userRes\.ok\)\s*\{[\s\S]*?if\s*\(u\.created_at\)[^\n]+\n(?:\s*if\s*\(typeof u\.followers[^\n]+\n)?\s*\}'
+          )
+          new_user_code = (
+              "if (userRes.ok) {\n"
+              "            const u = await userRes.json();\n"
+              "            if (u.created_at) actStats.joined = new Date(u.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });\n"
+              "            if (typeof u.followers === 'number') { cachedFollowers = u.followers; if (viewsFailed && !viewsLoaded) fallbackToFollowers(); }\n"
+              "          }"
+          )
+          html, c_ur = user_re.subn(lambda _: new_user_code, html, count=1)
+          if c_ur == 0:
+              raise SystemExit("ERROR: Could not locate userRes block in index.html.")
+
+          commit_re = re.compile(
+              r'if\s*\(commitRes\.ok\)\s*\{[\s\S]*?actStats\.commits\s*=\s*`[^`]+`;(?:\s*animateCount\([\s\S]*?\);)?\s*\}'
+          )
+          new_commit_code = (
+              "if (commitRes.ok) {\n"
+              "            const d = await commitRes.json();\n"
+              "            const totalCommits = d.total_count ?? 0;\n"
+              "            actStats.commits = `${totalCommits.toLocaleString()} commits`;\n"
+              "            animateCount(document.getElementById('stat-commits'), totalCommits, formatCompact);\n"
+              "          }"
+          )
+          html, c_cm = commit_re.subn(lambda _: new_commit_code, html, count=1)
+          if c_cm == 0:
+              raise SystemExit("ERROR: Could not locate commitRes block in index.html.")
+
+          # 6. Call loadTotalViews() right after loadData()
+          if "loadTotalViews();" not in html:
+              html, c_ld = re.subn(r'([ \t]*)loadData\(\);', r'\1loadData();\n\1loadTotalViews();', html, count=1)
+              if c_ld == 0:
+                  raise SystemExit("ERROR: Could not locate loadData() call.")
+
+          # 7. Inject GoatCounter first-party proxy tracking script before </body>
+          gc_tag = (
+              '  <script data-goatcounter="/pulse/count" async src="/pulse/script.js" '
+              'onerror="this.onerror=null;this.dataset.goatcounter=\'https://anis-mondal.goatcounter.com/count\';'
+              'this.src=\'//gc.zgo.at/count.js\'"></script>\n'
+          )
+          html = re.sub(r'[ \t]*<script\b[^>]*data-goatcounter=[^>]*></script>\s*\n?', '', html, flags=re.IGNORECASE)
+          body_end = html.rfind("</body>")
+          if body_end == -1:
+              raise SystemExit("ERROR: </body> not found in index.html.")
+          html = html[:body_end] + gc_tag + html[body_end:]
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
-          print("Upgraded animateCount to PixelMusic-style viewport-synced full total roll-up!")
+          print("Successfully upgraded hero commits/views pills, compact 1.1k roll-up animation & activity public repos!")
           EOF
 
-      - name: Commit Updated index.html
+      - name: Commit Updated Files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "feat: sync PixelMusic-style count-up animation with hero reveal and show exact totals"
+          [ -f vercel.json ] && git add vercel.json
+          git diff --staged --quiet || git commit -m "feat: add animated commits & views pills with followers fallback and public repos in activity card"
           git pull --rebase origin main
           git push
