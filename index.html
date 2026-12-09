@@ -943,6 +943,7 @@ transform-origin: center center;
       <symbol id="ic-close" viewBox="0 0 24 24"><path d="M18.3 5.71a1.1 1.1 0 0 0-1.56 0L12 10.45 7.26 5.71a1.1 1.1 0 0 0-1.56 1.56L10.45 12l-4.74 4.74a1.1 1.1 0 1 0 1.56 1.56L12 13.55l4.74 4.74a1.1 1.1 0 0 0 1.56-1.56L13.55 12l4.74-4.74a1.1 1.1 0 0 0 0-1.55Z"/></symbol>
       <symbol id="ic-folder" viewBox="0 0 24 24"><path d="M4.5 4h4.7a2.5 2.5 0 0 1 1.77.73L12.5 6.3h7A2.5 2.5 0 0 1 22 8.8v8.7a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 17.5v-11A2.5 2.5 0 0 1 4.5 4Z"/></symbol>
       <symbol id="ic-group" viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-3.6 0-7 1.8-7 4.2V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 16 19v-1.8C16 14.8 12.6 13 9 13Zm8-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm.5 2.2c1.9.6 4.5 1.9 4.5 4v1.8a1.5 1.5 0 0 1-1.5 1.5H18v-2c0-2.1-.9-3.9-2.4-5.1.6-.2 1.3-.2 1.9-.2Z"/></symbol>
+      <symbol id="ic-eye" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 4.5C6.4 4.5 2.1 8.2 1.1 11.4c-.15.4-.15.8 0 1.2C2.1 15.8 6.4 19.5 12 19.5s9.9-3.7 10.9-6.9c.15-.4.15-.8 0-1.2C21.9 8.2 17.6 4.5 12 4.5Zm0 11.5a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-2.1a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8Z"/></symbol>
       <symbol id="ic-copy" viewBox="0 0 24 24"><path d="M9 2h9a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3ZM4 7a1 1 0 0 1 1 1v11a1 1 0 0 0 1 1h9a1 1 0 1 1 0 2H6a3 3 0 0 1-3-3V8a1 1 0 0 1 1-1Z"/></symbol>
       <symbol id="ic-prev" viewBox="0 0 24 24"><path d="M15.7 6.3a1.2 1.2 0 0 1 0 1.7L11.7 12l4 4a1.2 1.2 0 0 1-1.7 1.7l-4.85-4.85a1.2 1.2 0 0 1 0-1.7L14 6.3a1.2 1.2 0 0 1 1.7 0Z"/></symbol>
       <symbol id="ic-next" viewBox="0 0 24 24"><path d="M8.3 6.3a1.2 1.2 0 0 0 0 1.7l4 4-4 4a1.2 1.2 0 1 0 1.7 1.7l4.85-4.85a1.2 1.2 0 0 0 0-1.7L10 6.3a1.2 1.2 0 0 0-1.7 0Z"/></symbol>
@@ -1036,12 +1037,12 @@ transform-origin: center center;
         <!-- Side-by-Side Stat Pills (Same Size & Boldness as Buttons Above) -->
         <div class="stat-row">
           <span class="stat-badge tone-green">
-            <span class="m3-ico sm" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-folder"/></svg></span>
-            <span class="stat-txt"><b id="stat-repos">--</b> repos</span>
+            <span class="m3-ico sm" data-shape="petal9"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-graph"/></svg></span>
+            <span class="stat-txt"><b id="stat-commits">--</b> commits</span>
           </span>
-          <span class="stat-badge tone-orange">
-            <span class="m3-ico sm" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-group"/></svg></span>
-            <span class="stat-txt"><b id="stat-followers">--</b> followers</span>
+          <span class="stat-badge tone-orange" id="view-stat-badge">
+            <span class="m3-ico sm" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic" id="view-stat-ic"><use href="#ic-eye"/></svg></span>
+            <span class="stat-txt"><b id="stat-views">--</b> <span id="view-stat-lbl">views</span></span>
           </span>
         </div>
       </div>
@@ -1090,9 +1091,9 @@ transform-origin: center center;
         <article class="hub-card tone-blue">
           <span class="m3-ico tone-blue" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-graph"/></svg></span>
           <div class="hub-top"><h3>GitHub Activity</h3><span class="badge-tag live">Live Stats</span></div>
-          <p id="act-desc">All-time public commits, membership timeline, and stars earned on GitHub.</p>
+          <p id="act-desc">Public repositories, membership timeline, and stars earned on GitHub.</p>
           <dl class="hub-meta">
-            <dt id="act-k1">All-Time Commits</dt><dd id="act-v1">Loading…</dd>
+            <dt id="act-k1">Public Repos</dt><dd id="act-v1">Loading…</dd>
             <dt id="act-k2">Member Since</dt><dd id="act-v2">Loading…</dd>
             <dt id="act-k3">Stars Earned</dt><dd id="act-v3">Loading…</dd>
           </dl>
@@ -2347,8 +2348,8 @@ transform-origin: center center;
         currentActTab = tab;
         const modes = {
           contrib: {
-            desc: 'All-time public commits, membership timeline, and stars earned on GitHub.',
-            k1: 'All-Time Commits', v1: actStats.commits,
+            desc: 'Public repositories, membership timeline, and stars earned on GitHub.',
+            k1: 'Public Repos',     v1: actStats.repoCount,
             k2: 'Member Since',     v2: actStats.joined,
             k3: 'Stars Earned',     v3: actStats.totalStars,
             btn: 'Explore Contributions', url: `https://github.com/${USER}`
@@ -2651,11 +2652,14 @@ transform-origin: center center;
 
       /* 13. Load Top 7 Public Repos & Live GitHub Activity */
       const pageBootAt = performance.now();
-      function formatTotal(n) {
-        return Math.round(n).toLocaleString();
+      function formatCompact(n) {
+        const num = Math.max(0, Math.round(Number(n) || 0));
+        if (num >= 1e6) return (Math.round(num / 1e5) / 10) + 'M';
+        if (num >= 1e3) return (Math.round(num / 1e2) / 10) + 'k';
+        return String(num);
       }
 
-      function animateCount(el, target, fmt = formatTotal) {
+      function animateCount(el, target, fmt = formatCompact) {
         if (!el || target == null) return;
         if (el._countRaf) { cancelAnimationFrame(el._countRaf); el._countRaf = 0; }
         if (el._countTimer) { clearTimeout(el._countTimer); el._countTimer = 0; }
@@ -2665,7 +2669,6 @@ transform-origin: center center;
 
         el.textContent = fmt(0);
         const startRoll = () => {
-          // Start rolling right after .stat-row finishes its hero entrance fade-in
           const minDelay = Math.max(0, 420 - (performance.now() - pageBootAt));
           el._countTimer = setTimeout(() => {
             el._countTimer = 0;
@@ -2696,9 +2699,22 @@ transform-origin: center center;
         }
       }
 
+      let cachedFollowers = 0;
+      let viewsLoaded = false;
+      let viewsFailed = false;
+
+      function fallbackToFollowers() {
+        if (viewsLoaded) return;
+        const ic = document.querySelector('#view-stat-ic use');
+        const lbl = document.getElementById('view-stat-lbl');
+        if (ic) ic.setAttribute('href', '#ic-group');
+        if (lbl) lbl.textContent = 'followers';
+        animateCount(document.getElementById('stat-views'), cachedFollowers, formatCompact);
+      }
+
       function processRepos(repos, repoCount, followers) {
-        animateCount(document.getElementById('stat-repos'), repoCount);
-        animateCount(document.getElementById('stat-followers'), followers);
+        cachedFollowers = followers ?? 0;
+        if (viewsFailed && !viewsLoaded) fallbackToFollowers();
 
         const publicRepos = repos.filter(r => !r.private);
         const totalStars = publicRepos.reduce((s, r) => s + (r.stars ?? r.stargazers_count ?? 0), 0);
@@ -2715,6 +2731,33 @@ transform-origin: center center;
         }
         paintActivityCard(currentActTab);
         initRepoCarousel(publicRepos.slice(0, 7));
+      }
+
+      async function loadTotalViews() {
+        const endpoints = [
+          '/pulse/counter/TOTAL.json',
+          'https://anis-mondal.goatcounter.com/counter/TOTAL.json'
+        ];
+        for (const url of endpoints) {
+          try {
+            const res = await fetch(url, { cache: 'no-cache' });
+            if (!res.ok) continue;
+            const data = await res.json();
+            const total = parseInt(String(data.count || '0').replace(/\D/g, ''), 10);
+            if (!Number.isNaN(total)) {
+              viewsLoaded = true;
+              viewsFailed = false;
+              const ic = document.querySelector('#view-stat-ic use');
+              const lbl = document.getElementById('view-stat-lbl');
+              if (ic) ic.setAttribute('href', '#ic-eye');
+              if (lbl) lbl.textContent = 'views';
+              animateCount(document.getElementById('stat-views'), total, formatCompact);
+              return;
+            }
+          } catch {}
+        }
+        viewsFailed = true;
+        fallbackToFollowers();
       }
 
             /* Smart 10-Min localStorage Cache + Offline Fallback for GitHub API */
@@ -2748,8 +2791,14 @@ transform-origin: center center;
           if (userRes.ok) {
             const u = await userRes.json();
             if (u.created_at) actStats.joined = new Date(u.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+            if (typeof u.followers === 'number') { cachedFollowers = u.followers; if (viewsFailed && !viewsLoaded) fallbackToFollowers(); }
           }
-          if (commitRes.ok) { const d = await commitRes.json(); actStats.commits = `${(d.total_count ?? 0).toLocaleString()} commits`; }
+          if (commitRes.ok) {
+            const d = await commitRes.json();
+            const totalCommits = d.total_count ?? 0;
+            actStats.commits = `${totalCommits.toLocaleString()} commits`;
+            animateCount(document.getElementById('stat-commits'), totalCommits, formatCompact);
+          }
           if (prRes.ok)     { const d = await prRes.json();     actStats.totalPrs = `${d.total_count ?? 0} PRs`; }
           if (issueRes.ok)  { const d = await issueRes.json();  actStats.totalIssues = `${d.total_count ?? 0} issues`; }
           paintActivityCard(currentActTab);
@@ -2785,6 +2834,7 @@ transform-origin: center center;
         } catch {}
       }
       loadData();
+      loadTotalViews();
       /* স্ক্রিনের বাইরে বা ব্যাকগ্রাউন্ডে গেলে ওয়েবসাইট পজ এবং ফিরলেই আবার চালু */
       const setPagePaused = (paused) => {
       document.documentElement.classList.toggle('page-paused', paused);
@@ -3325,5 +3375,6 @@ transform-origin: center center;
   });
 })();
 </script>
+  <script data-goatcounter="/pulse/count" async src="/pulse/script.js" onerror="this.onerror=null;this.dataset.goatcounter='https://anis-mondal.goatcounter.com/count';this.src='//gc.zgo.at/count.js'"></script>
 </body>
 </html>
