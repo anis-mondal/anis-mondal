@@ -2771,6 +2771,7 @@ transform-origin: center center;
     light: { webp: 'assets/profile-light.webp', png: 'assets/profile-light.png' }
   };
 
+  const stage = document.getElementById('avatar-stage');
   const heroImg = document.getElementById('hero-avatar-img');
   const headerImg = document.getElementById('header-avatar-img');
   const fxCanvas = document.getElementById('avatar-fx-canvas');
@@ -2830,11 +2831,37 @@ transform-origin: center center;
     return p;
   }
 
-  /* --- WebGL Dual-Blur Expanding Ring Ripple (Outer Old-Blur + Inner New-Blur Merge) --- */
+  /* --- WebGL Dual-Blur Expanding & Contracting Ring Engine --- */
   let gl = null, glProg = null, glTexOld = null, glTexNew = null, glUni = null;
   let fxRaf = 0;
   let fxActive = false;
   let snapCanvas = null;
+
+  // Interactive Press-and-Hold Reversible Peek State
+  let peekActive = false;
+  let peekHeld = false;
+  let peekTarget = 0;
+  let peekP = 0;
+  let peekVel = 0;
+  let peekLast = 0;
+  let peekRaf = 0;
+  let peekDownAt = 0;
+  let peekReleaseTimer = 0;
+  let peekSeq = 0;
+  let peekReadyTheme = null;
+
+  const RING_W = 0.145;
+  const R_START = -RING_W * 0.80;
+  const R_END = 0.50 + RING_W * 0.90;
+  const smoothstep = (e0, e1, x) => {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
+  // Symmetric ease: identical silky feel expanding center->edge and contracting edge->center
+  const symEase = (p) => {
+    const c = Math.max(0, Math.min(1, p));
+    return 0.35 * c + 0.65 * (c * c * (3 - 2 * c));
+  };
 
   function initWebGL() {
     if (gl) return true;
@@ -2972,37 +2999,15 @@ transform-origin: center center;
     return [1.0, 1.0];
   }
 
-  function runDualBlurRipple(oldSource, newImgEl, newSrc) {
-    if (reduceMotion || !fxCanvas || !oldSource || !newImgEl) {
-      heroImg.src = newSrc;
-      return;
-    }
-
-    cancelAnimationFrame(fxRaf);
+  function uploadPairToGL(oldSource, newSource) {
     const rect = heroImg.getBoundingClientRect();
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const size = Math.max(240, Math.min(640, Math.round((rect.width || 300) * dpr)));
-
-    if (fxActive && fxCanvas.width > 0 && fxCanvas.height > 0) {
-      try {
-        if (!snapCanvas) snapCanvas = document.createElement('canvas');
-        snapCanvas.width = fxCanvas.width;
-        snapCanvas.height = fxCanvas.height;
-        snapCanvas.getContext('2d').drawImage(fxCanvas, 0, 0);
-        oldSource = snapCanvas;
-      } catch {}
-    }
-
     if (fxCanvas.width !== size || fxCanvas.height !== size) {
       fxCanvas.width = size;
       fxCanvas.height = size;
     }
-
-    if (!initWebGL()) {
-      heroImg.src = newSrc;
-      return;
-    }
-
+    if (!initWebGL()) return false;
     try {
       gl.viewport(0, 0, size, size);
       gl.useProgram(glProg);
@@ -3015,29 +3020,78 @@ transform-origin: center center;
 
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, glTexNew);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, newImgEl);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, newSource);
       gl.uniform1i(glUni.newTex, 1);
 
       const sOld = coverScale(oldSource);
-      const sNew = coverScale(newImgEl);
+      const sNew = coverScale(newSource);
       gl.uniform2f(glUni.oldScale, sOld[0], sOld[1]);
       gl.uniform2f(glUni.newScale, sNew[0], sNew[1]);
+      return true;
     } catch {
+      return false;
+    }
+  }
+
+  function renderRingAt(progress) {
+    const p = Math.max(0, Math.min(1, progress));
+    const e = symEase(p);
+    const R = R_START + e * (R_END - R_START);
+    const env = smoothstep(0.0, 0.10, p) * (1 - smoothstep(0.90, 1.0, p));
+    gl.uniform1f(glUni.radius, R);
+    gl.uniform1f(glUni.band, RING_W);
+    gl.uniform1f(glUni.env, env);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  function snapshotFxCanvas() {
+    if (!fxCanvas || fxCanvas.width <= 0 || fxCanvas.height <= 0) return null;
+    try {
+      if (!snapCanvas) snapCanvas = document.createElement('canvas');
+      snapCanvas.width = fxCanvas.width;
+      snapCanvas.height = fxCanvas.height;
+      snapCanvas.getContext('2d').drawImage(fxCanvas, 0, 0);
+      return snapCanvas;
+    } catch {
+      return null;
+    }
+  }
+
+  function stopPeekEngine(hideCanvas = true) {
+    clearTimeout(peekReleaseTimer);
+    cancelAnimationFrame(peekRaf);
+    peekRaf = 0;
+    peekHeld = false;
+    peekActive = false;
+    peekTarget = 0;
+    peekP = 0;
+    peekVel = 0;
+    peekReadyTheme = null;
+    if (hideCanvas && fxCanvas) fxCanvas.style.opacity = '0';
+  }
+
+  function runDualBlurRipple(oldSource, newImgEl, newSrc) {
+    if (reduceMotion || !fxCanvas || !oldSource || !newImgEl) {
+      stopPeekEngine(true);
+      heroImg.src = newSrc;
+      return;
+    }
+
+    if ((fxActive || peekActive) && fxCanvas.style.opacity === '1') {
+      const snap = snapshotFxCanvas();
+      if (snap) oldSource = snap;
+    }
+    stopPeekEngine(false);
+    cancelAnimationFrame(fxRaf);
+
+    if (!uploadPairToGL(oldSource, newImgEl)) {
       heroImg.src = newSrc;
       fxCanvas.style.opacity = '0';
       fxActive = false;
       return;
     }
 
-    const W = 0.145;
-    const R_START = -W * 0.85;
-    const R_END = 0.50 + W * 1.15;
     const DURATION = 820;
-    const smoothstep = (e0, e1, x) => {
-      const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
-      return t * t * (3 - 2 * t);
-    };
-
     fxActive = true;
     fxCanvas.style.opacity = '1';
     heroImg.src = newSrc;
@@ -3045,15 +3099,7 @@ transform-origin: center center;
     const t0 = performance.now();
     const drawFrame = (now) => {
       const t = Math.min(1, (now - t0) / DURATION);
-      const e = 0.25 * (1 - Math.pow(1 - t, 2)) + 0.75 * (t * t * (3 - 2 * t));
-      const R = R_START + e * (R_END - R_START);
-      const env = smoothstep(0.0, 0.12, t) * (1 - smoothstep(0.88, 1.0, t));
-
-      gl.uniform1f(glUni.radius, R);
-      gl.uniform1f(glUni.band, W);
-      gl.uniform1f(glUni.env, env);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-
+      renderRingAt(t);
       if (t < 1) {
         fxRaf = requestAnimationFrame(drawFrame);
       } else {
@@ -3064,13 +3110,135 @@ transform-origin: center center;
     drawFrame(t0);
   }
 
+  /* --- Interactive Press-and-Hold Center-Out / Edge-In Dual-Blur Peek --- */
+  function stepPeek(now) {
+    if (!peekActive || fxActive) { peekRaf = 0; return; }
+    const dt = Math.min(0.036, Math.max(0.002, (now - peekLast) / 1000));
+    peekLast = now;
+
+    const desiredVel = peekTarget > peekP ? (1 / 0.78) : (peekTarget < peekP ? (-1 / 0.76) : 0);
+    const blend = 1 - Math.exp(-dt / 0.048);
+    peekVel += (desiredVel - peekVel) * blend;
+    peekP += peekVel * dt;
+
+    if (peekTarget === 1 && peekP >= 1) {
+      peekP = 1; peekVel = 0;
+      renderRingAt(1);
+      peekRaf = 0;
+      return;
+    }
+    if (peekTarget === 0 && peekP <= 0) {
+      peekP = 0; peekVel = 0;
+      renderRingAt(0);
+      peekActive = false;
+      peekReadyTheme = null;
+      fxCanvas.style.opacity = '0';
+      peekRaf = 0;
+      return;
+    }
+
+    renderRingAt(peekP);
+    peekRaf = requestAnimationFrame(stepPeek);
+  }
+
+  async function startAvatarPeek() {
+    if (!stage) return;
+    clearTimeout(peekReleaseTimer);
+    peekHeld = true;
+    peekDownAt = performance.now();
+    const mySeq = ++peekSeq;
+    const baseTheme = activeTheme;
+    const oppTheme = baseTheme === 'dark' ? 'light' : 'dark';
+
+    if (reduceMotion || !fxCanvas) {
+      const opp = mem.get(ASSETS[oppTheme].png) || await fetchCachedAvatar(ASSETS[oppTheme].png);
+      if (peekHeld && activeTheme === baseTheme && opp) heroImg.src = opp.src;
+      return;
+    }
+
+    // If currently contracting back for the same theme pair, seamlessly expand outward again
+    if (peekActive && peekReadyTheme === baseTheme && !fxActive) {
+      peekTarget = 1;
+      if (!peekRaf) {
+        peekLast = performance.now();
+        peekRaf = requestAnimationFrame(stepPeek);
+      }
+      return;
+    }
+
+    const oppEntry = mem.get(ASSETS[oppTheme].png) || await fetchCachedAvatar(ASSETS[oppTheme].png);
+    if (!peekHeld || mySeq !== peekSeq || activeTheme !== baseTheme || !oppEntry) return;
+
+    if (fxActive) {
+      cancelAnimationFrame(fxRaf);
+      fxRaf = 0;
+      fxActive = false;
+    }
+
+    const baseEntry = mem.get(ASSETS[baseTheme].png);
+    const baseSource = (baseEntry && baseEntry.img) || (heroImg.complete && heroImg.naturalWidth > 0 ? heroImg : null);
+    if (!baseSource) return;
+
+    if (!uploadPairToGL(baseSource, oppEntry.img)) {
+      heroImg.src = oppEntry.src;
+      return;
+    }
+
+    peekActive = true;
+    peekReadyTheme = baseTheme;
+    peekP = 0;
+    peekVel = 0;
+    peekTarget = 1;
+    renderRingAt(0);
+    fxCanvas.style.opacity = '1';
+    peekLast = performance.now();
+    peekRaf = requestAnimationFrame(stepPeek);
+  }
+
+  function endAvatarPeek(immediate = false) {
+    if (!peekHeld && !peekActive) return;
+    peekHeld = false;
+    clearTimeout(peekReleaseTimer);
+
+    if (reduceMotion || !fxCanvas || !gl) {
+      const base = mem.get(ASSETS[activeTheme].png) || mem.get(ASSETS[activeTheme].webp);
+      heroImg.src = base ? base.src : ASSETS[activeTheme].png;
+      return;
+    }
+
+    if (!peekActive) return;
+
+    const elapsed = performance.now() - peekDownAt;
+    const wait = immediate ? 0 : Math.max(0, 140 - elapsed);
+    const beginReverse = () => {
+      if (peekHeld || !peekActive || fxActive) return;
+      peekTarget = 0;
+      if (!peekRaf) {
+        peekLast = performance.now();
+        peekRaf = requestAnimationFrame(stepPeek);
+      }
+    };
+    if (wait > 0) peekReleaseTimer = setTimeout(beginReverse, wait);
+    else beginReverse();
+  }
+
+  if (stage) {
+    stage.addEventListener('pointerdown', startAvatarPeek, { passive: true });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(evt =>
+      stage.addEventListener(evt, () => endAvatarPeek(evt === 'pointercancel'), { passive: true })
+    );
+    window.addEventListener('pointerup', () => endAvatarPeek(false), { passive: true });
+    window.addEventListener('pointercancel', () => endAvatarPeek(true), { passive: true });
+    window.addEventListener('blur', () => endAvatarPeek(true));
+  }
+
   /* --- Phase 1: Upgrade Current Hero PNG -> Phase 2: Background Preload Opposite Theme --- */
   async function initAvatarPipeline() {
     const startTheme = activeTheme;
     const otherTheme = startTheme === 'dark' ? 'light' : 'dark';
 
     const curPng = await fetchCachedAvatar(ASSETS[startTheme].png);
-    if (curPng && activeTheme === startTheme && !fxActive) {
+    if (curPng && activeTheme === startTheme && !fxActive && !peekActive) {
       heroImg.src = curPng.src;
     }
     fetchCachedAvatar(ASSETS[startTheme].webp);
@@ -3099,7 +3267,6 @@ transform-origin: center center;
     activeTheme = nextTheme;
     const mySeq = ++switchSeq;
 
-    // Floating header switches directly to target theme WebP
     if (headerImg) {
       const hdrCached = mem.get(ASSETS[nextTheme].webp);
       headerImg.onerror = () => { headerImg.onerror = null; headerImg.src = ASSETS[nextTheme].png; };
@@ -3108,7 +3275,6 @@ transform-origin: center center;
     const ico = document.querySelector('link[rel="icon"]');
     if (ico) ico.href = ASSETS[nextTheme].png;
 
-    // Big hero avatar transitions DIRECTLY into target PNG (no intermediate WebP!) with Dual-Blur Ring
     const oldSource = (heroImg.complete && heroImg.naturalWidth > 0)
       ? heroImg
       : (mem.get(ASSETS[prevTheme].png)?.img || mem.get(ASSETS[prevTheme].webp)?.img || null);
@@ -3118,6 +3284,7 @@ transform-origin: center center;
     if (targetPng) {
       runDualBlurRipple(oldSource, targetPng.img, targetPng.src);
     } else {
+      stopPeekEngine(true);
       heroImg.src = ASSETS[nextTheme].png;
     }
   });
