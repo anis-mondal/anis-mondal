@@ -2653,15 +2653,28 @@ transform-origin: center center;
 
       /* 13. Load Top 7 Public Repos & Live GitHub Activity */
       const pageBootAt = performance.now();
+      function isDesktopView() {
+        return window.innerWidth >= 901;
+      }
+
       function formatCompact(n) {
         const num = Math.max(0, Math.round(Number(n) || 0));
+        const desktop = isDesktopView();
         if (num >= 1e6) {
-          const hundredths = Math.floor((num + 4999) / 10000);
-          return (hundredths / 100).toFixed(2) + 'M';
+          if (desktop) {
+            const h = Math.floor((num + 4999) / 10000);
+            return (h / 100).toFixed(2).replace(/\.00$/, '') + 'M';
+          }
+          const t = Math.floor(num / 100000);
+          return (t / 10).toFixed(1).replace(/\.0$/, '') + 'M';
         }
         if (num >= 1e3) {
-          const hundredths = Math.floor((num + 4) / 10);
-          return (hundredths / 100).toFixed(2) + 'k';
+          if (desktop) {
+            const h = Math.floor((num + 4) / 10);
+            return (h / 100).toFixed(2).replace(/\.00$/, '') + 'k';
+          }
+          const t = Math.floor(num / 100);
+          return (t / 10).toFixed(1).replace(/\.0$/, '') + 'k';
         }
         return String(num);
       }
@@ -2672,6 +2685,8 @@ transform-origin: center center;
         if (el._countTimer) { clearTimeout(el._countTimer); el._countTimer = 0; }
         if (el._countIO) { el._countIO.disconnect(); el._countIO = null; }
         const endVal = Math.max(0, Number(target) || 0);
+        el._rawTarget = endVal;
+        el._fmtFn = fmt;
         if (reduceMotion || endVal === 0) { el.textContent = fmt(endVal); return; }
 
         el.textContent = fmt(0);
@@ -2705,6 +2720,19 @@ transform-origin: center center;
           startRoll();
         }
       }
+
+      let lastStatDesktop = isDesktopView();
+      window.addEventListener('resize', () => {
+        const nowDesktop = isDesktopView();
+        if (nowDesktop === lastStatDesktop) return;
+        lastStatDesktop = nowDesktop;
+        ['stat-commits', 'stat-views'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && typeof el._rawTarget === 'number' && !el._countRaf) {
+            el.textContent = (el._fmtFn || formatCompact)(el._rawTarget);
+          }
+        });
+      }, { passive: true });
 
       let cachedFollowers = 0;
       let viewsLoaded = false;
@@ -2740,41 +2768,61 @@ transform-origin: center center;
         initRepoCarousel(publicRepos.slice(0, 7));
       }
 
-      async function loadTotalViews(retryLeft = 1) {
+      async function loadTotalViews(retryLeft = 2) {
         const gcScript = document.querySelector('script[data-goatcounter]');
         const gcAttr = gcScript ? (gcScript.getAttribute('data-goatcounter') || '') : '';
-        const endpoints = ['/pulse/counter/TOTAL.json'];
+        const bases = ['https://anis-mondal.goatcounter.com', '/pulse'];
         if (gcAttr.startsWith('http')) {
-          endpoints.push(gcAttr.replace(/\/count\/?$/, '/counter/TOTAL.json'));
+          bases.unshift(gcAttr.replace(/\/count\/?$/, ''));
         }
-        endpoints.push('https://anis-mondal.goatcounter.com/counter/TOTAL.json');
-        const uniqueEndpoints = [...new Set(endpoints)];
+        const endpoints = [];
+        for (const base of [...new Set(bases)]) {
+          endpoints.push(`${base}/counter/TOTAL.json`);
+          endpoints.push(`${base}/counter/%2F.json`);
+        }
 
-        for (const url of uniqueEndpoints) {
+        const applyViews = (total) => {
+          viewsLoaded = true;
+          viewsFailed = false;
+          const ic = document.querySelector('#view-stat-ic use');
+          const lbl = document.getElementById('view-stat-lbl');
+          if (ic) ic.setAttribute('href', '#ic-eye');
+          if (lbl) lbl.textContent = 'views';
+          animateCount(document.getElementById('stat-views'), total, formatCompact);
+          try { localStorage.setItem('anis-gc-views', String(total)); } catch {}
+        };
+
+        for (const url of endpoints) {
           try {
             const res = await fetch(url, { cache: 'no-cache' });
             if (!res.ok) continue;
             const data = await res.json();
-            const total = parseInt(String(data.count || '0').replace(/\D/g, ''), 10);
+            const rawCount = data && (data.count ?? data.count_unique);
+            if (rawCount == null) continue;
+            const total = parseInt(String(rawCount).replace(/\D/g, ''), 10);
             if (!Number.isNaN(total)) {
-              viewsLoaded = true;
-              viewsFailed = false;
-              const ic = document.querySelector('#view-stat-ic use');
-              const lbl = document.getElementById('view-stat-lbl');
-              if (ic) ic.setAttribute('href', '#ic-eye');
-              if (lbl) lbl.textContent = 'views';
-              animateCount(document.getElementById('stat-views'), total, formatCompact);
+              applyViews(total);
               if (total === 0 && retryLeft > 0) {
-                setTimeout(() => loadTotalViews(retryLeft - 1), 2800);
+                setTimeout(() => loadTotalViews(retryLeft - 1), 2500);
               }
               return;
             }
           } catch {}
         }
+
         if (retryLeft > 0) {
-          setTimeout(() => loadTotalViews(retryLeft - 1), 2800);
+          setTimeout(() => loadTotalViews(retryLeft - 1), 2500);
           return;
         }
+
+        try {
+          const savedViews = Number(localStorage.getItem('anis-gc-views'));
+          if (!Number.isNaN(savedViews) && savedViews > 0) {
+            applyViews(savedViews);
+            return;
+          }
+        } catch {}
+
         viewsFailed = true;
         fallbackToFollowers();
       }
