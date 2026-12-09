@@ -1,181 +1,48 @@
-name: One-Time Real-Time GoatCounter Views API Setup
+name: One-Time Fix Light-Mode Views Icon Color
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/fix-live-views-sync.yml"]
+    paths: [".github/workflows/fix-light-views-icon-color.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  setup-live-views:
+  fix-views-icon-color:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Create api/views.js & Update loadTotalViews in index.html
+      - name: Tint Light-Mode Orange Tone Icon Color to Match Views Pill
         run: |
-          mkdir -p api
-          cat << 'EOF' > api/views.js
-          module.exports = async function handler(req, res) {
-            res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
-            const token = process.env.GOATCOUNTER_TOKEN;
-            if (!token) {
-              return res.status(200).json({ total: null, mode: "public-fallback" });
-            }
-
-            try {
-              // Round end time up to the next full hour as recommended by GoatCounter API
-              const nextHourMs = Math.ceil((Date.now() + 3600 * 1000) / (3600 * 1000)) * (3600 * 1000);
-              const end = new Date(nextHourMs).toISOString().replace(/\.\d{3}Z$/, "Z");
-              const apiUrl = `https://anis-mondal.goatcounter.com/api/v0/stats/total?start=2020-01-01T00:00:00Z&end=${encodeURIComponent(end)}`;
-
-              const gcRes = await fetch(apiUrl, {
-                headers: {
-                  "Content-Type": "application/json",
-                  "Authorization": `Bearer ${token}`
-                }
-              });
-
-              if (!gcRes.ok) {
-                return res.status(200).json({ total: null, mode: "public-fallback" });
-              }
-
-              const data = await gcRes.json();
-              const total = typeof data.total === "number" ? data.total : null;
-              return res.status(200).json({ total, mode: "realtime" });
-            } catch {
-              return res.status(200).json({ total: null, mode: "public-fallback" });
-            }
-          };
-          EOF
-
-          python3 - << 'PYEOF'
+          python3 - << 'EOF'
           import re
-
-          def replace_js_func(html, func_signature_re, replacement):
-              m = re.search(func_signature_re, html)
-              if not m:
-                  raise SystemExit(f"ERROR: Could not locate function matching {func_signature_re}")
-              brace_open = html.find("{", m.start())
-              if brace_open == -1:
-                  raise SystemExit("ERROR: Opening brace not found")
-              depth = 1
-              i = brace_open + 1
-              while i < len(html) and depth > 0:
-                  if html[i] == "{":
-                      depth += 1
-                  elif html[i] == "}":
-                      depth -= 1
-                  i += 1
-              if depth != 0:
-                  raise SystemExit("ERROR: Unbalanced braces in script")
-              return html[:m.start()] + replacement + html[i:]
 
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          new_views_fn = "\n".join([
-              "      async function loadTotalViews() {",
-              "        const applyViews = (total) => {",
-              "          const clean = Math.max(0, Math.round(Number(total) || 0));",
-              "          viewsLoaded = true;",
-              "          viewsFailed = false;",
-              "          const ic = document.querySelector('#view-stat-ic use');",
-              "          const lbl = document.getElementById('view-stat-lbl');",
-              "          if (ic) ic.setAttribute('href', '#ic-eye');",
-              "          if (lbl) lbl.textContent = 'views';",
-              "          animateCount(document.getElementById('stat-views'), clean, formatCompact);",
-              "          try {",
-              "            const prev = Number(localStorage.getItem('anis-gc-views') || 0);",
-              "            if (clean >= prev) localStorage.setItem('anis-gc-views', String(clean));",
-              "          } catch {}",
-              "        };",
-              "",
-              "        // 1. Real-time Vercel Serverless endpoint (/api/views) — bypasses GoatCounter's 4-hour CDN cache",
-              "        try {",
-              "          const liveRes = await fetch('/api/views', { cache: 'no-store' });",
-              "          if (liveRes.ok) {",
-              "            const liveData = await liveRes.json();",
-              "            if (liveData && typeof liveData.total === 'number' && !Number.isNaN(liveData.total)) {",
-              "              applyViews(liveData.total);",
-              "              return;",
-              "            }",
-              "          }",
-              "        } catch {}",
-              "",
-              "        // 2. Fallback: query public counter endpoints without extra headers to avoid CORS issues",
-              "        const gcScript = document.querySelector('script[data-goatcounter]');",
-              "        const gcAttr = gcScript ? (gcScript.getAttribute('data-goatcounter') || '') : '';",
-              "        const bases = ['/pulse', 'https://anis-mondal.goatcounter.com'];",
-              "        if (gcAttr.startsWith('http')) {",
-              "          bases.unshift(gcAttr.replace(/\\/count\\/?$/, ''));",
-              "        }",
-              "        const endpoints = [];",
-              "        for (const base of [...new Set(bases)]) {",
-              "          endpoints.push(`${base}/counter/TOTAL.json`);",
-              "          endpoints.push(`${base}/counter/%2F.json`);",
-              "        }",
-              "",
-              "        const results = await Promise.allSettled(",
-              "          endpoints.map(async (url) => {",
-              "            const res = await fetch(url);",
-              "            if (!res.ok) throw new Error('HTTP ' + res.status);",
-              "            const data = await res.json();",
-              "            const rawCount = data && (data.count ?? data.count_unique);",
-              "            if (rawCount == null) throw new Error('No count');",
-              "            const num = parseInt(String(rawCount).replace(/\\D/g, ''), 10);",
-              "            if (Number.isNaN(num)) throw new Error('NaN');",
-              "            return num;",
-              "          })",
-              "        );",
-              "",
-              "        const validCounts = results",
-              "          .filter(r => r.status === 'fulfilled')",
-              "          .map(r => r.value);",
-              "",
-              "        if (validCounts.length > 0) {",
-              "          let best = Math.max(...validCounts);",
-              "          try {",
-              "            const saved = Number(localStorage.getItem('anis-gc-views') || 0);",
-              "            if (saved > best) best = saved;",
-              "            if (!sessionStorage.getItem('anis-gc-counted')) {",
-              "              sessionStorage.setItem('anis-gc-counted', '1');",
-              "              best += 1;",
-              "            }",
-              "          } catch {}",
-              "          applyViews(best);",
-              "          return;",
-              "        }",
-              "",
-              "        try {",
-              "          const savedViews = Number(localStorage.getItem('anis-gc-views') || 0);",
-              "          if (savedViews > 0) {",
-              "            applyViews(savedViews);",
-              "            return;",
-              "          }",
-              "        } catch {}",
-              "",
-              "        viewsFailed = true;",
-              "        fallbackToFollowers();",
-              "      }"
-          ])
-
-          html = replace_js_func(html, r'[ \t]*async function loadTotalViews\([^)]*\)\s*\{', new_views_fn)
+          # Update only light-mode .tone-orange (--on-ap: #fff7f5 -> #ffcbb3), leaving dark mode untouched
+          pattern = re.compile(
+              r'(\.tone-orange\s*\{\s*--ac:\s*#ffb192;\s*--on-ac:\s*#633019;\s*--ap:\s*#8b5037;\s*--on-ap:\s*)#fff7f5(\s*;\s*\})',
+              re.IGNORECASE
+          )
+          html, count = pattern.subn(r'\1#ffcbb3\2', html, count=1)
+          if count == 0:
+              raise SystemExit("ERROR: Could not locate light-mode .tone-orange rule in index.html.")
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
-          print("Successfully configured api/views.js and updated loadTotalViews()!")
-          PYEOF
+          print("Updated light-mode .tone-orange --on-ap to #ffcbb3 successfully!")
+          EOF
 
-      - name: Commit api/views.js & Updated index.html
+      - name: Commit Updated index.html
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add api/views.js index.html
-          git diff --staged --quiet || git commit -m "feat: add real-time GoatCounter /api/views serverless endpoint to bypass 4-hour CDN cache"
+          git add index.html
+          git diff --staged --quiet || git commit -m "style: match light-mode views icon tint with orange pill color"
           git pull --rebase origin main
           git push
