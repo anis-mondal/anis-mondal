@@ -2850,9 +2850,8 @@ transform-origin: center center;
   let peekSeq = 0;
   let peekReadyTheme = null;
 
-  const RING_W = 0.145;
-  const R_START = -RING_W * 0.80;
-  const R_END = 0.50 + RING_W * 0.90;
+  const THEME_RING_W = 0.145;
+  const PEEK_RING_W = 0.088;
   const smoothstep = (e0, e1, x) => {
     const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
     return t * t * (3 - 2 * t);
@@ -2932,7 +2931,7 @@ transform-origin: center center;
             return;
           }
 
-          float blurRad = blurAmt * 0.042;
+          float blurRad = blurAmt * (uBand * 0.29);
           vec4 colOld = (mixOld > 0.002) ? sampleBlur(uOldTex, uvOld, uOldScale, blurRad) : vec4(0.0);
           vec4 colNew = (mixOld < 0.998) ? sampleBlur(uNewTex, uvNew, uNewScale, blurRad) : vec4(0.0);
           gl_FragColor = mix(colNew, colOld, mixOld);
@@ -3033,13 +3032,15 @@ transform-origin: center center;
     }
   }
 
-  function renderRingAt(progress) {
+  function renderRingAt(progress, bandW = THEME_RING_W) {
     const p = Math.max(0, Math.min(1, progress));
+    const rStart = -bandW * 0.80;
+    const rEnd = 0.50 + bandW * 0.90;
     const e = symEase(p);
-    const R = R_START + e * (R_END - R_START);
+    const R = rStart + e * (rEnd - rStart);
     const env = smoothstep(0.0, 0.10, p) * (1 - smoothstep(0.90, 1.0, p));
     gl.uniform1f(glUni.radius, R);
-    gl.uniform1f(glUni.band, RING_W);
+    gl.uniform1f(glUni.band, bandW);
     gl.uniform1f(glUni.env, env);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
@@ -3123,13 +3124,13 @@ transform-origin: center center;
 
     if (peekTarget === 1 && peekP >= 1) {
       peekP = 1; peekVel = 0;
-      renderRingAt(1);
+      renderRingAt(1, PEEK_RING_W);
       peekRaf = 0;
       return;
     }
     if (peekTarget === 0 && peekP <= 0) {
       peekP = 0; peekVel = 0;
-      renderRingAt(0);
+      renderRingAt(0, PEEK_RING_W);
       peekActive = false;
       peekReadyTheme = null;
       fxCanvas.style.opacity = '0';
@@ -3137,7 +3138,7 @@ transform-origin: center center;
       return;
     }
 
-    renderRingAt(peekP);
+    renderRingAt(peekP, PEEK_RING_W);
     peekRaf = requestAnimationFrame(stepPeek);
   }
 
@@ -3189,7 +3190,7 @@ transform-origin: center center;
     peekP = 0;
     peekVel = 0;
     peekTarget = 1;
-    renderRingAt(0);
+    renderRingAt(0, PEEK_RING_W);
     fxCanvas.style.opacity = '1';
     peekLast = performance.now();
     peekRaf = requestAnimationFrame(stepPeek);
