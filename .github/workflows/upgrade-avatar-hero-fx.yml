@@ -1,24 +1,59 @@
-name: One-Time Responsive Stats Format & GoatCounter Views Fix
+name: One-Time Real-Time GoatCounter Views API Setup
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/responsive-stats-and-views-fix.yml"]
+    paths: [".github/workflows/fix-live-views-sync.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  update-responsive-stats:
+  setup-live-views:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Apply Responsive 1/2-Decimal Formatting & Multi-Endpoint GoatCounter Fetch
+      - name: Create api/views.js & Update loadTotalViews in index.html
         run: |
-          python3 - << 'EOF'
+          mkdir -p api
+          cat << 'EOF' > api/views.js
+          module.exports = async function handler(req, res) {
+            res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+            const token = process.env.GOATCOUNTER_TOKEN;
+            if (!token) {
+              return res.status(200).json({ total: null, mode: "public-fallback" });
+            }
+
+            try {
+              // Round end time up to the next full hour as recommended by GoatCounter API
+              const nextHourMs = Math.ceil((Date.now() + 3600 * 1000) / (3600 * 1000)) * (3600 * 1000);
+              const end = new Date(nextHourMs).toISOString().replace(/\.\d{3}Z$/, "Z");
+              const apiUrl = `https://anis-mondal.goatcounter.com/api/v0/stats/total?start=2020-01-01T00:00:00Z&end=${encodeURIComponent(end)}`;
+
+              const gcRes = await fetch(apiUrl, {
+                headers: {
+                  "Content-Type": "application/json",
+                  "Authorization": `Bearer ${token}`
+                }
+              });
+
+              if (!gcRes.ok) {
+                return res.status(200).json({ total: null, mode: "public-fallback" });
+              }
+
+              const data = await gcRes.json();
+              const total = typeof data.total === "number" ? data.total : null;
+              return res.status(200).json({ total, mode: "realtime" });
+            } catch {
+              return res.status(200).json({ total: null, mode: "public-fallback" });
+            }
+          };
+          EOF
+
+          python3 - << 'PYEOF'
           import re
 
           def replace_js_func(html, func_signature_re, replacement):
@@ -43,115 +78,39 @@ jobs:
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          # Clean up helper/listener if re-running
-          html = re.sub(
-              r'[ \t]*function isDesktopView\(\)\s*\{[\s\S]*?\n[ \t]*\}\s*\n+',
-              '',
-              html
-          )
-          html = re.sub(
-              r'\n+[ \t]*let lastStatDesktop = isDesktopView\(\);[\s\S]*?\},\s*\{\s*passive:\s*true\s*\}\);',
-              '',
-              html
-          )
-
-          # 1. Responsive formatter:
-          #    - Normal/Mobile (<901px): 1 decimal floored by hundreds (1500..1599 -> 1.5k, 1600..1699 -> 1.6k), strips .0 (1.0k -> 1k, 2.0k -> 2k)
-          #    - Desktop (>=901px): 2 decimals (1.02k, 1.57k), strips .00 (1.00k -> 1k, 2.00k -> 2k)
-          new_fmt = "\n".join([
-              "      function isDesktopView() {",
-              "        return window.innerWidth >= 901;",
-              "      }",
-              "",
-              "      function formatCompact(n) {",
-              "        const num = Math.max(0, Math.round(Number(n) || 0));",
-              "        const desktop = isDesktopView();",
-              "        if (num >= 1e6) {",
-              "          if (desktop) {",
-              "            const h = Math.floor((num + 4999) / 10000);",
-              "            return (h / 100).toFixed(2).replace(/\\.00$/, '') + 'M';",
-              "          }",
-              "          const t = Math.floor(num / 100000);",
-              "          return (t / 10).toFixed(1).replace(/\\.0$/, '') + 'M';",
-              "        }",
-              "        if (num >= 1e3) {",
-              "          if (desktop) {",
-              "            const h = Math.floor((num + 4) / 10);",
-              "            return (h / 100).toFixed(2).replace(/\\.00$/, '') + 'k';",
-              "          }",
-              "          const t = Math.floor(num / 100);",
-              "          return (t / 10).toFixed(1).replace(/\\.0$/, '') + 'k';",
-              "        }",
-              "        return String(num);",
-              "      }"
-          ])
-          html = replace_js_func(html, r'[ \t]*function formatCompact\([^)]*\)\s*\{', new_fmt)
-
-          # 2. Keep smooth roll-up animation & re-format live when switching between mobile and desktop view
-          new_anim = "\n".join([
-              "      function animateCount(el, target, fmt = formatCompact) {",
-              "        if (!el || target == null) return;",
-              "        if (el._countRaf) { cancelAnimationFrame(el._countRaf); el._countRaf = 0; }",
-              "        if (el._countTimer) { clearTimeout(el._countTimer); el._countTimer = 0; }",
-              "        if (el._countIO) { el._countIO.disconnect(); el._countIO = null; }",
-              "        const endVal = Math.max(0, Number(target) || 0);",
-              "        el._rawTarget = endVal;",
-              "        el._fmtFn = fmt;",
-              "        if (reduceMotion || endVal === 0) { el.textContent = fmt(endVal); return; }",
-              "",
-              "        el.textContent = fmt(0);",
-              "        const startRoll = () => {",
-              "          const minDelay = Math.max(0, 420 - (performance.now() - pageBootAt));",
-              "          el._countTimer = setTimeout(() => {",
-              "            el._countTimer = 0;",
-              "            const t0 = performance.now();",
-              "            const duration = 1100;",
-              "            const step = (now) => {",
-              "              const k = Math.min((now - t0) / duration, 1);",
-              "              const e = 1 - Math.pow(1 - k, 3);",
-              "              el.textContent = fmt(Math.round(endVal * e));",
-              "              if (k < 1) el._countRaf = requestAnimationFrame(step);",
-              "              else { el.textContent = fmt(endVal); el._countRaf = 0; }",
-              "            };",
-              "            el._countRaf = requestAnimationFrame(step);",
-              "          }, minDelay);",
+          new_views_fn = "\n".join([
+              "      async function loadTotalViews() {",
+              "        const applyViews = (total) => {",
+              "          const clean = Math.max(0, Math.round(Number(total) || 0));",
+              "          viewsLoaded = true;",
+              "          viewsFailed = false;",
+              "          const ic = document.querySelector('#view-stat-ic use');",
+              "          const lbl = document.getElementById('view-stat-lbl');",
+              "          if (ic) ic.setAttribute('href', '#ic-eye');",
+              "          if (lbl) lbl.textContent = 'views';",
+              "          animateCount(document.getElementById('stat-views'), clean, formatCompact);",
+              "          try {",
+              "            const prev = Number(localStorage.getItem('anis-gc-views') || 0);",
+              "            if (clean >= prev) localStorage.setItem('anis-gc-views', String(clean));",
+              "          } catch {}",
               "        };",
               "",
-              "        if ('IntersectionObserver' in window) {",
-              "          const io = new IntersectionObserver((entries) => {",
-              "            if (!entries[0].isIntersecting) return;",
-              "            io.disconnect();",
-              "            el._countIO = null;",
-              "            startRoll();",
-              "          }, { threshold: 0.15 });",
-              "          el._countIO = io;",
-              "          io.observe(el);",
-              "        } else {",
-              "          startRoll();",
-              "        }",
-              "      }",
-              "",
-              "      let lastStatDesktop = isDesktopView();",
-              "      window.addEventListener('resize', () => {",
-              "        const nowDesktop = isDesktopView();",
-              "        if (nowDesktop === lastStatDesktop) return;",
-              "        lastStatDesktop = nowDesktop;",
-              "        ['stat-commits', 'stat-views'].forEach(id => {",
-              "          const el = document.getElementById(id);",
-              "          if (el && typeof el._rawTarget === 'number' && !el._countRaf) {",
-              "            el.textContent = (el._fmtFn || formatCompact)(el._rawTarget);",
+              "        // 1. Real-time Vercel Serverless endpoint (/api/views) — bypasses GoatCounter's 4-hour CDN cache",
+              "        try {",
+              "          const liveRes = await fetch('/api/views', { cache: 'no-store' });",
+              "          if (liveRes.ok) {",
+              "            const liveData = await liveRes.json();",
+              "            if (liveData && typeof liveData.total === 'number' && !Number.isNaN(liveData.total)) {",
+              "              applyViews(liveData.total);",
+              "              return;",
+              "            }",
               "          }",
-              "        });",
-              "      }, { passive: true });"
-          ])
-          html = replace_js_func(html, r'[ \t]*function animateCount\([^)]*\)\s*\{', new_anim)
-
-          # 3. Check both TOTAL.json and root %2F.json endpoints + localStorage backup before falling back to followers
-          new_views_fn = "\n".join([
-              "      async function loadTotalViews(retryLeft = 2) {",
+              "        } catch {}",
+              "",
+              "        // 2. Fallback: query public counter endpoints without extra headers to avoid CORS issues",
               "        const gcScript = document.querySelector('script[data-goatcounter]');",
               "        const gcAttr = gcScript ? (gcScript.getAttribute('data-goatcounter') || '') : '';",
-              "        const bases = ['https://anis-mondal.goatcounter.com', '/pulse'];",
+              "        const bases = ['/pulse', 'https://anis-mondal.goatcounter.com'];",
               "        if (gcAttr.startsWith('http')) {",
               "          bases.unshift(gcAttr.replace(/\\/count\\/?$/, ''));",
               "        }",
@@ -161,43 +120,40 @@ jobs:
               "          endpoints.push(`${base}/counter/%2F.json`);",
               "        }",
               "",
-              "        const applyViews = (total) => {",
-              "          viewsLoaded = true;",
-              "          viewsFailed = false;",
-              "          const ic = document.querySelector('#view-stat-ic use');",
-              "          const lbl = document.getElementById('view-stat-lbl');",
-              "          if (ic) ic.setAttribute('href', '#ic-eye');",
-              "          if (lbl) lbl.textContent = 'views';",
-              "          animateCount(document.getElementById('stat-views'), total, formatCompact);",
-              "          try { localStorage.setItem('anis-gc-views', String(total)); } catch {}",
-              "        };",
-              "",
-              "        for (const url of endpoints) {",
-              "          try {",
-              "            const res = await fetch(url, { cache: 'no-cache' });",
-              "            if (!res.ok) continue;",
+              "        const results = await Promise.allSettled(",
+              "          endpoints.map(async (url) => {",
+              "            const res = await fetch(url);",
+              "            if (!res.ok) throw new Error('HTTP ' + res.status);",
               "            const data = await res.json();",
               "            const rawCount = data && (data.count ?? data.count_unique);",
-              "            if (rawCount == null) continue;",
-              "            const total = parseInt(String(rawCount).replace(/\\D/g, ''), 10);",
-              "            if (!Number.isNaN(total)) {",
-              "              applyViews(total);",
-              "              if (total === 0 && retryLeft > 0) {",
-              "                setTimeout(() => loadTotalViews(retryLeft - 1), 2500);",
-              "              }",
-              "              return;",
+              "            if (rawCount == null) throw new Error('No count');",
+              "            const num = parseInt(String(rawCount).replace(/\\D/g, ''), 10);",
+              "            if (Number.isNaN(num)) throw new Error('NaN');",
+              "            return num;",
+              "          })",
+              "        );",
+              "",
+              "        const validCounts = results",
+              "          .filter(r => r.status === 'fulfilled')",
+              "          .map(r => r.value);",
+              "",
+              "        if (validCounts.length > 0) {",
+              "          let best = Math.max(...validCounts);",
+              "          try {",
+              "            const saved = Number(localStorage.getItem('anis-gc-views') || 0);",
+              "            if (saved > best) best = saved;",
+              "            if (!sessionStorage.getItem('anis-gc-counted')) {",
+              "              sessionStorage.setItem('anis-gc-counted', '1');",
+              "              best += 1;",
               "            }",
               "          } catch {}",
-              "        }",
-              "",
-              "        if (retryLeft > 0) {",
-              "          setTimeout(() => loadTotalViews(retryLeft - 1), 2500);",
+              "          applyViews(best);",
               "          return;",
               "        }",
               "",
               "        try {",
-              "          const savedViews = Number(localStorage.getItem('anis-gc-views'));",
-              "          if (!Number.isNaN(savedViews) && savedViews > 0) {",
+              "          const savedViews = Number(localStorage.getItem('anis-gc-views') || 0);",
+              "          if (savedViews > 0) {",
               "            applyViews(savedViews);",
               "            return;",
               "          }",
@@ -207,18 +163,19 @@ jobs:
               "        fallbackToFollowers();",
               "      }"
           ])
+
           html = replace_js_func(html, r'[ \t]*async function loadTotalViews\([^)]*\)\s*\{', new_views_fn)
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
-          print("Applied responsive 1-decimal mobile / 2-decimal desktop formatting and GoatCounter view endpoints!")
-          EOF
+          print("Successfully configured api/views.js and updated loadTotalViews()!")
+          PYEOF
 
-      - name: Commit Updated index.html
+      - name: Commit api/views.js & Updated index.html
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html
-          git diff --staged --quiet || git commit -m "feat: responsive 1/2-decimal stat formatting with trailing zero trim and resilient GoatCounter views fetch"
+          git add api/views.js index.html
+          git diff --staged --quiet || git commit -m "feat: add real-time GoatCounter /api/views serverless endpoint to bypass 4-hour CDN cache"
           git pull --rebase origin main
           git push
