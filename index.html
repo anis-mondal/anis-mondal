@@ -2768,10 +2768,38 @@ transform-origin: center center;
         initRepoCarousel(publicRepos.slice(0, 7));
       }
 
-      async function loadTotalViews(retryLeft = 2) {
+      async function loadTotalViews() {
+        const applyViews = (total) => {
+          const clean = Math.max(0, Math.round(Number(total) || 0));
+          viewsLoaded = true;
+          viewsFailed = false;
+          const ic = document.querySelector('#view-stat-ic use');
+          const lbl = document.getElementById('view-stat-lbl');
+          if (ic) ic.setAttribute('href', '#ic-eye');
+          if (lbl) lbl.textContent = 'views';
+          animateCount(document.getElementById('stat-views'), clean, formatCompact);
+          try {
+            const prev = Number(localStorage.getItem('anis-gc-views') || 0);
+            if (clean >= prev) localStorage.setItem('anis-gc-views', String(clean));
+          } catch {}
+        };
+
+        // 1. Real-time Vercel Serverless endpoint (/api/views) — bypasses GoatCounter's 4-hour CDN cache
+        try {
+          const liveRes = await fetch('/api/views', { cache: 'no-store' });
+          if (liveRes.ok) {
+            const liveData = await liveRes.json();
+            if (liveData && typeof liveData.total === 'number' && !Number.isNaN(liveData.total)) {
+              applyViews(liveData.total);
+              return;
+            }
+          }
+        } catch {}
+
+        // 2. Fallback: query public counter endpoints without extra headers to avoid CORS issues
         const gcScript = document.querySelector('script[data-goatcounter]');
         const gcAttr = gcScript ? (gcScript.getAttribute('data-goatcounter') || '') : '';
-        const bases = ['https://anis-mondal.goatcounter.com', '/pulse'];
+        const bases = ['/pulse', 'https://anis-mondal.goatcounter.com'];
         if (gcAttr.startsWith('http')) {
           bases.unshift(gcAttr.replace(/\/count\/?$/, ''));
         }
@@ -2781,43 +2809,40 @@ transform-origin: center center;
           endpoints.push(`${base}/counter/%2F.json`);
         }
 
-        const applyViews = (total) => {
-          viewsLoaded = true;
-          viewsFailed = false;
-          const ic = document.querySelector('#view-stat-ic use');
-          const lbl = document.getElementById('view-stat-lbl');
-          if (ic) ic.setAttribute('href', '#ic-eye');
-          if (lbl) lbl.textContent = 'views';
-          animateCount(document.getElementById('stat-views'), total, formatCompact);
-          try { localStorage.setItem('anis-gc-views', String(total)); } catch {}
-        };
-
-        for (const url of endpoints) {
-          try {
-            const res = await fetch(url, { cache: 'no-cache' });
-            if (!res.ok) continue;
+        const results = await Promise.allSettled(
+          endpoints.map(async (url) => {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
             const rawCount = data && (data.count ?? data.count_unique);
-            if (rawCount == null) continue;
-            const total = parseInt(String(rawCount).replace(/\D/g, ''), 10);
-            if (!Number.isNaN(total)) {
-              applyViews(total);
-              if (total === 0 && retryLeft > 0) {
-                setTimeout(() => loadTotalViews(retryLeft - 1), 2500);
-              }
-              return;
+            if (rawCount == null) throw new Error('No count');
+            const num = parseInt(String(rawCount).replace(/\D/g, ''), 10);
+            if (Number.isNaN(num)) throw new Error('NaN');
+            return num;
+          })
+        );
+
+        const validCounts = results
+          .filter(r => r.status === 'fulfilled')
+          .map(r => r.value);
+
+        if (validCounts.length > 0) {
+          let best = Math.max(...validCounts);
+          try {
+            const saved = Number(localStorage.getItem('anis-gc-views') || 0);
+            if (saved > best) best = saved;
+            if (!sessionStorage.getItem('anis-gc-counted')) {
+              sessionStorage.setItem('anis-gc-counted', '1');
+              best += 1;
             }
           } catch {}
-        }
-
-        if (retryLeft > 0) {
-          setTimeout(() => loadTotalViews(retryLeft - 1), 2500);
+          applyViews(best);
           return;
         }
 
         try {
-          const savedViews = Number(localStorage.getItem('anis-gc-views'));
-          if (!Number.isNaN(savedViews) && savedViews > 0) {
+          const savedViews = Number(localStorage.getItem('anis-gc-views') || 0);
+          if (savedViews > 0) {
             applyViews(savedViews);
             return;
           }
