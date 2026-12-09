@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/pulse/script.js", "destination": "https://gc.zgo.at/count.js" },
+    { "source": "/pulse/:path*", "destination": "https://anis-mondal.goatcounter.com/:path*" }
+  ]
+}
