@@ -9,8 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="dns-prefetch" href="https://api.github.com">
-  <link rel="preload" as="image" href="assets/profile.webp" fetchpriority="high">
-  <meta charset="utf-8">
+<meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Anis Mondal — Personal Space</title>
   <!-- Social Media / Universal Link Preview (WhatsApp, Telegram, Facebook, X, LinkedIn, Discord, Slack, iMessage) -->
@@ -139,7 +138,7 @@ h1, h2, h3, .brand-link {
     }
   </style>
 
-    <script>
+  <script>
     document.documentElement.classList.add('has-js');
     try {
       const savedPrefs = JSON.parse(localStorage.getItem('anis-site-prefs') || '{}');
@@ -149,6 +148,15 @@ h1, h2, h3, .brand-link {
       if (savedPrefs.accent) {
         document.documentElement.setAttribute('data-accent', savedPrefs.accent);
       }
+      window.__INITIAL_THEME = initialTheme;
+      const pl = document.createElement('link');
+      pl.rel = 'preload';
+      pl.as = 'image';
+      pl.href = `assets/profile-${initialTheme}.webp`;
+      pl.setAttribute('fetchpriority', 'high');
+      document.head.appendChild(pl);
+      const ico = document.querySelector('link[rel="icon"]');
+      if (ico) ico.href = `assets/profile-${initialTheme}.png`;
     } catch {}
   </script>
 
@@ -845,77 +853,56 @@ transform-origin: center center;
       pointer-events: none;
     }
   
-    /* Hero Intro Wave & Avatar Spring Entrance */
+    /* Hero Intro Wave, Elastic Rubber-Band Text & Dual-Blur Avatar Transition */
     html.has-js .hero-sec h1:not(.hero-ready),
-    html.has-js .hero-sec .hero-lead:not(.hero-ready) {
+    html.has-js .hero-sec .hero-lead:not(.hero-ready),
+    html.has-js .hero-sec .cta-stack:not(.hero-ready),
+    html.has-js .hero-sec .stat-row:not(.hero-ready) {
       opacity: 0;
     }
     html.has-js .avatar-stage:not(.hero-loaded) {
       opacity: 0;
-      transform: scale3d(0.72, 0.72, 1);
+      transform: scale3d(0.76, 0.76, 1);
       transition: none !important;
+    }
+    .hero-sec h1,
+    .hero-sec .hero-lead {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: pan-y;
+      cursor: default;
     }
     .hero-word {
       display: inline-block;
       white-space: nowrap;
     }
-    .hero-ch {
-      display: inline-block;
-      transform-origin: 50% 75%;
-animation: heroCharWave 0.64s cubic-bezier(0.22, 1.28, 0.36, 1) var(--d, 0ms) both;
-    }
+    .hero-ch,
     .hero-wd {
       display: inline-block;
-animation: heroWordWave 0.54s cubic-bezier(0.22, 1.12, 0.36, 1) var(--d, 0ms) both;
+      transform-origin: 50% 78%;
     }
-    .hero-block-in {
-animation: heroBlockRise 0.62s cubic-bezier(0.22, 1.22, 0.36, 1) var(--d, 0ms) both;
-    }
-    @keyframes heroCharWave {
-      0% {
-        opacity: 0;
-        transform: translate3d(0, 16px, 0) rotate(9.5deg) scale(0.92);
-}
-100% {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
-}
-    }
-    @keyframes heroWordWave {
-      0% {
-        opacity: 0;
-        transform: translate3d(0, 11px, 0);
-}
-      100% {
-        opacity: 1;
-        transform: translate3d(0, 0, 0);
-}
-    }
-    @keyframes heroBlockRise {
-      0% {
-        opacity: 0;
-        transform: translate3d(0, 18px, 0) scale(0.97);
-      }
-      100% {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1);
-      }
+    #avatar-fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 3;
+      display: block;
     }
     @media (prefers-reduced-motion: reduce) {
       html.has-js .hero-sec h1:not(.hero-ready),
       html.has-js .hero-sec .hero-lead:not(.hero-ready),
+      html.has-js .hero-sec .cta-stack:not(.hero-ready),
+      html.has-js .hero-sec .stat-row:not(.hero-ready),
       html.has-js .avatar-stage:not(.hero-loaded) {
         opacity: 1 !important;
         transform: none !important;
       }
-      .hero-ch, .hero-wd, .hero-block-in {
-        animation: none !important;
-        opacity: 1 !important;
-        transform: none !important;
-        filter: none !important;
-      }
     }
-  
     /* Clickable Hobby Pill Link */
     a.hobby-pill {
       text-decoration: none;
@@ -996,7 +983,7 @@ animation: heroBlockRise 0.62s cubic-bezier(0.22, 1.22, 0.36, 1) var(--d, 0ms) b
     <div class="container">
       <div class="pill-bar">
         <a class="brand-link" href="#" aria-label="Anis Mondal Home">
-          <img id="header-avatar-img" width="44" height="44" decoding="async" src="assets/profile.webp" onerror="this.onerror=null;this.src='assets/profile.png'" alt="Profile">
+          <img id="header-avatar-img" width="44" height="44" decoding="async" alt="Profile"><script>(function(){var i=document.getElementById("header-avatar-img"),t=document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light";i.onerror=function(){i.onerror=null;i.src="assets/profile-"+t+".png";};i.src="assets/profile-"+t+".webp";})();</script>
           <span class="brand-name">Anis Mondal</span>
         </a>
 
@@ -1066,7 +1053,9 @@ animation: heroBlockRise 0.62s cubic-bezier(0.22, 1.22, 0.36, 1) var(--d, 0ms) b
           <g id="rot-main"><path id="halo-main"></path></g>
         </svg>
         <div class="avatar-ring">
-          <img id="hero-avatar-img" width="400" height="400" fetchpriority="high" decoding="async" src="assets/profile.webp" onerror="this.onerror=null;this.src='https://github.com/anis-mondal.png?size=400'" alt="Anis Mondal" draggable="false">
+          <img id="hero-avatar-img" width="400" height="400" fetchpriority="high" decoding="async" alt="Anis Mondal" draggable="false">
+          <canvas id="avatar-fx-canvas" aria-hidden="true"></canvas>
+          <script>(function(){var i=document.getElementById("hero-avatar-img"),t=document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light";i.onerror=function(){i.onerror=null;i.src="assets/profile-"+t+".png";};i.src="assets/profile-"+t+".webp";})();</script>
         </div>
       </div>
     </section>
@@ -1500,16 +1489,18 @@ animation: heroBlockRise 0.62s cubic-bezier(0.22, 1.22, 0.36, 1) var(--d, 0ms) b
         }
       }
 
-    /* 3. Interactive 2-Layer Rotating & Petal-Morphing Profile Halo + Hero Entrance */
+    /* 3. Silky Alex-Style Spring Hero Entrance, Rubber-Band Text & Profile Halo */
       (() => {
-        // 3A. Per-Character Tilted Wave Reveal for Hero H1 & Word Wave for Lead
+        // 3A. Unified Sub-Stepped Spring Engine for Hero Heading & Lead (Entrance + Rubber-Band Touch)
         const heroH1 = document.querySelector('.hero-sec h1');
         const heroLead = document.querySelector('.hero-sec .hero-lead');
         const heroCta = document.querySelector('.hero-sec .cta-stack');
         const heroStats = document.querySelector('.hero-sec .stat-row');
 
-        if (!reduceMotion && heroH1 && !heroH1.classList.contains('hero-ready')) {
-          let chIdx = 0;
+        function splitIntoChars(el) {
+          const cleanText = el.textContent.replace(/\s+/g, ' ').trim();
+          el.setAttribute('aria-label', cleanText);
+          const items = [];
           const wrapTextNode = (node, target) => {
             const parts = node.nodeValue.split(/(\s+)/);
             parts.forEach(part => {
@@ -1522,17 +1513,17 @@ animation: heroBlockRise 0.62s cubic-bezier(0.22, 1.22, 0.36, 1) var(--d, 0ms) b
                 for (const ch of part) {
                   const cSpan = document.createElement('span');
                   cSpan.className = 'hero-ch';
-                  cSpan.style.setProperty('--d', `${chIdx * 26}ms`);
+                  cSpan.setAttribute('aria-hidden', 'true');
                   cSpan.textContent = ch;
                   wSpan.appendChild(cSpan);
-                  chIdx++;
+                  items.push(cSpan);
                 }
                 target.appendChild(wSpan);
               }
             });
           };
           const frag = document.createDocumentFragment();
-          [...heroH1.childNodes].forEach(node => {
+          [...el.childNodes].forEach(node => {
             if (node.nodeType === 3) {
               wrapTextNode(node, frag);
             } else if (node.nodeType === 1) {
@@ -1544,17 +1535,17 @@ animation: heroBlockRise 0.62s cubic-bezier(0.22, 1.22, 0.36, 1) var(--d, 0ms) b
               frag.appendChild(clone);
             }
           });
-          heroH1.textContent = '';
-          heroH1.appendChild(frag);
-          heroH1.classList.add('hero-ready');
-        } else if (heroH1) {
-          heroH1.classList.add('hero-ready');
+          el.textContent = '';
+          el.appendChild(frag);
+          return items;
         }
 
-        if (!reduceMotion && heroLead && !heroLead.classList.contains('hero-ready')) {
-          const parts = heroLead.textContent.split(/(\s+)/);
+        function splitIntoWords(el) {
+          const cleanText = el.textContent.replace(/\s+/g, ' ').trim();
+          el.setAttribute('aria-label', cleanText);
+          const parts = el.textContent.split(/(\s+)/);
           const frag = document.createDocumentFragment();
-          let wIdx = 0;
+          const items = [];
           parts.forEach(part => {
             if (!part) return;
             if (/^\s+$/.test(part)) {
@@ -1562,32 +1553,256 @@ animation: heroBlockRise 0.62s cubic-bezier(0.22, 1.22, 0.36, 1) var(--d, 0ms) b
             } else {
               const s = document.createElement('span');
               s.className = 'hero-wd';
-              s.style.setProperty('--d', `${150 + wIdx * 18}ms`);
+              s.setAttribute('aria-hidden', 'true');
               s.textContent = part;
               frag.appendChild(s);
-              wIdx++;
+              items.push(s);
             }
           });
-          heroLead.textContent = '';
-          heroLead.appendChild(frag);
-          heroLead.classList.add('hero-ready');
-        } else if (heroLead) {
-          heroLead.classList.add('hero-ready');
+          el.textContent = '';
+          el.appendChild(frag);
+          return items;
         }
 
-        if (!reduceMotion) {
-          [[heroCta, 240], [heroStats, 340]].forEach(([el, delay]) => {
-            if (!el) return;
-            el.style.setProperty('--d', `${delay}ms`);
-            el.classList.add('hero-block-in');
-            setTimeout(() => {
-              el.classList.remove('hero-block-in');
-              el.style.removeProperty('--d');
-            }, delay + 720);
+        if (reduceMotion) {
+          [heroH1, heroLead, heroCta, heroStats].forEach(el => el && el.classList.add('hero-ready'));
+        } else {
+          const h1Nodes = heroH1 ? splitIntoChars(heroH1) : [];
+          const leadNodes = heroLead ? splitIntoWords(heroLead) : [];
+
+          const makeItem = (el, delayMs, y0, rot0, sc0) => ({
+            el, delay: delayMs,
+            y: y0, vy: 0, ty: 0,
+            rot: rot0, vrot: 0, trot: 0,
+            sc: sc0, vsc: 0, tsc: 1,
+            op: 0, entered: false,
+            cx: 0, cy: 0
           });
+
+          const h1Items = h1Nodes.map((el, i) => makeItem(el, i * 24, 20, 6.8, 0.93));
+          const leadItems = leadNodes.map((el, i) => makeItem(el, 125 + i * 17, 14, 2.2, 0.97));
+          const blockItems = [];
+          if (heroCta) blockItems.push(makeItem(heroCta, 220, 18, 0, 0.975));
+          if (heroStats) blockItems.push(makeItem(heroStats, 305, 18, 0, 0.975));
+
+          const allTextGroups = [
+            { container: heroH1, items: h1Items, sigmaX: 56, sigmaY: 42, maxLift: 15, maxTilt: 6.5, maxScale: 0.065, active: false, holdTimer: 0, px: 0, py: 0, measured: false },
+            { container: heroLead, items: leadItems, sigmaX: 74, sigmaY: 28, maxLift: 10, maxTilt: 3.4, maxScale: 0.045, active: false, holdTimer: 0, px: 0, py: 0, measured: false }
+          ];
+
+          const paintItem = (it) => {
+            it.el.style.opacity = it.op.toFixed(3);
+            it.el.style.transform = `translate3d(0, ${it.y.toFixed(2)}px, 0) rotate(${it.rot.toFixed(2)}deg) scale3d(${it.sc.toFixed(4)}, ${it.sc.toFixed(4)}, 1)`;
+          };
+          [...h1Items, ...leadItems, ...blockItems].forEach(paintItem);
+          [heroH1, heroLead, heroCta, heroStats].forEach(el => el && el.classList.add('hero-ready'));
+
+          let startTime = 0;
+          let lastFrame = 0;
+          let textRaf = 0;
+          let entranceRunning = true;
+
+          const measureGroup = (grp) => {
+            if (!grp.container) return;
+            for (let i = 0; i < grp.items.length; i++) {
+              const it = grp.items[i];
+              const r = it.el.getBoundingClientRect();
+              it.cx = r.left + r.width * 0.5;
+              it.cy = r.top + r.height * 0.5 - it.y;
+            }
+            grp.measured = true;
+          };
+
+          const updateRubberTargets = (grp) => {
+            if (!grp.active) {
+              for (let i = 0; i < grp.items.length; i++) {
+                const it = grp.items[i];
+                it.ty = 0; it.trot = 0; it.tsc = 1;
+              }
+              return;
+            }
+            const inv2sx = 1 / (2 * grp.sigmaX * grp.sigmaX);
+            const inv2sy = 1 / (2 * grp.sigmaY * grp.sigmaY);
+            const lastIdx = grp.items.length - 1;
+            for (let i = 0; i < grp.items.length; i++) {
+              const it = grp.items[i];
+              const dx = it.cx - grp.px;
+              const dy = it.cy - grp.py;
+              const wx = Math.exp(-(dx * dx) * inv2sx);
+              const wy = Math.exp(-(dy * dy) * inv2sy);
+              const edgePin = (i === 0 || i === lastIdx) ? 0.72 : 1.0;
+              const w = wx * wy * edgePin;
+              it.ty = -grp.maxLift * w;
+              it.trot = (dx / grp.sigmaX) * w * grp.maxTilt;
+              it.tsc = 1 + grp.maxScale * w;
+            }
+          };
+
+          const kickTextLoop = () => {
+            if (!textRaf) {
+              lastFrame = performance.now();
+              textRaf = requestAnimationFrame(stepHeroText);
+            }
+          };
+
+          function stepHeroText(now) {
+            if (!startTime) startTime = now;
+            const elapsed = now - startTime;
+            let frameDt = Math.min(0.036, Math.max(0.002, (now - lastFrame) / 1000));
+            lastFrame = now;
+
+            let anyMoving = false;
+
+            const stepList = (items, isActiveRubber, clearOnDone) => {
+              for (let i = 0; i < items.length; i++) {
+                const it = items[i];
+                if (!it.entered) {
+                  if (elapsed < it.delay) {
+                    anyMoving = true;
+                    continue;
+                  }
+                  it.entered = true;
+                  it.el.style.willChange = 'transform, opacity';
+                }
+
+                if (it.op < 1) {
+                  it.op = Math.min(1, it.op + frameDt / 0.28);
+                  anyMoving = true;
+                }
+
+                const k = isActiveRubber ? 270 : (entranceRunning ? 138 : 215);
+                const d = isActiveRubber ? 16.2 : (entranceRunning ? 14.2 : 10.6);
+
+                let rem = frameDt;
+                while (rem > 0) {
+                  const dt = Math.min(0.004, rem);
+                  rem -= dt;
+                  it.vy += ((it.ty - it.y) * k - it.vy * d) * dt;
+                  it.y += it.vy * dt;
+                  it.vrot += ((it.trot - it.rot) * k - it.vrot * d) * dt;
+                  it.rot += it.vrot * dt;
+                  it.vsc += ((it.tsc - it.sc) * k - it.vsc * d) * dt;
+                  it.sc += it.vsc * dt;
+                }
+
+                const settled = !isActiveRubber && it.op >= 1 &&
+                  Math.abs(it.ty - it.y) < 0.04 && Math.abs(it.vy) < 0.25 &&
+                  Math.abs(it.trot - it.rot) < 0.04 && Math.abs(it.vrot) < 0.25 &&
+                  Math.abs(it.tsc - it.sc) < 0.0005 && Math.abs(it.vsc) < 0.005;
+
+                if (settled) {
+                  it.y = it.ty; it.vy = 0;
+                  it.rot = it.trot; it.vrot = 0;
+                  it.sc = it.tsc; it.vsc = 0;
+                  it.el.style.opacity = clearOnDone ? '' : '1';
+                  it.el.style.transform = '';
+                  it.el.style.willChange = '';
+                } else {
+                  if (!it.el.style.willChange) it.el.style.willChange = 'transform';
+                  paintItem(it);
+                  anyMoving = true;
+                }
+              }
+            };
+
+            stepList(h1Items, allTextGroups[0].active, false);
+            stepList(leadItems, allTextGroups[1].active, false);
+            if (blockItems.length) {
+              stepList(blockItems, false, true);
+              const blocksDone = blockItems.every(it => it.entered && it.op >= 1 && Math.abs(it.y) < 0.05 && Math.abs(it.vy) < 0.25);
+              if (blocksDone) blockItems.length = 0;
+            }
+
+            if (entranceRunning && elapsed > 1100) entranceRunning = false;
+
+            if (anyMoving || allTextGroups[0].active || allTextGroups[1].active) {
+              textRaf = requestAnimationFrame(stepHeroText);
+            } else {
+              entranceRunning = false;
+              textRaf = 0;
+            }
+          }
+
+          // Bind Rubber-Band Pointer Physics (Touch Tap, Finger Drag & Desktop Mouse Hover)
+          allTextGroups.forEach(grp => {
+            const el = grp.container;
+            if (!el) return;
+            let downAt = 0;
+
+            const activateAt = (clientX, clientY, forceMeasure = false) => {
+              clearTimeout(grp.holdTimer);
+              entranceRunning = false;
+              if (!grp.measured || forceMeasure) measureGroup(grp);
+              grp.px = clientX;
+              grp.py = clientY;
+              grp.active = true;
+              updateRubberTargets(grp);
+              kickTextLoop();
+            };
+
+            const releaseGroup = (immediate = false) => {
+              if (!grp.active) return;
+              clearTimeout(grp.holdTimer);
+              const elapsed = performance.now() - downAt;
+              const wait = immediate ? 0 : Math.max(0, 145 - elapsed);
+              const doRelease = () => {
+                grp.active = false;
+                updateRubberTargets(grp);
+                kickTextLoop();
+              };
+              if (wait > 0) grp.holdTimer = setTimeout(doRelease, wait);
+              else doRelease();
+            };
+
+            el.addEventListener('pointerdown', (e) => {
+              downAt = performance.now();
+              activateAt(e.clientX, e.clientY, true);
+            }, { passive: true });
+
+            el.addEventListener('pointermove', (e) => {
+              if (e.pointerType === 'mouse') {
+                activateAt(e.clientX, e.clientY, !grp.measured);
+              } else if (grp.active) {
+                activateAt(e.clientX, e.clientY, false);
+              }
+            }, { passive: true });
+
+            el.addEventListener('pointerleave', (e) => {
+              if (e.pointerType === 'mouse') releaseGroup(true);
+            }, { passive: true });
+
+            ['pointerup', 'pointercancel'].forEach(evt =>
+              window.addEventListener(evt, () => releaseGroup(false), { passive: true })
+            );
+          });
+
+          window.addEventListener('resize', () => allTextGroups.forEach(g => { g.measured = false; }), { passive: true });
+          window.addEventListener('scroll', () => {
+            allTextGroups.forEach(g => {
+              g.measured = false;
+              if (g.active) {
+                clearTimeout(g.holdTimer);
+                g.active = false;
+                updateRubberTargets(g);
+                kickTextLoop();
+              }
+            });
+          }, { passive: true });
+
+          const launchHeroText = () => {
+            requestAnimationFrame(() => {
+              startTime = performance.now();
+              kickTextLoop();
+            });
+          };
+          if (document.fonts && document.fonts.ready) {
+            Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 110))]).then(launchHeroText);
+          } else {
+            launchHeroText();
+          }
         }
 
-        // 3B. 2-Layer Rotating & Petal-Morphing Profile Halo with Bouncy Spring Intro & Spin Deceleration
+        // 3B. 2-Layer Rotating & Petal-Morphing Profile Halo with Lush Spring Intro & Spin Deceleration
         const stage = document.getElementById('avatar-stage');
         const pMain = document.getElementById('halo-main');
         const pBack = document.getElementById('halo-back');
@@ -1597,8 +1812,8 @@ animation: heroBlockRise 0.62s cubic-bezier(0.22, 1.22, 0.36, 1) var(--d, 0ms) b
 
         let isBoosting = false;
         let introActive = !reduceMotion;
-        let introScale = introActive ? 0.72 : 1;
-        let introScaleV = introActive ? 0.52 : 0;
+        let introScale = introActive ? 0.76 : 1;
+        let introScaleV = introActive ? 0.42 : 0;
         let introOp = introActive ? 0 : 1;
 
         const finishIntro = () => {
@@ -1608,6 +1823,7 @@ animation: heroBlockRise 0.62s cubic-bezier(0.22, 1.22, 0.36, 1) var(--d, 0ms) b
           stage.style.transform = '';
           stage.style.opacity = '';
           stage.style.transition = '';
+          stage.style.willChange = '';
         };
 
         const startBoost = () => { finishIntro(); isBoosting = true; stage.classList.add('is-pressed'); };
@@ -1649,15 +1865,16 @@ animation: heroBlockRise 0.62s cubic-bezier(0.22, 1.22, 0.36, 1) var(--d, 0ms) b
         }
 
         stage.style.transition = 'none';
+        stage.style.willChange = 'transform, opacity';
         stage.style.opacity = '0';
-        stage.style.transform = 'scale3d(0.72, 0.72, 1)';
+        stage.style.transform = 'scale3d(0.76, 0.76, 1)';
 
         const seq = [6, 8, 10, 12, 10, 8];
         const stepMs = 2600;
         let morphElapsed = 0;
         let lastNow = performance.now();
         let currentDeg = 0;
-        let currentSpeed = 0.26;
+        let currentSpeed = 0.25;
         let introSpinPhase = true;
         let rafId = 0;
         let inView = true;
@@ -1673,22 +1890,23 @@ animation: heroBlockRise 0.62s cubic-bezier(0.22, 1.22, 0.36, 1) var(--d, 0ms) b
             while (rem > 0) {
               const dt = Math.min(0.004, rem);
               rem -= dt;
-              introScaleV += ((1 - introScale) * 88 - introScaleV * 8.8) * dt;
+              introScaleV += ((1 - introScale) * 78 - introScaleV * 10.2) * dt;
               introScale += introScaleV * dt;
             }
-            introOp = Math.min(1, introOp + frameDt / 240);
-            stage.style.opacity = introOp.toFixed(3);
+            introOp = Math.min(1, introOp + frameDt / 320);
+            const smoothOp = introOp * introOp * (3 - 2 * introOp);
+            stage.style.opacity = smoothOp.toFixed(3);
             stage.style.transform = `scale3d(${introScale.toFixed(4)}, ${introScale.toFixed(4)}, 1)`;
-            if (Math.abs(1 - introScale) < 0.0012 && Math.abs(introScaleV) < 0.008 && introOp >= 1) {
+            if (Math.abs(1 - introScale) < 0.001 && Math.abs(introScaleV) < 0.006 && introOp >= 1) {
               finishIntro();
             }
           }
 
           const targetSpeed = isBoosting ? 0.16 : 0.016;
           if (introSpinPhase && !isBoosting) {
-            const decay = 1 - Math.exp(-frameDt / 420);
+            const decay = 1 - Math.exp(-frameDt / 460);
             currentSpeed += (targetSpeed - currentSpeed) * decay;
-            if (Math.abs(currentSpeed - targetSpeed) < 0.0015) {
+            if (Math.abs(currentSpeed - targetSpeed) < 0.0012) {
               currentSpeed = targetSpeed;
               introSpinPhase = false;
             }
@@ -2546,44 +2764,364 @@ animation: heroBlockRise 0.62s cubic-bezier(0.22, 1.22, 0.36, 1) var(--d, 0ms) b
   </script>
   <script id="smart-avatar-cache">
 (() => {
-  const PNG_URL = 'assets/profile.png';
   const CACHE_NAME = 'anis-avatar-cache-v202612090515';
-  const PNG_TIME_KEY = 'anis-png-cached-at';
   const TTL = 10 * 60 * 1000;
+  const ASSETS = {
+    dark:  { webp: 'assets/profile-dark.webp',  png: 'assets/profile-dark.png'  },
+    light: { webp: 'assets/profile-light.webp', png: 'assets/profile-light.png' }
+  };
+
   const heroImg = document.getElementById('hero-avatar-img');
+  const headerImg = document.getElementById('header-avatar-img');
+  const fxCanvas = document.getElementById('avatar-fx-canvas');
   if (!heroImg) return;
 
-  const upgradeToPng = async () => {
-    try {
-      let finalSrc = PNG_URL;
-      if ('caches' in window) {
-        const cache = await caches.open(CACHE_NAME);
-        const savedAt = Number(localStorage.getItem(PNG_TIME_KEY) || 0);
-        let res = (savedAt > 0 && (Date.now() - savedAt) < TTL) ? await cache.match(PNG_URL) : null;
-        if (!res) {
-          res = await fetch(PNG_URL);
-          if (res.ok) {
-            await cache.put(PNG_URL, res.clone());
-            try { localStorage.setItem(PNG_TIME_KEY, String(Date.now())); } catch {}
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let activeTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  const mem = new Map();
+  const inflight = new Map();
+
+  function loadDecodedImg(src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        if (img.naturalWidth > 0) {
+          if (img.decode) img.decode().catch(() => {}).finally(() => resolve({ src, img }));
+          else resolve({ src, img });
+        } else resolve(null);
+      };
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function fetchCachedAvatar(url) {
+    if (mem.has(url)) return Promise.resolve(mem.get(url));
+    if (inflight.has(url)) return inflight.get(url);
+    const p = (async () => {
+      try {
+        let finalSrc = url;
+        if ('caches' in window) {
+          const cache = await caches.open(CACHE_NAME);
+          const timeKey = `anis-av-t:${url}`;
+          const savedAt = Number(localStorage.getItem(timeKey) || 0);
+          let res = (savedAt > 0 && (Date.now() - savedAt) < TTL) ? await cache.match(url) : null;
+          if (!res) {
+            res = await fetch(url);
+            if (res.ok) {
+              await cache.put(url, res.clone());
+              try { localStorage.setItem(timeKey, String(Date.now())); } catch {}
+            }
           }
+          if (res && res.ok) finalSrc = URL.createObjectURL(await res.blob());
         }
-        if (res && res.ok) finalSrc = URL.createObjectURL(await res.blob());
+        const loaded = await loadDecodedImg(finalSrc);
+        if (loaded) {
+          mem.set(url, loaded);
+          return loaded;
+        }
+      } catch {}
+      const direct = await loadDecodedImg(url);
+      if (direct) mem.set(url, direct);
+      return direct;
+    })().finally(() => { inflight.delete(url); });
+    inflight.set(url, p);
+    return p;
+  }
+
+  /* --- WebGL Dual-Blur Expanding Ring Ripple (Outer Old-Blur + Inner New-Blur Merge) --- */
+  let gl = null, glProg = null, glTexOld = null, glTexNew = null, glUni = null;
+  let fxRaf = 0;
+  let fxActive = false;
+  let snapCanvas = null;
+
+  function initWebGL() {
+    if (gl) return true;
+    if (!fxCanvas) return false;
+    try {
+      const ctx = fxCanvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true });
+      if (!ctx) return false;
+      const vsSrc = `
+        attribute vec2 aPos;
+        varying vec2 vUv;
+        void main() {
+          vUv = aPos * 0.5 + 0.5;
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }`;
+      const fsSrc = `
+        precision highp float;
+        varying vec2 vUv;
+        uniform sampler2D uOldTex;
+        uniform sampler2D uNewTex;
+        uniform vec2 uOldScale;
+        uniform vec2 uNewScale;
+        uniform float uRadius;
+        uniform float uBand;
+        uniform float uEnv;
+
+        vec2 coverUv(vec2 uv, vec2 sc) {
+          return clamp((uv - 0.5) * sc + 0.5, 0.001, 0.999);
+        }
+
+        vec4 sampleBlur(sampler2D tex, vec2 uv, vec2 sc, float rad) {
+          vec4 acc = texture2D(tex, coverUv(uv, sc)) * 0.14;
+          float wSum = 0.14;
+          const float GA = 2.39996323;
+          for (int i = 1; i <= 16; i++) {
+            float fi = float(i);
+            float rr = sqrt(fi / 16.0);
+            float ang = fi * GA;
+            vec2 off = vec2(cos(ang), sin(ang)) * (rr * rad);
+            float w = exp(-1.75 * rr * rr);
+            acc += texture2D(tex, coverUv(uv + off, sc)) * w;
+            wSum += w;
+          }
+          return acc / wSum;
+        }
+
+        void main() {
+          vec2 delta = vUv - vec2(0.5);
+          float r = length(delta);
+          float d = r - uRadius;
+
+          // 0.0 = NEW (inside), 0.5 = ring centerline (both blurs merge), 1.0 = OLD (outside)
+          float mixOld = smoothstep(-uBand * 0.75, uBand * 0.75, d);
+          float x = d / uBand;
+          float blurAmt = exp(-2.55 * x * x) * uEnv;
+
+          vec2 dir = r > 0.0001 ? (delta / r) : vec2(0.0);
+          vec2 uvOld = vUv + dir * (0.009 * blurAmt);
+          vec2 uvNew = vUv - dir * (0.009 * blurAmt);
+
+          if (blurAmt < 0.004) {
+            if (mixOld <= 0.001) {
+              gl_FragColor = texture2D(uNewTex, coverUv(vUv, uNewScale));
+            } else if (mixOld >= 0.999) {
+              gl_FragColor = texture2D(uOldTex, coverUv(vUv, uOldScale));
+            } else {
+              gl_FragColor = mix(texture2D(uNewTex, coverUv(vUv, uNewScale)), texture2D(uOldTex, coverUv(vUv, uOldScale)), mixOld);
+            }
+            return;
+          }
+
+          float blurRad = blurAmt * 0.042;
+          vec4 colOld = (mixOld > 0.002) ? sampleBlur(uOldTex, uvOld, uOldScale, blurRad) : vec4(0.0);
+          vec4 colNew = (mixOld < 0.998) ? sampleBlur(uNewTex, uvNew, uNewScale, blurRad) : vec4(0.0);
+          gl_FragColor = mix(colNew, colOld, mixOld);
+        }`;
+
+      const compile = (type, src) => {
+        const s = ctx.createShader(type);
+        ctx.shaderSource(s, src);
+        ctx.compileShader(s);
+        if (!ctx.getShaderParameter(s, ctx.COMPILE_STATUS)) return null;
+        return s;
+      };
+      const vs = compile(ctx.VERTEX_SHADER, vsSrc);
+      const fs = compile(ctx.FRAGMENT_SHADER, fsSrc);
+      if (!vs || !fs) return false;
+
+      const prog = ctx.createProgram();
+      ctx.attachShader(prog, vs);
+      ctx.attachShader(prog, fs);
+      ctx.linkProgram(prog);
+      if (!ctx.getProgramParameter(prog, ctx.LINK_STATUS)) return false;
+
+      const buf = ctx.createBuffer();
+      ctx.bindBuffer(ctx.ARRAY_BUFFER, buf);
+      ctx.bufferData(ctx.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), ctx.STATIC_DRAW);
+      const loc = ctx.getAttribLocation(prog, 'aPos');
+      ctx.enableVertexAttribArray(loc);
+      ctx.vertexAttribPointer(loc, 2, ctx.FLOAT, false, 0, 0);
+
+      const mkTex = () => {
+        const tx = ctx.createTexture();
+        ctx.bindTexture(ctx.TEXTURE_2D, tx);
+        ctx.texParameteri(ctx.TEXTURE_2D, ctx.TEXTURE_WRAP_S, ctx.CLAMP_TO_EDGE);
+        ctx.texParameteri(ctx.TEXTURE_2D, ctx.TEXTURE_WRAP_T, ctx.CLAMP_TO_EDGE);
+        ctx.texParameteri(ctx.TEXTURE_2D, ctx.TEXTURE_MIN_FILTER, ctx.LINEAR);
+        ctx.texParameteri(ctx.TEXTURE_2D, ctx.TEXTURE_MAG_FILTER, ctx.LINEAR);
+        return tx;
+      };
+
+      gl = ctx;
+      glProg = prog;
+      glTexOld = mkTex();
+      glTexNew = mkTex();
+      glUni = {
+        oldTex: ctx.getUniformLocation(prog, 'uOldTex'),
+        newTex: ctx.getUniformLocation(prog, 'uNewTex'),
+        oldScale: ctx.getUniformLocation(prog, 'uOldScale'),
+        newScale: ctx.getUniformLocation(prog, 'uNewScale'),
+        radius: ctx.getUniformLocation(prog, 'uRadius'),
+        band: ctx.getUniformLocation(prog, 'uBand'),
+        env: ctx.getUniformLocation(prog, 'uEnv')
+      };
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function coverScale(srcEl) {
+    const w = srcEl.naturalWidth || srcEl.width || 1;
+    const h = srcEl.naturalHeight || srcEl.height || 1;
+    if (w > h) return [h / w, 1.0];
+    if (h > w) return [1.0, w / h];
+    return [1.0, 1.0];
+  }
+
+  function runDualBlurRipple(oldSource, newImgEl, newSrc) {
+    if (reduceMotion || !fxCanvas || !oldSource || !newImgEl) {
+      heroImg.src = newSrc;
+      return;
+    }
+
+    cancelAnimationFrame(fxRaf);
+    const rect = heroImg.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const size = Math.max(240, Math.min(640, Math.round((rect.width || 300) * dpr)));
+
+    if (fxActive && fxCanvas.width > 0 && fxCanvas.height > 0) {
+      try {
+        if (!snapCanvas) snapCanvas = document.createElement('canvas');
+        snapCanvas.width = fxCanvas.width;
+        snapCanvas.height = fxCanvas.height;
+        snapCanvas.getContext('2d').drawImage(fxCanvas, 0, 0);
+        oldSource = snapCanvas;
+      } catch {}
+    }
+
+    if (fxCanvas.width !== size || fxCanvas.height !== size) {
+      fxCanvas.width = size;
+      fxCanvas.height = size;
+    }
+
+    if (!initWebGL()) {
+      heroImg.src = newSrc;
+      return;
+    }
+
+    try {
+      gl.viewport(0, 0, size, size);
+      gl.useProgram(glProg);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, glTexOld);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, oldSource);
+      gl.uniform1i(glUni.oldTex, 0);
+
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, glTexNew);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, newImgEl);
+      gl.uniform1i(glUni.newTex, 1);
+
+      const sOld = coverScale(oldSource);
+      const sNew = coverScale(newImgEl);
+      gl.uniform2f(glUni.oldScale, sOld[0], sOld[1]);
+      gl.uniform2f(glUni.newScale, sNew[0], sNew[1]);
+    } catch {
+      heroImg.src = newSrc;
+      fxCanvas.style.opacity = '0';
+      fxActive = false;
+      return;
+    }
+
+    const W = 0.145;
+    const R_START = -W * 0.85;
+    const R_END = 0.50 + W * 1.15;
+    const DURATION = 820;
+    const smoothstep = (e0, e1, x) => {
+      const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+      return t * t * (3 - 2 * t);
+    };
+
+    fxActive = true;
+    fxCanvas.style.opacity = '1';
+    heroImg.src = newSrc;
+
+    const t0 = performance.now();
+    const drawFrame = (now) => {
+      const t = Math.min(1, (now - t0) / DURATION);
+      const e = 0.25 * (1 - Math.pow(1 - t, 2)) + 0.75 * (t * t * (3 - 2 * t));
+      const R = R_START + e * (R_END - R_START);
+      const env = smoothstep(0.0, 0.12, t) * (1 - smoothstep(0.88, 1.0, t));
+
+      gl.uniform1f(glUni.radius, R);
+      gl.uniform1f(glUni.band, W);
+      gl.uniform1f(glUni.env, env);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+      if (t < 1) {
+        fxRaf = requestAnimationFrame(drawFrame);
+      } else {
+        fxActive = false;
+        fxCanvas.style.opacity = '0';
       }
-      const pre = new Image();
-      pre.decoding = 'async';
-      pre.src = finalSrc;
-      pre.onload = () => { if (pre.naturalWidth > 0) heroImg.src = finalSrc; };
-    } catch {}
-  };
+    };
+    drawFrame(t0);
+  }
 
-  const runIdle = () => {
-    if ('requestIdleCallback' in window) requestIdleCallback(() => upgradeToPng(), { timeout: 2000 });
-    else setTimeout(upgradeToPng, 500);
-  };
+  /* --- Phase 1: Upgrade Current Hero PNG -> Phase 2: Background Preload Opposite Theme --- */
+  async function initAvatarPipeline() {
+    const startTheme = activeTheme;
+    const otherTheme = startTheme === 'dark' ? 'light' : 'dark';
 
-  if (heroImg.complete && heroImg.naturalWidth > 0) runIdle();
-  else heroImg.addEventListener('load', runIdle, { once: true });
+    const curPng = await fetchCachedAvatar(ASSETS[startTheme].png);
+    if (curPng && activeTheme === startTheme && !fxActive) {
+      heroImg.src = curPng.src;
+    }
+    fetchCachedAvatar(ASSETS[startTheme].webp);
+
+    const preloadOther = () => {
+      fetchCachedAvatar(ASSETS[otherTheme].webp);
+      fetchCachedAvatar(ASSETS[otherTheme].png);
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(preloadOther, { timeout: 2200 });
+    else setTimeout(preloadOther, 350);
+  }
+
+  const scheduleInit = () => {
+    if ('requestIdleCallback' in window) requestIdleCallback(() => initAvatarPipeline(), { timeout: 1800 });
+    else setTimeout(initAvatarPipeline, 400);
+  };
+  if (heroImg.complete && heroImg.naturalWidth > 0) scheduleInit();
+  else heroImg.addEventListener('load', scheduleInit, { once: true });
+
+  /* --- Handle Dark <-> Light Theme Switch --- */
+  let switchSeq = 0;
+  document.addEventListener('site:theme', async (e) => {
+    const nextTheme = e.detail?.dark ? 'dark' : 'light';
+    if (nextTheme === activeTheme) return;
+    const prevTheme = activeTheme;
+    activeTheme = nextTheme;
+    const mySeq = ++switchSeq;
+
+    // Floating header switches directly to target theme WebP
+    if (headerImg) {
+      const hdrCached = mem.get(ASSETS[nextTheme].webp);
+      headerImg.onerror = () => { headerImg.onerror = null; headerImg.src = ASSETS[nextTheme].png; };
+      headerImg.src = hdrCached ? hdrCached.src : ASSETS[nextTheme].webp;
+    }
+    const ico = document.querySelector('link[rel="icon"]');
+    if (ico) ico.href = ASSETS[nextTheme].png;
+
+    // Big hero avatar transitions DIRECTLY into target PNG (no intermediate WebP!) with Dual-Blur Ring
+    const oldSource = (heroImg.complete && heroImg.naturalWidth > 0)
+      ? heroImg
+      : (mem.get(ASSETS[prevTheme].png)?.img || mem.get(ASSETS[prevTheme].webp)?.img || null);
+
+    const targetPng = mem.get(ASSETS[nextTheme].png) || await fetchCachedAvatar(ASSETS[nextTheme].png);
+    if (mySeq !== switchSeq) return;
+    if (targetPng) {
+      runDualBlurRipple(oldSource, targetPng.img, targetPng.src);
+    } else {
+      heroImg.src = ASSETS[nextTheme].png;
+    }
+  });
 })();
-  </script>
+</script>
 </body>
 </html>
