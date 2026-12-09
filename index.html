@@ -628,13 +628,15 @@ h1, h2, h3, .brand-link {
     .car-pp.is-paused .i-play { display: block; }
 
     .car-dots { position: relative; display: flex; align-items: center; }
-    .car-dot { border: 0; background: none; padding: 10px 4px; cursor: pointer; position: relative; z-index: 1; }
+    .car-dot { border: 0; background: none; padding: 10px 0; width: 18px; display: grid; place-items: center; cursor: pointer; position: relative; z-index: 1; overflow: visible; transition: width 0.42s cubic-bezier(0.34, 1.38, 0.64, 1); }
+    .car-dot[aria-current="true"] { width: 52px; }
     .car-dot i {
       display: block; width: 10px; height: 10px; border-radius: 999px;
       background: var(--line); opacity: 0.5; position: relative; overflow: hidden;
-      transition: width 0.48s cubic-bezier(0.34, 1.38, 0.64, 1), opacity 0.22s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: center center;
+      transition: opacity 0.2s ease, background 0.2s ease;
     }
-    .car-dot[aria-current="true"] i { width: 44px; opacity: 0; }
+    .car-dot[aria-current="true"] i { opacity: 0; }
     .car-worm {
       position: absolute; top: 50%; left: 0; height: 10px; width: 44px;
       border-radius: 999px; background: var(--pri-c); overflow: hidden;
@@ -2200,63 +2202,121 @@ transform-origin: center center;
         }
         const wormEl = dotsSlot.querySelector('.car-worm');
         const wormFillEl = dotsSlot.querySelector('.car-worm-fill');
-        const WORM_STEP = 18, WORM_W = 44, WORM_PAD = 4;
-        let wormL = WORM_PAD, wormR = WORM_PAD + WORM_W;
-        let wormVL = 0, wormVR = 0, wormTgtL = wormL, wormTgtR = wormR;
-        let wormRaf = 0, wormLast = 0, wormInited = false;
+        const WORM_STEP = 18, WORM_W = 44, WORM_HALF_SLOT = 26;
+        let wormCx = WORM_HALF_SLOT, wormVCx = 0, wormTgtCx = WORM_HALF_SLOT;
+        let wormW = WORM_W, wormVW = 0;
+        let wormRaf = 0, wormLast = 0, wormInited = false, prevActiveIdx = -1;
+        const dotSprings = new Map();
 
-        function paintWorm(l, r) {
+        function paintWorm(cx, w) {
           if (!wormEl) return;
-          const w = Math.max(10, r - l);
-          const stretch = Math.max(-0.22, Math.min(0.45, (w - WORM_W) / WORM_W));
-          const sy = Math.max(0.84, Math.min(1.14, 1 - stretch * 0.34));
-          wormEl.style.width = `${w.toFixed(2)}px`;
-          wormEl.style.transform = `translate3d(${l.toFixed(2)}px, -50%, 0) scaleY(${sy.toFixed(3)})`;
+          const cw = Math.max(14, w);
+          const left = cx - cw / 2;
+          const ratio = (cw - WORM_W) / WORM_W;
+          const sy = Math.max(0.88, Math.min(1.16, 1 - ratio * 0.28));
+          wormEl.style.width = `${cw.toFixed(2)}px`;
+          wormEl.style.transform = `translate3d(${left.toFixed(2)}px, -50%, 0) scaleY(${sy.toFixed(3)})`;
         }
 
-        function animateWorm(targetIdx, instant = false) {
-          wormTgtL = targetIdx * WORM_STEP + WORM_PAD;
-          wormTgtR = wormTgtL + WORM_W;
-          if (instant || reduceMotion || !wormInited) {
-            cancelAnimationFrame(wormRaf);
-            wormRaf = 0; wormVL = 0; wormVR = 0;
-            wormL = wormTgtL; wormR = wormTgtR;
-            wormInited = true;
-            if (wormEl) wormEl.style.willChange = '';
-            paintWorm(wormL, wormR);
-            return;
-          }
+        function kickIndicatorLoop() {
           if (wormRaf) return;
           if (wormEl) wormEl.style.willChange = 'transform, width';
           wormLast = performance.now();
-          const stepWorm = (now) => {
-            let rem = Math.min(0.036, Math.max(0.002, (now - wormLast) / 1000));
+          const stepAll = (now) => {
+            let frameDt = Math.min(0.036, Math.max(0.002, (now - wormLast) / 1000));
             wormLast = now;
-            const movingRight = wormTgtL >= wormL;
-            // Leading edge leaps ahead fast; trailing edge snaps in with a bouncy spring
-            const kL = movingRight ? 145 : 300, dL = movingRight ? 13.2 : 21.5;
-            const kR = movingRight ? 300 : 145, dR = movingRight ? 21.5 : 13.2;
+            let anyMoving = false;
+
+            // 1. Main active progress pill: glide center + compress-then-overshoot-bounce width
+            let rem = frameDt;
             while (rem > 0) {
               const dt = Math.min(0.004, rem);
               rem -= dt;
-              wormVL += ((wormTgtL - wormL) * kL - wormVL * dL) * dt;
-              wormL += wormVL * dt;
-              wormVR += ((wormTgtR - wormR) * kR - wormVR * dR) * dt;
-              wormR += wormVR * dt;
+              wormVCx += ((wormTgtCx - wormCx) * 210 - wormVCx * 16.5) * dt;
+              wormCx += wormVCx * dt;
+              wormVW += ((WORM_W - wormW) * 185 - wormVW * 10.2) * dt;
+              wormW += wormVW * dt;
             }
-            paintWorm(wormL, wormR);
-            const doneL = Math.abs(wormTgtL - wormL) < 0.06 && Math.abs(wormVL) < 0.5;
-            const doneR = Math.abs(wormTgtR - wormR) < 0.06 && Math.abs(wormVR) < 0.5;
-            if (doneL && doneR) {
-              wormL = wormTgtL; wormR = wormTgtR; wormVL = 0; wormVR = 0;
-              paintWorm(wormL, wormR);
+            const wormDone = Math.abs(wormTgtCx - wormCx) < 0.06 && Math.abs(wormVCx) < 0.5 &&
+              Math.abs(WORM_W - wormW) < 0.06 && Math.abs(wormVW) < 0.5;
+            if (wormDone) {
+              wormCx = wormTgtCx; wormVCx = 0; wormW = WORM_W; wormVW = 0;
               if (wormEl) wormEl.style.willChange = '';
-              wormRaf = 0;
             } else {
-              wormRaf = requestAnimationFrame(stepWorm);
+              anyMoving = true;
+            }
+            paintWorm(wormCx, wormW);
+
+            // 2. Completed/leaving dot: short pill (22px) -> bouncy spring shrink into round dot (10px)
+            dotSprings.forEach((st, dotI) => {
+              let dRem = frameDt;
+              while (dRem > 0) {
+                const dt = Math.min(0.004, dRem);
+                dRem -= dt;
+                st.v += ((10 - st.w) * 185 - st.v * 12.4) * dt;
+                st.w += st.v * dt;
+              }
+              const settled = Math.abs(10 - st.w) < 0.05 && Math.abs(st.v) < 0.4;
+              if (settled) {
+                dotI.style.width = '';
+                dotI.style.transform = '';
+                dotI.style.willChange = '';
+                dotSprings.delete(dotI);
+              } else {
+                const dw = Math.max(7.2, st.w);
+                const dSy = Math.max(0.90, Math.min(1.14, 1 + (10 - dw) * 0.04));
+                dotI.style.width = `${dw.toFixed(2)}px`;
+                dotI.style.transform = `scaleY(${dSy.toFixed(3)})`;
+                anyMoving = true;
+              }
+            });
+
+            if (anyMoving) {
+              wormRaf = requestAnimationFrame(stepAll);
+            } else {
+              wormRaf = 0;
             }
           };
-          wormRaf = requestAnimationFrame(stepWorm);
+          wormRaf = requestAnimationFrame(stepAll);
+        }
+
+        function animateWorm(targetIdx, instant = false) {
+          const oldIdx = prevActiveIdx;
+          prevActiveIdx = targetIdx;
+          wormTgtCx = targetIdx * WORM_STEP + WORM_HALF_SLOT;
+
+          const curDotI = dots[targetIdx]?.querySelector('i');
+          if (curDotI && dotSprings.has(curDotI)) {
+            curDotI.style.width = '';
+            curDotI.style.transform = '';
+            curDotI.style.willChange = '';
+            dotSprings.delete(curDotI);
+          }
+
+          if (instant || reduceMotion || !wormInited) {
+            cancelAnimationFrame(wormRaf);
+            wormRaf = 0; wormVCx = 0; wormVW = 0;
+            wormCx = wormTgtCx; wormW = WORM_W;
+            wormInited = true;
+            if (wormEl) wormEl.style.willChange = '';
+            paintWorm(wormCx, wormW);
+            return;
+          }
+
+          // Compressive impulse on active pill: shortens slightly (~28px) then springs past 44px (~48.5px) -> 44px
+          wormVW = -360;
+
+          // Leaving dot starts as a short pill (22px) and bounces down into a crisp round circle (10px)
+          if (oldIdx >= 0 && oldIdx !== targetIdx) {
+            const prevDotI = dots[oldIdx]?.querySelector('i');
+            if (prevDotI) {
+              prevDotI.style.willChange = 'width, transform';
+              dotSprings.set(prevDotI, { w: 22, v: -15 });
+              prevDotI.style.width = '22.00px';
+            }
+          }
+
+          kickIndicatorLoop();
         }
 
         function updateMarks(instant = false) {
