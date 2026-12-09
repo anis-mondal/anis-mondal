@@ -1,41 +1,182 @@
-name: One-Time Fix Light-Mode Views Icon Color
+name: One-Time Launcher-Style Spring Physics Carousel Dots
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/fix-light-views-icon-color.yml"]
+    paths: [".github/workflows/launcher-spring-dots.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  fix-views-icon-color:
+  add-launcher-spring-dots:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Tint Light-Mode Orange Tone Icon Color to Match Views Pill
+      - name: Upgrade Top Repositories Indicator to Launcher Spring-Worm Physics
         run: |
           python3 - << 'EOF'
           import re
 
+          def replace_js_func(html, func_signature_re, replacement):
+              m = re.search(func_signature_re, html)
+              if not m:
+                  raise SystemExit(f"ERROR: Could not locate function matching {func_signature_re}")
+              brace_open = html.find("{", m.start())
+              if brace_open == -1:
+                  raise SystemExit("ERROR: Opening brace not found")
+              depth = 1
+              i = brace_open + 1
+              while i < len(html) and depth > 0:
+                  if html[i] == "{":
+                      depth += 1
+                  elif html[i] == "}":
+                      depth -= 1
+                  i += 1
+              if depth != 0:
+                  raise SystemExit("ERROR: Unbalanced braces in script")
+              return html[:m.start()] + replacement + html[i:]
+
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          # Update only light-mode .tone-orange (--on-ap: #fff7f5 -> #ffcbb3), leaving dark mode untouched
-          pattern = re.compile(
-              r'(\.tone-orange\s*\{\s*--ac:\s*#ffb192;\s*--on-ac:\s*#633019;\s*--ap:\s*#8b5037;\s*--on-ap:\s*)#fff7f5(\s*;\s*\})',
-              re.IGNORECASE
+          # 1. Upgrade .car-dots CSS with floating spring-physics pill (.car-worm) & progress fill
+          new_dots_css = "\n".join([
+              "    .car-dots { position: relative; display: flex; align-items: center; }",
+              "    .car-dot { border: 0; background: none; padding: 10px 4px; cursor: pointer; position: relative; z-index: 1; }",
+              "    .car-dot i {",
+              "      display: block; width: 10px; height: 10px; border-radius: 999px;",
+              "      background: var(--line); opacity: 0.5; position: relative; overflow: hidden;",
+              "      transition: width 0.48s cubic-bezier(0.34, 1.38, 0.64, 1), opacity 0.22s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);",
+              "    }",
+              "    .car-dot[aria-current=\"true\"] i { width: 44px; opacity: 0; }",
+              "    .car-worm {",
+              "      position: absolute; top: 50%; left: 0; height: 10px; width: 44px;",
+              "      border-radius: 999px; background: var(--pri-c); overflow: hidden;",
+              "      pointer-events: none; z-index: 2; transform-origin: center center;",
+              "      transform: translate3d(4px, -50%, 0);",
+              "    }",
+              "    .car-worm-fill {",
+              "      position: absolute; inset: 0; background: var(--pri);",
+              "      transform-origin: left center; transform: scaleX(0);",
+              "      animation: barFill 4800ms linear forwards;",
+              "    }",
+              "    @keyframes barFill { to { transform: scaleX(1); } }",
+              "    .showcase-car.is-paused .car-worm-fill { animation-play-state: paused; }"
+          ])
+
+          css_re = re.compile(
+              r'[ \t]*\.car-dots\s*\{[\s\S]*?\.showcase-car\.is-paused\s+\.(?:car-dot\[aria-current="true"\]\s+i::after|car-worm-fill)\s*\{[^}]*\}'
           )
-          html, count = pattern.subn(r'\1#ffcbb3\2', html, count=1)
-          if count == 0:
-              raise SystemExit("ERROR: Could not locate light-mode .tone-orange rule in index.html.")
+          html, c_css = css_re.subn(lambda _: new_dots_css, html, count=1)
+          if c_css == 0:
+              raise SystemExit("ERROR: Could not locate .car-dots CSS block in index.html.")
+
+          # 2. Append floating .car-worm element inside dotsSlot.innerHTML
+          dots_html_re = re.compile(
+              r'dotsSlot\.innerHTML\s*=\s*repos\.map\(\(_,\s*i\)\s*=>\s*\n?[ \t]*`<button class="car-dot"[\s\S]*?\.join\(\'\'\)(?:\s*\+\s*\'<span class="car-worm"[\s\S]*?</span>\')?;'
+          )
+          new_dots_html = (
+              "dotsSlot.innerHTML = repos.map((_, i) =>\n"
+              "          `<button class=\"car-dot\" type=\"button\" data-idx=\"${i}\" aria-label=\"Repository ${i + 1}\"><i></i></button>`\n"
+              "        ).join('') + '<span class=\"car-worm\" aria-hidden=\"true\"><span class=\"car-worm-fill\"></span></span>';"
+          )
+          html, c_dh = dots_html_re.subn(lambda _: new_dots_html, html, count=1)
+          if c_dh == 0:
+              raise SystemExit("ERROR: Could not locate dotsSlot.innerHTML in index.html.")
+
+          # 3. Clean up prior worm helper if re-running, then inject dual-edge spring worm engine into updateMarks()
+          html = re.sub(
+              r'[ \t]*const wormEl = dotsSlot\.querySelector\(\'\.car-worm\'\);[\s\S]*?(?=[ \t]*function updateMarks\()',
+              '',
+              html
+          )
+
+          new_update_marks = "\n".join([
+              "        const wormEl = dotsSlot.querySelector('.car-worm');",
+              "        const wormFillEl = dotsSlot.querySelector('.car-worm-fill');",
+              "        const WORM_STEP = 18, WORM_W = 44, WORM_PAD = 4;",
+              "        let wormL = WORM_PAD, wormR = WORM_PAD + WORM_W;",
+              "        let wormVL = 0, wormVR = 0, wormTgtL = wormL, wormTgtR = wormR;",
+              "        let wormRaf = 0, wormLast = 0, wormInited = false;",
+              "",
+              "        function paintWorm(l, r) {",
+              "          if (!wormEl) return;",
+              "          const w = Math.max(10, r - l);",
+              "          const stretch = Math.max(-0.22, Math.min(0.45, (w - WORM_W) / WORM_W));",
+              "          const sy = Math.max(0.84, Math.min(1.14, 1 - stretch * 0.34));",
+              "          wormEl.style.width = `${w.toFixed(2)}px`;",
+              "          wormEl.style.transform = `translate3d(${l.toFixed(2)}px, -50%, 0) scaleY(${sy.toFixed(3)})`;",
+              "        }",
+              "",
+              "        function animateWorm(targetIdx, instant = false) {",
+              "          wormTgtL = targetIdx * WORM_STEP + WORM_PAD;",
+              "          wormTgtR = wormTgtL + WORM_W;",
+              "          if (instant || reduceMotion || !wormInited) {",
+              "            cancelAnimationFrame(wormRaf);",
+              "            wormRaf = 0; wormVL = 0; wormVR = 0;",
+              "            wormL = wormTgtL; wormR = wormTgtR;",
+              "            wormInited = true;",
+              "            if (wormEl) wormEl.style.willChange = '';",
+              "            paintWorm(wormL, wormR);",
+              "            return;",
+              "          }",
+              "          if (wormRaf) return;",
+              "          if (wormEl) wormEl.style.willChange = 'transform, width';",
+              "          wormLast = performance.now();",
+              "          const stepWorm = (now) => {",
+              "            let rem = Math.min(0.036, Math.max(0.002, (now - wormLast) / 1000));",
+              "            wormLast = now;",
+              "            const movingRight = wormTgtL >= wormL;",
+              "            // Leading edge leaps ahead fast; trailing edge snaps in with a bouncy spring",
+              "            const kL = movingRight ? 145 : 300, dL = movingRight ? 13.2 : 21.5;",
+              "            const kR = movingRight ? 300 : 145, dR = movingRight ? 21.5 : 13.2;",
+              "            while (rem > 0) {",
+              "              const dt = Math.min(0.004, rem);",
+              "              rem -= dt;",
+              "              wormVL += ((wormTgtL - wormL) * kL - wormVL * dL) * dt;",
+              "              wormL += wormVL * dt;",
+              "              wormVR += ((wormTgtR - wormR) * kR - wormVR * dR) * dt;",
+              "              wormR += wormVR * dt;",
+              "            }",
+              "            paintWorm(wormL, wormR);",
+              "            const doneL = Math.abs(wormTgtL - wormL) < 0.06 && Math.abs(wormVL) < 0.5;",
+              "            const doneR = Math.abs(wormTgtR - wormR) < 0.06 && Math.abs(wormVR) < 0.5;",
+              "            if (doneL && doneR) {",
+              "              wormL = wormTgtL; wormR = wormTgtR; wormVL = 0; wormVR = 0;",
+              "              paintWorm(wormL, wormR);",
+              "              if (wormEl) wormEl.style.willChange = '';",
+              "              wormRaf = 0;",
+              "            } else {",
+              "              wormRaf = requestAnimationFrame(stepWorm);",
+              "            }",
+              "          };",
+              "          wormRaf = requestAnimationFrame(stepWorm);",
+              "        }",
+              "",
+              "        function updateMarks(instant = false) {",
+              "          dots.forEach((d, i) => i === active ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'));",
+              "          countEl.textContent = `${active + 1} / ${N}`;",
+              "          animateWorm(active, instant);",
+              "          if (wormFillEl) {",
+              "            wormFillEl.style.animation = 'none';",
+              "            void wormFillEl.offsetWidth;",
+              "            wormFillEl.style.animation = '';",
+              "          }",
+              "        }"
+          ])
+
+          html = replace_js_func(html, r'[ \t]*function updateMarks\([^)]*\)\s*\{', new_update_marks)
+
+          # 4. Keep initial placement instant without jump on first paint
+          html = html.replace("updateScene(0, true); updateMarks();", "updateScene(0, true); updateMarks(true);")
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
-          print("Updated light-mode .tone-orange --on-ap to #ffcbb3 successfully!")
+          print("Applied launcher-style dual-edge spring worm indicator to Top Repositories carousel!")
           EOF
 
       - name: Commit Updated index.html
@@ -43,6 +184,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "style: match light-mode views icon tint with orange pill color"
+          git diff --staged --quiet || git commit -m "feat: add launcher-style spring-physics bouncy indicator to top repositories carousel"
           git pull --rebase origin main
           git push
