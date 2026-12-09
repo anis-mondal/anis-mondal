@@ -1,22 +1,22 @@
-name: One-Time Distinct Commit Icon & Two-Decimal Views Format
+name: One-Time Responsive Stats Format & GoatCounter Views Fix
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/update-commit-icon-and-views.yml"]
+    paths: [".github/workflows/responsive-stats-and-views-fix.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  update-commit-icon-views:
+  update-responsive-stats:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Update Hero Commit Icon, Two-Decimal Half-Down Formatter & Views Retry
+      - name: Apply Responsive 1/2-Decimal Formatting & Multi-Endpoint GoatCounter Fetch
         run: |
           python3 - << 'EOF'
           import re
@@ -43,86 +43,166 @@ jobs:
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          # 1. Add distinct rounded-corner filled Git Commit icon (#ic-commit) after #ic-graph
-          commit_symbol = (
-              '<symbol id="ic-commit" viewBox="0 0 24 24">'
-              '<path fill-rule="evenodd" d="M12 6.8a5.2 5.2 0 0 0-4.98 3.7H3.5a1.5 1.5 0 0 0 0 3h3.52a5.2 5.2 0 0 0 9.96 0h3.52a1.5 1.5 0 0 0 0-3h-3.52A5.2 5.2 0 0 0 12 6.8Zm0 2.9a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6Z"/>'
-              '</symbol>'
+          # Clean up helper/listener if re-running
+          html = re.sub(
+              r'[ \t]*function isDesktopView\(\)\s*\{[\s\S]*?\n[ \t]*\}\s*\n+',
+              '',
+              html
           )
-          if 'id="ic-commit"' not in html:
-              html, c_sym = re.subn(
-                  r'(<symbol id="ic-graph"[^>]*>.*?</symbol>)',
-                  r'\1\n      ' + commit_symbol,
-                  html,
-                  count=1
-              )
-              if c_sym == 0:
-                  raise SystemExit("ERROR: Could not locate #ic-graph symbol in index.html.")
-
-          # 2. Switch hero commits pill icon from #ic-graph to #ic-commit
-          sr_re = re.compile(r'(<div class="stat-row">[\s\S]*?<b id="stat-commits">)', re.IGNORECASE)
-          html, c_use = sr_re.subn(
-              lambda m: m.group(1).replace('href="#ic-graph"', 'href="#ic-commit"'),
-              html,
-              count=1
+          html = re.sub(
+              r'\n+[ \t]*let lastStatDesktop = isDesktopView\(\);[\s\S]*?\},\s*\{\s*passive:\s*true\s*\}\);',
+              '',
+              html
           )
-          if c_use == 0:
-              raise SystemExit("ERROR: Could not update commit icon inside .stat-row.")
 
-          # 3. Format >= 1000 with 2 decimal places (e.g. 1.10k, 1.11k, 1.57k) and half-down threshold (<=50 down, 51+ up)
+          # 1. Responsive formatter:
+          #    - Normal/Mobile (<901px): 1 decimal floored by hundreds (1500..1599 -> 1.5k, 1600..1699 -> 1.6k), strips .0 (1.0k -> 1k, 2.0k -> 2k)
+          #    - Desktop (>=901px): 2 decimals (1.02k, 1.57k), strips .00 (1.00k -> 1k, 2.00k -> 2k)
           new_fmt = "\n".join([
+              "      function isDesktopView() {",
+              "        return window.innerWidth >= 901;",
+              "      }",
+              "",
               "      function formatCompact(n) {",
               "        const num = Math.max(0, Math.round(Number(n) || 0));",
+              "        const desktop = isDesktopView();",
               "        if (num >= 1e6) {",
-              "          const hundredths = Math.floor((num + 4999) / 10000);",
-              "          return (hundredths / 100).toFixed(2) + 'M';",
+              "          if (desktop) {",
+              "            const h = Math.floor((num + 4999) / 10000);",
+              "            return (h / 100).toFixed(2).replace(/\\.00$/, '') + 'M';",
+              "          }",
+              "          const t = Math.floor(num / 100000);",
+              "          return (t / 10).toFixed(1).replace(/\\.0$/, '') + 'M';",
               "        }",
               "        if (num >= 1e3) {",
-              "          const hundredths = Math.floor((num + 4) / 10);",
-              "          return (hundredths / 100).toFixed(2) + 'k';",
+              "          if (desktop) {",
+              "            const h = Math.floor((num + 4) / 10);",
+              "            return (h / 100).toFixed(2).replace(/\\.00$/, '') + 'k';",
+              "          }",
+              "          const t = Math.floor(num / 100);",
+              "          return (t / 10).toFixed(1).replace(/\\.0$/, '') + 'k';",
               "        }",
               "        return String(num);",
               "      }"
           ])
           html = replace_js_func(html, r'[ \t]*function formatCompact\([^)]*\)\s*\{', new_fmt)
 
-          # 4. Upgrade loadTotalViews() with dynamic GoatCounter URL detection + 2.8s retry for fresh visits
+          # 2. Keep smooth roll-up animation & re-format live when switching between mobile and desktop view
+          new_anim = "\n".join([
+              "      function animateCount(el, target, fmt = formatCompact) {",
+              "        if (!el || target == null) return;",
+              "        if (el._countRaf) { cancelAnimationFrame(el._countRaf); el._countRaf = 0; }",
+              "        if (el._countTimer) { clearTimeout(el._countTimer); el._countTimer = 0; }",
+              "        if (el._countIO) { el._countIO.disconnect(); el._countIO = null; }",
+              "        const endVal = Math.max(0, Number(target) || 0);",
+              "        el._rawTarget = endVal;",
+              "        el._fmtFn = fmt;",
+              "        if (reduceMotion || endVal === 0) { el.textContent = fmt(endVal); return; }",
+              "",
+              "        el.textContent = fmt(0);",
+              "        const startRoll = () => {",
+              "          const minDelay = Math.max(0, 420 - (performance.now() - pageBootAt));",
+              "          el._countTimer = setTimeout(() => {",
+              "            el._countTimer = 0;",
+              "            const t0 = performance.now();",
+              "            const duration = 1100;",
+              "            const step = (now) => {",
+              "              const k = Math.min((now - t0) / duration, 1);",
+              "              const e = 1 - Math.pow(1 - k, 3);",
+              "              el.textContent = fmt(Math.round(endVal * e));",
+              "              if (k < 1) el._countRaf = requestAnimationFrame(step);",
+              "              else { el.textContent = fmt(endVal); el._countRaf = 0; }",
+              "            };",
+              "            el._countRaf = requestAnimationFrame(step);",
+              "          }, minDelay);",
+              "        };",
+              "",
+              "        if ('IntersectionObserver' in window) {",
+              "          const io = new IntersectionObserver((entries) => {",
+              "            if (!entries[0].isIntersecting) return;",
+              "            io.disconnect();",
+              "            el._countIO = null;",
+              "            startRoll();",
+              "          }, { threshold: 0.15 });",
+              "          el._countIO = io;",
+              "          io.observe(el);",
+              "        } else {",
+              "          startRoll();",
+              "        }",
+              "      }",
+              "",
+              "      let lastStatDesktop = isDesktopView();",
+              "      window.addEventListener('resize', () => {",
+              "        const nowDesktop = isDesktopView();",
+              "        if (nowDesktop === lastStatDesktop) return;",
+              "        lastStatDesktop = nowDesktop;",
+              "        ['stat-commits', 'stat-views'].forEach(id => {",
+              "          const el = document.getElementById(id);",
+              "          if (el && typeof el._rawTarget === 'number' && !el._countRaf) {",
+              "            el.textContent = (el._fmtFn || formatCompact)(el._rawTarget);",
+              "          }",
+              "        });",
+              "      }, { passive: true });"
+          ])
+          html = replace_js_func(html, r'[ \t]*function animateCount\([^)]*\)\s*\{', new_anim)
+
+          # 3. Check both TOTAL.json and root %2F.json endpoints + localStorage backup before falling back to followers
           new_views_fn = "\n".join([
-              "      async function loadTotalViews(retryLeft = 1) {",
+              "      async function loadTotalViews(retryLeft = 2) {",
               "        const gcScript = document.querySelector('script[data-goatcounter]');",
               "        const gcAttr = gcScript ? (gcScript.getAttribute('data-goatcounter') || '') : '';",
-              "        const endpoints = ['/pulse/counter/TOTAL.json'];",
+              "        const bases = ['https://anis-mondal.goatcounter.com', '/pulse'];",
               "        if (gcAttr.startsWith('http')) {",
-              "          endpoints.push(gcAttr.replace(/\\/count\\/?$/, '/counter/TOTAL.json'));",
+              "          bases.unshift(gcAttr.replace(/\\/count\\/?$/, ''));",
               "        }",
-              "        endpoints.push('https://anis-mondal.goatcounter.com/counter/TOTAL.json');",
-              "        const uniqueEndpoints = [...new Set(endpoints)];",
+              "        const endpoints = [];",
+              "        for (const base of [...new Set(bases)]) {",
+              "          endpoints.push(`${base}/counter/TOTAL.json`);",
+              "          endpoints.push(`${base}/counter/%2F.json`);",
+              "        }",
               "",
-              "        for (const url of uniqueEndpoints) {",
+              "        const applyViews = (total) => {",
+              "          viewsLoaded = true;",
+              "          viewsFailed = false;",
+              "          const ic = document.querySelector('#view-stat-ic use');",
+              "          const lbl = document.getElementById('view-stat-lbl');",
+              "          if (ic) ic.setAttribute('href', '#ic-eye');",
+              "          if (lbl) lbl.textContent = 'views';",
+              "          animateCount(document.getElementById('stat-views'), total, formatCompact);",
+              "          try { localStorage.setItem('anis-gc-views', String(total)); } catch {}",
+              "        };",
+              "",
+              "        for (const url of endpoints) {",
               "          try {",
               "            const res = await fetch(url, { cache: 'no-cache' });",
               "            if (!res.ok) continue;",
               "            const data = await res.json();",
-              "            const total = parseInt(String(data.count || '0').replace(/\\D/g, ''), 10);",
+              "            const rawCount = data && (data.count ?? data.count_unique);",
+              "            if (rawCount == null) continue;",
+              "            const total = parseInt(String(rawCount).replace(/\\D/g, ''), 10);",
               "            if (!Number.isNaN(total)) {",
-              "              viewsLoaded = true;",
-              "              viewsFailed = false;",
-              "              const ic = document.querySelector('#view-stat-ic use');",
-              "              const lbl = document.getElementById('view-stat-lbl');",
-              "              if (ic) ic.setAttribute('href', '#ic-eye');",
-              "              if (lbl) lbl.textContent = 'views';",
-              "              animateCount(document.getElementById('stat-views'), total, formatCompact);",
+              "              applyViews(total);",
               "              if (total === 0 && retryLeft > 0) {",
-              "                setTimeout(() => loadTotalViews(retryLeft - 1), 2800);",
+              "                setTimeout(() => loadTotalViews(retryLeft - 1), 2500);",
               "              }",
               "              return;",
               "            }",
               "          } catch {}",
               "        }",
+              "",
               "        if (retryLeft > 0) {",
-              "          setTimeout(() => loadTotalViews(retryLeft - 1), 2800);",
+              "          setTimeout(() => loadTotalViews(retryLeft - 1), 2500);",
               "          return;",
               "        }",
+              "",
+              "        try {",
+              "          const savedViews = Number(localStorage.getItem('anis-gc-views'));",
+              "          if (!Number.isNaN(savedViews) && savedViews > 0) {",
+              "            applyViews(savedViews);",
+              "            return;",
+              "          }",
+              "        } catch {}",
+              "",
               "        viewsFailed = true;",
               "        fallbackToFollowers();",
               "      }"
@@ -131,7 +211,7 @@ jobs:
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
-          print("Updated commit icon to #ic-commit, 2-decimal half-down formatter, and views auto-retry!")
+          print("Applied responsive 1-decimal mobile / 2-decimal desktop formatting and GoatCounter view endpoints!")
           EOF
 
       - name: Commit Updated index.html
@@ -139,6 +219,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "feat: distinct commit icon, two-decimal half-down stat formatting & GoatCounter views retry"
+          git diff --staged --quiet || git commit -m "feat: responsive 1/2-decimal stat formatting with trailing zero trim and resilient GoatCounter views fetch"
           git pull --rebase origin main
           git push
