@@ -627,21 +627,27 @@ h1, h2, h3, .brand-link {
     .car-pp .i-play, .car-pp.is-paused .i-pause { display: none; }
     .car-pp.is-paused .i-play { display: block; }
 
-    .car-dots { display: flex; align-items: center; }
-    .car-dot { border: 0; background: none; padding: 10px 4px; cursor: pointer; }
+    .car-dots { position: relative; display: flex; align-items: center; }
+    .car-dot { border: 0; background: none; padding: 10px 4px; cursor: pointer; position: relative; z-index: 1; }
     .car-dot i {
       display: block; width: 10px; height: 10px; border-radius: 999px;
       background: var(--line); opacity: 0.5; position: relative; overflow: hidden;
-      transition: width 0.55s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.3s, background 0.3s;
+      transition: width 0.48s cubic-bezier(0.34, 1.38, 0.64, 1), opacity 0.22s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .car-dot[aria-current="true"] i { width: 44px; opacity: 1; background: var(--pri-c); }
-    .car-dot[aria-current="true"] i::after {
-      content: ""; position: absolute; inset: 0; background: var(--pri);
+    .car-dot[aria-current="true"] i { width: 44px; opacity: 0; }
+    .car-worm {
+      position: absolute; top: 50%; left: 0; height: 10px; width: 44px;
+      border-radius: 999px; background: var(--pri-c); overflow: hidden;
+      pointer-events: none; z-index: 2; transform-origin: center center;
+      transform: translate3d(4px, -50%, 0);
+    }
+    .car-worm-fill {
+      position: absolute; inset: 0; background: var(--pri);
       transform-origin: left center; transform: scaleX(0);
       animation: barFill 4800ms linear forwards;
     }
     @keyframes barFill { to { transform: scaleX(1); } }
-    .showcase-car.is-paused .car-dot[aria-current="true"] i::after { animation-play-state: paused; }
+    .showcase-car.is-paused .car-worm-fill { animation-play-state: paused; }
     .car-count { font-size: 0.88rem; color: var(--ink-muted); min-width: 3em; text-align: right; font-variant-numeric: tabular-nums; }
 
     .badge-tag {
@@ -2143,7 +2149,7 @@ transform-origin: center center;
 
         dotsSlot.innerHTML = repos.map((_, i) =>
           `<button class="car-dot" type="button" data-idx="${i}" aria-label="Repository ${i + 1}"><i></i></button>`
-        ).join('');
+        ).join('') + '<span class="car-worm" aria-hidden="true"><span class="car-worm-fill"></span></span>';
 
         hydrateAllIcons(slidesSlot);
 
@@ -2192,9 +2198,76 @@ transform-origin: center center;
           rB.style.transform = `rotate(${-angle * 1.35}deg) scale(${(1 + 0.11 * Math.cos(active)).toFixed(3)})`;
           rC.style.transform = `rotate(${angle * 0.8}deg) scale(${(1 + 0.09 * Math.sin(active * 0.8)).toFixed(3)})`;
         }
-        function updateMarks() {
+        const wormEl = dotsSlot.querySelector('.car-worm');
+        const wormFillEl = dotsSlot.querySelector('.car-worm-fill');
+        const WORM_STEP = 18, WORM_W = 44, WORM_PAD = 4;
+        let wormL = WORM_PAD, wormR = WORM_PAD + WORM_W;
+        let wormVL = 0, wormVR = 0, wormTgtL = wormL, wormTgtR = wormR;
+        let wormRaf = 0, wormLast = 0, wormInited = false;
+
+        function paintWorm(l, r) {
+          if (!wormEl) return;
+          const w = Math.max(10, r - l);
+          const stretch = Math.max(-0.22, Math.min(0.45, (w - WORM_W) / WORM_W));
+          const sy = Math.max(0.84, Math.min(1.14, 1 - stretch * 0.34));
+          wormEl.style.width = `${w.toFixed(2)}px`;
+          wormEl.style.transform = `translate3d(${l.toFixed(2)}px, -50%, 0) scaleY(${sy.toFixed(3)})`;
+        }
+
+        function animateWorm(targetIdx, instant = false) {
+          wormTgtL = targetIdx * WORM_STEP + WORM_PAD;
+          wormTgtR = wormTgtL + WORM_W;
+          if (instant || reduceMotion || !wormInited) {
+            cancelAnimationFrame(wormRaf);
+            wormRaf = 0; wormVL = 0; wormVR = 0;
+            wormL = wormTgtL; wormR = wormTgtR;
+            wormInited = true;
+            if (wormEl) wormEl.style.willChange = '';
+            paintWorm(wormL, wormR);
+            return;
+          }
+          if (wormRaf) return;
+          if (wormEl) wormEl.style.willChange = 'transform, width';
+          wormLast = performance.now();
+          const stepWorm = (now) => {
+            let rem = Math.min(0.036, Math.max(0.002, (now - wormLast) / 1000));
+            wormLast = now;
+            const movingRight = wormTgtL >= wormL;
+            // Leading edge leaps ahead fast; trailing edge snaps in with a bouncy spring
+            const kL = movingRight ? 145 : 300, dL = movingRight ? 13.2 : 21.5;
+            const kR = movingRight ? 300 : 145, dR = movingRight ? 21.5 : 13.2;
+            while (rem > 0) {
+              const dt = Math.min(0.004, rem);
+              rem -= dt;
+              wormVL += ((wormTgtL - wormL) * kL - wormVL * dL) * dt;
+              wormL += wormVL * dt;
+              wormVR += ((wormTgtR - wormR) * kR - wormVR * dR) * dt;
+              wormR += wormVR * dt;
+            }
+            paintWorm(wormL, wormR);
+            const doneL = Math.abs(wormTgtL - wormL) < 0.06 && Math.abs(wormVL) < 0.5;
+            const doneR = Math.abs(wormTgtR - wormR) < 0.06 && Math.abs(wormVR) < 0.5;
+            if (doneL && doneR) {
+              wormL = wormTgtL; wormR = wormTgtR; wormVL = 0; wormVR = 0;
+              paintWorm(wormL, wormR);
+              if (wormEl) wormEl.style.willChange = '';
+              wormRaf = 0;
+            } else {
+              wormRaf = requestAnimationFrame(stepWorm);
+            }
+          };
+          wormRaf = requestAnimationFrame(stepWorm);
+        }
+
+        function updateMarks(instant = false) {
           dots.forEach((d, i) => i === active ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'));
           countEl.textContent = `${active + 1} / ${N}`;
+          animateWorm(active, instant);
+          if (wormFillEl) {
+            wormFillEl.style.animation = 'none';
+            void wormFillEl.offsetWidth;
+            wormFillEl.style.animation = '';
+          }
         }
         function go(idx, dir) {
           if (N <= 1) return;
@@ -2259,7 +2332,7 @@ transform-origin: center center;
 
         window.addEventListener('resize', layout);
         ppBtn.classList.toggle('is-paused', !playing);
-        layout(); updateScene(0, true); updateMarks(); syncPlay();
+        layout(); updateScene(0, true); updateMarks(true); syncPlay();
         requestAnimationFrame(() => requestAnimationFrame(() => car.classList.add('is-ready')));
       }
 
