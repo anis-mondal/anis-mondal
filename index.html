@@ -2650,16 +2650,50 @@ transform-origin: center center;
       });
 
       /* 13. Load Top 7 Public Repos & Live GitHub Activity */
-      function animateCount(el, target) {
+      const pageBootAt = performance.now();
+      function formatTotal(n) {
+        return Math.round(n).toLocaleString();
+      }
+
+      function animateCount(el, target, fmt = formatTotal) {
         if (!el || target == null) return;
-        if (reduceMotion) { el.textContent = target; return; }
-        const t0 = performance.now();
-        const step = (now) => {
-          const k = Math.min(1, (now - t0) / 850);
-          el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3)));
-          if (k < 1) requestAnimationFrame(step);
+        if (el._countRaf) { cancelAnimationFrame(el._countRaf); el._countRaf = 0; }
+        if (el._countTimer) { clearTimeout(el._countTimer); el._countTimer = 0; }
+        if (el._countIO) { el._countIO.disconnect(); el._countIO = null; }
+        const endVal = Math.max(0, Number(target) || 0);
+        if (reduceMotion || endVal === 0) { el.textContent = fmt(endVal); return; }
+
+        el.textContent = fmt(0);
+        const startRoll = () => {
+          // Start rolling right after .stat-row finishes its hero entrance fade-in
+          const minDelay = Math.max(0, 420 - (performance.now() - pageBootAt));
+          el._countTimer = setTimeout(() => {
+            el._countTimer = 0;
+            const t0 = performance.now();
+            const duration = 1100;
+            const step = (now) => {
+              const k = Math.min((now - t0) / duration, 1);
+              const e = 1 - Math.pow(1 - k, 3);
+              el.textContent = fmt(Math.round(endVal * e));
+              if (k < 1) el._countRaf = requestAnimationFrame(step);
+              else { el.textContent = fmt(endVal); el._countRaf = 0; }
+            };
+            el._countRaf = requestAnimationFrame(step);
+          }, minDelay);
         };
-        requestAnimationFrame(step);
+
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver((entries) => {
+            if (!entries[0].isIntersecting) return;
+            io.disconnect();
+            el._countIO = null;
+            startRoll();
+          }, { threshold: 0.15 });
+          el._countIO = io;
+          io.observe(el);
+        } else {
+          startRoll();
+        }
       }
 
       function processRepos(repos, repoCount, followers) {
