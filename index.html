@@ -3037,27 +3037,29 @@ transform-origin: center center;
       async function loadData() {
         loadGitHubActivity();
         try {
-          const localRes = await fetch('data/repos.json', { cache: 'no-cache' });
-          if (localRes.ok) {
-            const d = await localRes.json();
-            if (Array.isArray(d.repos) && d.repos.length) {
-              processRepos(d.repos, d.public_repos ?? d.repos.length, d.followers ?? 0);
-              return;
-            }
-          }
-        } catch {}
-
-        try {
           const [uRes, rRes] = await Promise.all([
             ghFetch(`https://api.github.com/users/${USER}`),
-            ghFetch(`https://api.github.com/users/${USER}/repos?type=public&sort=updated&per_page=15`)
+            ghFetch(`https://api.github.com/users/${USER}/repos?type=public&sort=updated&per_page=100`)
           ]);
           const u = uRes.ok ? await uRes.json() : {};
           const rawRepos = rRes.ok ? await rRes.json() : [];
           const sorted = (Array.isArray(rawRepos) ? rawRepos : [])
             .filter(r => !r.private)
             .sort((a, b) => (b.stargazers_count - a.stargazers_count) || (new Date(b.updated_at) - new Date(a.updated_at)));
-          processRepos(sorted, u.public_repos ?? sorted.length, u.followers ?? 0);
+          if (sorted.length) {
+            processRepos(sorted, u.public_repos ?? sorted.length, u.followers ?? 0);
+            return;
+          }
+        } catch {}
+
+        try {
+          const localRes = await fetch('data/repos.json', { cache: 'no-cache' });
+          if (localRes.ok) {
+            const d = await localRes.json();
+            if (Array.isArray(d.repos) && d.repos.length) {
+              processRepos(d.repos, d.public_repos ?? d.repos.length, d.followers ?? 0);
+            }
+          }
         } catch {}
       }
       loadData();

@@ -1,5 +1,4 @@
 {
-  "updated": "2026-12-10T02:11:47.984Z",
   "public_repos": 7,
   "followers": 0,
   "repos": [
@@ -9,7 +8,9 @@
       "url": "https://github.com/anis-mondal/tic-tac-toe",
       "language": "TypeScript",
       "stars": 16,
-      "category": "game"
+      "topics": [],
+      "updated_at": "2026-10-26T11:02:21Z",
+      "private": false
     },
     {
       "name": "Snake-game",
@@ -17,7 +18,9 @@
       "url": "https://github.com/anis-mondal/Snake-game",
       "language": "HTML",
       "stars": 10,
-      "category": "game"
+      "topics": [],
+      "updated_at": "2026-09-02T04:34:55Z",
+      "private": false
     },
     {
       "name": "anis-mondal",
@@ -25,31 +28,49 @@
       "url": "https://github.com/anis-mondal/anis-mondal",
       "language": "HTML",
       "stars": 6,
-      "category": "ai"
+      "topics": [],
+      "updated_at": "2026-12-06T12:05:34Z",
+      "private": false
     },
     {
       "name": "anis-mondal.github.io",
-      "description": "A creative public project on GitHub.",
+      "description": "",
       "url": "https://github.com/anis-mondal/anis-mondal.github.io",
       "language": "",
       "stars": 0,
-      "category": "web"
+      "topics": [],
+      "updated_at": "2026-12-06T05:55:56Z",
+      "private": false
     },
     {
       "name": "Music",
-      "description": "A creative public project on GitHub.",
+      "description": "",
       "url": "https://github.com/anis-mondal/Music",
       "language": "Kotlin",
       "stars": 0,
-      "category": "music"
+      "topics": [],
+      "updated_at": "2026-11-29T04:58:00Z",
+      "private": false
     },
     {
       "name": "Font-collection",
-      "description": "A creative public project on GitHub.",
+      "description": "",
       "url": "https://github.com/anis-mondal/Font-collection",
       "language": "",
       "stars": 0,
-      "category": "code"
+      "topics": [],
+      "updated_at": "2026-09-15T08:33:10Z",
+      "private": false
+    },
+    {
+      "name": "custom.html",
+      "description": "",
+      "url": "https://github.com/anis-mondal/custom.html",
+      "language": "HTML",
+      "stars": 0,
+      "topics": [],
+      "updated_at": "2026-05-18T07:08:19Z",
+      "private": false
     }
   ]
 }
