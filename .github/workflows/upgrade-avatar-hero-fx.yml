@@ -1,242 +1,74 @@
-name: One-Time Bouncy Progress Pill & Leaving-Dot Morph
+name: One-Time Fix Ambient Viewport Clipping, Peek Blur Width & Rounded Study Icon
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/bouncy-pill-and-dot-morph.yml"]
+    paths: [".github/workflows/fix-ambient-peek-study-icon.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  upgrade-bouncy-carousel-dots:
+  apply-ui-polish:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Add Compress-and-Bounce Main Pill & Short-Pill-to-Circle Leaving Dot Spring Physics
+      - name: Fix Mobile Ambient Viewport Clipping, Slim Peek Ring 25% & Round Study Icon
         run: |
           python3 - << 'EOF'
           import re
 
-          def replace_js_func(html, func_signature_re, replacement):
-              m = re.search(func_signature_re, html)
-              if not m:
-                  raise SystemExit(f"ERROR: Could not locate function matching {func_signature_re}")
-              brace_open = html.find("{", m.start())
-              if brace_open == -1:
-                  raise SystemExit("ERROR: Opening brace not found")
-              depth = 1
-              i = brace_open + 1
-              while i < len(html) and depth > 0:
-                  if html[i] == "{":
-                      depth += 1
-                  elif html[i] == "}":
-                      depth -= 1
-                  i += 1
-              if depth != 0:
-                  raise SystemExit("ERROR: Unbalanced braces in script")
-              return html[:m.start()] + replacement + html[i:]
-
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          # 1. Fixed centered dot slots (18px inactive / 52px active) so leaving dot springs cleanly with zero layout jitter
-          new_dots_css = "\n".join([
-              "    .car-dots { position: relative; display: flex; align-items: center; }",
-              "    .car-dot { border: 0; background: none; padding: 10px 0; width: 18px; display: grid; place-items: center; cursor: pointer; position: relative; z-index: 1; overflow: visible; transition: width 0.42s cubic-bezier(0.34, 1.38, 0.64, 1); }",
-              "    .car-dot[aria-current=\"true\"] { width: 52px; }",
-              "    .car-dot i {",
-              "      display: block; width: 10px; height: 10px; border-radius: 999px;",
-              "      background: var(--line); opacity: 0.5; position: relative; overflow: hidden;",
-              "      transform-origin: center center;",
-              "      transition: opacity 0.2s ease, background 0.2s ease;",
+          # 1. Lock .ambient-canvas height to 100lvh (with 100vh fallback) so mobile address-bar show/hide never clips or shifts bottom blobs
+          new_amb_css = "\n".join([
+              "    .ambient-canvas {",
+              "      position: fixed; top: 0; left: 0; right: 0; bottom: auto;",
+              "      height: 100vh; height: 100lvh;",
+              "      z-index: -1; pointer-events: none; overflow: hidden;",
               "    }",
-              "    .car-dot[aria-current=\"true\"] i { opacity: 0; }",
-              "    .car-worm {",
-              "      position: absolute; top: 50%; left: 0; height: 10px; width: 44px;",
-              "      border-radius: 999px; background: var(--pri-c); overflow: hidden;",
-              "      pointer-events: none; z-index: 2; transform-origin: center center;",
-              "      transform: translate3d(4px, -50%, 0);",
-              "    }",
-              "    .car-worm-fill {",
-              "      position: absolute; inset: 0; background: var(--pri);",
-              "      transform-origin: left center; transform: scaleX(0);",
-              "      animation: barFill 4800ms linear forwards;",
-              "    }",
-              "    @keyframes barFill { to { transform: scaleX(1); } }",
-              "    .showcase-car.is-paused .car-worm-fill { animation-play-state: paused; }"
+              "    .ambient-canvas > div { position: absolute; }",
+              "    .ambient-canvas svg { display: block; width: 100%; height: auto; aspect-ratio: 1; opacity: 0.48; fill: var(--pri-c); }",
+              "    .ambient-canvas g { transform-origin: 0 0; }",
+              "    .amb-a { width: clamp(320px, 50vw, 740px); right: calc(clamp(320px, 50vw, 740px) * -0.34); top: 6vh; top: 6lvh; }",
+              "    .amb-b { width: clamp(220px, 30vw, 430px); left: calc(clamp(220px, 30vw, 430px) * -0.36); bottom: 0; }",
+              "    .amb-c { width: clamp(96px, 11vw, 175px); right: 7vw; bottom: 14vh; bottom: 14lvh; }"
           ])
+          amb_re = re.compile(r'[ \t]*\.ambient-canvas\s*\{[\s\S]*?\.amb-c\s*\{[^}]*\}')
+          html, c1 = amb_re.subn(lambda _: new_amb_css, html, count=1)
+          if c1 == 0:
+              raise SystemExit("ERROR: Could not locate .ambient-canvas CSS block in index.html.")
 
-          css_re = re.compile(
-              r'[ \t]*\.car-dots\s*\{[\s\S]*?\.showcase-car\.is-paused\s+\.(?:car-dot\[aria-current="true"\]\s+i::after|car-worm-fill)\s*\{[^}]*\}'
+          # 2. Reduce press-and-hold avatar peek blur ring width by 25% (0.088 -> 0.066)
+          html, c2 = re.subn(
+              r'(const\s+PEEK_RING_W\s*=\s*)0\.088(\s*;)',
+              r'\g<1>0.066\g<2>',
+              html,
+              count=1
           )
-          html, c_css = css_re.subn(lambda _: new_dots_css, html, count=1)
-          if c_css == 0:
-              raise SystemExit("ERROR: Could not locate .car-dots CSS block in index.html.")
+          if c2 == 0:
+              raise SystemExit("ERROR: Could not locate PEEK_RING_W = 0.088 in index.html.")
 
-          # 2. Ensure floating .car-worm element exists inside dotsSlot.innerHTML
-          dots_html_re = re.compile(
-              r'dotsSlot\.innerHTML\s*=\s*repos\.map\(\(_,\s*i\)\s*=>\s*\n?[ \t]*`<button class="car-dot"[\s\S]*?\.join\(\'\'\)(?:\s*\+\s*\'<span class="car-worm"[\s\S]*?</span>\')?;'
+          # 3. Replace #ic-study with a fully rounded-corner graduation cap icon
+          new_study_symbol = (
+              '<symbol id="ic-study" viewBox="0 0 24 24">'
+              '<path d="M10.60 3.78Q12.00 3.00 13.40 3.78L20.78 7.92Q22.00 8.60 20.78 9.28L13.40 13.42Q12.00 14.20 10.60 13.42L3.22 9.28Q2.00 8.60 3.22 7.92Z'
+              'M20.50 8.60a1.05 1.05 0 0 1 1.05 1.05v5.75a1.05 1.05 0 1 1-2.10 0V9.65a1.05 1.05 0 0 1 1.05-1.05Z'
+              'M5.20 13.25Q5.20 12.10 6.20 12.66L10.65 15.14Q12.00 15.90 13.35 15.14L17.80 12.66Q18.80 12.10 18.80 13.25V16.40C18.80 18.65 15.80 20.10 12.00 20.10C8.20 20.10 5.20 18.65 5.20 16.40Z"/>'
+              '</symbol>'
           )
-          new_dots_html = (
-              "dotsSlot.innerHTML = repos.map((_, i) =>\n"
-              "          `<button class=\"car-dot\" type=\"button\" data-idx=\"${i}\" aria-label=\"Repository ${i + 1}\"><i></i></button>`\n"
-              "        ).join('') + '<span class=\"car-worm\" aria-hidden=\"true\"><span class=\"car-worm-fill\"></span></span>';"
-          )
-          html, c_dh = dots_html_re.subn(lambda _: new_dots_html, html, count=1)
-          if c_dh == 0:
-              raise SystemExit("ERROR: Could not locate dotsSlot.innerHTML in index.html.")
-
-          # 3. Replace worm/updateMarks engine with dual spring physics:
-          #    - Main pill: glides to new slot while compressing (44px -> ~28px) then springing past 44px (~48.5px) -> 44px
-          #    - Leaving dot: starts as a short pill (22px) and bounces down into a crisp 10px round dot
-          html = re.sub(
-              r'[ \t]*const wormEl = dotsSlot\.querySelector\(\'\.car-worm\'\);[\s\S]*?(?=[ \t]*function updateMarks\()',
-              '',
-              html
-          )
-
-          new_engine = "\n".join([
-              "        const wormEl = dotsSlot.querySelector('.car-worm');",
-              "        const wormFillEl = dotsSlot.querySelector('.car-worm-fill');",
-              "        const WORM_STEP = 18, WORM_W = 44, WORM_HALF_SLOT = 26;",
-              "        let wormCx = WORM_HALF_SLOT, wormVCx = 0, wormTgtCx = WORM_HALF_SLOT;",
-              "        let wormW = WORM_W, wormVW = 0;",
-              "        let wormRaf = 0, wormLast = 0, wormInited = false, prevActiveIdx = -1;",
-              "        const dotSprings = new Map();",
-              "",
-              "        function paintWorm(cx, w) {",
-              "          if (!wormEl) return;",
-              "          const cw = Math.max(14, w);",
-              "          const left = cx - cw / 2;",
-              "          const ratio = (cw - WORM_W) / WORM_W;",
-              "          const sy = Math.max(0.88, Math.min(1.16, 1 - ratio * 0.28));",
-              "          wormEl.style.width = `${cw.toFixed(2)}px`;",
-              "          wormEl.style.transform = `translate3d(${left.toFixed(2)}px, -50%, 0) scaleY(${sy.toFixed(3)})`;",
-              "        }",
-              "",
-              "        function kickIndicatorLoop() {",
-              "          if (wormRaf) return;",
-              "          if (wormEl) wormEl.style.willChange = 'transform, width';",
-              "          wormLast = performance.now();",
-              "          const stepAll = (now) => {",
-              "            let frameDt = Math.min(0.036, Math.max(0.002, (now - wormLast) / 1000));",
-              "            wormLast = now;",
-              "            let anyMoving = false;",
-              "",
-              "            // 1. Main active progress pill: glide center + compress-then-overshoot-bounce width",
-              "            let rem = frameDt;",
-              "            while (rem > 0) {",
-              "              const dt = Math.min(0.004, rem);",
-              "              rem -= dt;",
-              "              wormVCx += ((wormTgtCx - wormCx) * 210 - wormVCx * 16.5) * dt;",
-              "              wormCx += wormVCx * dt;",
-              "              wormVW += ((WORM_W - wormW) * 185 - wormVW * 10.2) * dt;",
-              "              wormW += wormVW * dt;",
-              "            }",
-              "            const wormDone = Math.abs(wormTgtCx - wormCx) < 0.06 && Math.abs(wormVCx) < 0.5 &&",
-              "              Math.abs(WORM_W - wormW) < 0.06 && Math.abs(wormVW) < 0.5;",
-              "            if (wormDone) {",
-              "              wormCx = wormTgtCx; wormVCx = 0; wormW = WORM_W; wormVW = 0;",
-              "              if (wormEl) wormEl.style.willChange = '';",
-              "            } else {",
-              "              anyMoving = true;",
-              "            }",
-              "            paintWorm(wormCx, wormW);",
-              "",
-              "            // 2. Completed/leaving dot: short pill (22px) -> bouncy spring shrink into round dot (10px)",
-              "            dotSprings.forEach((st, dotI) => {",
-              "              let dRem = frameDt;",
-              "              while (dRem > 0) {",
-              "                const dt = Math.min(0.004, dRem);",
-              "                dRem -= dt;",
-              "                st.v += ((10 - st.w) * 185 - st.v * 12.4) * dt;",
-              "                st.w += st.v * dt;",
-              "              }",
-              "              const settled = Math.abs(10 - st.w) < 0.05 && Math.abs(st.v) < 0.4;",
-              "              if (settled) {",
-              "                dotI.style.width = '';",
-              "                dotI.style.transform = '';",
-              "                dotI.style.willChange = '';",
-              "                dotSprings.delete(dotI);",
-              "              } else {",
-              "                const dw = Math.max(7.2, st.w);",
-              "                const dSy = Math.max(0.90, Math.min(1.14, 1 + (10 - dw) * 0.04));",
-              "                dotI.style.width = `${dw.toFixed(2)}px`;",
-              "                dotI.style.transform = `scaleY(${dSy.toFixed(3)})`;",
-              "                anyMoving = true;",
-              "              }",
-              "            });",
-              "",
-              "            if (anyMoving) {",
-              "              wormRaf = requestAnimationFrame(stepAll);",
-              "            } else {",
-              "              wormRaf = 0;",
-              "            }",
-              "          };",
-              "          wormRaf = requestAnimationFrame(stepAll);",
-              "        }",
-              "",
-              "        function animateWorm(targetIdx, instant = false) {",
-              "          const oldIdx = prevActiveIdx;",
-              "          prevActiveIdx = targetIdx;",
-              "          wormTgtCx = targetIdx * WORM_STEP + WORM_HALF_SLOT;",
-              "",
-              "          const curDotI = dots[targetIdx]?.querySelector('i');",
-              "          if (curDotI && dotSprings.has(curDotI)) {",
-              "            curDotI.style.width = '';",
-              "            curDotI.style.transform = '';",
-              "            curDotI.style.willChange = '';",
-              "            dotSprings.delete(curDotI);",
-              "          }",
-              "",
-              "          if (instant || reduceMotion || !wormInited) {",
-              "            cancelAnimationFrame(wormRaf);",
-              "            wormRaf = 0; wormVCx = 0; wormVW = 0;",
-              "            wormCx = wormTgtCx; wormW = WORM_W;",
-              "            wormInited = true;",
-              "            if (wormEl) wormEl.style.willChange = '';",
-              "            paintWorm(wormCx, wormW);",
-              "            return;",
-              "          }",
-              "",
-              "          // Compressive impulse on active pill: shortens slightly (~28px) then springs past 44px (~48.5px) -> 44px",
-              "          wormVW = -360;",
-              "",
-              "          // Leaving dot starts as a short pill (22px) and bounces down into a crisp round circle (10px)",
-              "          if (oldIdx >= 0 && oldIdx !== targetIdx) {",
-              "            const prevDotI = dots[oldIdx]?.querySelector('i');",
-              "            if (prevDotI) {",
-              "              prevDotI.style.willChange = 'width, transform';",
-              "              dotSprings.set(prevDotI, { w: 22, v: -15 });",
-              "              prevDotI.style.width = '22.00px';",
-              "            }",
-              "          }",
-              "",
-              "          kickIndicatorLoop();",
-              "        }",
-              "",
-              "        function updateMarks(instant = false) {",
-              "          dots.forEach((d, i) => i === active ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'));",
-              "          countEl.textContent = `${active + 1} / ${N}`;",
-              "          animateWorm(active, instant);",
-              "          if (wormFillEl) {",
-              "            wormFillEl.style.animation = 'none';",
-              "            void wormFillEl.offsetWidth;",
-              "            wormFillEl.style.animation = '';",
-              "          }",
-              "        }"
-          ])
-
-          html = replace_js_func(html, r'[ \t]*function updateMarks\([^)]*\)\s*\{', new_engine)
-          html = html.replace("updateScene(0, true); updateMarks();", "updateScene(0, true); updateMarks(true);")
+          study_re = re.compile(r'<symbol id="ic-study"[^>]*>[\s\S]*?</symbol>', re.IGNORECASE)
+          html, c3 = study_re.subn(lambda _: new_study_symbol, html, count=1)
+          if c3 == 0:
+              raise SystemExit("ERROR: Could not locate #ic-study symbol in index.html.")
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
-          print("Applied compress-and-bounce progress pill & pill-to-round leaving dot spring physics!")
+          print("Applied 100lvh ambient fix, 25% slimmer peek blur ring (0.066), and fully rounded #ic-study icon!")
           EOF
 
       - name: Commit Updated index.html
@@ -244,6 +76,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "feat: add compress-and-bounce progress pill and pill-to-circle leaving dot spring physics"
+          git diff --staged --quiet || git commit -m "fix: prevent mobile viewport ambient clipping, slim avatar peek ring 25% & round study icon corners"
           git pull --rebase origin main
           git push
