@@ -1,0 +1,232 @@
+name: Auto Sync Profile WebP & Social Preview Image
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "assets/profile-dark.png"
+      - "assets/profile-light.png"
+      - "assets/profile.png"
+      - ".github/workflows/sync-profile-and-og.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-profile-and-og
+  cancel-in-progress: true
+
+jobs:
+  sync-profile-and-og:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Image Processing Library (Pillow)
+        run: |
+          python3 -m pip install --quiet Pillow || (sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil)
+
+      - name: Step 1 - Delete Old WebP Files & Generate Fresh Profile WebPs
+        run: |
+          python3 - << 'EOF'
+          import datetime
+          import os
+          import re
+          from PIL import Image, ImageOps
+
+          targets = [
+              ("assets/profile-dark.png", "assets/profile-dark.webp"),
+              ("assets/profile-light.png", "assets/profile-light.webp"),
+              ("assets/profile.png", "assets/profile.webp"),
+          ]
+
+          converted_count = 0
+
+          for src_png, out_webp in targets:
+              if not os.path.exists(src_png):
+                  print(f"Skipping {src_png} (not present)")
+                  continue
+
+              if os.path.exists(out_webp):
+                  os.remove(out_webp)
+                  print(f"Removed old {out_webp}")
+
+              with Image.open(src_png) as img:
+                  img = ImageOps.exif_transpose(img)
+                  if img.mode not in ("RGB", "RGBA"):
+                      img = img.convert("RGBA" if "transparency" in img.info else "RGB")
+
+                  max_dim = 800
+                  if max(img.size) > max_dim:
+                      img.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
+
+                  img.save(out_webp, format="WEBP", quality=88, method=6)
+
+              kb = round(os.path.getsize(out_webp) / 1024, 1)
+              print(f"Generated fresh {out_webp} ({kb} KB)")
+              converted_count += 1
+
+          if converted_count == 0:
+              raise SystemExit("ERROR: None of profile-dark.png, profile-light.png, or profile.png were found in assets/!")
+
+          if os.path.exists("index.html"):
+              ver = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M")
+              with open("index.html", "r", encoding="utf-8") as f:
+                  html = f.read()
+              updated_html, count = re.subn(
+                  r"anis-avatar-cache-v[0-9A-Za-z_-]+",
+                  f"anis-avatar-cache-v{ver}",
+                  html
+              )
+              if count > 0:
+                  with open("index.html", "w", encoding="utf-8") as f:
+                      f.write(updated_html)
+                  print(f"Bumped avatar cache key to anis-avatar-cache-v{ver}")
+          EOF
+          sleep 3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Step 2 - Capture Fresh Light-Mode 1200x630 Social Preview with New Avatar
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+          mkdir -p assets
+          rm -f assets/og-preview.jpg
+
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          SERVER_PID=$!
+          sleep 2
+
+          node - << 'EOF'
+          const fs = require('fs');
+          const { chromium } = require('playwright');
+
+          (async () => {
+            const browser = await chromium.launch({
+              args: ['--no-sandbox', '--disable-setuid-sandbox']
+            });
+
+            const context = await browser.newContext({
+              viewport: { width: 1200, height: 630 },
+              deviceScaleFactor: 1,
+              colorScheme: 'light'
+            });
+
+            const page = await context.newPage();
+
+            await page.addInitScript(() => {
+              try {
+                const p = { theme: 'light', accent: 'purple' };
+                localStorage.setItem('anis-site-prefs', JSON.stringify(p));
+              } catch {}
+            });
+
+            await page.goto('http://127.0.0.1:8765/index.html', {
+              waitUntil: 'networkidle',
+              timeout: 30000
+            });
+
+            await page.evaluate(async () => {
+              const root = document.documentElement;
+              if (root.getAttribute('data-theme') !== 'light') {
+                const btn = document.getElementById('theme-btn');
+                if (btn) btn.click();
+                else root.setAttribute('data-theme', 'light');
+              }
+              root.setAttribute('data-accent', 'purple');
+              if (document.fonts && document.fonts.ready) {
+                await document.fonts.ready;
+              }
+              const imgs = [...document.querySelectorAll('img')];
+              await Promise.all(imgs.map(img => (
+                img.complete && img.naturalWidth > 0
+                  ? Promise.resolve()
+                  : new Promise(r => {
+                      img.addEventListener('load', r, { once: true });
+                      img.addEventListener('error', r, { once: true });
+                      setTimeout(r, 3000);
+                    })
+              )));
+            });
+
+            // Wait for hero spring entrance & upgraded PNG avatar to settle cleanly
+            await page.waitForTimeout(2400);
+
+            const outPath = 'assets/og-preview.jpg';
+            for (const q of [88, 78, 68]) {
+              await page.screenshot({ path: outPath, type: 'jpeg', quality: q });
+              if (fs.statSync(outPath).size <= 280 * 1024) break;
+            }
+            console.log(`Saved ${outPath} (${Math.round(fs.statSync(outPath).size / 1024)} KB)`);
+
+            await browser.close();
+          })();
+          EOF
+
+          kill $SERVER_PID || true
+
+      - name: Step 3 - Auto-Sync Description & Preview Cache-Buster in index.html
+        run: |
+          python3 - << 'EOF'
+          import datetime
+          import html as html_lib
+          import re
+
+          ver = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M")
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+
+          desc = ""
+          for pat in [
+              r'<p\b[^>]*\bclass="[^"]*\bhero-lead\b[^"]*"[^>]*>([\s\S]*?)</p>',
+              r'<p\b[^>]*\bclass="[^"]*\blead\b[^"]*"[^>]*>([\s\S]*?)</p>',
+              r'<section\b[^>]*\bclass="[^"]*\bhero(?:-sec)?\b[^"]*"[^>]*>[\s\S]*?<p\b[^>]*>([\s\S]*?)</p>',
+          ]:
+              m = re.search(pat, html, re.IGNORECASE)
+              if m:
+                  raw = re.sub(r'<[^>]+>', '', m.group(1))
+                  raw = html_lib.unescape(raw)
+                  raw = re.sub(r'\s+', ' ', raw).strip()
+                  if raw:
+                      desc = raw
+                      break
+
+          if desc:
+              escaped_desc = html_lib.escape(desc, quote=True)
+              html = re.sub(
+                  r'(<meta\b[^>]*\b(?:itemprop|property|name)="(?:description|og:description|twitter:description)"[^>]*\bcontent=")[^"]*(")',
+                  lambda m: m.group(1) + escaped_desc + m.group(2),
+                  html,
+                  flags=re.IGNORECASE
+              )
+              html = re.sub(
+                  r'(<meta\b[^>]*\bcontent=")[^"]*("[^>]*\b(?:itemprop|property|name)="(?:description|og:description|twitter:description)"[^>]*>)',
+                  lambda m: m.group(1) + escaped_desc + m.group(2),
+                  html,
+                  flags=re.IGNORECASE
+              )
+              print(f"Auto-synced social description: {desc}")
+
+          html = re.sub(r'(assets/og-preview\.jpg)(?:\?v=[0-9]+)?', rf'\1?v={ver}', html)
+
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+          EOF
+
+      - name: Commit Fresh WebPs, Social Preview & Updated index.html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for f in assets/profile-dark.webp assets/profile-light.webp assets/profile.webp assets/og-preview.jpg index.html; do
+            [ -f "$f" ] && git add "$f"
+          done
+          git diff --staged --quiet || git commit -m "chore: regenerate profile WebPs and light-mode og-preview image"
+          git pull --rebase origin main
+          git push
