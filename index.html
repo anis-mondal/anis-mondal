@@ -2137,7 +2137,7 @@ transform-origin: center center;
           return `
             <figure class="car-slide tone-${tn}" data-tone="${tn}" data-shape="${sh}">
               <div class="mock-frame">
-                <a class="mock-screen" href="${r.url || r.html_url}" target="_blank" rel="noopener">
+                <a class="mock-screen" href="${r.html_url || r.url}" target="_blank" rel="noopener">
                   <span class="screen-badge">0${i + 1} · ${CAT_LABELS[cat] || 'Project'}</span>
                   <span class="m3-ico tone-${tn}" data-shape="${sh}">
                     <svg class="blob-svg"></svg>
