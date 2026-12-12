@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T05:09:27.955Z",
+  "updated": "2026-12-12T04:58:39.713Z",
   "public_repos": 7,
   "followers": 0,
   "repos": [
@@ -8,7 +8,7 @@
       "description": "Tic Tac Toe game built with React and Material 3 design",
       "url": "https://github.com/anis-mondal/tic-tac-toe",
       "language": "TypeScript",
-      "stars": 16,
+      "stars": 17,
       "category": "game"
     },
     {
@@ -16,7 +16,7 @@
       "description": "A modern snake game with material U design",
       "url": "https://github.com/anis-mondal/Snake-game",
       "language": "HTML",
-      "stars": 10,
+      "stars": 11,
       "category": "game"
     },
     {
@@ -24,7 +24,7 @@
       "description": "The README repository for my GitHub profile.",
       "url": "https://github.com/anis-mondal/anis-mondal",
       "language": "HTML",
-      "stars": 6,
+      "stars": 7,
       "category": "ai"
     },
     {
