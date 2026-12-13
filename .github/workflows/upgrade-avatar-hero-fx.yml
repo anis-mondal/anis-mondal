@@ -1,40 +1,191 @@
-name: One-Time Fix Top Repositories Card Links
+name: One-Time Add Expressive Haptic Feedback to Font Sliders
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/fix-repo-card-links.yml"]
+    paths: [".github/workflows/expressive-slider-haptics.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  fix-repo-links:
+  add-slider-haptics:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Prefer html_url Over API url in Repo Carousel Cards
+      - name: Inject Material 3 Expressive Slider Haptic Engine into index.html
         run: |
           python3 - << 'EOF'
+          import re
+
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          old = 'href="${r.url || r.html_url}"'
-          new = 'href="${r.html_url || r.url}"'
+          haptic_script = "\n".join([
+              '  <script id="expressive-slider-haptics">',
+              "(() => {",
+              "  const canVibrate = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';",
+              "  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;",
+              "  if (!canVibrate || reduceMotion) return;",
+              "",
+              "  const dlg = document.getElementById('settings-dlg');",
+              "  if (!dlg) return;",
+              "",
+              "  const vibe = (pattern) => {",
+              "    try { navigator.vibrate(pattern); } catch {}",
+              "  };",
+              "",
+              "  const DEFAULT_BY_LABEL = [",
+              "    [/roundness|rond/i, 100],",
+              "    [/size|height/i, 14.5],",
+              "    [/thickness|weight|wght/i, 450],",
+              "    [/width|stretch|wdth/i, 100],",
+              "    [/slant|tilt|slnt/i, 0],",
+              "    [/grade|grad/i, 0]",
+              "  ];",
+              "",
+              "  const stateMap = new WeakMap();",
+              "",
+              "  function getSliderState(input) {",
+              "    let st = stateMap.get(input);",
+              "    if (!st) {",
+              "      const min = parseFloat(input.min || '0');",
+              "      const max = parseFloat(input.max || '100');",
+              "      const row = input.closest('.ctl-row');",
+              "      const labelTxt = row ? (row.querySelector('.ctl-label')?.textContent || '') : '';",
+              "      let defVal = null;",
+              "      for (const [rx, val] of DEFAULT_BY_LABEL) {",
+              "        if (rx.test(labelTxt)) { defVal = val; break; }",
+              "      }",
+              "      if (defVal === null && input.defaultValue !== '') {",
+              "        const parsed = parseFloat(input.defaultValue);",
+              "        if (!Number.isNaN(parsed)) defVal = parsed;",
+              "      }",
+              "      const cur = parseFloat(input.value);",
+              "      const span = Math.max(1e-6, max - min);",
+              "      const norm = (cur - min) / span;",
+              "      st = {",
+              "        min, max, span, defVal,",
+              "        lastVal: cur,",
+              "        lastNotch: Math.round(norm * 24),",
+              "        lastTickAt: 0,",
+              "        atEdge: cur <= min ? -1 : (cur >= max ? 1 : 0),",
+              "        dragged: false",
+              "      };",
+              "      stateMap.set(input, st);",
+              "    }",
+              "    return st;",
+              "  }",
+              "",
+              "  // 1. Crisp grab feedback when touching a slider",
+              "  dlg.addEventListener('pointerdown', (e) => {",
+              "    const input = e.target.closest && e.target.closest('input[type=\"range\"]');",
+              "    if (!input) return;",
+              "    const st = getSliderState(input);",
+              "    const cur = parseFloat(input.value);",
+              "    st.lastVal = cur;",
+              "    st.lastNotch = Math.round(((cur - st.min) / st.span) * 24);",
+              "    st.atEdge = cur <= st.min ? -1 : (cur >= st.max ? 1 : 0);",
+              "    st.lastTickAt = performance.now();",
+              "    st.dragged = false;",
+              "    vibe(8);",
+              "  }, { passive: true });",
+              "",
+              "  // 2. Expressive velocity-aware detents, default-point notch & edge thud while dragging",
+              "  dlg.addEventListener('input', (e) => {",
+              "    const input = e.target.closest && e.target.closest('input[type=\"range\"]');",
+              "    if (!input) return;",
+              "    const st = getSliderState(input);",
+              "    const now = performance.now();",
+              "    const cur = parseFloat(input.value);",
+              "    if (Number.isNaN(cur) || cur === st.lastVal) return;",
+              "",
+              "    const prev = st.lastVal;",
+              "    st.dragged = true;",
+              "",
+              "    // A. Firm boundary thud at min or max end-stop",
+              "    const edge = cur <= st.min ? -1 : (cur >= st.max ? 1 : 0);",
+              "    if (edge !== 0 && edge !== st.atEdge) {",
+              "      st.atEdge = edge;",
+              "      st.lastVal = cur;",
+              "      st.lastNotch = Math.round(((cur - st.min) / st.span) * 24);",
+              "      st.lastTickAt = now;",
+              "      vibe([16, 18, 7]);",
+              "      return;",
+              "    }",
+              "    st.atEdge = edge;",
+              "",
+              "    // B. Distinct tactile notch when crossing the default value",
+              "    if (st.defVal !== null && st.defVal > st.min && st.defVal < st.max) {",
+              "      const crossedDefault = (prev < st.defVal && cur >= st.defVal) || (prev > st.defVal && cur <= st.defVal);",
+              "      if (crossedDefault) {",
+              "        st.lastVal = cur;",
+              "        st.lastNotch = Math.round(((cur - st.min) / st.span) * 24);",
+              "        st.lastTickAt = now;",
+              "        vibe([12, 16, 6]);",
+              "        return;",
+              "      }",
+              "    }",
+              "",
+              "    // C. Mechanical dial micro-ticks (24 detents across track, intensity scaled by scrub speed)",
+              "    const norm = (cur - st.min) / st.span;",
+              "    const notch = Math.round(norm * 24);",
+              "    const dt = now - st.lastTickAt;",
+              "    if (notch !== st.lastNotch && dt >= 26) {",
+              "      const speed = Math.abs(cur - prev) / st.span / Math.max(0.016, dt / 1000);",
+              "      const ms = speed > 2.2 ? 10 : (speed > 1.0 ? 8 : 5);",
+              "      st.lastNotch = notch;",
+              "      st.lastTickAt = now;",
+              "      vibe(ms);",
+              "    }",
+              "    st.lastVal = cur;",
+              "  }, { passive: true });",
+              "",
+              "  // 3. Soft settle tap on release",
+              "  const onRelease = (e) => {",
+              "    const input = e.target.closest && e.target.closest('input[type=\"range\"]');",
+              "    if (!input) return;",
+              "    const st = getSliderState(input);",
+              "    if (st.dragged) {",
+              "      st.dragged = false;",
+              "      vibe(6);",
+              "    }",
+              "  };",
+              "  dlg.addEventListener('pointerup', onRelease, { passive: true });",
+              "  dlg.addEventListener('pointercancel', onRelease, { passive: true });",
+              "",
+              "  // 4. Expressive double-pulse on Reset Font Defaults & crisp click on Accent swatches",
+              "  dlg.addEventListener('click', (e) => {",
+              "    const btn = e.target.closest && e.target.closest('button');",
+              "    if (!btn) return;",
+              "    if (btn.matches('[data-pick-accent]')) {",
+              "      vibe(9);",
+              "    } else if (/reset/i.test(btn.textContent || '')) {",
+              "      vibe([12, 28, 18]);",
+              "    }",
+              "  }, { passive: true });",
+              "})();",
+              "  </script>"
+          ])
 
-          if old not in html:
-              if new in html:
-                  print("Already fixed.")
-              else:
-                  raise SystemExit("ERROR: Could not locate repo link template in index.html.")
-          else:
-              html = html.replace(old, new)
-              with open("index.html", "w", encoding="utf-8") as f:
-                  f.write(html)
-              print("Fixed carousel links to open r.html_url (GitHub repo page)!")
+          html = re.sub(
+              r'[ \t]*<script id="expressive-slider-haptics">[\s\S]*?</script>\s*\n?',
+              '',
+              html,
+              flags=re.IGNORECASE
+          )
+          body_end = html.rfind("</body>")
+          if body_end == -1:
+              raise SystemExit("ERROR: </body> tag not found in index.html.")
+
+          html = html[:body_end] + haptic_script + "\n" + html[body_end:]
+
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+          print("Injected expressive slider haptic feedback into index.html!")
           EOF
 
       - name: Commit Updated index.html
@@ -42,6 +193,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "fix: use html_url instead of API url for repository carousel links"
+          git diff --staged --quiet || git commit -m "feat: add Material 3 expressive haptic feedback to typography sliders"
           git pull --rebase origin main
           git push
