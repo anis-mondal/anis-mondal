@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-12T04:58:39.713Z",
-  "public_repos": 7,
+  "updated": "2026-12-13T03:46:02.184Z",
+  "public_repos": 8,
   "followers": 0,
   "repos": [
     {
@@ -28,6 +28,14 @@
       "category": "ai"
     },
     {
+      "name": "flextype-studio",
+      "description": "Material You Expressive variable font customizer & inspector — tune axes live and export custom TTF/OTF fonts directly in your browser.",
+      "url": "https://github.com/anis-mondal/flextype-studio",
+      "language": "HTML",
+      "stars": 0,
+      "category": "ai"
+    },
+    {
       "name": "anis-mondal.github.io",
       "description": "A creative public project on GitHub.",
       "url": "https://github.com/anis-mondal/anis-mondal.github.io",
@@ -42,14 +50,6 @@
       "language": "Kotlin",
       "stars": 0,
       "category": "music"
-    },
-    {
-      "name": "Font-collection",
-      "description": "A creative public project on GitHub.",
-      "url": "https://github.com/anis-mondal/Font-collection",
-      "language": "",
-      "stars": 0,
-      "category": "code"
     }
   ]
 }
