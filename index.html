@@ -162,31 +162,34 @@ h1, h2, h3, .brand-link {
       position: relative;
       overflow: hidden;
       background: var(--surf, var(--sc));
-      border-radius: 30px;
+      border-radius: 28px;
       padding: 24px;
       display: flex;
       flex-direction: column;
       gap: 14px;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
-      transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+      transition: background-color 0.3s ease;
     }
     .soc-bg-shape {
       position: absolute;
       right: -24px;
       bottom: -24px;
-      width: 136px;
-      height: 136px;
+      width: 140px;
+      height: 140px;
       fill: var(--soc-blob);
       opacity: 0.44;
       pointer-events: none;
       z-index: 0;
-      will-change: transform;
-      transform: scale(1) rotate(0deg);
       transform-origin: center center;
-      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
     }
-    /* Exact px-to-px border-radius (16px -> 28px on 56px box) for silky smooth circle morph */
+    .soc-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
     .soc-ico {
       position: relative;
       z-index: 1;
@@ -198,14 +201,20 @@ h1, h2, h3, .brand-link {
       display: grid;
       place-items: center;
       flex: none;
-      will-change: border-radius, transform;
-      transition: border-radius 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease, color 0.3s ease;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
     .soc-ico svg {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       fill: currentColor;
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .soc-card h3 {
+      margin: 0;
+      font-size: 1.52rem;
+      font-weight: 820;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--ink, var(--on-bg));
     }
     .soc-body {
       position: relative;
@@ -214,13 +223,6 @@ h1, h2, h3, .brand-link {
       flex-direction: column;
       gap: 6px;
       flex: 1;
-    }
-    .soc-card h3 {
-      margin: 0;
-      font-size: 1.24rem;
-      font-weight: 780;
-      letter-spacing: -0.01em;
-      color: var(--ink, var(--on-bg));
     }
     .soc-card p {
       margin: 0;
@@ -231,10 +233,9 @@ h1, h2, h3, .brand-link {
     .soc-actions {
       position: relative;
       z-index: 2;
-      margin-top: 8px;
+      margin-top: 6px;
       width: 100%;
     }
-    /* Full-width bottom button (like GitHub Activity): exact px-to-px 16px -> 27px pill morph */
     .soc-btn {
       display: flex;
       width: 100%;
@@ -247,32 +248,16 @@ h1, h2, h3, .brand-link {
       background: var(--soc-btn-bg);
       color: var(--soc-btn-fg);
       text-decoration: none;
-      font-weight: 750;
+      font-weight: 760;
       font-size: 0.98rem;
       line-height: 1.1;
       box-sizing: border-box;
-      will-change: border-radius, transform;
       transform: scale(1);
-      transition: border-radius 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.2, 0, 0, 1);
+      transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1), background-color 0.3s ease, color 0.3s ease;
     }
-    .soc-btn svg { width: 19px; height: 19px; fill: currentColor; flex: none; }
-    .soc-card.is-active { transform: translateY(-2px); }
-    .soc-card.is-active .soc-bg-shape { transform: scale(1.2) rotate(18deg); opacity: 0.68; }
-    .soc-card.is-active .soc-ico { border-radius: 28px; transform: scale(1.06); }
-    .soc-card.is-active .soc-ico svg { transform: scale(1.05); }
-    .soc-card.is-active .soc-btn { border-radius: 27px; }
-    @media (hover: hover) and (pointer: fine) {
-      .soc-card:hover { transform: translateY(-2px); }
-      .soc-card:hover .soc-bg-shape { transform: scale(1.2) rotate(18deg); opacity: 0.68; }
-      .soc-card:hover .soc-ico { border-radius: 28px; transform: scale(1.06); }
-      .soc-card:hover .soc-ico svg { transform: scale(1.05); }
-      .soc-card:hover .soc-btn { border-radius: 27px; }
-    }
+    .soc-btn svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
     /* Pressing directly on the button ONLY presses backward (no shape morph) */
     .soc-btn:active { transform: scale(0.955); }
-    @media (prefers-reduced-motion: reduce) {
-      .soc-card, .soc-bg-shape, .soc-ico, .soc-ico svg, .soc-btn { transition: none !important; }
-    }
     /* END: Socials Social Cards (Material 3 Expressive) */
   </style>
 
@@ -1170,8 +1155,8 @@ transform-origin: center center;
       <symbol id="cat-profile" viewBox="0 0 24 24"><path d="M12 11.2a4.1 4.1 0 1 0 0-8.2 4.1 4.1 0 0 0 0 8.2Zm0 2.3c-4.2 0-7.6 2.15-7.6 4.85 0 1.25 1 2.15 2.25 2.15h10.7c1.25 0 2.25-.9 2.25-2.15 0-2.7-3.4-4.85-7.6-4.85Z"/></symbol>
       <symbol id="cat-code" viewBox="0 0 24 24"><path d="M8.7 16.7a1.2 1.2 0 0 1-1.7 0l-4.2-4.2a1.2 1.2 0 0 1 0-1.7L7 6.6a1.2 1.2 0 0 1 1.7 1.7L5.3 11.7l3.4 3.3a1.2 1.2 0 0 1 0 1.7Zm6.6 0a1.2 1.2 0 0 1 0-1.7l3.4-3.3-3.4-3.4a1.2 1.2 0 0 1 1.7-1.7l4.2 4.2a1.2 1.2 0 0 1 0 1.7L17 16.7a1.2 1.2 0 0 1-1.7 0Z"/></symbol>
           <!-- START: Socials Social Icons -->
-      <symbol id="ic-anilist" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8.68 4.6c-.82 0-1.52.52-1.8 1.3L2.56 17.9c-.34.95.36 1.95 1.37 1.95h1.52c.68 0 1.29-.44 1.52-1.08l.65-1.87h4.24l.65 1.87c.23.64.84 1.08 1.52 1.08h1.52c1.01 0 1.71-1 1.37-1.95L12.6 5.9c-.28-.78-.98-1.3-1.8-1.3H8.68Zm1.06 4.02 1.36 4.18H8.38l1.36-4.18Z"/><path d="M16.15 5.2c0-.66.54-1.2 1.2-1.2h1.25c.66 0 1.2.54 1.2 1.2v11.15h1.8c.66 0 1.2.54 1.2 1.2v1.1c0 .66-.54 1.2-1.2 1.2h-4.25c-.66 0-1.2-.54-1.2-1.2V5.2Z"/></symbol>
-      <symbol id="ic-pixelfed" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2.2C6.59 2.2 2.2 6.59 2.2 12c0 5.41 4.39 9.8 9.8 9.8 5.41 0 9.8-4.39 9.8-9.8 0-5.41-4.39-9.8-9.8-9.8Zm-1.55 5.1h2.45c2.25 0 3.9 1.5 3.9 3.65 0 2.15-1.65 3.65-3.9 3.65h-1.65v2.2a1.1 1.1 0 0 1-2.2 0V8.7c0-.77.63-1.4 1.4-1.4Zm.8 2.2v2.9h1.55c1.02 0 1.75-.6 1.75-1.45s-.73-1.45-1.75-1.45h-1.55Z"/></symbol>
+      <symbol id="ic-anilist" viewBox="0 0 24 24"><path opacity="0.62" d="M12.31 5.29Q12.20 4.20 13.30 4.20L14.70 4.20Q16.00 4.20 16.00 5.50L16.00 15.10Q16.00 16.00 16.90 16.00L20.30 16.00Q21.60 16.00 21.60 17.30L21.60 18.50Q21.60 19.80 20.30 19.80L14.80 19.80Q13.80 19.80 13.70 18.81Z"/><path fill-rule="evenodd" d="M7.02 5.25Q7.35 4.20 8.45 4.20L9.55 4.20Q10.65 4.20 10.98 5.25L15.27 18.75Q15.60 19.80 14.50 19.80L12.90 19.80Q11.90 19.80 11.62 18.84L11.20 17.37Q11.00 16.70 10.30 16.70L7.70 16.70Q7.00 16.70 6.80 17.37L6.38 18.84Q6.10 19.80 5.10 19.80L3.50 19.80Q2.40 19.80 2.73 18.75ZM9.21 9.52Q9.00 8.70 8.79 9.52L7.94 12.77Q7.75 13.50 8.50 13.50L9.50 13.50Q10.25 13.50 10.06 12.77Z"/></symbol>
+      <symbol id="ic-pixelfed" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2.2A9.8 9.8 0 1 0 12 21.8A9.8 9.8 0 1 0 12 2.2ZM8.6 9.8A2.2 2.2 0 0 1 10.8 7.6H12.55A3.4 3.4 0 0 1 12.55 14.4H11.55Q11.15 14.4 10.85 14.7L9.45 16.1Q8.6 16.95 8.6 15.75Z"/></symbol>
       <!-- END: Socials Social Icons -->
     </defs>
   </svg>
@@ -1405,9 +1390,11 @@ transform-origin: center center;
       <div class="soc-grid">
         <article class="soc-card soc-anilist" tabindex="0">
           <svg class="soc-bg-shape" viewBox="-1 -1 2 2" aria-hidden="true" focusable="false"><path d="M0.960,0.000C0.960,0.034 0.941,0.072 0.917,0.103C0.893,0.134 0.849,0.161 0.818,0.187C0.787,0.212 0.749,0.230 0.728,0.255C0.708,0.280 0.698,0.303 0.695,0.335C0.692,0.367 0.706,0.406 0.710,0.446C0.715,0.486 0.727,0.537 0.721,0.575C0.716,0.614 0.703,0.654 0.679,0.679C0.654,0.703 0.614,0.716 0.575,0.721C0.537,0.727 0.486,0.715 0.446,0.710C0.406,0.706 0.367,0.692 0.335,0.695C0.303,0.698 0.280,0.708 0.255,0.728C0.230,0.749 0.212,0.787 0.187,0.818C0.161,0.849 0.134,0.893 0.103,0.917C0.072,0.941 0.034,0.960 0.000,0.960C-0.034,0.960 -0.072,0.941 -0.103,0.917C-0.134,0.893 -0.161,0.849 -0.187,0.818C-0.212,0.787 -0.230,0.749 -0.255,0.728C-0.280,0.708 -0.303,0.698 -0.335,0.695C-0.367,0.692 -0.406,0.706 -0.446,0.710C-0.486,0.715 -0.537,0.727 -0.575,0.721C-0.614,0.716 -0.654,0.703 -0.679,0.679C-0.703,0.654 -0.716,0.614 -0.721,0.575C-0.727,0.537 -0.715,0.486 -0.710,0.446C-0.706,0.406 -0.692,0.367 -0.695,0.335C-0.698,0.303 -0.708,0.280 -0.728,0.255C-0.749,0.230 -0.787,0.212 -0.818,0.187C-0.849,0.161 -0.893,0.134 -0.917,0.103C-0.941,0.072 -0.960,0.034 -0.960,0.000C-0.960,-0.034 -0.941,-0.072 -0.917,-0.103C-0.893,-0.134 -0.849,-0.161 -0.818,-0.187C-0.787,-0.212 -0.749,-0.230 -0.728,-0.255C-0.708,-0.280 -0.698,-0.303 -0.695,-0.335C-0.692,-0.367 -0.706,-0.406 -0.710,-0.446C-0.715,-0.486 -0.727,-0.537 -0.721,-0.575C-0.716,-0.614 -0.703,-0.654 -0.679,-0.679C-0.654,-0.703 -0.614,-0.716 -0.575,-0.721C-0.537,-0.727 -0.486,-0.715 -0.446,-0.710C-0.406,-0.706 -0.367,-0.692 -0.335,-0.695C-0.303,-0.698 -0.280,-0.708 -0.255,-0.728C-0.230,-0.749 -0.212,-0.787 -0.187,-0.818C-0.161,-0.849 -0.134,-0.893 -0.103,-0.917C-0.072,-0.941 -0.034,-0.960 -0.000,-0.960C0.034,-0.960 0.072,-0.941 0.103,-0.917C0.134,-0.893 0.161,-0.849 0.187,-0.818C0.212,-0.787 0.230,-0.749 0.255,-0.728C0.280,-0.708 0.303,-0.698 0.335,-0.695C0.367,-0.692 0.406,-0.706 0.446,-0.710C0.486,-0.715 0.537,-0.727 0.575,-0.721C0.614,-0.716 0.654,-0.703 0.679,-0.679C0.703,-0.654 0.716,-0.614 0.721,-0.575C0.727,-0.537 0.715,-0.486 0.710,-0.446C0.706,-0.406 0.692,-0.367 0.695,-0.335C0.698,-0.303 0.708,-0.280 0.728,-0.255C0.749,-0.230 0.787,-0.212 0.818,-0.187C0.849,-0.161 0.893,-0.134 0.917,-0.103C0.941,-0.072 0.960,-0.034 0.960,0.000Z"/></svg>
-          <span class="soc-ico" aria-hidden="true"><svg focusable="false"><use href="#ic-anilist"/></svg></span>
-          <div class="soc-body">
+          <div class="soc-top">
+            <span class="soc-ico" aria-hidden="true"><svg focusable="false"><use href="#ic-anilist"/></svg></span>
             <h3>AniList</h3>
+          </div>
+          <div class="soc-body">
             <p>My go-to escape from daily stress — I love getting lost in immersive anime stories.</p>
           </div>
           <div class="soc-actions">
@@ -1416,9 +1403,11 @@ transform-origin: center center;
         </article>
         <article class="soc-card soc-pixelfed" tabindex="0">
           <svg class="soc-bg-shape" viewBox="-1 -1 2 2" aria-hidden="true" focusable="false"><path d="M0.960,0.000C0.960,0.035 0.953,0.072 0.941,0.106C0.929,0.140 0.909,0.173 0.887,0.203C0.865,0.232 0.837,0.259 0.809,0.283C0.781,0.307 0.749,0.327 0.719,0.346C0.689,0.365 0.658,0.380 0.631,0.396C0.603,0.412 0.577,0.426 0.554,0.442C0.531,0.457 0.510,0.473 0.492,0.492C0.473,0.510 0.457,0.531 0.442,0.554C0.426,0.577 0.412,0.603 0.396,0.631C0.380,0.658 0.365,0.689 0.346,0.719C0.327,0.749 0.307,0.781 0.283,0.809C0.259,0.837 0.232,0.865 0.203,0.887C0.173,0.909 0.140,0.929 0.106,0.941C0.072,0.953 0.035,0.960 0.000,0.960C-0.035,0.960 -0.072,0.953 -0.106,0.941C-0.140,0.929 -0.173,0.909 -0.203,0.887C-0.232,0.865 -0.259,0.837 -0.283,0.809C-0.307,0.781 -0.327,0.749 -0.346,0.719C-0.365,0.689 -0.380,0.658 -0.396,0.631C-0.412,0.603 -0.426,0.577 -0.442,0.554C-0.457,0.531 -0.473,0.510 -0.492,0.492C-0.510,0.473 -0.531,0.457 -0.554,0.442C-0.577,0.426 -0.603,0.412 -0.631,0.396C-0.658,0.380 -0.689,0.365 -0.719,0.346C-0.749,0.327 -0.781,0.307 -0.809,0.283C-0.837,0.259 -0.865,0.232 -0.887,0.203C-0.909,0.173 -0.929,0.140 -0.941,0.106C-0.953,0.072 -0.960,0.035 -0.960,0.000C-0.960,-0.035 -0.953,-0.072 -0.941,-0.106C-0.929,-0.140 -0.909,-0.173 -0.887,-0.203C-0.865,-0.232 -0.837,-0.259 -0.809,-0.283C-0.781,-0.307 -0.749,-0.327 -0.719,-0.346C-0.689,-0.365 -0.658,-0.380 -0.631,-0.396C-0.603,-0.412 -0.577,-0.426 -0.554,-0.442C-0.531,-0.457 -0.510,-0.473 -0.492,-0.492C-0.473,-0.510 -0.457,-0.531 -0.442,-0.554C-0.426,-0.577 -0.412,-0.603 -0.396,-0.631C-0.380,-0.658 -0.365,-0.689 -0.346,-0.719C-0.327,-0.749 -0.307,-0.781 -0.283,-0.809C-0.259,-0.837 -0.232,-0.865 -0.203,-0.887C-0.173,-0.909 -0.140,-0.929 -0.106,-0.941C-0.072,-0.953 -0.035,-0.960 -0.000,-0.960C0.035,-0.960 0.072,-0.953 0.106,-0.941C0.140,-0.929 0.173,-0.909 0.203,-0.887C0.232,-0.865 0.259,-0.837 0.283,-0.809C0.307,-0.781 0.327,-0.749 0.346,-0.719C0.365,-0.689 0.380,-0.658 0.396,-0.631C0.412,-0.603 0.426,-0.577 0.442,-0.554C0.457,-0.531 0.473,-0.510 0.492,-0.492C0.510,-0.473 0.531,-0.457 0.554,-0.442C0.577,-0.426 0.603,-0.412 0.631,-0.396C0.658,-0.380 0.689,-0.365 0.719,-0.346C0.749,-0.327 0.781,-0.307 0.809,-0.283C0.837,-0.259 0.865,-0.232 0.887,-0.203C0.909,-0.173 0.929,-0.140 0.941,-0.106C0.953,-0.072 0.960,-0.035 0.960,0.000Z"/></svg>
-          <span class="soc-ico" aria-hidden="true"><svg focusable="false"><use href="#ic-pixelfed"/></svg></span>
-          <div class="soc-body">
+          <div class="soc-top">
+            <span class="soc-ico" aria-hidden="true"><svg focusable="false"><use href="#ic-pixelfed"/></svg></span>
             <h3>Pixelfed</h3>
+          </div>
+          <div class="soc-body">
             <p>Photography is my hobby — I love capturing peaceful moments of nature.</p>
           </div>
           <div class="soc-actions">
@@ -4039,38 +4028,147 @@ transform-origin: center center;
 (() => {
   const cards = [...document.querySelectorAll('.soc-card')];
   if (!cards.length) return;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const vibe = (ms) => {
-    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function' && !reduceMotion) {
       try { navigator.vibrate(ms); } catch {}
     }
   };
-  const timers = new WeakMap();
-  const clearTimer = (c) => { clearTimeout(timers.get(c)); timers.delete(c); };
 
-  cards.forEach(card => {
-    let downAt = 0;
-    let isTouchCard = false;
+  const states = new Map();
+  let rafId = 0;
+  let lastNow = 0;
+
+  function paintCard(st) {
+    const { card, ico, icoSvg, btn, blob, p, bp } = st;
+    // Deep pillowy card corner rounding on touch (28px -> 48px with bouncy overshoot)
+    const cardR = Math.max(20, 28 + p * 20);
+    card.style.borderRadius = `${cardR.toFixed(2)}px`;
+    card.style.transform = `translate3d(0, ${(-p * 3.5).toFixed(2)}px, 0)`;
+
+    if (ico) {
+      const icoR = Math.max(12, Math.min(28, 16 + p * 12));
+      const icoSc = Math.max(0.94, 1 + p * 0.08);
+      ico.style.borderRadius = `${icoR.toFixed(2)}px`;
+      ico.style.transform = `scale(${icoSc.toFixed(3)})`;
+    }
+    if (icoSvg) {
+      const svgSc = Math.max(0.94, 1 + p * 0.06);
+      icoSvg.style.transform = `scale(${svgSc.toFixed(3)})`;
+    }
+    if (btn) {
+      const btnR = Math.max(12, Math.min(27, 16 + p * 11));
+      btn.style.borderRadius = `${btnR.toFixed(2)}px`;
+    }
+    if (blob) {
+      const bSc = Math.max(0.86, 1 + bp * 0.28);
+      const bRot = bp * 22;
+      const bOp = Math.max(0.36, Math.min(0.82, 0.44 + bp * 0.28));
+      blob.style.transform = `scale(${bSc.toFixed(3)}) rotate(${bRot.toFixed(2)}deg)`;
+      blob.style.opacity = bOp.toFixed(3);
+    }
+  }
+
+  function stepSprings(now) {
+    const frameDt = Math.min(0.036, Math.max(0.002, (now - lastNow) / 1000));
+    lastNow = now;
+    let anyActive = false;
+
+    states.forEach((st) => {
+      let rem = frameDt;
+      while (rem > 0) {
+        const dt = Math.min(0.004, rem);
+        rem -= dt;
+        // Main bouncy Material 3 spring (card radius, icon, button)
+        st.v += ((st.target - st.p) * 210 - st.v * 14.5) * dt;
+        st.p += st.v * dt;
+        // Plushier bouncy spring for the decorative Material You background shape
+        st.bv += ((st.target - st.bp) * 165 - st.bv * 11.8) * dt;
+        st.bp += st.bv * dt;
+      }
+      const doneMain = Math.abs(st.target - st.p) < 0.0015 && Math.abs(st.v) < 0.008;
+      const doneBlob = Math.abs(st.target - st.bp) < 0.0015 && Math.abs(st.bv) < 0.008;
+      if (doneMain && doneBlob) {
+        st.p = st.target; st.v = 0;
+        st.bp = st.target; st.bv = 0;
+        paintCard(st);
+      } else {
+        paintCard(st);
+        anyActive = true;
+      }
+    });
+
+    if (anyActive) {
+      rafId = requestAnimationFrame(stepSprings);
+    } else {
+      rafId = 0;
+    }
+  }
+
+  function setCardTarget(card, tgt) {
+    const st = states.get(card);
+    if (!st) return;
+    st.target = tgt;
+    if (reduceMotion) {
+      st.p = tgt; st.v = 0; st.bp = tgt; st.bv = 0;
+      paintCard(st);
+      return;
+    }
+    if (!rafId) {
+      lastNow = performance.now();
+      rafId = requestAnimationFrame(stepSprings);
+    }
+  }
+
+  cards.forEach((card) => {
+    const st = {
+      card,
+      ico: card.querySelector('.soc-ico'),
+      icoSvg: card.querySelector('.soc-ico svg'),
+      btn: card.querySelector('.soc-btn'),
+      blob: card.querySelector('.soc-bg-shape'),
+      p: 0, v: 0, bp: 0, bv: 0, target: 0,
+      timer: 0, downAt: 0, touching: false
+    };
+    states.set(card, st);
+
     card.addEventListener('pointerdown', (e) => {
       if (e.target.closest('.soc-btn')) { vibe(8); return; }
       if (e.pointerType === 'mouse') return;
-      isTouchCard = true;
-      downAt = performance.now();
-      cards.forEach(c => { if (c !== card) { clearTimer(c); c.classList.remove('is-active'); } });
-      clearTimer(card);
-      card.classList.add('is-active');
+      st.touching = true;
+      st.downAt = performance.now();
+      clearTimeout(st.timer);
+      cards.forEach((other) => {
+        if (other !== card) {
+          const ost = states.get(other);
+          if (ost) { clearTimeout(ost.timer); setCardTarget(other, 0); }
+        }
+      });
+      setCardTarget(card, 1);
       vibe(6);
     }, { passive: true });
 
     const endTouch = () => {
-      if (!isTouchCard) return;
-      isTouchCard = false;
-      const heldMs = performance.now() - downAt;
-      const stayMs = heldMs > 380 ? 180 : 1200;
-      clearTimer(card);
-      timers.set(card, setTimeout(() => card.classList.remove('is-active'), stayMs));
+      if (!st.touching) return;
+      st.touching = false;
+      const heldMs = performance.now() - st.downAt;
+      const stayMs = heldMs > 380 ? 140 : 950;
+      clearTimeout(st.timer);
+      st.timer = setTimeout(() => setCardTarget(card, 0), stayMs);
     };
     card.addEventListener('pointerup', endTouch, { passive: true });
     card.addEventListener('pointercancel', endTouch, { passive: true });
+
+    card.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(st.timer);
+      setCardTarget(card, 1);
+    });
+    card.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(st.timer);
+      setCardTarget(card, 0);
+    });
   });
 })();
   </script>
