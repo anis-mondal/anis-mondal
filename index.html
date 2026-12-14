@@ -289,18 +289,56 @@ h1, h2, h3, .brand-link {
       transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, fill 0.3s ease !important;
     }
 
-    /* Material You Expressive Radial Theme Transition */
+    /* START: Material You Soft Radial Theme Transition */
+    body > header {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      z-index: 45;
+    }
+    main {
+      padding-top: var(--hdr-h, 74px);
+    }
+    html[data-vt-theme="1"] body > header {
+      view-transition-name: floating-header;
+    }
+    ::view-transition-group(root),
     ::view-transition-old(root),
-    ::view-transition-new(root) {
+    ::view-transition-new(root),
+    ::view-transition-group(floating-header),
+    ::view-transition-old(floating-header),
+    ::view-transition-new(floating-header) {
       animation: none;
       mix-blend-mode: normal;
     }
-    html[data-vt-theme="1"]::view-transition-old(root) {
+    html[data-vt-theme="1"]::view-transition-group(root) { z-index: 1; }
+    html[data-vt-theme="1"]::view-transition-group(floating-header) { z-index: 10000; }
+    html[data-vt-theme="1"]::view-transition-old(root),
+    html[data-vt-theme="1"]::view-transition-old(floating-header) {
       z-index: 1;
     }
-    html[data-vt-theme="1"]::view-transition-new(root) {
-      z-index: 9999;
+    html[data-vt-theme="1"]::view-transition-new(root),
+    html[data-vt-theme="1"]::view-transition-new(floating-header) {
+      z-index: 2;
+      -webkit-mask-image: radial-gradient(
+        circle at var(--vt-x, 50%) var(--vt-y, 50%),
+        rgba(0, 0, 0, 1) calc(var(--vt-r, 0px) - var(--vt-soft, 220px)),
+        rgba(0, 0, 0, 0.84) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.72),
+        rgba(0, 0, 0, 0.50) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.45),
+        rgba(0, 0, 0, 0.16) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.20),
+        rgba(0, 0, 0, 0) var(--vt-r, 0px)
+      );
+      mask-image: radial-gradient(
+        circle at var(--vt-x, 50%) var(--vt-y, 50%),
+        rgba(0, 0, 0, 1) calc(var(--vt-r, 0px) - var(--vt-soft, 220px)),
+        rgba(0, 0, 0, 0.84) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.72),
+        rgba(0, 0, 0, 0.50) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.45),
+        rgba(0, 0, 0, 0.16) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.20),
+        rgba(0, 0, 0, 0) var(--vt-r, 0px)
+      );
     }
+    /* END: Material You Soft Radial Theme Transition */
 
     .container { max-width: 1160px; margin: 0 auto; padding-inline: 24px; }
     :focus-visible { outline: 3px solid var(--pri); outline-offset: 3px; border-radius: 12px; }
@@ -2760,6 +2798,14 @@ transform-origin: center center;
 
       renderSunMoon(tmP, 0, 1);
 
+      const syncHdrPad = () => {
+        const hdr = document.querySelector('body > header');
+        if (hdr && hdr.offsetHeight > 0) root.style.setProperty('--hdr-h', hdr.offsetHeight + 'px');
+      };
+      syncHdrPad();
+      window.addEventListener('resize', syncHdrPad, { passive: true });
+
+      let vtRaf = 0;
       themeBtn.addEventListener('click', (e) => {
         const nextTheme = prefs.theme === 'dark' ? 'light' : 'dark';
         if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function' && !reduceMotion) {
@@ -2774,22 +2820,47 @@ transform-origin: center center;
           commitSwitch(true);
           return;
         }
+        cancelAnimationFrame(vtRaf);
         const rect = themeBtn.getBoundingClientRect();
         const x = (e && e.clientX > 0) ? e.clientX : (rect.left + rect.width / 2);
         const y = (e && e.clientY > 0) ? e.clientY : (rect.top + rect.height / 2);
         const endR = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+        const soft = Math.max(170, Math.min(300, endR * 0.26));
+        const totalR = endR + soft;
+        const DURATION = 820;
+
+        root.style.setProperty('--vt-x', `${x.toFixed(1)}px`);
+        root.style.setProperty('--vt-y', `${y.toFixed(1)}px`);
+        root.style.setProperty('--vt-soft', `${soft.toFixed(1)}px`);
+        root.style.setProperty('--vt-r', '0px');
         root.setAttribute('data-vt-theme', '1');
+
         const vt = document.startViewTransition(() => {
           commitSwitch(false);
         });
+
         vt.ready.then(() => {
+          // Keep view-transition pseudo-elements alive for the full DURATION
           document.documentElement.animate(
-            { clipPath: [`circle(0px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`, `circle(${endR.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`] },
-            { duration: 680, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+            { opacity: [1, 1] },
+            { duration: DURATION, pseudoElement: '::view-transition-new(root)' }
           );
+          const t0 = performance.now();
+          const step = (now) => {
+            const t = Math.min(1, (now - t0) / DURATION);
+            const eased = 1 - Math.pow(1 - t, 2.6);
+            root.style.setProperty('--vt-r', `${(eased * totalR).toFixed(1)}px`);
+            if (t < 1) vtRaf = requestAnimationFrame(step);
+            else vtRaf = 0;
+          };
+          vtRaf = requestAnimationFrame(step);
         }).catch(() => {});
+
         vt.finished.finally(() => {
+          cancelAnimationFrame(vtRaf);
+          vtRaf = 0;
           root.removeAttribute('data-vt-theme');
+          root.style.removeProperty('--vt-r');
         });
       });
       document.querySelectorAll('[data-pick-accent]').forEach(b => b.addEventListener('click', () => { prefs.accent = b.dataset.pickAccent; applyTheme(true); }));
