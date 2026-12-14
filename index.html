@@ -258,6 +258,24 @@ h1, h2, h3, .brand-link {
     .soc-btn svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
     /* Pressing directly on the button ONLY presses backward (no shape morph) */
     .soc-btn:active { transform: scale(0.955); }
+    /* START: Socials Button Bold Fix */
+    .soc-btn, .soc-btn span {
+      font-weight: 850 !important;
+      font-variation-settings: "wght" 780,
+    "ROND" var(--f-rond),
+    "wdth" var(--f-wdth),
+    "GRAD" var(--f-grad),
+    "slnt" var(--f-slnt),
+    "opsz" var(--f-opsz) !important;
+      font-variation-settings: "wght" clamp(740, calc(var(--f-wght) + 320), 900),
+    "ROND" var(--f-rond),
+    "wdth" var(--f-wdth),
+    "GRAD" var(--f-grad),
+    "slnt" var(--f-slnt),
+    "opsz" var(--f-opsz) !important;
+      letter-spacing: 0.01em;
+    }
+    /* END: Socials Button Bold Fix */
     /* END: Socials Social Cards (Material 3 Expressive) */
   </style>
 
