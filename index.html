@@ -289,6 +289,19 @@ h1, h2, h3, .brand-link {
       transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, fill 0.3s ease !important;
     }
 
+    /* Material You Expressive Radial Theme Transition */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    html[data-vt-theme="1"]::view-transition-old(root) {
+      z-index: 1;
+    }
+    html[data-vt-theme="1"]::view-transition-new(root) {
+      z-index: 9999;
+    }
+
     .container { max-width: 1160px; margin: 0 auto; padding-inline: 24px; }
     :focus-visible { outline: 3px solid var(--pri); outline-offset: 3px; border-radius: 12px; }
 
@@ -2747,10 +2760,37 @@ transform-origin: center center;
 
       renderSunMoon(tmP, 0, 1);
 
-      themeBtn.addEventListener('click', () => {
-        prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
-        applyTheme(true);
-        morphThemeIcon(prefs.theme === 'dark');
+      themeBtn.addEventListener('click', (e) => {
+        const nextTheme = prefs.theme === 'dark' ? 'light' : 'dark';
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function' && !reduceMotion) {
+          try { navigator.vibrate(10); } catch {}
+        }
+        const commitSwitch = (useCssAnim) => {
+          prefs.theme = nextTheme;
+          applyTheme(useCssAnim);
+          morphThemeIcon(prefs.theme === 'dark');
+        };
+        if (reduceMotion || typeof document.startViewTransition !== 'function') {
+          commitSwitch(true);
+          return;
+        }
+        const rect = themeBtn.getBoundingClientRect();
+        const x = (e && e.clientX > 0) ? e.clientX : (rect.left + rect.width / 2);
+        const y = (e && e.clientY > 0) ? e.clientY : (rect.top + rect.height / 2);
+        const endR = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+        root.setAttribute('data-vt-theme', '1');
+        const vt = document.startViewTransition(() => {
+          commitSwitch(false);
+        });
+        vt.ready.then(() => {
+          document.documentElement.animate(
+            { clipPath: [`circle(0px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`, `circle(${endR.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`] },
+            { duration: 680, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+          );
+        }).catch(() => {});
+        vt.finished.finally(() => {
+          root.removeAttribute('data-vt-theme');
+        });
       });
       document.querySelectorAll('[data-pick-accent]').forEach(b => b.addEventListener('click', () => { prefs.accent = b.dataset.pickAccent; applyTheme(true); }));
 
