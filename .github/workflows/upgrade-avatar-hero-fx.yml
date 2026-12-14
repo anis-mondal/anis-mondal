@@ -1,412 +1,92 @@
-name: One-Time Spring-Physics Socials Cards & Rounded Material You Logos
+name: One-Time Fix Header Transition Seam & Bolder Socials Button Text
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/spring-socials-polish.yml"]
+    paths: [".github/workflows/fix-header-seam-and-bold-btn.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  polish-socials-spring:
+  fix-header-seam-and-btn:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Apply Spring-Physics Deep Card Rounding, Horizontal Title & Rounded Logos
+      - name: Remove Separate Header View-Transition Layer & Make Social Button Text Bolder
         run: |
           python3 - << 'EOF'
-          import math
           import re
-
-          def make_m3_blob(lobes, amp, np=56):
-              pts = []
-              for k in range(np):
-                  t = 2 * math.pi * k / np
-                  r = (1.0 + amp * math.cos(lobes * (t + math.pi / 2))) / (1.0 + amp)
-                  pts.append((0.96 * r * math.cos(t), 0.96 * r * math.sin(t)))
-              d = f"M{pts[0][0]:.3f},{pts[0][1]:.3f}"
-              for k in range(np):
-                  a = pts[(k - 1) % np]
-                  b = pts[k]
-                  c = pts[(k + 1) % np]
-                  e = pts[(k + 2) % np]
-                  c1x, c1y = b[0] + (c[0] - a[0]) / 6.0, b[1] + (c[1] - a[1]) / 6.0
-                  c2x, c2y = c[0] - (e[0] - b[0]) / 6.0, c[1] - (e[1] - b[1]) / 6.0
-                  d += f"C{c1x:.3f},{c1y:.3f} {c2x:.3f},{c2y:.3f} {c[0]:.3f},{c[1]:.3f}"
-              return d + "Z"
-
-          blob_anilist = make_m3_blob(8, 0.115, 56)   # 8-petal Sunny Burst
-          blob_pixelfed = make_m3_blob(4, 0.16, 56)   # 4-petal Soft Clover
 
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          # 1. Remove previous Elsewhere/Socials blocks cleanly
-          html = re.sub(r'[ \t]*<!-- START: (?:Elsewhere|Socials) Social Icons -->[\s\S]*?<!-- END: (?:Elsewhere|Socials) Social Icons -->\n?', '', html)
-          html = re.sub(r'[ \t]*/\* START: (?:Elsewhere|Socials) Social Cards \(Material 3 Expressive\) \*/[\s\S]*?/\* END: (?:Elsewhere|Socials) Social Cards \(Material 3 Expressive\) \*/\n?', '', html)
-          html = re.sub(r'[ \t]*<!-- START: (?:Elsewhere|Socials) Social Section -->[\s\S]*?<!-- END: (?:Elsewhere|Socials) Social Section -->\n?', '', html)
-          html = re.sub(r'[ \t]*<script id="(?:elsewhere|socials)-card-fx">[\s\S]*?</script>\n?', '', html, flags=re.IGNORECASE)
-
-          # 2. Inject carefully crafted, 100% rounded-corner Material You AniList & Pixelfed logos
-          symbols_block = "\n".join([
-              "      <!-- START: Socials Social Icons -->",
-              '      <symbol id="ic-anilist" viewBox="0 0 24 24">'
-              '<path opacity="0.62" d="M12.31 5.29Q12.20 4.20 13.30 4.20L14.70 4.20Q16.00 4.20 16.00 5.50L16.00 15.10Q16.00 16.00 16.90 16.00L20.30 16.00Q21.60 16.00 21.60 17.30L21.60 18.50Q21.60 19.80 20.30 19.80L14.80 19.80Q13.80 19.80 13.70 18.81Z"/>'
-              '<path fill-rule="evenodd" d="M7.02 5.25Q7.35 4.20 8.45 4.20L9.55 4.20Q10.65 4.20 10.98 5.25L15.27 18.75Q15.60 19.80 14.50 19.80L12.90 19.80Q11.90 19.80 11.62 18.84L11.20 17.37Q11.00 16.70 10.30 16.70L7.70 16.70Q7.00 16.70 6.80 17.37L6.38 18.84Q6.10 19.80 5.10 19.80L3.50 19.80Q2.40 19.80 2.73 18.75ZM9.21 9.52Q9.00 8.70 8.79 9.52L7.94 12.77Q7.75 13.50 8.50 13.50L9.50 13.50Q10.25 13.50 10.06 12.77Z"/>'
-              '</symbol>',
-              '      <symbol id="ic-pixelfed" viewBox="0 0 24 24">'
-              '<path fill-rule="evenodd" d="M12 2.2A9.8 9.8 0 1 0 12 21.8A9.8 9.8 0 1 0 12 2.2ZM8.6 9.8A2.2 2.2 0 0 1 10.8 7.6H12.55A3.4 3.4 0 0 1 12.55 14.4H11.55Q11.15 14.4 10.85 14.7L9.45 16.1Q8.6 16.95 8.6 15.75Z"/>'
-              '</symbol>',
-              "      <!-- END: Socials Social Icons -->"
-          ])
-          if "</defs>" not in html:
-              raise SystemExit("ERROR: Could not find </defs> in index.html.")
-          html = html.replace("</defs>", symbols_block + "\n    </defs>", 1)
-
-          # 3. Inject CSS (horizontal logo + bigger bolder title row, JS spring physics handles all motion & rounding)
-          soc_css = "\n".join([
-              "    /* START: Socials Social Cards (Material 3 Expressive) */",
-              "    .soc-grid {",
-              "      display: grid;",
-              "      grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));",
-              "      gap: 18px;",
+          # 1. Keep header pinned with position: fixed, but remove separate view-transition-name: floating-header
+          #    so the rounded header pill blends inside the unified root snapshot with zero 1px dark/white fringe
+          clean_vt_css = "\n".join([
+              "    /* START: Material You Soft Radial Theme Transition */",
+              "    body > header {",
+              "      position: fixed !important;",
+              "      top: 0 !important;",
+              "      left: 0 !important;",
+              "      right: 0 !important;",
+              "      z-index: 45;",
               "    }",
-              "    .soc-card.soc-anilist {",
-              "      --soc-ico-bg: #d7e6ff; --soc-ico-fg: #1b427a; --soc-blob: #bfd7ff;",
-              "      --soc-btn-bg: #2e5fa8; --soc-btn-fg: #f4f8ff;",
+              "    main {",
+              "      padding-top: var(--hdr-h, 74px);",
               "    }",
-              "    html[data-theme=\"dark\"] .soc-card.soc-anilist {",
-              "      --soc-ico-bg: #274067; --soc-ico-fg: #d4e4ff; --soc-blob: #335284;",
-              "      --soc-btn-bg: #a8c7fa; --soc-btn-fg: #0e274b;",
+              "    ::view-transition-group(root),",
+              "    ::view-transition-old(root),",
+              "    ::view-transition-new(root) {",
+              "      animation: none;",
+              "      mix-blend-mode: normal;",
               "    }",
-              "    .soc-card.soc-pixelfed {",
-              "      --soc-ico-bg: #bcefe3; --soc-ico-fg: #0b5245; --soc-blob: #96e3d1;",
-              "      --soc-btn-bg: #176b5b; --soc-btn-fg: #ecfffb;",
-              "    }",
-              "    html[data-theme=\"dark\"] .soc-card.soc-pixelfed {",
-              "      --soc-ico-bg: #1c4e44; --soc-ico-fg: #c2f4e8; --soc-blob: #27685b;",
-              "      --soc-btn-bg: #86dcc9; --soc-btn-fg: #06372e;",
-              "    }",
-              "    .soc-card {",
-              "      position: relative;",
-              "      overflow: hidden;",
-              "      background: var(--surf, var(--sc));",
-              "      border-radius: 28px;",
-              "      padding: 24px;",
-              "      display: flex;",
-              "      flex-direction: column;",
-              "      gap: 14px;",
-              "      cursor: pointer;",
-              "      -webkit-tap-highlight-color: transparent;",
-              "      transition: background-color 0.3s ease;",
-              "    }",
-              "    .soc-bg-shape {",
-              "      position: absolute;",
-              "      right: -24px;",
-              "      bottom: -24px;",
-              "      width: 140px;",
-              "      height: 140px;",
-              "      fill: var(--soc-blob);",
-              "      opacity: 0.44;",
-              "      pointer-events: none;",
-              "      z-index: 0;",
-              "      transform-origin: center center;",
-              "    }",
-              "    .soc-top {",
-              "      position: relative;",
+              "    html[data-vt-theme=\"1\"]::view-transition-old(root) {",
               "      z-index: 1;",
-              "      display: flex;",
-              "      align-items: center;",
-              "      gap: 16px;",
               "    }",
-              "    .soc-ico {",
-              "      position: relative;",
-              "      z-index: 1;",
-              "      width: 56px;",
-              "      height: 56px;",
-              "      border-radius: 16px;",
-              "      background: var(--soc-ico-bg);",
-              "      color: var(--soc-ico-fg);",
-              "      display: grid;",
-              "      place-items: center;",
-              "      flex: none;",
-              "      transition: background-color 0.3s ease, color 0.3s ease;",
-              "    }",
-              "    .soc-ico svg {",
-              "      width: 30px;",
-              "      height: 30px;",
-              "      fill: currentColor;",
-              "    }",
-              "    .soc-card h3 {",
-              "      margin: 0;",
-              "      font-size: 1.52rem;",
-              "      font-weight: 820;",
-              "      letter-spacing: -0.02em;",
-              "      line-height: 1.15;",
-              "      color: var(--ink, var(--on-bg));",
-              "    }",
-              "    .soc-body {",
-              "      position: relative;",
-              "      z-index: 1;",
-              "      display: flex;",
-              "      flex-direction: column;",
-              "      gap: 6px;",
-              "      flex: 1;",
-              "    }",
-              "    .soc-card p {",
-              "      margin: 0;",
-              "      font-size: 0.95rem;",
-              "      line-height: 1.55;",
-              "      color: var(--ink-muted, var(--on-sv));",
-              "    }",
-              "    .soc-actions {",
-              "      position: relative;",
+              "    html[data-vt-theme=\"1\"]::view-transition-new(root) {",
               "      z-index: 2;",
-              "      margin-top: 6px;",
-              "      width: 100%;",
+              "      -webkit-mask-image: radial-gradient(",
+              "        circle at var(--vt-x, 50%) var(--vt-y, 50%),",
+              "        rgba(0, 0, 0, 1) calc(var(--vt-r, 0px) - var(--vt-soft, 220px)),",
+              "        rgba(0, 0, 0, 0.84) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.72),",
+              "        rgba(0, 0, 0, 0.50) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.45),",
+              "        rgba(0, 0, 0, 0.16) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.20),",
+              "        rgba(0, 0, 0, 0) var(--vt-r, 0px)",
+              "      );",
+              "      mask-image: radial-gradient(",
+              "        circle at var(--vt-x, 50%) var(--vt-y, 50%),",
+              "        rgba(0, 0, 0, 1) calc(var(--vt-r, 0px) - var(--vt-soft, 220px)),",
+              "        rgba(0, 0, 0, 0.84) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.72),",
+              "        rgba(0, 0, 0, 0.50) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.45),",
+              "        rgba(0, 0, 0, 0.16) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.20),",
+              "        rgba(0, 0, 0, 0) var(--vt-r, 0px)",
+              "      );",
               "    }",
-              "    .soc-btn {",
-              "      display: flex;",
-              "      width: 100%;",
-              "      min-height: 52px;",
-              "      align-items: center;",
-              "      justify-content: center;",
-              "      gap: 9px;",
-              "      padding: 14px 22px;",
-              "      border-radius: 16px;",
-              "      background: var(--soc-btn-bg);",
-              "      color: var(--soc-btn-fg);",
-              "      text-decoration: none;",
-              "      font-weight: 760;",
-              "      font-size: 0.98rem;",
-              "      line-height: 1.1;",
-              "      box-sizing: border-box;",
-              "      transform: scale(1);",
-              "      transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1), background-color 0.3s ease, color 0.3s ease;",
-              "    }",
-              "    .soc-btn svg { width: 20px; height: 20px; fill: currentColor; flex: none; }",
-              "    /* Pressing directly on the button ONLY presses backward (no shape morph) */",
-              "    .soc-btn:active { transform: scale(0.955); }",
-              "    /* END: Socials Social Cards (Material 3 Expressive) */"
-          ])
-          if "</style>" not in html:
-              raise SystemExit("ERROR: Could not find </style> in index.html.")
-          html = html.replace("</style>", soc_css + "\n  </style>", 1)
-
-          # 4. Inject HTML section above Support with logo + vertically centered title to its right
-          soc_section = "\n".join([
-              "    <!-- START: Socials Social Section -->",
-              '    <section id="socials" class="container" data-ambient="teal:clover" aria-labelledby="h-socials">',
-              '      <div class="sec-head">',
-              '        <h2 id="h-socials">Socials</h2>',
-              '        <p>Other corners of the web where I unwind and share my hobbies.</p>',
-              '      </div>',
-              '      <div class="soc-grid">',
-              '        <article class="soc-card soc-anilist" tabindex="0">',
-              '          <svg class="soc-bg-shape" viewBox="-1 -1 2 2" aria-hidden="true" focusable="false"><path d="' + blob_anilist + '"/></svg>',
-              '          <div class="soc-top">',
-              '            <span class="soc-ico" aria-hidden="true"><svg focusable="false"><use href="#ic-anilist"/></svg></span>',
-              '            <h3>AniList</h3>',
-              '          </div>',
-              '          <div class="soc-body">',
-              '            <p>My go-to escape from daily stress — I love getting lost in immersive anime stories.</p>',
-              '          </div>',
-              '          <div class="soc-actions">',
-              '            <a class="soc-btn" href="https://anilist.co/user/lee200/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" focusable="false"><use href="#ic-anilist"/></svg><span>Visit AniList</span></a>',
-              '          </div>',
-              '        </article>',
-              '        <article class="soc-card soc-pixelfed" tabindex="0">',
-              '          <svg class="soc-bg-shape" viewBox="-1 -1 2 2" aria-hidden="true" focusable="false"><path d="' + blob_pixelfed + '"/></svg>',
-              '          <div class="soc-top">',
-              '            <span class="soc-ico" aria-hidden="true"><svg focusable="false"><use href="#ic-pixelfed"/></svg></span>',
-              '            <h3>Pixelfed</h3>',
-              '          </div>',
-              '          <div class="soc-body">',
-              '            <p>Photography is my hobby — I love capturing peaceful moments of nature.</p>',
-              '          </div>',
-              '          <div class="soc-actions">',
-              '            <a class="soc-btn" href="https://pixelfed.social/anismondal" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" focusable="false"><use href="#ic-pixelfed"/></svg><span>Visit Pixelfed</span></a>',
-              '          </div>',
-              '        </article>',
-              '      </div>',
-              '    </section>',
-              "    <!-- END: Socials Social Section -->"
+              "    /* END: Material You Soft Radial Theme Transition */"
           ])
 
-          target_m = (
-              re.search(r'[ \t]*<section\b[^>]*\bid="support"', html, re.IGNORECASE)
-              or re.search(r'[ \t]*<section\b[^>]*\bid="(?:contact|connect)"', html, re.IGNORECASE)
+          vt_re = re.compile(
+              r'[ \t]*/\* START: Material You Soft Radial Theme Transition \*/[\s\S]*?/\* END: Material You Soft Radial Theme Transition \*/'
           )
-          if target_m:
-              html = html[:target_m.start()] + soc_section + "\n" + html[target_m.start():]
-          elif "</main>" in html:
-              html = html.replace("</main>", soc_section + "\n  </main>", 1)
-          else:
-              raise SystemExit("ERROR: Could not locate Support/Contact section or </main> in index.html.")
+          html, c1 = vt_re.subn(lambda _: clean_vt_css, html, count=1)
+          if c1 == 0:
+              raise SystemExit("ERROR: Could not locate Soft Radial Theme Transition CSS block in index.html.")
 
-          # 5. Real 60fps Material 3 Spring-Physics Bouncy Animation Engine
-          soc_js = "\n".join([
-              '  <script id="socials-card-fx">',
-              "(() => {",
-              "  const cards = [...document.querySelectorAll('.soc-card')];",
-              "  if (!cards.length) return;",
-              "  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;",
-              "  const vibe = (ms) => {",
-              "    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function' && !reduceMotion) {",
-              "      try { navigator.vibrate(ms); } catch {}",
-              "    }",
-              "  };",
-              "",
-              "  const states = new Map();",
-              "  let rafId = 0;",
-              "  let lastNow = 0;",
-              "",
-              "  function paintCard(st) {",
-              "    const { card, ico, icoSvg, btn, blob, p, bp } = st;",
-              "    // Deep pillowy card corner rounding on touch (28px -> 48px with bouncy overshoot)",
-              "    const cardR = Math.max(20, 28 + p * 20);",
-              "    card.style.borderRadius = `${cardR.toFixed(2)}px`;",
-              "    card.style.transform = `translate3d(0, ${(-p * 3.5).toFixed(2)}px, 0)`;",
-              "",
-              "    if (ico) {",
-              "      const icoR = Math.max(12, Math.min(28, 16 + p * 12));",
-              "      const icoSc = Math.max(0.94, 1 + p * 0.08);",
-              "      ico.style.borderRadius = `${icoR.toFixed(2)}px`;",
-              "      ico.style.transform = `scale(${icoSc.toFixed(3)})`;",
-              "    }",
-              "    if (icoSvg) {",
-              "      const svgSc = Math.max(0.94, 1 + p * 0.06);",
-              "      icoSvg.style.transform = `scale(${svgSc.toFixed(3)})`;",
-              "    }",
-              "    if (btn) {",
-              "      const btnR = Math.max(12, Math.min(27, 16 + p * 11));",
-              "      btn.style.borderRadius = `${btnR.toFixed(2)}px`;",
-              "    }",
-              "    if (blob) {",
-              "      const bSc = Math.max(0.86, 1 + bp * 0.28);",
-              "      const bRot = bp * 22;",
-              "      const bOp = Math.max(0.36, Math.min(0.82, 0.44 + bp * 0.28));",
-              "      blob.style.transform = `scale(${bSc.toFixed(3)}) rotate(${bRot.toFixed(2)}deg)`;",
-              "      blob.style.opacity = bOp.toFixed(3);",
-              "    }",
-              "  }",
-              "",
-              "  function stepSprings(now) {",
-              "    const frameDt = Math.min(0.036, Math.max(0.002, (now - lastNow) / 1000));",
-              "    lastNow = now;",
-              "    let anyActive = false;",
-              "",
-              "    states.forEach((st) => {",
-              "      let rem = frameDt;",
-              "      while (rem > 0) {",
-              "        const dt = Math.min(0.004, rem);",
-              "        rem -= dt;",
-              "        // Main bouncy Material 3 spring (card radius, icon, button)",
-              "        st.v += ((st.target - st.p) * 210 - st.v * 14.5) * dt;",
-              "        st.p += st.v * dt;",
-              "        // Plushier bouncy spring for the decorative Material You background shape",
-              "        st.bv += ((st.target - st.bp) * 165 - st.bv * 11.8) * dt;",
-              "        st.bp += st.bv * dt;",
-              "      }",
-              "      const doneMain = Math.abs(st.target - st.p) < 0.0015 && Math.abs(st.v) < 0.008;",
-              "      const doneBlob = Math.abs(st.target - st.bp) < 0.0015 && Math.abs(st.bv) < 0.008;",
-              "      if (doneMain && doneBlob) {",
-              "        st.p = st.target; st.v = 0;",
-              "        st.bp = st.target; st.bv = 0;",
-              "        paintCard(st);",
-              "      } else {",
-              "        paintCard(st);",
-              "        anyActive = true;",
-              "      }",
-              "    });",
-              "",
-              "    if (anyActive) {",
-              "      rafId = requestAnimationFrame(stepSprings);",
-              "    } else {",
-              "      rafId = 0;",
-              "    }",
-              "  }",
-              "",
-              "  function setCardTarget(card, tgt) {",
-              "    const st = states.get(card);",
-              "    if (!st) return;",
-              "    st.target = tgt;",
-              "    if (reduceMotion) {",
-              "      st.p = tgt; st.v = 0; st.bp = tgt; st.bv = 0;",
-              "      paintCard(st);",
-              "      return;",
-              "    }",
-              "    if (!rafId) {",
-              "      lastNow = performance.now();",
-              "      rafId = requestAnimationFrame(stepSprings);",
-              "    }",
-              "  }",
-              "",
-              "  cards.forEach((card) => {",
-              "    const st = {",
-              "      card,",
-              "      ico: card.querySelector('.soc-ico'),",
-              "      icoSvg: card.querySelector('.soc-ico svg'),",
-              "      btn: card.querySelector('.soc-btn'),",
-              "      blob: card.querySelector('.soc-bg-shape'),",
-              "      p: 0, v: 0, bp: 0, bv: 0, target: 0,",
-              "      timer: 0, downAt: 0, touching: false",
-              "    };",
-              "    states.set(card, st);",
-              "",
-              "    card.addEventListener('pointerdown', (e) => {",
-              "      if (e.target.closest('.soc-btn')) { vibe(8); return; }",
-              "      if (e.pointerType === 'mouse') return;",
-              "      st.touching = true;",
-              "      st.downAt = performance.now();",
-              "      clearTimeout(st.timer);",
-              "      cards.forEach((other) => {",
-              "        if (other !== card) {",
-              "          const ost = states.get(other);",
-              "          if (ost) { clearTimeout(ost.timer); setCardTarget(other, 0); }",
-              "        }",
-              "      });",
-              "      setCardTarget(card, 1);",
-              "      vibe(6);",
-              "    }, { passive: true });",
-              "",
-              "    const endTouch = () => {",
-              "      if (!st.touching) return;",
-              "      st.touching = false;",
-              "      const heldMs = performance.now() - st.downAt;",
-              "      const stayMs = heldMs > 380 ? 140 : 950;",
-              "      clearTimeout(st.timer);",
-              "      st.timer = setTimeout(() => setCardTarget(card, 0), stayMs);",
-              "    };",
-              "    card.addEventListener('pointerup', endTouch, { passive: true });",
-              "    card.addEventListener('pointercancel', endTouch, { passive: true });",
-              "",
-              "    card.addEventListener('pointerenter', (e) => {",
-              "      if (e.pointerType !== 'mouse') return;",
-              "      clearTimeout(st.timer);",
-              "      setCardTarget(card, 1);",
-              "    });",
-              "    card.addEventListener('pointerleave', (e) => {",
-              "      if (e.pointerType !== 'mouse') return;",
-              "      clearTimeout(st.timer);",
-              "      setCardTarget(card, 0);",
-              "    });",
-              "  });",
-              "})();",
-              "  </script>"
-          ])
-          body_end = html.rfind("</body>")
-          if body_end == -1:
-              raise SystemExit("ERROR: Could not find </body> in index.html.")
-          html = html[:body_end] + soc_js + "\n" + html[body_end:]
+          # 2. Make Visit AniList / Visit Pixelfed button text noticeably bolder & slightly thicker
+          btn_re = re.compile(
+              r'(\.soc-btn\s*\{[\s\S]*?font-weight:\s*)\d+(\s*;\s*\n[ \t]*font-size:\s*)[\d.]+rem(\s*;)'
+          )
+          html, c2 = btn_re.subn(r'\g<1>860\g<2>1rem\g<3>', html, count=1)
+          if c2 == 0:
+              raise SystemExit("ERROR: Could not locate .soc-btn font-weight in index.html.")
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
-          print("Applied spring-physics deep card rounding, horizontal bold titles & rounded Material You logos!")
+          print("Removed header transition seam and made Socials button text bolder!")
           EOF
 
       - name: Commit Updated index.html
@@ -414,6 +94,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "feat: add 60fps spring-physics bouncy rounding, horizontal bold titles & rounded AniList/Pixelfed logos"
+          git diff --staged --quiet || git commit -m "fix: eliminate header edge seam during theme switch and make Socials button text bolder"
           git pull --rebase origin main
           git push
