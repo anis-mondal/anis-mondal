@@ -1,22 +1,22 @@
-name: One-Time Fix Header Transition Seam & Bolder Socials Button Text
+name: One-Time Fix Bold Weight on Socials Buttons (Variable Font)
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/fix-header-seam-and-bold-btn.yml"]
+    paths: [".github/workflows/fix-socials-btn-bold.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  fix-header-seam-and-btn:
+  fix-socials-btn-bold:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Remove Separate Header View-Transition Layer & Make Social Button Text Bolder
+      - name: Boost Variable Font wght Axis on .soc-btn Text
         run: |
           python3 - << 'EOF'
           import re
@@ -24,69 +24,69 @@ jobs:
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          # 1. Keep header pinned with position: fixed, but remove separate view-transition-name: floating-header
-          #    so the rounded header pill blends inside the unified root snapshot with zero 1px dark/white fringe
-          clean_vt_css = "\n".join([
-              "    /* START: Material You Soft Radial Theme Transition */",
-              "    body > header {",
-              "      position: fixed !important;",
-              "      top: 0 !important;",
-              "      left: 0 !important;",
-              "      right: 0 !important;",
-              "      z-index: 45;",
+          def build_boosted_fvs(src):
+              # Inspect existing font-variation-settings in index.html so ROND / wdth / slnt stay in sync
+              m = re.search(r'font-variation-settings\s*:\s*([^;}{]+);', src)
+              if not m:
+                  return '"wght" 780', None
+              fvs = m.group(1).strip()
+              wm = re.search(r'(["\']wght["\']\s+)', fvs)
+              if not wm:
+                  return f'"wght" 780, {fvs}', None
+
+              start_val = wm.end()
+              depth = 0
+              i = start_val
+              while i < len(fvs):
+                  ch = fvs[i]
+                  if ch == '(':
+                      depth += 1
+                  elif ch == ')':
+                      depth -= 1
+                  elif ch == ',' and depth == 0:
+                      break
+                  i += 1
+              orig_val = fvs[start_val:i].strip()
+              fallback_fvs = fvs[:start_val] + '780' + fvs[i:]
+              if 'var(' in orig_val:
+                  dynamic_fvs = fvs[:start_val] + f'clamp(740, calc({orig_val} + 320), 900)' + fvs[i:]
+                  return fallback_fvs, dynamic_fvs
+              return fallback_fvs, None
+
+          # Remove any prior bold-override block if re-running
+          html = re.sub(
+              r'\n?[ \t]*/\* START: Socials Button Bold Fix \*/[\s\S]*?/\* END: Socials Button Bold Fix \*/',
+              '',
+              html
+          )
+
+          fallback_fvs, dynamic_fvs = build_boosted_fvs(html)
+          lines = [
+              "    /* START: Socials Button Bold Fix */",
+              "    .soc-btn, .soc-btn span {",
+              "      font-weight: 850 !important;",
+              f"      font-variation-settings: {fallback_fvs} !important;",
+          ]
+          if dynamic_fvs:
+              lines.append(f"      font-variation-settings: {dynamic_fvs} !important;")
+          lines.extend([
+              "      letter-spacing: 0.01em;",
               "    }",
-              "    main {",
-              "      padding-top: var(--hdr-h, 74px);",
-              "    }",
-              "    ::view-transition-group(root),",
-              "    ::view-transition-old(root),",
-              "    ::view-transition-new(root) {",
-              "      animation: none;",
-              "      mix-blend-mode: normal;",
-              "    }",
-              "    html[data-vt-theme=\"1\"]::view-transition-old(root) {",
-              "      z-index: 1;",
-              "    }",
-              "    html[data-vt-theme=\"1\"]::view-transition-new(root) {",
-              "      z-index: 2;",
-              "      -webkit-mask-image: radial-gradient(",
-              "        circle at var(--vt-x, 50%) var(--vt-y, 50%),",
-              "        rgba(0, 0, 0, 1) calc(var(--vt-r, 0px) - var(--vt-soft, 220px)),",
-              "        rgba(0, 0, 0, 0.84) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.72),",
-              "        rgba(0, 0, 0, 0.50) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.45),",
-              "        rgba(0, 0, 0, 0.16) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.20),",
-              "        rgba(0, 0, 0, 0) var(--vt-r, 0px)",
-              "      );",
-              "      mask-image: radial-gradient(",
-              "        circle at var(--vt-x, 50%) var(--vt-y, 50%),",
-              "        rgba(0, 0, 0, 1) calc(var(--vt-r, 0px) - var(--vt-soft, 220px)),",
-              "        rgba(0, 0, 0, 0.84) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.72),",
-              "        rgba(0, 0, 0, 0.50) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.45),",
-              "        rgba(0, 0, 0, 0.16) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.20),",
-              "        rgba(0, 0, 0, 0) var(--vt-r, 0px)",
-              "      );",
-              "    }",
-              "    /* END: Material You Soft Radial Theme Transition */"
+              "    /* END: Socials Button Bold Fix */"
           ])
+          bold_block = "\n".join(lines)
 
-          vt_re = re.compile(
-              r'[ \t]*/\* START: Material You Soft Radial Theme Transition \*/[\s\S]*?/\* END: Material You Soft Radial Theme Transition \*/'
-          )
-          html, c1 = vt_re.subn(lambda _: clean_vt_css, html, count=1)
-          if c1 == 0:
-              raise SystemExit("ERROR: Could not locate Soft Radial Theme Transition CSS block in index.html.")
-
-          # 2. Make Visit AniList / Visit Pixelfed button text noticeably bolder & slightly thicker
-          btn_re = re.compile(
-              r'(\.soc-btn\s*\{[\s\S]*?font-weight:\s*)\d+(\s*;\s*\n[ \t]*font-size:\s*)[\d.]+rem(\s*;)'
-          )
-          html, c2 = btn_re.subn(r'\g<1>860\g<2>1rem\g<3>', html, count=1)
-          if c2 == 0:
-              raise SystemExit("ERROR: Could not locate .soc-btn font-weight in index.html.")
+          marker = "    /* END: Socials Social Cards (Material 3 Expressive) */"
+          if marker in html:
+              html = html.replace(marker, bold_block + "\n" + marker, 1)
+          elif "</style>" in html:
+              html = html.replace("</style>", bold_block + "\n  </style>", 1)
+          else:
+              raise SystemExit("ERROR: Could not locate Socials CSS block or </style> in index.html.")
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
-          print("Removed header transition seam and made Socials button text bolder!")
+          print("Applied variable-font wght boost to .soc-btn and .soc-btn span!")
           EOF
 
       - name: Commit Updated index.html
@@ -94,6 +94,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "fix: eliminate header edge seam during theme switch and make Socials button text bolder"
+          git diff --staged --quiet || git commit -m "fix: boost variable font wght axis so Socials button text renders bold"
           git pull --rebase origin main
           git push
