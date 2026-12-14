@@ -1,22 +1,22 @@
-name: One-Time Add Expressive Haptic Feedback to Font Sliders
+name: One-Time Material You Expressive Radial Theme Transition
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/expressive-slider-haptics.yml"]
+    paths: [".github/workflows/expressive-theme-transition.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  add-slider-haptics:
+  add-theme-transition:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Inject Material 3 Expressive Slider Haptic Engine into index.html
+      - name: Add Circular Radial View Transition for Dark/Light Mode Switch
         run: |
           python3 - << 'EOF'
           import re
@@ -24,168 +24,79 @@ jobs:
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          haptic_script = "\n".join([
-              '  <script id="expressive-slider-haptics">',
-              "(() => {",
-              "  const canVibrate = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';",
-              "  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;",
-              "  if (!canVibrate || reduceMotion) return;",
-              "",
-              "  const dlg = document.getElementById('settings-dlg');",
-              "  if (!dlg) return;",
-              "",
-              "  const vibe = (pattern) => {",
-              "    try { navigator.vibrate(pattern); } catch {}",
-              "  };",
-              "",
-              "  const DEFAULT_BY_LABEL = [",
-              "    [/roundness|rond/i, 100],",
-              "    [/size|height/i, 14.5],",
-              "    [/thickness|weight|wght/i, 450],",
-              "    [/width|stretch|wdth/i, 100],",
-              "    [/slant|tilt|slnt/i, 0],",
-              "    [/grade|grad/i, 0]",
-              "  ];",
-              "",
-              "  const stateMap = new WeakMap();",
-              "",
-              "  function getSliderState(input) {",
-              "    let st = stateMap.get(input);",
-              "    if (!st) {",
-              "      const min = parseFloat(input.min || '0');",
-              "      const max = parseFloat(input.max || '100');",
-              "      const row = input.closest('.ctl-row');",
-              "      const labelTxt = row ? (row.querySelector('.ctl-label')?.textContent || '') : '';",
-              "      let defVal = null;",
-              "      for (const [rx, val] of DEFAULT_BY_LABEL) {",
-              "        if (rx.test(labelTxt)) { defVal = val; break; }",
-              "      }",
-              "      if (defVal === null && input.defaultValue !== '') {",
-              "        const parsed = parseFloat(input.defaultValue);",
-              "        if (!Number.isNaN(parsed)) defVal = parsed;",
-              "      }",
-              "      const cur = parseFloat(input.value);",
-              "      const span = Math.max(1e-6, max - min);",
-              "      const norm = (cur - min) / span;",
-              "      st = {",
-              "        min, max, span, defVal,",
-              "        lastVal: cur,",
-              "        lastNotch: Math.round(norm * 24),",
-              "        lastTickAt: 0,",
-              "        atEdge: cur <= min ? -1 : (cur >= max ? 1 : 0),",
-              "        dragged: false",
-              "      };",
-              "      stateMap.set(input, st);",
+          # 1. Inject View Transitions CSS right after html.theme-anim
+          vt_css = "\n".join([
+              "    /* Material You Expressive Radial Theme Transition */",
+              "    ::view-transition-old(root),",
+              "    ::view-transition-new(root) {",
+              "      animation: none;",
+              "      mix-blend-mode: normal;",
               "    }",
-              "    return st;",
-              "  }",
-              "",
-              "  // 1. Crisp grab feedback when touching a slider",
-              "  dlg.addEventListener('pointerdown', (e) => {",
-              "    const input = e.target.closest && e.target.closest('input[type=\"range\"]');",
-              "    if (!input) return;",
-              "    const st = getSliderState(input);",
-              "    const cur = parseFloat(input.value);",
-              "    st.lastVal = cur;",
-              "    st.lastNotch = Math.round(((cur - st.min) / st.span) * 24);",
-              "    st.atEdge = cur <= st.min ? -1 : (cur >= st.max ? 1 : 0);",
-              "    st.lastTickAt = performance.now();",
-              "    st.dragged = false;",
-              "    vibe(8);",
-              "  }, { passive: true });",
-              "",
-              "  // 2. Expressive velocity-aware detents, default-point notch & edge thud while dragging",
-              "  dlg.addEventListener('input', (e) => {",
-              "    const input = e.target.closest && e.target.closest('input[type=\"range\"]');",
-              "    if (!input) return;",
-              "    const st = getSliderState(input);",
-              "    const now = performance.now();",
-              "    const cur = parseFloat(input.value);",
-              "    if (Number.isNaN(cur) || cur === st.lastVal) return;",
-              "",
-              "    const prev = st.lastVal;",
-              "    st.dragged = true;",
-              "",
-              "    // A. Firm boundary thud at min or max end-stop",
-              "    const edge = cur <= st.min ? -1 : (cur >= st.max ? 1 : 0);",
-              "    if (edge !== 0 && edge !== st.atEdge) {",
-              "      st.atEdge = edge;",
-              "      st.lastVal = cur;",
-              "      st.lastNotch = Math.round(((cur - st.min) / st.span) * 24);",
-              "      st.lastTickAt = now;",
-              "      vibe([16, 18, 7]);",
-              "      return;",
+              "    html[data-vt-theme=\"1\"]::view-transition-old(root) {",
+              "      z-index: 1;",
               "    }",
-              "    st.atEdge = edge;",
-              "",
-              "    // B. Distinct tactile notch when crossing the default value",
-              "    if (st.defVal !== null && st.defVal > st.min && st.defVal < st.max) {",
-              "      const crossedDefault = (prev < st.defVal && cur >= st.defVal) || (prev > st.defVal && cur <= st.defVal);",
-              "      if (crossedDefault) {",
-              "        st.lastVal = cur;",
-              "        st.lastNotch = Math.round(((cur - st.min) / st.span) * 24);",
-              "        st.lastTickAt = now;",
-              "        vibe([12, 16, 6]);",
-              "        return;",
-              "      }",
-              "    }",
-              "",
-              "    // C. Mechanical dial micro-ticks (24 detents across track, intensity scaled by scrub speed)",
-              "    const norm = (cur - st.min) / st.span;",
-              "    const notch = Math.round(norm * 24);",
-              "    const dt = now - st.lastTickAt;",
-              "    if (notch !== st.lastNotch && dt >= 26) {",
-              "      const speed = Math.abs(cur - prev) / st.span / Math.max(0.016, dt / 1000);",
-              "      const ms = speed > 2.2 ? 10 : (speed > 1.0 ? 8 : 5);",
-              "      st.lastNotch = notch;",
-              "      st.lastTickAt = now;",
-              "      vibe(ms);",
-              "    }",
-              "    st.lastVal = cur;",
-              "  }, { passive: true });",
-              "",
-              "  // 3. Soft settle tap on release",
-              "  const onRelease = (e) => {",
-              "    const input = e.target.closest && e.target.closest('input[type=\"range\"]');",
-              "    if (!input) return;",
-              "    const st = getSliderState(input);",
-              "    if (st.dragged) {",
-              "      st.dragged = false;",
-              "      vibe(6);",
-              "    }",
-              "  };",
-              "  dlg.addEventListener('pointerup', onRelease, { passive: true });",
-              "  dlg.addEventListener('pointercancel', onRelease, { passive: true });",
-              "",
-              "  // 4. Expressive double-pulse on Reset Font Defaults & crisp click on Accent swatches",
-              "  dlg.addEventListener('click', (e) => {",
-              "    const btn = e.target.closest && e.target.closest('button');",
-              "    if (!btn) return;",
-              "    if (btn.matches('[data-pick-accent]')) {",
-              "      vibe(9);",
-              "    } else if (/reset/i.test(btn.textContent || '')) {",
-              "      vibe([12, 28, 18]);",
-              "    }",
-              "  }, { passive: true });",
-              "})();",
-              "  </script>"
+              "    html[data-vt-theme=\"1\"]::view-transition-new(root) {",
+              "      z-index: 9999;",
+              "    }"
           ])
 
           html = re.sub(
-              r'[ \t]*<script id="expressive-slider-haptics">[\s\S]*?</script>\s*\n?',
+              r'\n+[ \t]*/\* Material You Expressive Radial Theme Transition \*/[\s\S]*?html\[data-vt-theme="1"\]::view-transition-new\(root\)\s*\{[^}]*\}',
               '',
-              html,
-              flags=re.IGNORECASE
+              html
           )
-          body_end = html.rfind("</body>")
-          if body_end == -1:
-              raise SystemExit("ERROR: </body> tag not found in index.html.")
 
-          html = html[:body_end] + haptic_script + "\n" + html[body_end:]
+          anim_css_re = re.compile(r'(html\.theme-anim,\s*html\.theme-anim\s*\*\s*\{[^}]*\})')
+          html, c1 = anim_css_re.subn(r'\1\n\n' + vt_css, html, count=1)
+          if c1 == 0:
+              raise SystemExit("ERROR: Could not locate html.theme-anim CSS rule in index.html.")
+
+          # 2. Upgrade #theme-btn click handler to launch a radial wave from the exact tap point
+          new_click_js = "\n".join([
+              "      themeBtn.addEventListener('click', (e) => {",
+              "        const nextTheme = prefs.theme === 'dark' ? 'light' : 'dark';",
+              "        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function' && !reduceMotion) {",
+              "          try { navigator.vibrate(10); } catch {}",
+              "        }",
+              "        const commitSwitch = (useCssAnim) => {",
+              "          prefs.theme = nextTheme;",
+              "          applyTheme(useCssAnim);",
+              "          morphThemeIcon(prefs.theme === 'dark');",
+              "        };",
+              "        if (reduceMotion || typeof document.startViewTransition !== 'function') {",
+              "          commitSwitch(true);",
+              "          return;",
+              "        }",
+              "        const rect = themeBtn.getBoundingClientRect();",
+              "        const x = (e && e.clientX > 0) ? e.clientX : (rect.left + rect.width / 2);",
+              "        const y = (e && e.clientY > 0) ? e.clientY : (rect.top + rect.height / 2);",
+              "        const endR = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));",
+              "        root.setAttribute('data-vt-theme', '1');",
+              "        const vt = document.startViewTransition(() => {",
+              "          commitSwitch(false);",
+              "        });",
+              "        vt.ready.then(() => {",
+              "          document.documentElement.animate(",
+              "            { clipPath: [`circle(0px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`, `circle(${endR.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`] },",
+              "            { duration: 680, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }",
+              "          );",
+              "        }).catch(() => {});",
+              "        vt.finished.finally(() => {",
+              "          root.removeAttribute('data-vt-theme');",
+              "        });",
+              "      });"
+          ])
+
+          click_re = re.compile(
+              r"[ \t]*themeBtn\.addEventListener\('click',\s*(?:\([^)]*\)|[a-zA-Z0-9_$]+)\s*=>\s*\{[\s\S]*?(?=\n[ \t]*document\.querySelectorAll\('\[data-pick-accent\]'\))"
+          )
+          html, c2 = click_re.subn(lambda _: new_click_js, html, count=1)
+          if c2 == 0:
+              raise SystemExit("ERROR: Could not locate themeBtn click listener in index.html.")
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
-          print("Injected expressive slider haptic feedback into index.html!")
+          print("Applied Material You Expressive radial theme transition to index.html!")
           EOF
 
       - name: Commit Updated index.html
@@ -193,6 +104,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "feat: add Material 3 expressive haptic feedback to typography sliders"
+          git diff --staged --quiet || git commit -m "feat: add Material You expressive radial wave transition for dark/light theme toggle"
           git pull --rebase origin main
           git push
