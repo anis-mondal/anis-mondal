@@ -1,0 +1,167 @@
+name: Auto Generate Website Icons (Vercel & GitHub Pages)
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "assets/profile-dark.png"
+      - "assets/profile-light.png"
+      - "assets/profile.png"
+      - ".github/workflows/auto-site-icons.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-site-icons
+  cancel-in-progress: true
+
+jobs:
+  generate-site-icons:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Pillow
+        run: |
+          python3 -m pip install --quiet Pillow || (sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil)
+
+      - name: Generate Favicons, App Icons, Webmanifest & Update index.html
+        run: |
+          python3 - << 'EOF'
+          import datetime
+          import json
+          import os
+          import re
+          from PIL import Image, ImageDraw, ImageOps
+
+          os.makedirs("assets", exist_ok=True)
+
+          dark_src = "assets/profile-dark.png" if os.path.exists("assets/profile-dark.png") else None
+          light_src = "assets/profile-light.png" if os.path.exists("assets/profile-light.png") else None
+          default_src = "assets/profile.png" if os.path.exists("assets/profile.png") else None
+
+          # Primary source priority: light -> profile -> dark
+          primary_src = light_src or default_src or dark_src
+          if not primary_src:
+              raise SystemExit("ERROR: No profile-dark.png, profile-light.png, or profile.png found in assets/.")
+
+          def make_square_cover(img: Image.Image, size: int) -> Image.Image:
+              img = ImageOps.exif_transpose(img).convert("RGBA")
+              return ImageOps.fit(img, (size, size), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+
+          def make_circle_icon(img: Image.Image, size: int) -> Image.Image:
+              # 4x supersampling for crisp, smooth circular edges
+              ss = size * 4
+              sq = make_square_cover(img, ss)
+              mask = Image.new("L", (ss, ss), 0)
+              draw = ImageDraw.Draw(mask)
+              draw.ellipse((0, 0, ss - 1, ss - 1), fill=255)
+              out = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
+              out.paste(sq, (0, 0), mask)
+              return out.resize((size, size), Image.Resampling.LANCZOS)
+
+          generated = []
+
+          # 1. Generate primary root favicon.ico & standard PNG app icons
+          with Image.open(primary_src) as img:
+              # Root favicon.ico (used by Vercel dashboard, Google & all browsers)
+              make_circle_icon(img, 256).save(
+                  "favicon.ico",
+                  format="ICO",
+                  sizes=[(16, 16), (32, 32), (48, 48), (64, 64)]
+              )
+              generated.append("favicon.ico")
+
+              for sz in (32, 48, 192, 512):
+                  out_path = f"assets/favicon-{sz}.png"
+                  make_circle_icon(img, sz).save(out_path, format="PNG", optimize=True)
+                  generated.append(out_path)
+
+              # Apple Touch Icon (180x180 full-bleed square so iOS masks corners cleanly without black edges)
+              apple_path = "assets/apple-touch-icon.png"
+              make_square_cover(img, 180).convert("RGB").save(apple_path, format="PNG", optimize=True)
+              generated.append(apple_path)
+
+          # 2. Generate theme-specific 32x32 circular favicons if both light and dark PNGs exist
+          has_theme_pair = bool(light_src and dark_src)
+          if has_theme_pair:
+              with Image.open(light_src) as img:
+                  make_circle_icon(img, 32).save("assets/favicon-light-32.png", format="PNG", optimize=True)
+                  generated.append("assets/favicon-light-32.png")
+              with Image.open(dark_src) as img:
+                  make_circle_icon(img, 32).save("assets/favicon-dark-32.png", format="PNG", optimize=True)
+                  generated.append("assets/favicon-dark-32.png")
+
+          # 3. Generate site.webmanifest (relative paths work on both Vercel & GitHub Pages)
+          manifest = {
+              "name": "Anis Mondal",
+              "short_name": "Anis",
+              "start_url": "./",
+              "display": "standalone",
+              "background_color": "#110d11",
+              "theme_color": "#110d11",
+              "icons": [
+                  {"src": "assets/favicon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+                  {"src": "assets/favicon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+              ]
+          }
+          with open("site.webmanifest", "w", encoding="utf-8") as mf:
+              json.dump(manifest, mf, indent=2)
+              mf.write("\n")
+          generated.append("site.webmanifest")
+
+          # 4. Update <head> icon tags in index.html with a fresh cache-buster
+          if os.path.exists("index.html"):
+              ver = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M")
+              with open("index.html", "r", encoding="utf-8") as f:
+                  html = f.read()
+
+              html = re.sub(r'[ \t]*<!-- START: Auto Favicon -->[\s\S]*?<!-- END: Auto Favicon -->\n?', '', html)
+              html = re.sub(
+                  r'[ \t]*<link\b[^>]*\brel="(?:icon|shortcut icon|apple-touch-icon|manifest)"[^>]*>\s*\n?',
+                  '',
+                  html,
+                  flags=re.IGNORECASE
+              )
+
+              lines = [
+                  "  <!-- START: Auto Favicon -->",
+                  f'  <link rel="icon" href="favicon.ico?v={ver}" sizes="any">',
+                  f'  <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png?v={ver}">',
+              ]
+              if has_theme_pair:
+                  lines.append(f'  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-light-32.png?v={ver}" media="(prefers-color-scheme: light)">')
+                  lines.append(f'  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-dark-32.png?v={ver}" media="(prefers-color-scheme: dark)">')
+              else:
+                  lines.append(f'  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v={ver}">')
+              lines.extend([
+                  f'  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v={ver}">',
+                  f'  <link rel="manifest" href="site.webmanifest?v={ver}">',
+                  "  <!-- END: Auto Favicon -->"
+              ])
+
+              block = "\n".join(lines) + "\n"
+              if "</head>" not in html:
+                  raise SystemExit("ERROR: </head> not found in index.html.")
+              html = html.replace("</head>", block + "</head>", 1)
+
+              with open("index.html", "w", encoding="utf-8") as f:
+                  f.write(html)
+              generated.append("index.html")
+
+          print("Generated & linked site icons:", ", ".join(generated))
+          EOF
+
+      - name: Commit Generated Site Icons & Updated index.html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for f in favicon.ico site.webmanifest index.html assets/favicon-32.png assets/favicon-48.png assets/favicon-192.png assets/favicon-512.png assets/favicon-light-32.png assets/favicon-dark-32.png assets/apple-touch-icon.png; do
+            [ -f "$f" ] && git add "$f"
+          done
+          git diff --staged --quiet || git commit -m "chore: generate website favicons and app icons from profile picture"
+          git pull --rebase origin main
+          git push
