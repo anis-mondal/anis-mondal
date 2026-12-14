@@ -1,179 +1,319 @@
-name: One-Time Soft Blended Theme Ring & Fixed Floating Header
+name: One-Time Add Material 3 Expressive Elsewhere Section
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/soft-theme-ring-and-header-fix.yml"]
+    paths: [".github/workflows/add-elsewhere-section.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  soft-theme-ring-fix:
+  add-elsewhere-section:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Fix Floating Header Jump & Upgrade Theme Switch to Soft Blended Radial Ring
+      - name: Add Elsewhere Section (AniList & Pixelfed) with Expressive Card & Button Animations
         run: |
           python3 - << 'EOF'
+          import math
           import re
+
+          def make_m3_blob(lobes, amp, np=56):
+              pts = []
+              for k in range(np):
+                  t = 2 * math.pi * k / np
+                  r = (1.0 + amp * math.cos(lobes * (t + math.pi / 2))) / (1.0 + amp)
+                  pts.append((0.96 * r * math.cos(t), 0.96 * r * math.sin(t)))
+              d = f"M{pts[0][0]:.3f},{pts[0][1]:.3f}"
+              for k in range(np):
+                  a = pts[(k - 1) % np]
+                  b = pts[k]
+                  c = pts[(k + 1) % np]
+                  e = pts[(k + 2) % np]
+                  c1x, c1y = b[0] + (c[0] - a[0]) / 6.0, b[1] + (c[1] - a[1]) / 6.0
+                  c2x, c2y = c[0] - (e[0] - b[0]) / 6.0, c[1] - (e[1] - b[1]) / 6.0
+                  d += f"C{c1x:.3f},{c1y:.3f} {c2x:.3f},{c2y:.3f} {c[0]:.3f},{c[1]:.3f}"
+              return d + "Z"
+
+          blob_anilist = make_m3_blob(8, 0.115, 56)   # 8-petal Sunny Burst
+          blob_pixelfed = make_m3_blob(4, 0.16, 56)   # 4-petal Soft Clover
 
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          # 1. Clean up any previous View Transition CSS block cleanly without touching other rules
-          html = re.sub(
-              r'\n+[ \t]*/\* Material You Expressive Radial Theme Transition \*/[\s\S]*?html\[data-vt-theme="1"\]::view-transition-new\(root\)\s*\{[^}]*\}',
-              '',
-              html
-          )
-          html = re.sub(
-              r'\n+[ \t]*/\* START: Material You Soft Radial Theme Transition \*/[\s\S]*?/\* END: Material You Soft Radial Theme Transition \*/',
-              '',
-              html
-          )
+          # 1. Inject Material You Logos (#ic-anilist, #ic-pixelfed, #ic-arrow-out) into <defs>
+          symbols_block = "\n".join([
+              "      <!-- START: Elsewhere Social Icons -->",
+              '      <symbol id="ic-anilist" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8.68 4.6c-.82 0-1.52.52-1.8 1.3L2.56 17.9c-.34.95.36 1.95 1.37 1.95h1.52c.68 0 1.29-.44 1.52-1.08l.65-1.87h4.24l.65 1.87c.23.64.84 1.08 1.52 1.08h1.52c1.01 0 1.71-1 1.37-1.95L12.6 5.9c-.28-.78-.98-1.3-1.8-1.3H8.68Zm1.06 4.02 1.36 4.18H8.38l1.36-4.18Z"/><path d="M16.15 5.2c0-.66.54-1.2 1.2-1.2h1.25c.66 0 1.2.54 1.2 1.2v11.15h1.8c.66 0 1.2.54 1.2 1.2v1.1c0 .66-.54 1.2-1.2 1.2h-4.25c-.66 0-1.2-.54-1.2-1.2V5.2Z"/></symbol>',
+              '      <symbol id="ic-pixelfed" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2.2C6.59 2.2 2.2 6.59 2.2 12c0 5.41 4.39 9.8 9.8 9.8 5.41 0 9.8-4.39 9.8-9.8 0-5.41-4.39-9.8-9.8-9.8Zm-1.55 5.1h2.45c2.25 0 3.9 1.5 3.9 3.65 0 2.15-1.65 3.65-3.9 3.65h-1.65v2.2a1.1 1.1 0 0 1-2.2 0V8.7c0-.77.63-1.4 1.4-1.4Zm.8 2.2v2.9h1.55c1.02 0 1.75-.6 1.75-1.45s-.73-1.45-1.75-1.45h-1.55Z"/></symbol>',
+              '      <symbol id="ic-arrow-out" viewBox="0 0 24 24"><path d="M7.05 16.95a1.1 1.1 0 0 1 0-1.56l6.79-6.79H8.8a1.1 1.1 0 1 1 0-2.2h7.7a1.1 1.1 0 0 1 1.1 1.1v7.7a1.1 1.1 0 1 1-2.2 0v-5.04l-6.79 6.79a1.1 1.1 0 0 1-1.56 0Z"/></symbol>',
+              "      <!-- END: Elsewhere Social Icons -->"
+          ])
+          html = re.sub(r'[ \t]*<!-- START: Elsewhere Social Icons -->[\s\S]*?<!-- END: Elsewhere Social Icons -->\n?', '', html)
+          if "</defs>" not in html:
+              raise SystemExit("ERROR: Could not find </defs> in index.html.")
+          html = html.replace("</defs>", symbols_block + "\n    </defs>", 1)
 
-          # 2. Inject Fixed Floating Header + Soft Multi-Tone Feathered Radial Gradient Mask CSS
-          vt_css = "\n".join([
-              "    /* START: Material You Soft Radial Theme Transition */",
-              "    body > header {",
-              "      position: fixed !important;",
-              "      top: 0 !important;",
-              "      left: 0 !important;",
-              "      right: 0 !important;",
-              "      z-index: 45;",
+          # 2. Inject Material 3 Expressive Cards CSS (Light & Dark per-card palettes + card tap morph + press-only button)
+          soc_css = "\n".join([
+              "    /* START: Elsewhere Social Cards (Material 3 Expressive) */",
+              "    .soc-grid {",
+              "      display: grid;",
+              "      grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));",
+              "      gap: 18px;",
               "    }",
-              "    main {",
-              "      padding-top: var(--hdr-h, 74px);",
+              "    /* Separate Light & Dark Material You Color Palettes per Card */",
+              "    .soc-card.soc-anilist {",
+              "      --soc-ico-bg: #d7e6ff; --soc-ico-fg: #1b427a; --soc-blob: #bfd7ff;",
+              "      --soc-btn-bg: #2e5fa8; --soc-btn-fg: #f4f8ff;",
               "    }",
-              "    html[data-vt-theme=\"1\"] body > header {",
-              "      view-transition-name: floating-header;",
+              "    html[data-theme=\"dark\"] .soc-card.soc-anilist {",
+              "      --soc-ico-bg: #274067; --soc-ico-fg: #d4e4ff; --soc-blob: #335284;",
+              "      --soc-btn-bg: #a8c7fa; --soc-btn-fg: #0e274b;",
               "    }",
-              "    ::view-transition-group(root),",
-              "    ::view-transition-old(root),",
-              "    ::view-transition-new(root),",
-              "    ::view-transition-group(floating-header),",
-              "    ::view-transition-old(floating-header),",
-              "    ::view-transition-new(floating-header) {",
-              "      animation: none;",
-              "      mix-blend-mode: normal;",
+              "    .soc-card.soc-pixelfed {",
+              "      --soc-ico-bg: #bcefe3; --soc-ico-fg: #0b5245; --soc-blob: #96e3d1;",
+              "      --soc-btn-bg: #176b5b; --soc-btn-fg: #ecfffb;",
               "    }",
-              "    html[data-vt-theme=\"1\"]::view-transition-group(root) { z-index: 1; }",
-              "    html[data-vt-theme=\"1\"]::view-transition-group(floating-header) { z-index: 10000; }",
-              "    html[data-vt-theme=\"1\"]::view-transition-old(root),",
-              "    html[data-vt-theme=\"1\"]::view-transition-old(floating-header) {",
+              "    html[data-theme=\"dark\"] .soc-card.soc-pixelfed {",
+              "      --soc-ico-bg: #1c4e44; --soc-ico-fg: #c2f4e8; --soc-blob: #27685b;",
+              "      --soc-btn-bg: #86dcc9; --soc-btn-fg: #06372e;",
+              "    }",
+              "    .soc-card {",
+              "      position: relative;",
+              "      overflow: hidden;",
+              "      background: var(--surf, var(--sc));",
+              "      border-radius: 30px;",
+              "      padding: 24px;",
+              "      display: flex;",
+              "      flex-direction: column;",
+              "      gap: 14px;",
+              "      cursor: pointer;",
+              "      -webkit-tap-highlight-color: transparent;",
+              "      transition: transform 0.42s cubic-bezier(0.34, 1.38, 0.64, 1), box-shadow 0.35s ease, background-color 0.3s ease;",
+              "    }",
+              "    .soc-bg-shape {",
+              "      position: absolute;",
+              "      right: -24px;",
+              "      bottom: -24px;",
+              "      width: 132px;",
+              "      height: 132px;",
+              "      fill: var(--soc-blob);",
+              "      opacity: 0.46;",
+              "      pointer-events: none;",
+              "      z-index: 0;",
+              "      transform-origin: center center;",
+              "      transition: transform 0.62s cubic-bezier(0.34, 1.48, 0.64, 1), opacity 0.35s ease;",
+              "    }",
+              "    .soc-ico {",
+              "      position: relative;",
               "      z-index: 1;",
+              "      width: 54px;",
+              "      height: 54px;",
+              "      border-radius: 16px;",
+              "      background: var(--soc-ico-bg);",
+              "      color: var(--soc-ico-fg);",
+              "      display: grid;",
+              "      place-items: center;",
+              "      flex: none;",
+              "      transition: border-radius 0.48s cubic-bezier(0.34, 1.46, 0.64, 1), transform 0.48s cubic-bezier(0.34, 1.46, 0.64, 1), background-color 0.3s ease, color 0.3s ease;",
               "    }",
-              "    html[data-vt-theme=\"1\"]::view-transition-new(root),",
-              "    html[data-vt-theme=\"1\"]::view-transition-new(floating-header) {",
+              "    .soc-ico svg {",
+              "      width: 28px;",
+              "      height: 28px;",
+              "      fill: currentColor;",
+              "      transition: transform 0.42s cubic-bezier(0.34, 1.46, 0.64, 1);",
+              "    }",
+              "    .soc-body {",
+              "      position: relative;",
+              "      z-index: 1;",
+              "      display: flex;",
+              "      flex-direction: column;",
+              "      gap: 8px;",
+              "      flex: 1;",
+              "    }",
+              "    .soc-head {",
+              "      display: flex;",
+              "      align-items: center;",
+              "      justify-content: space-between;",
+              "      gap: 10px;",
+              "      flex-wrap: wrap;",
+              "    }",
+              "    .soc-card h3 {",
+              "      margin: 0;",
+              "      font-size: 1.24rem;",
+              "      font-weight: 780;",
+              "      letter-spacing: -0.01em;",
+              "      color: var(--ink, var(--on-bg));",
+              "    }",
+              "    .soc-handle {",
+              "      font-size: 0.8rem;",
+              "      font-weight: 700;",
+              "      padding: 4px 11px;",
+              "      border-radius: 999px;",
+              "      background: var(--soc-ico-bg);",
+              "      color: var(--soc-ico-fg);",
+              "    }",
+              "    .soc-card p {",
+              "      margin: 0;",
+              "      font-size: 0.94rem;",
+              "      line-height: 1.58;",
+              "      color: var(--ink-muted, var(--on-sv));",
+              "    }",
+              "    .soc-actions {",
+              "      position: relative;",
               "      z-index: 2;",
-              "      -webkit-mask-image: radial-gradient(",
-              "        circle at var(--vt-x, 50%) var(--vt-y, 50%),",
-              "        rgba(0, 0, 0, 1) calc(var(--vt-r, 0px) - var(--vt-soft, 220px)),",
-              "        rgba(0, 0, 0, 0.84) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.72),",
-              "        rgba(0, 0, 0, 0.50) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.45),",
-              "        rgba(0, 0, 0, 0.16) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.20),",
-              "        rgba(0, 0, 0, 0) var(--vt-r, 0px)",
-              "      );",
-              "      mask-image: radial-gradient(",
-              "        circle at var(--vt-x, 50%) var(--vt-y, 50%),",
-              "        rgba(0, 0, 0, 1) calc(var(--vt-r, 0px) - var(--vt-soft, 220px)),",
-              "        rgba(0, 0, 0, 0.84) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.72),",
-              "        rgba(0, 0, 0, 0.50) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.45),",
-              "        rgba(0, 0, 0, 0.16) calc(var(--vt-r, 0px) - var(--vt-soft, 220px) * 0.20),",
-              "        rgba(0, 0, 0, 0) var(--vt-r, 0px)",
-              "      );",
+              "      margin-top: 6px;",
+              "      display: flex;",
               "    }",
-              "    /* END: Material You Soft Radial Theme Transition */"
+              "    /* Soft square at rest -> morphs to full pill when card is tapped/hovered;",
+              "       tapping directly on the button ONLY presses backward (no shape morph) */",
+              "    .soc-btn {",
+              "      display: inline-flex;",
+              "      align-items: center;",
+              "      justify-content: center;",
+              "      gap: 8px;",
+              "      padding: 12px 20px;",
+              "      border-radius: 14px;",
+              "      background: var(--soc-btn-bg);",
+              "      color: var(--soc-btn-fg);",
+              "      text-decoration: none;",
+              "      font-weight: 700;",
+              "      font-size: 0.94rem;",
+              "      line-height: 1.1;",
+              "      transform: scale(1);",
+              "      transition: border-radius 0.48s cubic-bezier(0.34, 1.46, 0.64, 1), transform 0.16s cubic-bezier(0.2, 0, 0, 1);",
+              "    }",
+              "    .soc-btn svg { width: 18px; height: 18px; fill: currentColor; flex: none; }",
+              "    .soc-card.is-active { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.14); }",
+              "    .soc-card.is-active .soc-bg-shape { transform: scale(1.22) rotate(16deg); opacity: 0.72; }",
+              "    .soc-card.is-active .soc-ico { border-radius: 50%; transform: scale(1.07); }",
+              "    .soc-card.is-active .soc-ico svg { transform: scale(1.06); }",
+              "    .soc-card.is-active .soc-btn { border-radius: 999px; }",
+              "    @media (hover: hover) and (pointer: fine) {",
+              "      .soc-card:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.14); }",
+              "      .soc-card:hover .soc-bg-shape { transform: scale(1.22) rotate(16deg); opacity: 0.72; }",
+              "      .soc-card:hover .soc-ico { border-radius: 50%; transform: scale(1.07); }",
+              "      .soc-card:hover .soc-ico svg { transform: scale(1.06); }",
+              "      .soc-card:hover .soc-btn { border-radius: 999px; }",
+              "    }",
+              "    .soc-btn:active { transform: scale(0.94); }",
+              "    @media (prefers-reduced-motion: reduce) {",
+              "      .soc-card, .soc-bg-shape, .soc-ico, .soc-ico svg, .soc-btn { transition: none !important; }",
+              "    }",
+              "    /* END: Elsewhere Social Cards (Material 3 Expressive) */"
           ])
+          html = re.sub(r'[ \t]*/\* START: Elsewhere Social Cards \(Material 3 Expressive\) \*/[\s\S]*?/\* END: Elsewhere Social Cards \(Material 3 Expressive\) \*/\n?', '', html)
+          if "</style>" not in html:
+              raise SystemExit("ERROR: Could not find </style> in index.html.")
+          html = html.replace("</style>", soc_css + "\n  </style>", 1)
 
-          anim_css_re = re.compile(r'(html\.theme-anim,\s*html\.theme-anim\s*\*\s*\{[^}]*\})')
-          html, c1 = anim_css_re.subn(r'\1\n\n' + vt_css, html, count=1)
-          if c1 == 0:
-              raise SystemExit("ERROR: Could not locate html.theme-anim CSS rule in index.html.")
-
-          # 3. Upgrade #theme-btn click handler to sweep the soft blended radial ring smoothly
-          new_click_js = "\n".join([
-              "      const syncHdrPad = () => {",
-              "        const hdr = document.querySelector('body > header');",
-              "        if (hdr && hdr.offsetHeight > 0) root.style.setProperty('--hdr-h', hdr.offsetHeight + 'px');",
-              "      };",
-              "      syncHdrPad();",
-              "      window.addEventListener('resize', syncHdrPad, { passive: true });",
-              "",
-              "      let vtRaf = 0;",
-              "      themeBtn.addEventListener('click', (e) => {",
-              "        const nextTheme = prefs.theme === 'dark' ? 'light' : 'dark';",
-              "        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function' && !reduceMotion) {",
-              "          try { navigator.vibrate(10); } catch {}",
-              "        }",
-              "        const commitSwitch = (useCssAnim) => {",
-              "          prefs.theme = nextTheme;",
-              "          applyTheme(useCssAnim);",
-              "          morphThemeIcon(prefs.theme === 'dark');",
-              "        };",
-              "        if (reduceMotion || typeof document.startViewTransition !== 'function') {",
-              "          commitSwitch(true);",
-              "          return;",
-              "        }",
-              "        cancelAnimationFrame(vtRaf);",
-              "        const rect = themeBtn.getBoundingClientRect();",
-              "        const x = (e && e.clientX > 0) ? e.clientX : (rect.left + rect.width / 2);",
-              "        const y = (e && e.clientY > 0) ? e.clientY : (rect.top + rect.height / 2);",
-              "        const endR = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));",
-              "        const soft = Math.max(170, Math.min(300, endR * 0.26));",
-              "        const totalR = endR + soft;",
-              "        const DURATION = 820;",
-              "",
-              "        root.style.setProperty('--vt-x', `${x.toFixed(1)}px`);",
-              "        root.style.setProperty('--vt-y', `${y.toFixed(1)}px`);",
-              "        root.style.setProperty('--vt-soft', `${soft.toFixed(1)}px`);",
-              "        root.style.setProperty('--vt-r', '0px');",
-              "        root.setAttribute('data-vt-theme', '1');",
-              "",
-              "        const vt = document.startViewTransition(() => {",
-              "          commitSwitch(false);",
-              "        });",
-              "",
-              "        vt.ready.then(() => {",
-              "          // Keep view-transition pseudo-elements alive for the full DURATION",
-              "          document.documentElement.animate(",
-              "            { opacity: [1, 1] },",
-              "            { duration: DURATION, pseudoElement: '::view-transition-new(root)' }",
-              "          );",
-              "          const t0 = performance.now();",
-              "          const step = (now) => {",
-              "            const t = Math.min(1, (now - t0) / DURATION);",
-              "            const eased = 1 - Math.pow(1 - t, 2.6);",
-              "            root.style.setProperty('--vt-r', `${(eased * totalR).toFixed(1)}px`);",
-              "            if (t < 1) vtRaf = requestAnimationFrame(step);",
-              "            else vtRaf = 0;",
-              "          };",
-              "          vtRaf = requestAnimationFrame(step);",
-              "        }).catch(() => {});",
-              "",
-              "        vt.finished.finally(() => {",
-              "          cancelAnimationFrame(vtRaf);",
-              "          vtRaf = 0;",
-              "          root.removeAttribute('data-vt-theme');",
-              "          root.style.removeProperty('--vt-r');",
-              "        });",
-              "      });"
+          # 3. Inject <section id="elsewhere"> right before #contact (or before </main>)
+          soc_section = "\n".join([
+              "    <!-- START: Elsewhere Social Section -->",
+              '    <section id="elsewhere" class="container" data-ambient="teal:clover" aria-labelledby="h-elsewhere">',
+              '      <div class="sec-head">',
+              '        <h2 id="h-elsewhere">Elsewhere</h2>',
+              '        <p>Beyond code — tracking anime stories and sharing quiet moments of nature photography across the web.</p>',
+              '      </div>',
+              '      <div class="soc-grid">',
+              '        <article class="soc-card soc-anilist" tabindex="0">',
+              '          <svg class="soc-bg-shape" viewBox="-1 -1 2 2" aria-hidden="true" focusable="false"><path d="' + blob_anilist + '"/></svg>',
+              '          <span class="soc-ico" aria-hidden="true"><svg focusable="false"><use href="#ic-anilist"/></svg></span>',
+              '          <div class="soc-body">',
+              '            <div class="soc-head"><h3>AniList</h3><span class="soc-handle">@lee200</span></div>',
+              '            <p>Anime is my favorite escape from daily stress and burnout. With 144+ series watched, I love diving into immersive stories, tracking my watchlist, and unwinding in my free time.</p>',
+              '          </div>',
+              '          <div class="soc-actions">',
+              '            <a class="soc-btn" href="https://anilist.co/user/lee200/" target="_blank" rel="noopener noreferrer"><span>Visit AniList</span><svg aria-hidden="true" focusable="false"><use href="#ic-arrow-out"/></svg></a>',
+              '          </div>',
+              '        </article>',
+              '        <article class="soc-card soc-pixelfed" tabindex="0">',
+              '          <svg class="soc-bg-shape" viewBox="-1 -1 2 2" aria-hidden="true" focusable="false"><path d="' + blob_pixelfed + '"/></svg>',
+              '          <span class="soc-ico" aria-hidden="true"><svg focusable="false"><use href="#ic-pixelfed"/></svg></span>',
+              '          <div class="soc-body">',
+              '            <div class="soc-head"><h3>Pixelfed</h3><span class="soc-handle">@anismondal</span></div>',
+              '            <p>Nature photography is one of my favorite hobbies. On pixelfed.social, I share peaceful skies, tiny wildlife, and outdoor frames captured through my lens.</p>',
+              '          </div>',
+              '          <div class="soc-actions">',
+              '            <a class="soc-btn" href="https://pixelfed.social/anismondal" target="_blank" rel="noopener noreferrer"><span>Visit Pixelfed</span><svg aria-hidden="true" focusable="false"><use href="#ic-arrow-out"/></svg></a>',
+              '          </div>',
+              '        </article>',
+              '      </div>',
+              '    </section>',
+              "    <!-- END: Elsewhere Social Section -->"
           ])
+          html = re.sub(r'[ \t]*<!-- START: Elsewhere Social Section -->[\s\S]*?<!-- END: Elsewhere Social Section -->\n?', '', html)
+          m_contact = re.search(r'[ \t]*<section\b[^>]*\bid="(?:contact|connect)"', html, re.IGNORECASE)
+          if m_contact:
+              html = html[:m_contact.start()] + soc_section + "\n" + html[m_contact.start():]
+          elif "</main>" in html:
+              html = html.replace("</main>", soc_section + "\n  </main>", 1)
+          else:
+              raise SystemExit("ERROR: Could not locate </main> in index.html.")
 
-          click_re = re.compile(
-              r"(?:[ \t]*const syncHdrPad = \(\) => \{[\s\S]*?\n\n)?(?:[ \t]*let vtRaf = 0;\n)?[ \t]*themeBtn\.addEventListener\('click',\s*(?:\([^)]*\)|[a-zA-Z0-9_$]+)\s*=>\s*\{[\s\S]*?(?=\n[ \t]*document\.querySelectorAll\('\[data-pick-accent\]'\))"
-          )
-          html, c2 = click_re.subn(lambda _: new_click_js, html, count=1)
-          if c2 == 0:
-              raise SystemExit("ERROR: Could not locate themeBtn click listener in index.html.")
+          # 4. Add "Elsewhere" shortcut link to <nav> menus (desktop & mobile drawer)
+          def add_nav_link(m):
+              nav_block = m.group(0)
+              if 'href="#elsewhere"' in nav_block:
+                  return nav_block
+              if re.search(r'<a\b[^>]*href="#(?:contact|connect)"', nav_block, re.IGNORECASE):
+                  return re.sub(
+                      r'([ \t]*)(<a\b[^>]*href="#(?:contact|connect)")',
+                      r'\1<a href="#elsewhere">Elsewhere</a>\n\1\2',
+                      nav_block,
+                      count=1,
+                      flags=re.IGNORECASE
+                  )
+              return nav_block.replace("</nav>", '      <a href="#elsewhere">Elsewhere</a>\n    </nav>', 1)
+
+          html = re.sub(r'<nav\b[\s\S]*?</nav>', add_nav_link, html, flags=re.IGNORECASE)
+
+          # 5. Inject interactive tap-to-morph script (direct button press skips morphing)
+          soc_js = "\n".join([
+              '  <script id="elsewhere-card-fx">',
+              "(() => {",
+              "  const cards = [...document.querySelectorAll('.soc-card')];",
+              "  if (!cards.length) return;",
+              "  const vibe = (ms) => {",
+              "    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {",
+              "      try { navigator.vibrate(ms); } catch {}",
+              "    }",
+              "  };",
+              "  cards.forEach(card => {",
+              "    card.addEventListener('click', (e) => {",
+              "      // Pressing the button directly does NOT morph shapes — only presses back",
+              "      if (e.target.closest('.soc-btn')) {",
+              "        vibe(8);",
+              "        return;",
+              "      }",
+              "      const wasActive = card.classList.contains('is-active');",
+              "      cards.forEach(c => c.classList.remove('is-active'));",
+              "      if (!wasActive) card.classList.add('is-active');",
+              "      vibe(6);",
+              "    });",
+              "  });",
+              "  document.addEventListener('click', (e) => {",
+              "    if (!e.target.closest('.soc-card')) {",
+              "      cards.forEach(c => c.classList.remove('is-active'));",
+              "    }",
+              "  });",
+              "})();",
+              "  </script>"
+          ])
+          html = re.sub(r'[ \t]*<script id="elsewhere-card-fx">[\s\S]*?</script>\n?', '', html, flags=re.IGNORECASE)
+          body_end = html.rfind("</body>")
+          if body_end == -1:
+              raise SystemExit("ERROR: Could not find </body> in index.html.")
+          html = html[:body_end] + soc_js + "\n" + html[body_end:]
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
-          print("Applied fixed floating header & soft color-blended radial theme ring!")
+          print("Added Elsewhere section with AniList & Pixelfed Material 3 Expressive cards and nav shortcut!")
           EOF
 
       - name: Commit Updated index.html
@@ -181,6 +321,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "fix: keep floating header pinned during theme switch and use soft color-blended radial wave"
+          git diff --staged --quiet || git commit -m "feat: add Material 3 expressive Elsewhere section with AniList & Pixelfed cards"
           git pull --rebase origin main
           git push
