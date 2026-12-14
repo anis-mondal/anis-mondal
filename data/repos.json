@@ -1,55 +1,6 @@
 {
-  "updated": "2026-12-13T03:46:02.184Z",
-  "public_repos": 8,
+  "updated": "2026-12-14T03:05:01.256Z",
+  "public_repos": 0,
   "followers": 0,
-  "repos": [
-    {
-      "name": "tic-tac-toe",
-      "description": "Tic Tac Toe game built with React and Material 3 design",
-      "url": "https://github.com/anis-mondal/tic-tac-toe",
-      "language": "TypeScript",
-      "stars": 17,
-      "category": "game"
-    },
-    {
-      "name": "Snake-game",
-      "description": "A modern snake game with material U design",
-      "url": "https://github.com/anis-mondal/Snake-game",
-      "language": "HTML",
-      "stars": 11,
-      "category": "game"
-    },
-    {
-      "name": "anis-mondal",
-      "description": "The README repository for my GitHub profile.",
-      "url": "https://github.com/anis-mondal/anis-mondal",
-      "language": "HTML",
-      "stars": 7,
-      "category": "ai"
-    },
-    {
-      "name": "flextype-studio",
-      "description": "Material You Expressive variable font customizer & inspector — tune axes live and export custom TTF/OTF fonts directly in your browser.",
-      "url": "https://github.com/anis-mondal/flextype-studio",
-      "language": "HTML",
-      "stars": 0,
-      "category": "ai"
-    },
-    {
-      "name": "anis-mondal.github.io",
-      "description": "A creative public project on GitHub.",
-      "url": "https://github.com/anis-mondal/anis-mondal.github.io",
-      "language": "",
-      "stars": 0,
-      "category": "web"
-    },
-    {
-      "name": "Music",
-      "description": "A creative public project on GitHub.",
-      "url": "https://github.com/anis-mondal/Music",
-      "language": "Kotlin",
-      "stars": 0,
-      "category": "music"
-    }
-  ]
+  "repos": []
 }
