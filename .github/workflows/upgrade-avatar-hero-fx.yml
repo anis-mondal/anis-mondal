@@ -1,22 +1,22 @@
-name: One-Time Upgrade Socials Section & Smooth Morph Animations
+name: One-Time Spring-Physics Socials Cards & Rounded Material You Logos
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/upgrade-socials-section.yml"]
+    paths: [".github/workflows/spring-socials-polish.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  upgrade-socials-section:
+  polish-socials-spring:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Replace Elsewhere with Smooth Socials Section Above Support
+      - name: Apply Spring-Physics Deep Card Rounding, Horizontal Title & Rounded Logos
         run: |
           python3 - << 'EOF'
           import math
@@ -45,25 +45,29 @@ jobs:
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          # 1. Clean up previous Elsewhere/Socials blocks cleanly
+          # 1. Remove previous Elsewhere/Socials blocks cleanly
           html = re.sub(r'[ \t]*<!-- START: (?:Elsewhere|Socials) Social Icons -->[\s\S]*?<!-- END: (?:Elsewhere|Socials) Social Icons -->\n?', '', html)
           html = re.sub(r'[ \t]*/\* START: (?:Elsewhere|Socials) Social Cards \(Material 3 Expressive\) \*/[\s\S]*?/\* END: (?:Elsewhere|Socials) Social Cards \(Material 3 Expressive\) \*/\n?', '', html)
           html = re.sub(r'[ \t]*<!-- START: (?:Elsewhere|Socials) Social Section -->[\s\S]*?<!-- END: (?:Elsewhere|Socials) Social Section -->\n?', '', html)
           html = re.sub(r'[ \t]*<script id="(?:elsewhere|socials)-card-fx">[\s\S]*?</script>\n?', '', html, flags=re.IGNORECASE)
-          html = re.sub(r'[ \t]*<a\b[^>]*href="#(?:elsewhere|socials)"[^>]*>[^<]*</a>\s*\n?', '', html, flags=re.IGNORECASE)
 
-          # 2. Inject Material You Logos (#ic-anilist, #ic-pixelfed) inside <defs>
+          # 2. Inject carefully crafted, 100% rounded-corner Material You AniList & Pixelfed logos
           symbols_block = "\n".join([
               "      <!-- START: Socials Social Icons -->",
-              '      <symbol id="ic-anilist" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8.68 4.6c-.82 0-1.52.52-1.8 1.3L2.56 17.9c-.34.95.36 1.95 1.37 1.95h1.52c.68 0 1.29-.44 1.52-1.08l.65-1.87h4.24l.65 1.87c.23.64.84 1.08 1.52 1.08h1.52c1.01 0 1.71-1 1.37-1.95L12.6 5.9c-.28-.78-.98-1.3-1.8-1.3H8.68Zm1.06 4.02 1.36 4.18H8.38l1.36-4.18Z"/><path d="M16.15 5.2c0-.66.54-1.2 1.2-1.2h1.25c.66 0 1.2.54 1.2 1.2v11.15h1.8c.66 0 1.2.54 1.2 1.2v1.1c0 .66-.54 1.2-1.2 1.2h-4.25c-.66 0-1.2-.54-1.2-1.2V5.2Z"/></symbol>',
-              '      <symbol id="ic-pixelfed" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2.2C6.59 2.2 2.2 6.59 2.2 12c0 5.41 4.39 9.8 9.8 9.8 5.41 0 9.8-4.39 9.8-9.8 0-5.41-4.39-9.8-9.8-9.8Zm-1.55 5.1h2.45c2.25 0 3.9 1.5 3.9 3.65 0 2.15-1.65 3.65-3.9 3.65h-1.65v2.2a1.1 1.1 0 0 1-2.2 0V8.7c0-.77.63-1.4 1.4-1.4Zm.8 2.2v2.9h1.55c1.02 0 1.75-.6 1.75-1.45s-.73-1.45-1.75-1.45h-1.55Z"/></symbol>',
+              '      <symbol id="ic-anilist" viewBox="0 0 24 24">'
+              '<path opacity="0.62" d="M12.31 5.29Q12.20 4.20 13.30 4.20L14.70 4.20Q16.00 4.20 16.00 5.50L16.00 15.10Q16.00 16.00 16.90 16.00L20.30 16.00Q21.60 16.00 21.60 17.30L21.60 18.50Q21.60 19.80 20.30 19.80L14.80 19.80Q13.80 19.80 13.70 18.81Z"/>'
+              '<path fill-rule="evenodd" d="M7.02 5.25Q7.35 4.20 8.45 4.20L9.55 4.20Q10.65 4.20 10.98 5.25L15.27 18.75Q15.60 19.80 14.50 19.80L12.90 19.80Q11.90 19.80 11.62 18.84L11.20 17.37Q11.00 16.70 10.30 16.70L7.70 16.70Q7.00 16.70 6.80 17.37L6.38 18.84Q6.10 19.80 5.10 19.80L3.50 19.80Q2.40 19.80 2.73 18.75ZM9.21 9.52Q9.00 8.70 8.79 9.52L7.94 12.77Q7.75 13.50 8.50 13.50L9.50 13.50Q10.25 13.50 10.06 12.77Z"/>'
+              '</symbol>',
+              '      <symbol id="ic-pixelfed" viewBox="0 0 24 24">'
+              '<path fill-rule="evenodd" d="M12 2.2A9.8 9.8 0 1 0 12 21.8A9.8 9.8 0 1 0 12 2.2ZM8.6 9.8A2.2 2.2 0 0 1 10.8 7.6H12.55A3.4 3.4 0 0 1 12.55 14.4H11.55Q11.15 14.4 10.85 14.7L9.45 16.1Q8.6 16.95 8.6 15.75Z"/>'
+              '</symbol>',
               "      <!-- END: Socials Social Icons -->"
           ])
           if "</defs>" not in html:
               raise SystemExit("ERROR: Could not find </defs> in index.html.")
           html = html.replace("</defs>", symbols_block + "\n    </defs>", 1)
 
-          # 3. Inject smooth px-to-px Material 3 Expressive CSS (full-width bottom pill button + smooth icon & blob morph)
+          # 3. Inject CSS (horizontal logo + bigger bolder title row, JS spring physics handles all motion & rounding)
           soc_css = "\n".join([
               "    /* START: Socials Social Cards (Material 3 Expressive) */",
               "    .soc-grid {",
@@ -91,31 +95,34 @@ jobs:
               "      position: relative;",
               "      overflow: hidden;",
               "      background: var(--surf, var(--sc));",
-              "      border-radius: 30px;",
+              "      border-radius: 28px;",
               "      padding: 24px;",
               "      display: flex;",
               "      flex-direction: column;",
               "      gap: 14px;",
               "      cursor: pointer;",
               "      -webkit-tap-highlight-color: transparent;",
-              "      transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;",
+              "      transition: background-color 0.3s ease;",
               "    }",
               "    .soc-bg-shape {",
               "      position: absolute;",
               "      right: -24px;",
               "      bottom: -24px;",
-              "      width: 136px;",
-              "      height: 136px;",
+              "      width: 140px;",
+              "      height: 140px;",
               "      fill: var(--soc-blob);",
               "      opacity: 0.44;",
               "      pointer-events: none;",
               "      z-index: 0;",
-              "      will-change: transform;",
-              "      transform: scale(1) rotate(0deg);",
               "      transform-origin: center center;",
-              "      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;",
               "    }",
-              "    /* Exact px-to-px border-radius (16px -> 28px on 56px box) for silky smooth circle morph */",
+              "    .soc-top {",
+              "      position: relative;",
+              "      z-index: 1;",
+              "      display: flex;",
+              "      align-items: center;",
+              "      gap: 16px;",
+              "    }",
               "    .soc-ico {",
               "      position: relative;",
               "      z-index: 1;",
@@ -127,14 +134,20 @@ jobs:
               "      display: grid;",
               "      place-items: center;",
               "      flex: none;",
-              "      will-change: border-radius, transform;",
-              "      transition: border-radius 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease, color 0.3s ease;",
+              "      transition: background-color 0.3s ease, color 0.3s ease;",
               "    }",
               "    .soc-ico svg {",
-              "      width: 28px;",
-              "      height: 28px;",
+              "      width: 30px;",
+              "      height: 30px;",
               "      fill: currentColor;",
-              "      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);",
+              "    }",
+              "    .soc-card h3 {",
+              "      margin: 0;",
+              "      font-size: 1.52rem;",
+              "      font-weight: 820;",
+              "      letter-spacing: -0.02em;",
+              "      line-height: 1.15;",
+              "      color: var(--ink, var(--on-bg));",
               "    }",
               "    .soc-body {",
               "      position: relative;",
@@ -143,13 +156,6 @@ jobs:
               "      flex-direction: column;",
               "      gap: 6px;",
               "      flex: 1;",
-              "    }",
-              "    .soc-card h3 {",
-              "      margin: 0;",
-              "      font-size: 1.24rem;",
-              "      font-weight: 780;",
-              "      letter-spacing: -0.01em;",
-              "      color: var(--ink, var(--on-bg));",
               "    }",
               "    .soc-card p {",
               "      margin: 0;",
@@ -160,10 +166,9 @@ jobs:
               "    .soc-actions {",
               "      position: relative;",
               "      z-index: 2;",
-              "      margin-top: 8px;",
+              "      margin-top: 6px;",
               "      width: 100%;",
               "    }",
-              "    /* Full-width bottom button (like GitHub Activity): exact px-to-px 16px -> 27px pill morph */",
               "    .soc-btn {",
               "      display: flex;",
               "      width: 100%;",
@@ -176,39 +181,23 @@ jobs:
               "      background: var(--soc-btn-bg);",
               "      color: var(--soc-btn-fg);",
               "      text-decoration: none;",
-              "      font-weight: 750;",
+              "      font-weight: 760;",
               "      font-size: 0.98rem;",
               "      line-height: 1.1;",
               "      box-sizing: border-box;",
-              "      will-change: border-radius, transform;",
               "      transform: scale(1);",
-              "      transition: border-radius 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.2, 0, 0, 1);",
+              "      transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1), background-color 0.3s ease, color 0.3s ease;",
               "    }",
-              "    .soc-btn svg { width: 19px; height: 19px; fill: currentColor; flex: none; }",
-              "    .soc-card.is-active { transform: translateY(-2px); }",
-              "    .soc-card.is-active .soc-bg-shape { transform: scale(1.2) rotate(18deg); opacity: 0.68; }",
-              "    .soc-card.is-active .soc-ico { border-radius: 28px; transform: scale(1.06); }",
-              "    .soc-card.is-active .soc-ico svg { transform: scale(1.05); }",
-              "    .soc-card.is-active .soc-btn { border-radius: 27px; }",
-              "    @media (hover: hover) and (pointer: fine) {",
-              "      .soc-card:hover { transform: translateY(-2px); }",
-              "      .soc-card:hover .soc-bg-shape { transform: scale(1.2) rotate(18deg); opacity: 0.68; }",
-              "      .soc-card:hover .soc-ico { border-radius: 28px; transform: scale(1.06); }",
-              "      .soc-card:hover .soc-ico svg { transform: scale(1.05); }",
-              "      .soc-card:hover .soc-btn { border-radius: 27px; }",
-              "    }",
+              "    .soc-btn svg { width: 20px; height: 20px; fill: currentColor; flex: none; }",
               "    /* Pressing directly on the button ONLY presses backward (no shape morph) */",
               "    .soc-btn:active { transform: scale(0.955); }",
-              "    @media (prefers-reduced-motion: reduce) {",
-              "      .soc-card, .soc-bg-shape, .soc-ico, .soc-ico svg, .soc-btn { transition: none !important; }",
-              "    }",
               "    /* END: Socials Social Cards (Material 3 Expressive) */"
           ])
           if "</style>" not in html:
               raise SystemExit("ERROR: Could not find </style> in index.html.")
           html = html.replace("</style>", soc_css + "\n  </style>", 1)
 
-          # 4. Inject <section id="socials"> right above #support (or #contact/#connect)
+          # 4. Inject HTML section above Support with logo + vertically centered title to its right
           soc_section = "\n".join([
               "    <!-- START: Socials Social Section -->",
               '    <section id="socials" class="container" data-ambient="teal:clover" aria-labelledby="h-socials">',
@@ -219,9 +208,11 @@ jobs:
               '      <div class="soc-grid">',
               '        <article class="soc-card soc-anilist" tabindex="0">',
               '          <svg class="soc-bg-shape" viewBox="-1 -1 2 2" aria-hidden="true" focusable="false"><path d="' + blob_anilist + '"/></svg>',
-              '          <span class="soc-ico" aria-hidden="true"><svg focusable="false"><use href="#ic-anilist"/></svg></span>',
-              '          <div class="soc-body">',
+              '          <div class="soc-top">',
+              '            <span class="soc-ico" aria-hidden="true"><svg focusable="false"><use href="#ic-anilist"/></svg></span>',
               '            <h3>AniList</h3>',
+              '          </div>',
+              '          <div class="soc-body">',
               '            <p>My go-to escape from daily stress — I love getting lost in immersive anime stories.</p>',
               '          </div>',
               '          <div class="soc-actions">',
@@ -230,9 +221,11 @@ jobs:
               '        </article>',
               '        <article class="soc-card soc-pixelfed" tabindex="0">',
               '          <svg class="soc-bg-shape" viewBox="-1 -1 2 2" aria-hidden="true" focusable="false"><path d="' + blob_pixelfed + '"/></svg>',
-              '          <span class="soc-ico" aria-hidden="true"><svg focusable="false"><use href="#ic-pixelfed"/></svg></span>',
-              '          <div class="soc-body">',
+              '          <div class="soc-top">',
+              '            <span class="soc-ico" aria-hidden="true"><svg focusable="false"><use href="#ic-pixelfed"/></svg></span>',
               '            <h3>Pixelfed</h3>',
+              '          </div>',
+              '          <div class="soc-body">',
               '            <p>Photography is my hobby — I love capturing peaceful moments of nature.</p>',
               '          </div>',
               '          <div class="soc-actions">',
@@ -255,69 +248,153 @@ jobs:
           else:
               raise SystemExit("ERROR: Could not locate Support/Contact section or </main> in index.html.")
 
-          # 5. Add "Socials" shortcut link right before Support/Contact in every <nav>
-          def add_nav_link(m):
-              nav_block = m.group(0)
-              if 'href="#socials"' in nav_block:
-                  return nav_block
-              if re.search(r'<a\b[^>]*href="#support"', nav_block, re.IGNORECASE):
-                  return re.sub(
-                      r'([ \t]*)(<a\b[^>]*href="#support")',
-                      r'\1<a href="#socials">Socials</a>\n\1\2',
-                      nav_block,
-                      count=1,
-                      flags=re.IGNORECASE
-                  )
-              if re.search(r'<a\b[^>]*href="#(?:contact|connect)"', nav_block, re.IGNORECASE):
-                  return re.sub(
-                      r'([ \t]*)(<a\b[^>]*href="#(?:contact|connect)")',
-                      r'\1<a href="#socials">Socials</a>\n\1\2',
-                      nav_block,
-                      count=1,
-                      flags=re.IGNORECASE
-                  )
-              return nav_block.replace("</nav>", '      <a href="#socials">Socials</a>\n    </nav>', 1)
-
-          html = re.sub(r'<nav\b[\s\S]*?</nav>', add_nav_link, html, flags=re.IGNORECASE)
-
-          # 6. Instant pointer-driven touch morph (zero lag, smooth return, direct button press skips morphing)
+          # 5. Real 60fps Material 3 Spring-Physics Bouncy Animation Engine
           soc_js = "\n".join([
               '  <script id="socials-card-fx">',
               "(() => {",
               "  const cards = [...document.querySelectorAll('.soc-card')];",
               "  if (!cards.length) return;",
+              "  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;",
               "  const vibe = (ms) => {",
-              "    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {",
+              "    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function' && !reduceMotion) {",
               "      try { navigator.vibrate(ms); } catch {}",
               "    }",
               "  };",
-              "  const timers = new WeakMap();",
-              "  const clearTimer = (c) => { clearTimeout(timers.get(c)); timers.delete(c); };",
               "",
-              "  cards.forEach(card => {",
-              "    let downAt = 0;",
-              "    let isTouchCard = false;",
+              "  const states = new Map();",
+              "  let rafId = 0;",
+              "  let lastNow = 0;",
+              "",
+              "  function paintCard(st) {",
+              "    const { card, ico, icoSvg, btn, blob, p, bp } = st;",
+              "    // Deep pillowy card corner rounding on touch (28px -> 48px with bouncy overshoot)",
+              "    const cardR = Math.max(20, 28 + p * 20);",
+              "    card.style.borderRadius = `${cardR.toFixed(2)}px`;",
+              "    card.style.transform = `translate3d(0, ${(-p * 3.5).toFixed(2)}px, 0)`;",
+              "",
+              "    if (ico) {",
+              "      const icoR = Math.max(12, Math.min(28, 16 + p * 12));",
+              "      const icoSc = Math.max(0.94, 1 + p * 0.08);",
+              "      ico.style.borderRadius = `${icoR.toFixed(2)}px`;",
+              "      ico.style.transform = `scale(${icoSc.toFixed(3)})`;",
+              "    }",
+              "    if (icoSvg) {",
+              "      const svgSc = Math.max(0.94, 1 + p * 0.06);",
+              "      icoSvg.style.transform = `scale(${svgSc.toFixed(3)})`;",
+              "    }",
+              "    if (btn) {",
+              "      const btnR = Math.max(12, Math.min(27, 16 + p * 11));",
+              "      btn.style.borderRadius = `${btnR.toFixed(2)}px`;",
+              "    }",
+              "    if (blob) {",
+              "      const bSc = Math.max(0.86, 1 + bp * 0.28);",
+              "      const bRot = bp * 22;",
+              "      const bOp = Math.max(0.36, Math.min(0.82, 0.44 + bp * 0.28));",
+              "      blob.style.transform = `scale(${bSc.toFixed(3)}) rotate(${bRot.toFixed(2)}deg)`;",
+              "      blob.style.opacity = bOp.toFixed(3);",
+              "    }",
+              "  }",
+              "",
+              "  function stepSprings(now) {",
+              "    const frameDt = Math.min(0.036, Math.max(0.002, (now - lastNow) / 1000));",
+              "    lastNow = now;",
+              "    let anyActive = false;",
+              "",
+              "    states.forEach((st) => {",
+              "      let rem = frameDt;",
+              "      while (rem > 0) {",
+              "        const dt = Math.min(0.004, rem);",
+              "        rem -= dt;",
+              "        // Main bouncy Material 3 spring (card radius, icon, button)",
+              "        st.v += ((st.target - st.p) * 210 - st.v * 14.5) * dt;",
+              "        st.p += st.v * dt;",
+              "        // Plushier bouncy spring for the decorative Material You background shape",
+              "        st.bv += ((st.target - st.bp) * 165 - st.bv * 11.8) * dt;",
+              "        st.bp += st.bv * dt;",
+              "      }",
+              "      const doneMain = Math.abs(st.target - st.p) < 0.0015 && Math.abs(st.v) < 0.008;",
+              "      const doneBlob = Math.abs(st.target - st.bp) < 0.0015 && Math.abs(st.bv) < 0.008;",
+              "      if (doneMain && doneBlob) {",
+              "        st.p = st.target; st.v = 0;",
+              "        st.bp = st.target; st.bv = 0;",
+              "        paintCard(st);",
+              "      } else {",
+              "        paintCard(st);",
+              "        anyActive = true;",
+              "      }",
+              "    });",
+              "",
+              "    if (anyActive) {",
+              "      rafId = requestAnimationFrame(stepSprings);",
+              "    } else {",
+              "      rafId = 0;",
+              "    }",
+              "  }",
+              "",
+              "  function setCardTarget(card, tgt) {",
+              "    const st = states.get(card);",
+              "    if (!st) return;",
+              "    st.target = tgt;",
+              "    if (reduceMotion) {",
+              "      st.p = tgt; st.v = 0; st.bp = tgt; st.bv = 0;",
+              "      paintCard(st);",
+              "      return;",
+              "    }",
+              "    if (!rafId) {",
+              "      lastNow = performance.now();",
+              "      rafId = requestAnimationFrame(stepSprings);",
+              "    }",
+              "  }",
+              "",
+              "  cards.forEach((card) => {",
+              "    const st = {",
+              "      card,",
+              "      ico: card.querySelector('.soc-ico'),",
+              "      icoSvg: card.querySelector('.soc-ico svg'),",
+              "      btn: card.querySelector('.soc-btn'),",
+              "      blob: card.querySelector('.soc-bg-shape'),",
+              "      p: 0, v: 0, bp: 0, bv: 0, target: 0,",
+              "      timer: 0, downAt: 0, touching: false",
+              "    };",
+              "    states.set(card, st);",
+              "",
               "    card.addEventListener('pointerdown', (e) => {",
               "      if (e.target.closest('.soc-btn')) { vibe(8); return; }",
               "      if (e.pointerType === 'mouse') return;",
-              "      isTouchCard = true;",
-              "      downAt = performance.now();",
-              "      cards.forEach(c => { if (c !== card) { clearTimer(c); c.classList.remove('is-active'); } });",
-              "      clearTimer(card);",
-              "      card.classList.add('is-active');",
+              "      st.touching = true;",
+              "      st.downAt = performance.now();",
+              "      clearTimeout(st.timer);",
+              "      cards.forEach((other) => {",
+              "        if (other !== card) {",
+              "          const ost = states.get(other);",
+              "          if (ost) { clearTimeout(ost.timer); setCardTarget(other, 0); }",
+              "        }",
+              "      });",
+              "      setCardTarget(card, 1);",
               "      vibe(6);",
               "    }, { passive: true });",
               "",
               "    const endTouch = () => {",
-              "      if (!isTouchCard) return;",
-              "      isTouchCard = false;",
-              "      const heldMs = performance.now() - downAt;",
-              "      const stayMs = heldMs > 380 ? 180 : 1200;",
-              "      clearTimer(card);",
-              "      timers.set(card, setTimeout(() => card.classList.remove('is-active'), stayMs));",
+              "      if (!st.touching) return;",
+              "      st.touching = false;",
+              "      const heldMs = performance.now() - st.downAt;",
+              "      const stayMs = heldMs > 380 ? 140 : 950;",
+              "      clearTimeout(st.timer);",
+              "      st.timer = setTimeout(() => setCardTarget(card, 0), stayMs);",
               "    };",
               "    card.addEventListener('pointerup', endTouch, { passive: true });",
               "    card.addEventListener('pointercancel', endTouch, { passive: true });",
+              "",
+              "    card.addEventListener('pointerenter', (e) => {",
+              "      if (e.pointerType !== 'mouse') return;",
+              "      clearTimeout(st.timer);",
+              "      setCardTarget(card, 1);",
+              "    });",
+              "    card.addEventListener('pointerleave', (e) => {",
+              "      if (e.pointerType !== 'mouse') return;",
+              "      clearTimeout(st.timer);",
+              "      setCardTarget(card, 0);",
+              "    });",
               "  });",
               "})();",
               "  </script>"
@@ -329,7 +406,7 @@ jobs:
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
-          print("Upgraded to smooth Socials section above Support with full-width morphing pill buttons!")
+          print("Applied spring-physics deep card rounding, horizontal bold titles & rounded Material You logos!")
           EOF
 
       - name: Commit Updated index.html
@@ -337,6 +414,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "feat: rename to Socials above Support, shorten copy & make card/button morph silky smooth"
+          git diff --staged --quiet || git commit -m "feat: add 60fps spring-physics bouncy rounding, horizontal bold titles & rounded AniList/Pixelfed logos"
           git pull --rebase origin main
           git push
