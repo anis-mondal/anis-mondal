@@ -248,8 +248,8 @@ h1, h2, h3, .brand-link {
       background: var(--soc-btn-bg);
       color: var(--soc-btn-fg);
       text-decoration: none;
-      font-weight: 760;
-      font-size: 0.98rem;
+      font-weight: 860;
+      font-size: 1rem;
       line-height: 1.1;
       box-sizing: border-box;
       transform: scale(1);
@@ -423,26 +423,16 @@ h1, h2, h3, .brand-link {
     main {
       padding-top: var(--hdr-h, 74px);
     }
-    html[data-vt-theme="1"] body > header {
-      view-transition-name: floating-header;
-    }
     ::view-transition-group(root),
     ::view-transition-old(root),
-    ::view-transition-new(root),
-    ::view-transition-group(floating-header),
-    ::view-transition-old(floating-header),
-    ::view-transition-new(floating-header) {
+    ::view-transition-new(root) {
       animation: none;
       mix-blend-mode: normal;
     }
-    html[data-vt-theme="1"]::view-transition-group(root) { z-index: 1; }
-    html[data-vt-theme="1"]::view-transition-group(floating-header) { z-index: 10000; }
-    html[data-vt-theme="1"]::view-transition-old(root),
-    html[data-vt-theme="1"]::view-transition-old(floating-header) {
+    html[data-vt-theme="1"]::view-transition-old(root) {
       z-index: 1;
     }
-    html[data-vt-theme="1"]::view-transition-new(root),
-    html[data-vt-theme="1"]::view-transition-new(floating-header) {
+    html[data-vt-theme="1"]::view-transition-new(root) {
       z-index: 2;
       -webkit-mask-image: radial-gradient(
         circle at var(--vt-x, 50%) var(--vt-y, 50%),
