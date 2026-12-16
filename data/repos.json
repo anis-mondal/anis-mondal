@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T05:29:49.957Z",
+  "updated": "2026-12-16T20:41:46.972Z",
   "public_repos": 9,
   "followers": 0,
   "repos": [
@@ -28,19 +28,19 @@
       "category": "ai"
     },
     {
-      "name": "flextype-studio",
-      "description": "Material You Expressive variable font customizer & inspector — tune axes live and export custom TTF/OTF fonts directly in your browser.",
-      "url": "https://github.com/anis-mondal/flextype-studio",
+      "name": "QRcode-maker",
+      "description": "Free, client-side Material 3 Expressive QR code generator featuring 35 funky shapes, 6 pattern layouts, dynamic Material You color wheel, Light/Dark dual QR modes, and custom masked logos.",
+      "url": "https://github.com/anis-mondal/QRcode-maker",
       "language": "HTML",
       "stars": 1,
       "category": "ai"
     },
     {
-      "name": "QRcode-maker",
-      "description": "Free, client-side Material 3 Expressive QR code generator featuring 35 funky shapes, 6 pattern layouts, dynamic Material You color wheel, Light/Dark dual QR modes, and custom masked logos.",
-      "url": "https://github.com/anis-mondal/QRcode-maker",
+      "name": "flextype-studio",
+      "description": "Material You Expressive variable font customizer & inspector — tune axes live and export custom TTF/OTF fonts directly in your browser.",
+      "url": "https://github.com/anis-mondal/flextype-studio",
       "language": "HTML",
-      "stars": 0,
+      "stars": 1,
       "category": "ai"
     },
     {
