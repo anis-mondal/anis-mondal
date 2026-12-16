@@ -1,129 +1,66 @@
-name: One-Time Add Rounded Typography & QR Code Repo Icons
+name: One-Time Update FlexType Studio F-Dot Icon
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/custom-repo-icons.yml"]
+    paths: [".github/workflows/update-flextype-icon.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  add-custom-repo-icons:
+  update-flextype-icon:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Inject Rounded Typography (#ic-type) & QR Code (#ic-qrcode) Icons into index.html
+      - name: Replace #ic-type with Rounded Material You F-Dot Icon
         run: |
           python3 - << 'EOF'
           import re
 
-          def rrect_path(x, y, w, h, r):
-              return (
-                  f"M{x+r:.2f} {y:.2f}H{x+w-r:.2f}"
-                  f"A{r:.2f} {r:.2f} 0 0 1 {x+w:.2f} {y+r:.2f}"
-                  f"V{y+h-r:.2f}"
-                  f"A{r:.2f} {r:.2f} 0 0 1 {x+w-r:.2f} {y+h:.2f}"
-                  f"H{x+r:.2f}"
-                  f"A{r:.2f} {r:.2f} 0 0 1 {x:.2f} {y+h-r:.2f}"
-                  f"V{y+r:.2f}"
-                  f"A{r:.2f} {r:.2f} 0 0 1 {x+r:.2f} {y:.2f}Z"
-              )
-
-          def circle_path(cx, cy, r):
-              return (
-                  f"M{cx-r:.2f} {cy:.2f}"
-                  f"A{r:.2f} {r:.2f} 0 1 0 {cx+r:.2f} {cy:.2f}"
-                  f"A{r:.2f} {r:.2f} 0 1 0 {cx-r:.2f} {cy:.2f}Z"
-              )
-
-          # 1. Rounded Material You "Aa" Typography icon for flextype-studio
-          ic_type_d = (
-              "M6.05 6.25Q7.20 4.65 8.35 6.25L12.05 17.45A1.20 1.20 0 0 1 9.78 18.25"
-              "L9.10 16.25H5.30L4.62 18.25A1.20 1.20 0 0 1 2.35 17.45Z"
-              "M7.20 9.65L5.92 13.95H8.48Z"
-              "M14.10 10.70A1.10 1.10 0 0 1 14.82 9.55C15.75 9.15 16.85 8.95 17.95 9.05"
-              "C20.20 9.25 21.60 10.65 21.60 12.90V17.80A1.20 1.20 0 0 1 19.20 17.80V17.45"
-              "C18.50 18.40 17.40 18.95 16.15 18.95C14.25 18.95 12.95 17.70 12.95 15.85"
-              "C12.95 13.90 14.45 12.75 16.80 12.60L19.20 12.45V12.35"
-              "C19.20 11.40 18.55 10.90 17.45 10.90C16.65 10.90 15.95 11.12 15.38 11.48"
-              "A1.10 1.10 0 0 1 14.10 10.70Z"
-              "M19.20 14.40L17.15 14.55C15.95 14.65 15.40 15.12 15.40 15.80"
-              "C15.40 16.48 15.98 16.95 16.85 16.95C18.18 16.95 19.20 16.05 19.20 14.85Z"
-          )
-
-          # 2. Chunky rounded Material 3 Expressive QR Code icon (3 rounded finder rings with center dots + 2x2 rounded dots)
-          qr_parts = []
-          for (fx, fy) in [(2.5, 2.5), (13.3, 2.5), (2.5, 13.3)]:
-              qr_parts.append(rrect_path(fx, fy, 8.2, 8.2, 2.6))
-              qr_parts.append(rrect_path(fx + 2.0, fy + 2.0, 4.2, 4.2, 1.35))
-              qr_parts.append(circle_path(fx + 4.1, fy + 4.1, 1.15))
-          for (dx, dy) in [(13.3, 13.3), (18.1, 13.3), (13.3, 18.1), (18.1, 18.1)]:
-              qr_parts.append(rrect_path(dx, dy, 3.4, 3.4, 1.35))
-          ic_qr_d = "".join(qr_parts)
-
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          # Inject SVG symbols into <defs>
-          symbols_block = "\n".join([
-              "      <!-- START: Custom Repo Icons -->",
-              f'      <symbol id="ic-type" viewBox="0 0 24 24"><path fill-rule="evenodd" d="{ic_type_d}"/></symbol>',
-              f'      <symbol id="ic-qrcode" viewBox="0 0 24 24"><path fill-rule="evenodd" d="{ic_qr_d}"/></symbol>',
-              "      <!-- END: Custom Repo Icons -->"
-          ])
-          html = re.sub(r'[ \t]*<!-- START: Custom Repo Icons -->[\s\S]*?<!-- END: Custom Repo Icons -->\n?', '', html)
-          if "</defs>" not in html:
-              raise SystemExit("ERROR: Could not find </defs> in index.html.")
-          html = html.replace("</defs>", symbols_block + "\n    </defs>", 1)
+          # Chunky rounded "F." icon with layered Material You middle pill bar & bottom-right dot
+          f_main = (
+              "M4.80 5.75A1.75 1.75 0 0 1 6.55 4.00H17.05"
+              "A1.75 1.75 0 0 1 17.05 7.50H8.80"
+              "Q8.30 7.50 8.30 8.00V18.25"
+              "A1.75 1.75 0 0 1 4.80 18.25Z"
+          )
+          f_mid = (
+              "M6.55 10.55H14.05"
+              "A1.75 1.75 0 0 1 14.05 14.05H6.55"
+              "A1.75 1.75 0 0 1 6.55 10.55Z"
+          )
+          f_dot = (
+              "M14.80 17.80A2.20 2.20 0 1 0 19.20 17.80"
+              "A2.20 2.20 0 1 0 14.80 17.80Z"
+          )
 
-          # Inject lightweight observer to map flextype-studio -> #ic-type and QRcode-maker -> #ic-qrcode before paint
-          icon_js = "\n".join([
-              '  <script id="custom-repo-icons">',
-              "(() => {",
-              "  const RULES = [",
-              "    { rx: /flextype|variable\\s*font|font\\s*customiz/i, icon: '#ic-type' },",
-              "    { rx: /qrcode|qr[\\s-]*code/i, icon: '#ic-qrcode' }",
-              "  ];",
-              "",
-              "  function applyCustomRepoIcons(root = document) {",
-              "    const slides = root.querySelectorAll('.car-slide');",
-              "    slides.forEach((slide) => {",
-              "      const titleEl = slide.querySelector('h3, h4, .repo-name, .slide-title');",
-              "      const text = (titleEl ? titleEl.textContent : '') + ' ' + (slide.textContent || '');",
-              "      for (const rule of RULES) {",
-              "        if (rule.rx.test(text)) {",
-              "          const useEl = slide.querySelector('.m3-ico .svg-ic use, .svg-ic use');",
-              "          if (useEl && useEl.getAttribute('href') !== rule.icon) {",
-              "            useEl.setAttribute('href', rule.icon);",
-              "          }",
-              "          break;",
-              "        }",
-              "      }",
-              "    });",
-              "  }",
-              "",
-              "  applyCustomRepoIcons();",
-              "  const target = document.getElementById('repos') || document.querySelector('.showcase-car') || document.body;",
-              "  if (target && typeof MutationObserver !== 'undefined') {",
-              "    const mo = new MutationObserver(() => applyCustomRepoIcons(target));",
-              "    mo.observe(target, { childList: true, subtree: true });",
-              "  }",
-              "})();",
-              "  </script>"
-          ])
-          html = re.sub(r'[ \t]*<script id="custom-repo-icons">[\s\S]*?</script>\n?', '', html, flags=re.IGNORECASE)
-          body_end = html.rfind("</body>")
-          if body_end == -1:
-              raise SystemExit("ERROR: Could not find </body> in index.html.")
-          html = html[:body_end] + icon_js + "\n" + html[body_end:]
+          new_ic_type = (
+              '<symbol id="ic-type" viewBox="0 0 24 24">'
+              f'<path opacity="0.88" d="{f_main}"/>'
+              f'<path opacity="0.82" d="{f_mid}"/>'
+              f'<path d="{f_dot}"/>'
+              '</symbol>'
+          )
+
+          html, count = re.subn(
+              r'<symbol id="ic-type"[^>]*>[\s\S]*?</symbol>',
+              lambda _: new_ic_type,
+              html,
+              count=1
+          )
+          if count == 0:
+              raise SystemExit("ERROR: Could not locate #ic-type symbol in index.html.")
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
-          print("Added rounded #ic-type (flextype-studio) and #ic-qrcode (QRcode-maker) icons to index.html!")
+          print("Updated #ic-type to rounded Material You F-dot icon!")
           EOF
 
       - name: Commit Updated index.html
@@ -131,6 +68,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "feat: add custom rounded typography and QR code icons for Top Repositories cards"
+          git diff --staged --quiet || git commit -m "style: update flextype-studio repo icon to rounded F-dot style"
           git pull --rebase origin main
           git push
