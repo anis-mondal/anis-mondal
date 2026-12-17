@@ -1,35 +1,22 @@
-name: PR - Pill Flex Font Morph & Unlink Anime Hobby Pill
+name: One-Time Refine Hobby Pill Symmetry & Repo Center Font Spring
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/pr-pill-flex-morph-and-anime-unlink.yml"]
+    paths: [".github/workflows/refine-hobby-symmetry-and-repo-font.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
-  pull-requests: write
-
-concurrency:
-  group: pr-pill-flex-morph
-  cancel-in-progress: false
 
 jobs:
-  create-pr:
+  refine-flex-fonts:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Main Repository
+      - name: Checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Create Separate Feature Branch
-        run: |
-          BRANCH="feat/pill-flex-morph-and-anime-unlink"
-          git checkout -B "$BRANCH"
-          echo "BRANCH=$BRANCH" >> "$GITHUB_ENV"
-
-      - name: Patch index.html (Unlink Anime Pill + Variable Font Press Morph + Preconnect)
+      - name: Update Hobby Pill Symmetrical Morph & Add Center Repo Card Font Spring
         run: |
           python3 - << 'EOF'
           import re
@@ -37,103 +24,11 @@ jobs:
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          report = []
-
-          # 1. Remove AniList link from "Anime" pill in Hobbies & Interests ONLY
-          #    (Leaves the AniList card link in #socials completely untouched.)
-          def unlink_anime_pill(src):
-              sec_pat = re.compile(r'<section\b[^>]*>[\s\S]*?</section>', re.IGNORECASE)
-              target_sec = None
-              for m in sec_pat.finditer(src):
-                  chunk = m.group(0)
-                  open_tag = chunk.split('>', 1)[0]
-                  if (
-                      re.search(r'<h[1-3]\b[^>]*>[\s\S]*?(?:hobbies|habits)[\s\S]*?</h[1-3]>', chunk, re.IGNORECASE)
-                      or re.search(r'\bid\s*=\s*["\'](?:hobbies|habits|interests)["\']', open_tag, re.IGNORECASE)
-                  ):
-                      target_sec = m
-                      break
-
-              if not target_sec:
-                  return src, "Hobbies & Interests section not found in static HTML (runtime guard added)."
-
-              sec_html = target_sec.group(0)
-
-              # Detect tag used by sibling non-link hobby pills
-              sibling_tag = "div"
-              for word in ("Coding", "Drawing", "Fishing", "Gardening", "Photography"):
-                  sm = re.search(
-                      r'<(div|span|li|article)\b[^>]*>(?:(?!<\1\b)[\s\S]){0,600}?\b' + word + r'\b[\s\S]{0,120}?</\1>',
-                      sec_html,
-                      re.IGNORECASE
-                  )
-                  if sm:
-                      cand_tag = sm.group(1).lower()
-                      other_check = r'\b(?:Drawing|Fishing|Gardening)\b' if word == "Coding" else r'\bCoding\b'
-                      if not re.search(other_check, sm.group(0), re.IGNORECASE):
-                          sibling_tag = cand_tag
-                          break
-
-              changed = False
-              msg = "Anime pill in static HTML is already non-link (runtime guard added in case JS builds it)."
-              a_pat = re.compile(r'<a\b([^>]*)>([\s\S]*?)</a>', re.IGNORECASE)
-
-              def repl_a(m):
-                  nonlocal changed, msg
-                  attrs, inner = m.group(1), m.group(2)
-                  text_only = re.sub(r'<[^>]+>', ' ', inner)
-                  if not (re.search(r'\banime\b', text_only, re.IGNORECASE) or re.search(r'anilist\.co', attrs, re.IGNORECASE)):
-                      return m.group(0)
-                  changed = True
-                  inner_stripped = inner.strip()
-                  wrap_m = re.fullmatch(r'<(div|span|li)\b([^>]*)>([\s\S]*)</\1>', inner_stripped, re.IGNORECASE)
-                  if wrap_m and re.search(r'hobby|pill|chip|tag|interest|item', wrap_m.group(2), re.IGNORECASE):
-                      msg = f"Unwrapped outer `<a>` from Anime `<{wrap_m.group(1)}>` pill in Hobbies section."
-                      return inner_stripped
-                  clean_attrs = re.sub(
-                      r'\s+(?:href|target|rel|download|referrerpolicy|onclick)\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)',
-                      '',
-                      attrs,
-                      flags=re.IGNORECASE
-                  )
-                  clean_attrs = re.sub(r'\s+role\s*=\s*["\']link["\']', '', clean_attrs, flags=re.IGNORECASE)
-                  msg = f"Converted Anime `<a>` pill to `<{sibling_tag}>` matching sibling hobby pills."
-                  return f'<{sibling_tag}{clean_attrs}>{inner}</{sibling_tag}>'
-
-              new_sec = a_pat.sub(repl_a, sec_html)
-              if changed:
-                  return src[:target_sec.start()] + new_sec + src[target_sec.end():], msg
-              return src, msg
-
-          html, anime_msg = unlink_anime_pill(html)
-          report.append(f"- **Anime hobby pill:** {anime_msg}")
-
-          socials_stripped = re.sub(r'<section\b[^>]*\bid="socials"[\s\S]*?</section>', '', html, flags=re.IGNORECASE)
-          if re.search(r'anilist\.co', socials_stripped, re.IGNORECASE):
-              report.append("- **Dynamic link guard:** Detected `anilist.co` outside `#socials` (likely JS array); runtime guard inside `#pill-flex-morph` unlinks any Anime `<a>` pill inside Hobbies automatically.")
-
-          # 2. Keep Google Sans Flex on Google Fonts CDN + ensure preconnect hints exist
-          if "fonts.googleapis.com" in html and "</head>" in html:
-              added = []
-              if not re.search(r'rel=["\']preconnect["\'][^>]*fonts\.googleapis\.com', html, re.IGNORECASE):
-                  added.append('  <link rel="preconnect" href="https://fonts.googleapis.com">')
-              if not re.search(r'rel=["\']preconnect["\'][^>]*fonts\.gstatic\.com', html, re.IGNORECASE):
-                  added.append('  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>')
-              if added:
-                  gf_m = re.search(r'([ \t]*<link\b[^>]*fonts\.googleapis\.com/css2[^>]*>)', html, re.IGNORECASE)
-                  if gf_m:
-                      html = html[:gf_m.start()] + "\n".join(added) + "\n" + html[gf_m.start():]
-                  else:
-                      html = html.replace("</head>", "\n".join(added) + "\n</head>", 1)
-                  report.append("- **Google Sans Flex font:** Kept on Google Fonts CDN (avoids repo bloat & keeps optimal subsetting) and added missing `preconnect` hints.")
-              else:
-                  report.append("- **Google Sans Flex font:** Kept on Google Fonts CDN (`preconnect` hints already present).")
-          else:
-              report.append("- **Google Sans Flex font:** Existing font loading left unchanged.")
-
-          # 3. Inject isolated variable-font press morph CSS & JS
+          # Remove prior versions cleanly so re-running is idempotent
           html = re.sub(r'[ \t]*<style id="pill-flex-morph-css">[\s\S]*?</style>\s*\n?', '', html, flags=re.IGNORECASE)
           html = re.sub(r'[ \t]*<script id="pill-flex-morph">[\s\S]*?</script>\s*\n?', '', html, flags=re.IGNORECASE)
+          html = re.sub(r'[ \t]*<style id="repo-center-flex-css">[\s\S]*?</style>\s*\n?', '', html, flags=re.IGNORECASE)
+          html = re.sub(r'[ \t]*<script id="repo-center-flex-fx">[\s\S]*?</script>\s*\n?', '', html, flags=re.IGNORECASE)
 
           pfm_css = "\n".join([
               '  <style id="pill-flex-morph-css">',
@@ -149,7 +44,7 @@ jobs:
               "  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;",
               "",
               "  function isExcluded(el) {",
-              "    return !el || !!el.closest('header, nav, footer, #settings-dlg, #socials, .floating-bar, .fab-bar, .dock');",
+              "    return !el || !!el.closest('header, nav, footer, #settings-dlg, #socials, #repos, .showcase-car, .floating-bar, .fab-bar, .dock');",
               "  }",
               "",
               "  function findHobbiesSection() {",
@@ -161,7 +56,7 @@ jobs:
               "    return document.getElementById('hobbies') || document.getElementById('habits') || document.getElementById('interests') || null;",
               "  }",
               "",
-              "  // Safety net: convert dynamically rendered Anime <a> pill in Hobbies to non-link sibling tag",
+              "  // Keep Anime pill in Hobbies & Interests non-clickable (Socials card stays untouched)",
               "  function unlinkAnimePillRuntime(hobSec) {",
               "    if (!hobSec) return;",
               "    let siblingTag = 'div';",
@@ -229,9 +124,7 @@ jobs:
               "    if (!str || str === 'normal') return map;",
               "    const re = /[\"']([A-Za-z0-9]{4})[\"']\\s+(-?\\d+(?:\\.\\d+)?)/g;",
               "    let m;",
-              "    while ((m = re.exec(str)) !== null) {",
-              "      map[m[1]] = parseFloat(m[2]);",
-              "    }",
+              "    while ((m = re.exec(str)) !== null) map[m[1]] = parseFloat(m[2]);",
               "    return map;",
               "  }",
               "",
@@ -258,13 +151,10 @@ jobs:
               "  }",
               "",
               "  function pickStatPill(leafEl, heroSec) {",
-              "    let cur = leafEl;",
-              "    let best = null;",
+              "    let cur = leafEl, best = null;",
               "    while (cur && cur !== heroSec && cur !== document.body) {",
               "      const txt = cur.textContent || '';",
-              "      const hasCom = /\\bcom|\\bcommit/i.test(txt);",
-              "      const hasView = /\\bviews?\\b/i.test(txt);",
-              "      if (hasCom && hasView) break;",
+              "      if (/\\bcom|\\bcommit/i.test(txt) && /\\bviews?\\b/i.test(txt)) break;",
               "      const cs = getComputedStyle(cur);",
               "      const rect = cur.getBoundingClientRect();",
               "      const rad = parseFloat(cs.borderTopLeftRadius) || 0;",
@@ -279,7 +169,6 @@ jobs:
               "  function findTargetPills() {",
               "    const map = new Map();",
               "",
-              "    // 1. Hero buttons (Visit GitHub Profile, Send an Email, Message on Telegram) & stat pills (commits, views)",
               "    const heroSec = document.querySelector('main section, section.hero, #hero, #hub') || document.querySelector('main');",
               "    if (heroSec) {",
               "      heroSec.querySelectorAll('a, button').forEach(el => {",
@@ -309,7 +198,6 @@ jobs:
               "      }",
               "    }",
               "",
-              "    // 2. Hobbies & Interests pills",
               "    const hobSec = findHobbiesSection();",
               "    if (hobSec) {",
               "      unlinkAnimePillRuntime(hobSec);",
@@ -339,32 +227,36 @@ jobs:
               "  }",
               "",
               "  const states = new Map();",
-              "  let rafId = 0;",
-              "  let lastNow = 0;",
+              "  let rafId = 0, lastNow = 0;",
               "",
               "  function applyState(st) {",
-              "    const { el, mode, owners, locked, basePadR, baseTextW, p } = st;",
+              "    const { el, mode, owners, locked, p } = st;",
               "    owners.forEach(o => {",
               "      const dw = o.targetWght - o.baseWght;",
               "      const dd = o.targetWdth - o.baseWdth;",
               "      if (dw === 0 && dd === 0) return;",
-              "",
-              "      let nextW = dw > 0 ? Math.min(o.maxWght, Math.max(o.minWght, o.baseWght + dw * p)) : o.baseWght;",
-              "      let nextD = dd > 0 ? Math.min(o.maxWdth, Math.max(o.minWdth, o.baseWdth + dd * p)) : o.baseWdth;",
+              "      const nextW = dw > 0 ? Math.min(o.maxWght, Math.max(o.minWght, o.baseWght + dw * p)) : o.baseWght;",
+              "      const nextD = dd > 0 ? Math.min(o.maxWdth, Math.max(o.minWdth, o.baseWdth + dd * p)) : o.baseWdth;",
               "      const fvs = Object.assign({}, o.baseMap, { wght: nextW, wdth: nextD });",
               "      o.node.style.fontVariationSettings = formatFvs(fvs);",
               "      o.node.style.fontWeight = String(Math.round(nextW));",
               "    });",
               "",
-              "    // Keep outer pill width & left icon pinned while letting text expand into right padding slack",
-              "    if (mode === 'hobby' && locked && basePadR > 6) {",
-              "      if (owners.length === 1 && owners[0].node !== el) {",
-              "        const curTextW = owners[0].node.getBoundingClientRect().width;",
-              "        const extra = Math.max(0, curTextW - baseTextW);",
-              "        el.style.paddingRight = `${Math.max(6, basePadR - extra).toFixed(2)}px`;",
-              "      } else if (el.scrollWidth > el.clientWidth + 1) {",
-              "        const extra = el.scrollWidth - el.clientWidth;",
-              "        el.style.paddingRight = `${Math.max(6, basePadR - extra).toFixed(2)}px`;",
+              "    // Symmetrical expansion on BOTH sides (toward the logo icon & opposite edge)",
+              "    if (mode === 'hobby' && locked && st.symMode !== 'none') {",
+              "      const curTextW = st.measureEl ? st.measureEl.getBoundingClientRect().width : st.baseTextW;",
+              "      const extra = curTextW - st.baseTextW;",
+              "      const rawHalf = extra * 0.5;",
+              "      const leftShift = Math.max(-2.5, Math.min(st.maxLeftShift, rawHalf));",
+              "      const rightShift = extra - leftShift;",
+              "",
+              "      if (st.symMode === 'flex-child' && st.flexChild) {",
+              "        st.flexChild.style.marginRight = `${(st.baseFCMarginR - extra).toFixed(2)}px`;",
+              "        const baseTrf = st.origFCTransform && st.origFCTransform !== 'none' ? st.origFCTransform + ' ' : '';",
+              "        st.flexChild.style.transform = `${baseTrf}translate3d(${(-leftShift).toFixed(2)}px, 0, 0)`;",
+              "      } else if (st.symMode === 'gap-pad') {",
+              "        el.style.columnGap = `${Math.max(4, st.baseGap - leftShift).toFixed(2)}px`;",
+              "        el.style.paddingRight = `${Math.max(5, st.basePadR - rightShift).toFixed(2)}px`;",
               "      }",
               "    }",
               "  }",
@@ -375,10 +267,16 @@ jobs:
               "      o.node.style.fontWeight = o.origInlineFw;",
               "      o.node.style.transition = o.origInlineTr;",
               "    });",
+              "    if (st.flexChild) {",
+              "      st.flexChild.style.marginRight = st.origFCMarginR;",
+              "      st.flexChild.style.transform = st.origFCTransform;",
+              "      st.flexChild.style.transition = st.origFCTr;",
+              "    }",
               "    if (st.locked) {",
               "      st.el.style.width = st.origW;",
               "      st.el.style.height = st.origH;",
               "      st.el.style.boxSizing = st.origBs;",
+              "      st.el.style.columnGap = st.origColGap;",
               "      st.el.style.paddingRight = st.origPadR;",
               "      st.el.style.whiteSpace = st.origWs;",
               "      st.locked = false;",
@@ -393,7 +291,8 @@ jobs:
               "",
               "    states.forEach(st => {",
               "      if (!st.animating) return;",
-              "      const k = st.target === 1 ? 340 : 210;",
+              "      const isHobby = st.mode === 'hobby';",
+              "      const k = st.target === 1 ? (isHobby ? 320 : 340) : (isHobby ? 200 : 210);",
               "      const d = st.target === 1 ? 22.0 : 17.5;",
               "      let rem = frameDt;",
               "      while (rem > 0) {",
@@ -445,8 +344,9 @@ jobs:
               "    } else if (mode === 'stat') {",
               "      wghtDelta = 240; wdthDelta = 10;",
               "    } else {",
-              "      wghtDelta = labelLen <= 7 ? 260 : 250;",
-              "      wdthDelta = labelLen <= 7 ? 20 : 14;",
+              "      // Gentler weight & width jump for Hobbies & Interests small pills",
+              "      wghtDelta = labelLen <= 7 ? 140 : 125;",
+              "      wdthDelta = labelLen <= 7 ? 9 : 6;",
               "    }",
               "",
               "    const owners = textEls.map(node => {",
@@ -458,12 +358,10 @@ jobs:
               "      const baseWght = typeof baseMap.wght === 'number' ? baseMap.wght : (parseFloat(cs.fontWeight) || 500);",
               "      const baseWdth = typeof baseMap.wdth === 'number' ? baseMap.wdth : fallbackWdth;",
               "",
-              "      // Never thin or narrow a pill that is already at or above the slider/font maximum",
               "      const targetWght = baseWght >= limits.maxWght ? baseWght : Math.min(limits.maxWght, baseWght + wghtDelta);",
               "      const targetWdth = baseWdth >= limits.maxWdth ? baseWdth : Math.min(limits.maxWdth, baseWdth + wdthDelta);",
               "",
-              "      const hasChange = targetWght !== baseWght || targetWdth !== baseWdth;",
-              "      if (hasChange && node !== el && /all|font-variation-settings/.test(cs.transitionProperty || '')) {",
+              "      if ((targetWght !== baseWght || targetWdth !== baseWdth) && node !== el && /all|font-variation-settings/.test(cs.transitionProperty || '')) {",
               "        node.style.transition = 'none';",
               "      }",
               "",
@@ -479,11 +377,49 @@ jobs:
               "",
               "    const csEl = getComputedStyle(el);",
               "    const origW = el.style.width, origH = el.style.height;",
-              "    const origBs = el.style.boxSizing, origPadR = el.style.paddingRight, origWs = el.style.whiteSpace;",
+              "    const origBs = el.style.boxSizing, origColGap = el.style.columnGap;",
+              "    const origPadR = el.style.paddingRight, origWs = el.style.whiteSpace;",
               "    const basePadR = parseFloat(csEl.paddingRight) || 0;",
-              "    const baseTextW = owners.length === 1 ? owners[0].node.getBoundingClientRect().width : 0;",
+              "    const baseGap = parseFloat(csEl.columnGap) || 0;",
               "",
-              "    // Lock pill dimensions during press so pill size never changes or shifts neighbors",
+              "    let symMode = 'none', flexChild = null, measureEl = null;",
+              "    let origFCMarginR = '', origFCTransform = '', origFCTr = '', baseFCMarginR = 0;",
+              "    let baseTextW = 0, maxLeftShift = 8;",
+              "",
+              "    if (mode === 'hobby') {",
+              "      const isFlexLike = /flex|grid/.test(csEl.display);",
+              "      if (owners.length === 1 && owners[0].node !== el) {",
+              "        measureEl = owners[0].node;",
+              "        let fc = measureEl;",
+              "        while (fc && fc.parentElement !== el) fc = fc.parentElement;",
+              "        if (isFlexLike && fc && fc !== el) {",
+              "          const csFC = getComputedStyle(fc);",
+              "          const centeredGrow = (parseFloat(csFC.flexGrow) || 0) > 0 && csFC.textAlign === 'center';",
+              "          if (!centeredGrow) {",
+              "            symMode = 'flex-child';",
+              "            flexChild = fc;",
+              "            origFCMarginR = fc.style.marginRight;",
+              "            origFCTransform = fc.style.transform;",
+              "            origFCTr = fc.style.transition;",
+              "            baseFCMarginR = parseFloat(csFC.marginRight) || 0;",
+              "            fc.style.transition = 'none';",
+              "            const tRect = measureEl.getBoundingClientRect();",
+              "            baseTextW = tRect.width;",
+              "            const prev = fc.previousElementSibling;",
+              "            const prevRect = prev ? prev.getBoundingClientRect() : null;",
+              "            const availLeft = (prevRect && prevRect.width > 0) ? Math.max(0, tRect.left - prevRect.right) : (parseFloat(csEl.paddingLeft) || 12);",
+              "            maxLeftShift = Math.max(0, availLeft - 3.5);",
+              "          }",
+              "        }",
+              "      }",
+              "      if (symMode === 'none' && baseGap > 4 && owners.length === 1) {",
+              "        symMode = 'gap-pad';",
+              "        measureEl = owners[0].node;",
+              "        baseTextW = measureEl.getBoundingClientRect().width;",
+              "        maxLeftShift = Math.max(0, baseGap - 4);",
+              "      }",
+              "    }",
+              "",
               "    el.style.boxSizing = 'border-box';",
               "    el.style.width = `${rect.width.toFixed(2)}px`;",
               "    el.style.height = `${rect.height.toFixed(2)}px`;",
@@ -491,8 +427,10 @@ jobs:
               "",
               "    st = {",
               "      el, mode, owners, locked: true,",
-              "      origW, origH, origBs, origPadR, origWs,",
-              "      basePadR, baseTextW,",
+              "      origW, origH, origBs, origColGap, origPadR, origWs,",
+              "      baseGap, basePadR, symMode, flexChild, measureEl,",
+              "      origFCMarginR, origFCTransform, origFCTr, baseFCMarginR,",
+              "      baseTextW, maxLeftShift,",
               "      p: 0, v: 0, target: 0, downAt: 0, releaseTimer: 0, animating: true",
               "    };",
               "    states.set(el, st);",
@@ -569,72 +507,414 @@ jobs:
               "})();"
           ])
 
-          if "</head>" not in html:
-              raise SystemExit("ERROR: </head> not found in index.html.")
-          if "</body>" not in html:
-              raise SystemExit("ERROR: </body> not found in index.html.")
+          rc_js_inner = "\n".join([
+              "(() => {",
+              "  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;",
+              "  const rootCar = document.querySelector('.showcase-car') || document.getElementById('repos');",
+              "  if (!rootCar) return;",
+              "",
+              "  function getAxisLimits() {",
+              "    let minWght = 100, maxWght = 1000;",
+              "    let minWdth = 25, maxWdth = 151;",
+              "    const scope = document.getElementById('settings-dlg') || document;",
+              "    scope.querySelectorAll('input[type=\"range\"]').forEach(inp => {",
+              "      const row = inp.closest('.ctl-row, label, div');",
+              "      const lblEl = row ? row.querySelector('.ctl-label, label, span') : null;",
+              "      const lbl = ((lblEl ? lblEl.textContent : '') + ' ' + (inp.id || '') + ' ' + (inp.name || '')).toLowerCase();",
+              "      const mn = parseFloat(inp.min);",
+              "      const mx = parseFloat(inp.max);",
+              "      if (/thickness|weight|wght/.test(lbl)) {",
+              "        if (!Number.isNaN(mn)) minWght = Math.max(1, mn);",
+              "        if (!Number.isNaN(mx)) maxWght = Math.min(1000, mx);",
+              "      } else if (/width|stretch|wdth/.test(lbl)) {",
+              "        if (!Number.isNaN(mn)) minWdth = Math.max(25, mn);",
+              "        if (!Number.isNaN(mx)) maxWdth = Math.min(151, mx);",
+              "      }",
+              "    });",
+              "    return { minWght, maxWght, minWdth, maxWdth };",
+              "  }",
+              "",
+              "  function readSliderFallbackWdth() {",
+              "    const scope = document.getElementById('settings-dlg') || document;",
+              "    for (const inp of scope.querySelectorAll('input[type=\"range\"]')) {",
+              "      const row = inp.closest('.ctl-row, label, div');",
+              "      const lblEl = row ? row.querySelector('.ctl-label, label, span') : null;",
+              "      const lbl = ((lblEl ? lblEl.textContent : '') + ' ' + (inp.id || '')).toLowerCase();",
+              "      if (/width|stretch|wdth/.test(lbl)) {",
+              "        const v = parseFloat(inp.value);",
+              "        if (!Number.isNaN(v)) return v;",
+              "      }",
+              "    }",
+              "    return 100;",
+              "  }",
+              "",
+              "  function parseFvs(str) {",
+              "    const map = {};",
+              "    if (!str || str === 'normal') return map;",
+              "    const re = /[\"']([A-Za-z0-9]{4})[\"']\\s+(-?\\d+(?:\\.\\d+)?)/g;",
+              "    let m;",
+              "    while ((m = re.exec(str)) !== null) map[m[1]] = parseFloat(m[2]);",
+              "    return map;",
+              "  }",
+              "",
+              "  function formatFvs(map) {",
+              "    return Object.keys(map)",
+              "      .sort()",
+              "      .map(k => `\"${k}\" ${k === 'wght' ? Math.round(map[k]) : Number(map[k].toFixed(2))}`)",
+              "      .join(', ');",
+              "  }",
+              "",
+              "  function getSlides() {",
+              "    return [...rootCar.querySelectorAll('.car-slide')];",
+              "  }",
+              "",
+              "  function findActiveSlide(slides) {",
+              "    if (!slides.length) return null;",
+              "    const explicit = slides.find(s => s.classList.contains('is-active') || s.getAttribute('aria-current') === 'true' || s.getAttribute('data-active') === 'true');",
+              "    if (explicit) return explicit;",
+              "",
+              "    const activeDot = rootCar.querySelector('.car-dot[aria-current=\"true\"]');",
+              "    if (activeDot && activeDot.dataset && activeDot.dataset.idx !== undefined) {",
+              "      const idx = parseInt(activeDot.dataset.idx, 10);",
+              "      if (!Number.isNaN(idx) && slides[idx]) return slides[idx];",
+              "    }",
+              "",
+              "    const countEl = rootCar.querySelector('.car-count');",
+              "    if (countEl) {",
+              "      const m = (countEl.textContent || '').match(/(\\d+)\\s*\\/\\s*(\\d+)/);",
+              "      if (m) {",
+              "        const idx = parseInt(m[1], 10) - 1;",
+              "        if (idx >= 0 && slides[idx]) return slides[idx];",
+              "      }",
+              "    }",
+              "",
+              "    const stage = rootCar.querySelector('.car-stage') || rootCar;",
+              "    const sr = stage.getBoundingClientRect();",
+              "    const midX = sr.left + sr.width / 2;",
+              "    let best = null, bestScore = Infinity;",
+              "    slides.forEach(s => {",
+              "      const r = s.getBoundingClientRect();",
+              "      const dx = Math.abs((r.left + r.width / 2) - midX);",
+              "      if (dx < bestScore) { bestScore = dx; best = s; }",
+              "    });",
+              "    return best;",
+              "  }",
+              "",
+              "  function collectSlideItems(slide) {",
+              "    const roleMap = new Map();",
+              "    const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT, {",
+              "      acceptNode(node) {",
+              "        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;",
+              "        const p = node.parentElement;",
+              "        if (!p || p.closest('svg')) return NodeFilter.FILTER_REJECT;",
+              "        return NodeFilter.FILTER_ACCEPT;",
+              "      }",
+              "    });",
+              "",
+              "    let tn;",
+              "    while ((tn = walker.nextNode())) {",
+              "      const el = tn.parentElement;",
+              "      if (!el) continue;",
+              "      const heading = el.closest('h1, h2, h3, h4, .repo-name, .slide-title');",
+              "      if (heading && slide.contains(heading)) {",
+              "        roleMap.set(heading, 'title');",
+              "        continue;",
+              "      }",
+              "      const para = el.closest('p');",
+              "      if (para && slide.contains(para)) {",
+              "        roleMap.set(para, 'desc');",
+              "        continue;",
+              "      }",
+              "      let badge = el, cur = el;",
+              "      while (cur && cur !== slide) {",
+              "        const cs = getComputedStyle(cur);",
+              "        const rad = parseFloat(cs.borderTopLeftRadius) || 0;",
+              "        const r = cur.getBoundingClientRect();",
+              "        if (rad >= 8 && r.height > 0 && r.height <= 46 && r.width < slide.getBoundingClientRect().width * 0.92) {",
+              "          badge = cur;",
+              "          break;",
+              "        }",
+              "        cur = cur.parentElement;",
+              "      }",
+              "      let skip = false;",
+              "      roleMap.forEach((_, existing) => {",
+              "        if (existing.contains(badge) && existing !== badge) skip = true;",
+              "      });",
+              "      if (!skip) roleMap.set(badge, 'badge');",
+              "    }",
+              "",
+              "    const allNodes = [...roleMap.keys()];",
+              "    allNodes.forEach(node => {",
+              "      if (allNodes.some(other => other !== node && other.contains(node))) {",
+              "        roleMap.delete(node);",
+              "      }",
+              "    });",
+              "",
+              "    return [...roleMap.entries()].map(([node, role]) => {",
+              "      const len = (node.textContent || '').replace(/\\s+/g, ' ').trim().length;",
+              "      let wghtDelta = 125, wdthDelta = 8, scaleDelta = 0.036;",
+              "      if (role === 'title') {",
+              "        wghtDelta = 175;",
+              "        wdthDelta = len > 14 ? 9 : 13;",
+              "        scaleDelta = 0.068;",
+              "      } else if (role === 'desc') {",
+              "        wghtDelta = 115;",
+              "        wdthDelta = 6;",
+              "        scaleDelta = 0.03;",
+              "      }",
+              "      return {",
+              "        node, role, wghtDelta, wdthDelta, scaleDelta,",
+              "        origFvs: node.style.fontVariationSettings,",
+              "        origFw: node.style.fontWeight,",
+              "        origTrf: node.style.transform,",
+              "        origTrfOrigin: node.style.transformOrigin,",
+              "        origTr: node.style.transition,",
+              "        canScale: false,",
+              "        baseMap: {}, baseWght: 500, baseWdth: 100,",
+              "        targetWght: 500, targetWdth: 100,",
+              "        minWght: 100, maxWght: 1000, minWdth: 25, maxWdth: 151",
+              "      };",
+              "    });",
+              "  }",
+              "",
+              "  function sampleItemBase(item, limits, fallbackWdth) {",
+              "    const { node } = item;",
+              "    const prevFvs = node.style.fontVariationSettings;",
+              "    const prevFw = node.style.fontWeight;",
+              "    node.style.fontVariationSettings = item.origFvs;",
+              "    node.style.fontWeight = item.origFw;",
+              "    const cs = getComputedStyle(node);",
+              "    item.baseMap = parseFvs(cs.fontVariationSettings);",
+              "    item.baseWght = typeof item.baseMap.wght === 'number' ? item.baseMap.wght : (parseFloat(cs.fontWeight) || 500);",
+              "    item.baseWdth = typeof item.baseMap.wdth === 'number' ? item.baseMap.wdth : fallbackWdth;",
+              "    item.minWght = Math.min(limits.minWght, item.baseWght);",
+              "    item.maxWght = limits.maxWght;",
+              "    item.minWdth = Math.min(limits.minWdth, item.baseWdth);",
+              "    item.maxWdth = limits.maxWdth;",
+              "    item.targetWght = item.baseWght >= limits.maxWght ? item.baseWght : Math.min(limits.maxWght, item.baseWght + item.wghtDelta);",
+              "    item.targetWdth = item.baseWdth >= limits.maxWdth ? item.baseWdth : Math.min(limits.maxWdth, item.baseWdth + item.wdthDelta);",
+              "    item.canScale = cs.display !== 'inline';",
+              "    node.style.transition = 'none';",
+              "    node.style.fontVariationSettings = prevFvs;",
+              "    node.style.fontWeight = prevFw;",
+              "  }",
+              "",
+              "  const slideStates = new Map();",
+              "  let activeSlide = null;",
+              "  let rafId = 0, lastNow = 0;",
+              "",
+              "  function ensureSlideState(slide) {",
+              "    let st = slideStates.get(slide);",
+              "    if (!st) {",
+              "      st = { slide, items: collectSlideItems(slide), p: 0, v: 0, target: 0, sampled: false };",
+              "      slideStates.set(slide, st);",
+              "    }",
+              "    return st;",
+              "  }",
+              "",
+              "  function paintSlide(st) {",
+              "    const p = st.p;",
+              "    st.items.forEach(item => {",
+              "      const { node } = item;",
+              "      const dw = item.targetWght - item.baseWght;",
+              "      const dd = item.targetWdth - item.baseWdth;",
+              "      if (dw > 0 || dd > 0) {",
+              "        const nextW = dw > 0 ? Math.min(item.maxWght, Math.max(item.minWght, item.baseWght + dw * p)) : item.baseWght;",
+              "        const nextD = dd > 0 ? Math.min(item.maxWdth, Math.max(item.minWdth, item.baseWdth + dd * p)) : item.baseWdth;",
+              "        const fvs = Object.assign({}, item.baseMap, { wght: nextW, wdth: nextD });",
+              "        node.style.fontVariationSettings = formatFvs(fvs);",
+              "        node.style.fontWeight = String(Math.round(nextW));",
+              "      }",
+              "      if (item.canScale) {",
+              "        const sc = Math.max(0.97, 1 + item.scaleDelta * p);",
+              "        const baseTrf = item.origTrf && item.origTrf !== 'none' ? item.origTrf + ' ' : '';",
+              "        node.style.transformOrigin = 'center center';",
+              "        node.style.transform = `${baseTrf}scale(${sc.toFixed(4)})`;",
+              "      }",
+              "    });",
+              "  }",
+              "",
+              "  function restoreSlide(st) {",
+              "    st.items.forEach(item => {",
+              "      item.node.style.fontVariationSettings = item.origFvs;",
+              "      item.node.style.fontWeight = item.origFw;",
+              "      item.node.style.transform = item.origTrf;",
+              "      item.node.style.transformOrigin = item.origTrfOrigin;",
+              "      item.node.style.transition = item.origTr;",
+              "    });",
+              "    st.sampled = false;",
+              "  }",
+              "",
+              "  function stepAll(now) {",
+              "    const frameDt = Math.min(0.036, Math.max(0.002, (now - lastNow) / 1000));",
+              "    lastNow = now;",
+              "    let anyActive = false;",
+              "",
+              "    slideStates.forEach(st => {",
+              "      if (!st.sampled && st.target === 0 && st.p === 0) return;",
+              "      if (!document.body.contains(st.slide)) { slideStates.delete(st.slide); return; }",
+              "      const k = st.target === 1 ? 145 : 160;",
+              "      const d = st.target === 1 ? 14.5 : 16.5;",
+              "      let rem = frameDt;",
+              "      while (rem > 0) {",
+              "        const dt = Math.min(0.004, rem);",
+              "        rem -= dt;",
+              "        st.v += ((st.target - st.p) * k - st.v * d) * dt;",
+              "        st.p += st.v * dt;",
+              "      }",
+              "      const settledOut = st.target === 0 && Math.abs(st.p) < 0.003 && Math.abs(st.v) < 0.015;",
+              "      const settledIn = st.target === 1 && Math.abs(1 - st.p) < 0.003 && Math.abs(st.v) < 0.012;",
+              "      if (settledOut) {",
+              "        st.p = 0; st.v = 0;",
+              "        restoreSlide(st);",
+              "      } else if (settledIn) {",
+              "        st.p = 1; st.v = 0;",
+              "        paintSlide(st);",
+              "      } else {",
+              "        paintSlide(st);",
+              "        anyActive = true;",
+              "      }",
+              "    });",
+              "",
+              "    if (anyActive) rafId = requestAnimationFrame(stepAll);",
+              "    else rafId = 0;",
+              "  }",
+              "",
+              "  function kickLoop() {",
+              "    if (!rafId) {",
+              "      lastNow = performance.now();",
+              "      rafId = requestAnimationFrame(stepAll);",
+              "    }",
+              "  }",
+              "",
+              "  function syncActiveSlide(forceResample = false) {",
+              "    const slides = getSlides();",
+              "    if (!slides.length) return;",
+              "    const next = findActiveSlide(slides);",
+              "    if (!next) return;",
+              "",
+              "    const limits = getAxisLimits();",
+              "    const fallbackWdth = readSliderFallbackWdth();",
+              "",
+              "    if (next !== activeSlide || forceResample) {",
+              "      activeSlide = next;",
+              "      slides.forEach(s => {",
+              "        const st = ensureSlideState(s);",
+              "        if (s === next) {",
+              "          if (!st.sampled || forceResample) {",
+              "            st.items.forEach(item => sampleItemBase(item, limits, fallbackWdth));",
+              "            st.sampled = true;",
+              "          }",
+              "          st.target = 1;",
+              "          if (reduceMotion) { st.p = 1; st.v = 0; paintSlide(st); }",
+              "        } else if (st.sampled || st.p !== 0 || st.target !== 0) {",
+              "          st.target = 0;",
+              "          if (reduceMotion) { st.p = 0; st.v = 0; restoreSlide(st); }",
+              "        }",
+              "      });",
+              "      if (!reduceMotion) kickLoop();",
+              "    }",
+              "  }",
+              "",
+              "  // Keep active center repo card synced live when user adjusts Typography & Style sliders",
+              "  const dlg = document.getElementById('settings-dlg');",
+              "  let sliderRaf = 0;",
+              "  const onSliderChange = () => {",
+              "    cancelAnimationFrame(sliderRaf);",
+              "    sliderRaf = requestAnimationFrame(() => {",
+              "      const limits = getAxisLimits();",
+              "      const fallbackWdth = readSliderFallbackWdth();",
+              "      slideStates.forEach(st => {",
+              "        if (!st.sampled) return;",
+              "        st.items.forEach(item => sampleItemBase(item, limits, fallbackWdth));",
+              "        paintSlide(st);",
+              "      });",
+              "    });",
+              "  };",
+              "  if (dlg) {",
+              "    dlg.addEventListener('input', onSliderChange, { passive: true });",
+              "    dlg.addEventListener('click', (e) => {",
+              "      const btn = e.target.closest && e.target.closest('button');",
+              "      if (btn && /reset/i.test(btn.textContent || '')) setTimeout(onSliderChange, 40);",
+              "    }, { passive: true });",
+              "  }",
+              "",
+              "  let syncTimer = 0;",
+              "  const scheduleSync = (delay = 0) => {",
+              "    clearTimeout(syncTimer);",
+              "    syncTimer = setTimeout(() => syncActiveSlide(false), delay);",
+              "  };",
+              "",
+              "  if (typeof MutationObserver !== 'undefined') {",
+              "    const mo = new MutationObserver((muts) => {",
+              "      for (const m of muts) {",
+              "        if (m.type === 'childList' || m.type === 'characterData') {",
+              "          scheduleSync(16); return;",
+              "        }",
+              "        if (m.type === 'attributes') {",
+              "          scheduleSync(0); return;",
+              "        }",
+              "      }",
+              "    });",
+              "    mo.observe(rootCar, {",
+              "      childList: true,",
+              "      subtree: true,",
+              "      characterData: true,",
+              "      attributes: true,",
+              "      attributeFilter: ['aria-current', 'class', 'data-active']",
+              "    });",
+              "  }",
+              "",
+              "  rootCar.addEventListener('click', () => scheduleSync(40), { passive: true });",
+              "  rootCar.addEventListener('pointerup', () => scheduleSync(60), { passive: true });",
+              "  rootCar.addEventListener('touchend', () => scheduleSync(60), { passive: true });",
+              "",
+              "  if (document.readyState === 'loading') {",
+              "    document.addEventListener('DOMContentLoaded', () => scheduleSync(80), { once: true });",
+              "  } else {",
+              "    scheduleSync(80);",
+              "  }",
+              "  window.addEventListener('load', () => scheduleSync(120), { once: true });",
+              "})();"
+          ])
+
+          if "</head>" not in html or "</body>" not in html:
+              raise SystemExit("ERROR: Missing </head> or </body> in index.html.")
 
           html = html.replace("</head>", pfm_css + "\n</head>", 1)
           body_end = html.rfind("</body>")
-          pfm_script = '  <script id="pill-flex-morph">\n' + pfm_js_inner + '\n  </script>'
-          html = html[:body_end] + pfm_script + "\n" + html[body_end:]
+          injected = (
+              '  <script id="pill-flex-morph">\n' + pfm_js_inner + '\n  </script>\n'
+              + '  <script id="repo-center-flex-fx">\n' + rc_js_inner + '\n  </script>'
+          )
+          html = html[:body_end] + injected + "\n" + html[body_end:]
 
           if html.count("<script") != html.count("</script>"):
-              raise SystemExit("ERROR: Unbalanced <script> tags detected!")
+              raise SystemExit("ERROR: Unbalanced <script> tags!")
           if html.count("<style") != html.count("</style>"):
-              raise SystemExit("ERROR: Unbalanced <style> tags detected!")
-
-          report.append("- **Variable-font press morph:** Added isolated `#pill-flex-morph` spring engine targeting Hero action buttons (`Visit GitHub Profile`, `Send an Email`, `Message on Telegram`), stat pills (`commits`, `views`), and `Hobbies & Interests` pills. Animates only `wght` & `wdth` axes on top of active slider settings (clamped at axis/slider max; `font-size` and pill size locked during press).")
+              raise SystemExit("ERROR: Unbalanced <style> tags!")
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
 
           with open("/tmp/pfm-check.js", "w", encoding="utf-8") as jf:
               jf.write(pfm_js_inner + "\n")
+          with open("/tmp/rc-check.js", "w", encoding="utf-8") as jf2:
+              jf2.write(rc_js_inner + "\n")
 
-          with open("/tmp/pr-body.md", "w", encoding="utf-8") as rf:
-              rf.write("### Summary of Changes\n\n")
-              rf.write("\n".join(report) + "\n\n")
-              rf.write("### Safety Notes\n")
-              rf.write("- This change was opened on a separate branch (`feat/pill-flex-morph-and-anime-unlink`) so `main` stays untouched until you test and merge.\n")
-              rf.write("- You can revert cleanly anytime with GitHub's **Revert** button on this PR.\n")
-
-          print("\n".join(report))
+          print("Applied symmetrical hobby pill morph & center repo card variable-font spring!")
           EOF
 
       - name: Verify Injected JavaScript Syntax
-        run: node --check /tmp/pfm-check.js
+        run: |
+          node --check /tmp/pfm-check.js
+          node --check /tmp/rc-check.js
 
-      - name: Publish Summary
-        run: cat /tmp/pr-body.md >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Commit & Push Feature Branch
+      - name: Commit Updated index.html Directly to main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          if git diff --staged --quiet; then
-            echo "HAS_CHANGES=false" >> "$GITHUB_ENV"
-            echo "No changes to commit."
-          else
-            git commit -m "feat: variable-font press morph on pills & unlink Anime hobby pill"
-            git push --force-with-lease -u origin "$BRANCH"
-            echo "HAS_CHANGES=true" >> "$GITHUB_ENV"
-          fi
-
-      - name: Open or Update Pull Request
-        if: env.HAS_CHANGES == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          EXISTING=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')
-          if [ -n "$EXISTING" ]; then
-            gh pr edit "$EXISTING" --body-file /tmp/pr-body.md
-            echo "Updated existing PR #$EXISTING"
-          else
-            gh pr create \
-              --base main \
-              --head "$BRANCH" \
-              --title "feat: variable-font press morph on pills & unlink Anime hobby pill" \
-              --body-file /tmp/pr-body.md
-          fi
+          git diff --staged --quiet || git commit -m "feat: refine symmetrical hobby pill flex morph & animate center repo card fonts"
+          git pull --rebase origin main
+          git push
