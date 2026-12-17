@@ -1123,6 +1123,12 @@ transform-origin: center center;
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=202612141636">
   <link rel="manifest" href="site.webmanifest?v=202612141636">
   <!-- END: Auto Favicon -->
+  <style id="pill-flex-morph-css">
+    .pfm-ready {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+  </style>
 </head>
 <body>
 
@@ -1330,7 +1336,7 @@ transform-origin: center center;
         <li class="hobby-pill"><span class="m3-ico tone-blue sm" data-shape="sun8"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-travel"/></svg></span>Traveling</li>
         <li class="hobby-pill"><span class="m3-ico tone-teal sm" data-shape="gem7"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-fish"/></svg></span>Fishing</li>
         <li class="hobby-pill"><span class="m3-ico tone-green sm" data-shape="clover4"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-garden"/></svg></span>Gardening</li>
-        <li style="list-style:none;display:contents"><a class="hobby-pill" href="https://anilist.co/user/lee200/" target="_blank" rel="noopener noreferrer" aria-label="Anime — AniList Profile"><span class="m3-ico tone-orange sm" data-shape="star10"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-anime"/></svg></span>Anime</a></li>
+        <li style="list-style:none;display:contents"><li class="hobby-pill" aria-label="Anime — AniList Profile"><span class="m3-ico tone-orange sm" data-shape="star10"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-anime"/></svg></span>Anime</li></li>
         <li class="hobby-pill"><span class="m3-ico tone-yellow sm" data-shape="pent5"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-nature"/></svg></span>Nature</li>
         <li class="hobby-pill"><span class="m3-ico tone-indigo sm" data-shape="blossom6"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#cat-music"/></svg></span>Music</li>
         <li class="hobby-pill"><span class="m3-ico tone-red sm" data-shape="scallo12"><svg class="blob-svg"></svg><svg class="svg-ic"><use href="#ic-camera"/></svg></span>Photography</li>
@@ -4219,6 +4225,430 @@ transform-origin: center center;
   if (target && typeof MutationObserver !== 'undefined') {
     const mo = new MutationObserver(() => applyCustomRepoIcons(target));
     mo.observe(target, { childList: true, subtree: true });
+  }
+})();
+  </script>
+  <script id="pill-flex-morph">
+(() => {
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function isExcluded(el) {
+    return !el || !!el.closest('header, nav, footer, #settings-dlg, #socials, .floating-bar, .fab-bar, .dock');
+  }
+
+  function findHobbiesSection() {
+    const sections = [...document.querySelectorAll('section')];
+    for (const sec of sections) {
+      const h = sec.querySelector('h1, h2, h3');
+      if (h && /hobbies|habits/i.test(h.textContent || '')) return sec;
+    }
+    return document.getElementById('hobbies') || document.getElementById('habits') || document.getElementById('interests') || null;
+  }
+
+  // Safety net: convert dynamically rendered Anime <a> pill in Hobbies to non-link sibling tag
+  function unlinkAnimePillRuntime(hobSec) {
+    if (!hobSec) return;
+    let siblingTag = 'div';
+    const sample = [...hobSec.querySelectorAll('div, span, li')].find(el => {
+      if (el.closest('a')) return false;
+      const t = (el.textContent || '').trim();
+      const r = el.getBoundingClientRect();
+      return /^(Coding|Drawing|Fishing|Gardening|Photography|Nature|Music|Traveling|Travelling)$/i.test(t) &&
+        r.height >= 28 && r.height <= 84;
+    });
+    if (sample) siblingTag = sample.tagName.toLowerCase();
+
+    hobSec.querySelectorAll('a').forEach(a => {
+      const txt = (a.textContent || '').trim();
+      const href = a.getAttribute('href') || '';
+      if (!(/\banime\b/i.test(txt) || /anilist\.co/i.test(href))) return;
+      const repl = document.createElement(siblingTag);
+      for (const attr of [...a.attributes]) {
+        const n = attr.name.toLowerCase();
+        if (['href', 'target', 'rel', 'download', 'referrerpolicy', 'onclick', 'role'].includes(n)) continue;
+        repl.setAttribute(attr.name, attr.value);
+      }
+      while (a.firstChild) repl.appendChild(a.firstChild);
+      a.replaceWith(repl);
+    });
+  }
+
+  function getAxisLimits() {
+    let minWght = 100, maxWght = 1000;
+    let minWdth = 25, maxWdth = 151;
+    const scope = document.getElementById('settings-dlg') || document;
+    scope.querySelectorAll('input[type="range"]').forEach(inp => {
+      const row = inp.closest('.ctl-row, label, div');
+      const lblEl = row ? row.querySelector('.ctl-label, label, span') : null;
+      const lbl = ((lblEl ? lblEl.textContent : '') + ' ' + (inp.id || '') + ' ' + (inp.name || '')).toLowerCase();
+      const mn = parseFloat(inp.min);
+      const mx = parseFloat(inp.max);
+      if (/thickness|weight|wght/.test(lbl)) {
+        if (!Number.isNaN(mn)) minWght = Math.max(1, mn);
+        if (!Number.isNaN(mx)) maxWght = Math.min(1000, mx);
+      } else if (/width|stretch|wdth/.test(lbl)) {
+        if (!Number.isNaN(mn)) minWdth = Math.max(25, mn);
+        if (!Number.isNaN(mx)) maxWdth = Math.min(151, mx);
+      }
+    });
+    return { minWght, maxWght, minWdth, maxWdth };
+  }
+
+  function readSliderFallbackWdth() {
+    const scope = document.getElementById('settings-dlg') || document;
+    for (const inp of scope.querySelectorAll('input[type="range"]')) {
+      const row = inp.closest('.ctl-row, label, div');
+      const lblEl = row ? row.querySelector('.ctl-label, label, span') : null;
+      const lbl = ((lblEl ? lblEl.textContent : '') + ' ' + (inp.id || '')).toLowerCase();
+      if (/width|stretch|wdth/.test(lbl)) {
+        const v = parseFloat(inp.value);
+        if (!Number.isNaN(v)) return v;
+      }
+    }
+    return 100;
+  }
+
+  function parseFvs(str) {
+    const map = {};
+    if (!str || str === 'normal') return map;
+    const re = /["']([A-Za-z0-9]{4})["']\s+(-?\d+(?:\.\d+)?)/g;
+    let m;
+    while ((m = re.exec(str)) !== null) {
+      map[m[1]] = parseFloat(m[2]);
+    }
+    return map;
+  }
+
+  function formatFvs(map) {
+    return Object.keys(map)
+      .sort()
+      .map(k => `"${k}" ${k === 'wght' ? Math.round(map[k]) : Number(map[k].toFixed(2))}`)
+      .join(', ');
+  }
+
+  function collectTextOwners(pill) {
+    const owners = new Set();
+    const walker = document.createTreeWalker(pill, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        const p = node.parentElement;
+        if (!p || p.closest('svg')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    let n;
+    while ((n = walker.nextNode())) owners.add(n.parentElement);
+    return [...owners];
+  }
+
+  function pickStatPill(leafEl, heroSec) {
+    let cur = leafEl;
+    let best = null;
+    while (cur && cur !== heroSec && cur !== document.body) {
+      const txt = cur.textContent || '';
+      const hasCom = /\bcom|\bcommit/i.test(txt);
+      const hasView = /\bviews?\b/i.test(txt);
+      if (hasCom && hasView) break;
+      const cs = getComputedStyle(cur);
+      const rect = cur.getBoundingClientRect();
+      const rad = parseFloat(cs.borderTopLeftRadius) || 0;
+      if (cs.display !== 'inline' && rect.height >= 28 && rect.height <= 84 && rect.width >= 70 && rad >= 10) {
+        best = cur;
+      }
+      cur = cur.parentElement;
+    }
+    return best;
+  }
+
+  function findTargetPills() {
+    const map = new Map();
+
+    // 1. Hero buttons (Visit GitHub Profile, Send an Email, Message on Telegram) & stat pills (commits, views)
+    const heroSec = document.querySelector('main section, section.hero, #hero, #hub') || document.querySelector('main');
+    if (heroSec) {
+      heroSec.querySelectorAll('a, button').forEach(el => {
+        if (isExcluded(el)) return;
+        const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (/^(visit\s+github\s+profile|send\s+an\s+email|message\s+on\s+telegram)$/i.test(txt)) {
+          map.set(el, 'hero');
+        }
+      });
+
+      const walker = document.createTreeWalker(heroSec, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const t = (node.nodeValue || '').trim();
+          if (!t || !node.parentElement || node.parentElement.closest('svg')) return NodeFilter.FILTER_REJECT;
+          if (/(\d+(\.\d+)?\s*[kKmM]?\s*(com|commit|views?)\b)|(\bcommits?\b|\bviews?\b)/i.test(t)) {
+            return NodeFilter.FILTER_ACCEPT;
+          }
+          return NodeFilter.FILTER_REJECT;
+        }
+      });
+      let tn;
+      while ((tn = walker.nextNode())) {
+        const el = tn.parentElement;
+        if (!el || isExcluded(el)) continue;
+        const pill = pickStatPill(el, heroSec);
+        if (pill && !map.has(pill) && !isExcluded(pill)) map.set(pill, 'stat');
+      }
+    }
+
+    // 2. Hobbies & Interests pills
+    const hobSec = findHobbiesSection();
+    if (hobSec) {
+      unlinkAnimePillRuntime(hobSec);
+      const hobLabels = /^(coding|drawing|traveling|travelling|fishing|gardening|anime|nature|music|photography)$/i;
+      [...hobSec.querySelectorAll('a, button, div, span, li')].forEach(el => {
+        if (isExcluded(el)) return;
+        const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!txt || txt.length > 26 || el.closest('h1, h2, h3, p')) return;
+        if (!hobLabels.test(txt)) return;
+        let cur = el, cand = null;
+        while (cur && cur !== hobSec) {
+          const ct = (cur.textContent || '').replace(/\s+/g, ' ').trim();
+          if (!hobLabels.test(ct)) break;
+          const cs = getComputedStyle(cur);
+          const r = cur.getBoundingClientRect();
+          const rad = parseFloat(cs.borderTopLeftRadius) || 0;
+          if (cs.display !== 'inline' && r.height >= 28 && r.height <= 84 && r.width >= 58 && rad >= 10) {
+            cand = cur;
+          }
+          cur = cur.parentElement;
+        }
+        if (cand && !map.has(cand)) map.set(cand, 'hobby');
+      });
+    }
+
+    return map;
+  }
+
+  const states = new Map();
+  let rafId = 0;
+  let lastNow = 0;
+
+  function applyState(st) {
+    const { el, mode, owners, locked, basePadR, baseTextW, p } = st;
+    owners.forEach(o => {
+      const dw = o.targetWght - o.baseWght;
+      const dd = o.targetWdth - o.baseWdth;
+      if (dw === 0 && dd === 0) return;
+
+      let nextW = dw > 0 ? Math.min(o.maxWght, Math.max(o.minWght, o.baseWght + dw * p)) : o.baseWght;
+      let nextD = dd > 0 ? Math.min(o.maxWdth, Math.max(o.minWdth, o.baseWdth + dd * p)) : o.baseWdth;
+      const fvs = Object.assign({}, o.baseMap, { wght: nextW, wdth: nextD });
+      o.node.style.fontVariationSettings = formatFvs(fvs);
+      o.node.style.fontWeight = String(Math.round(nextW));
+    });
+
+    // Keep outer pill width & left icon pinned while letting text expand into right padding slack
+    if (mode === 'hobby' && locked && basePadR > 6) {
+      if (owners.length === 1 && owners[0].node !== el) {
+        const curTextW = owners[0].node.getBoundingClientRect().width;
+        const extra = Math.max(0, curTextW - baseTextW);
+        el.style.paddingRight = `${Math.max(6, basePadR - extra).toFixed(2)}px`;
+      } else if (el.scrollWidth > el.clientWidth + 1) {
+        const extra = el.scrollWidth - el.clientWidth;
+        el.style.paddingRight = `${Math.max(6, basePadR - extra).toFixed(2)}px`;
+      }
+    }
+  }
+
+  function releaseStyle(st) {
+    st.owners.forEach(o => {
+      o.node.style.fontVariationSettings = o.origInlineFvs;
+      o.node.style.fontWeight = o.origInlineFw;
+      o.node.style.transition = o.origInlineTr;
+    });
+    if (st.locked) {
+      st.el.style.width = st.origW;
+      st.el.style.height = st.origH;
+      st.el.style.boxSizing = st.origBs;
+      st.el.style.paddingRight = st.origPadR;
+      st.el.style.whiteSpace = st.origWs;
+      st.locked = false;
+    }
+    st.animating = false;
+  }
+
+  function stepSprings(now) {
+    const frameDt = Math.min(0.036, Math.max(0.002, (now - lastNow) / 1000));
+    lastNow = now;
+    let anyActive = false;
+
+    states.forEach(st => {
+      if (!st.animating) return;
+      const k = st.target === 1 ? 340 : 210;
+      const d = st.target === 1 ? 22.0 : 17.5;
+      let rem = frameDt;
+      while (rem > 0) {
+        const dt = Math.min(0.004, rem);
+        rem -= dt;
+        st.v += ((st.target - st.p) * k - st.v * d) * dt;
+        st.p += st.v * dt;
+      }
+      const settledOut = st.target === 0 && Math.abs(st.p) < 0.004 && Math.abs(st.v) < 0.02;
+      const settledIn = st.target === 1 && Math.abs(1 - st.p) < 0.003 && Math.abs(st.v) < 0.015;
+      if (settledOut) {
+        st.p = 0; st.v = 0;
+        releaseStyle(st);
+      } else if (settledIn) {
+        st.p = 1; st.v = 0;
+        applyState(st);
+      } else {
+        applyState(st);
+        anyActive = true;
+      }
+    });
+
+    if (anyActive) rafId = requestAnimationFrame(stepSprings);
+    else rafId = 0;
+  }
+
+  function kickLoop() {
+    if (!rafId) {
+      lastNow = performance.now();
+      rafId = requestAnimationFrame(stepSprings);
+    }
+  }
+
+  function prepareState(el, mode) {
+    let st = states.get(el);
+    if (st && st.animating) return st;
+
+    const limits = getAxisLimits();
+    const fallbackWdth = readSliderFallbackWdth();
+    const textEls = collectTextOwners(el);
+    if (!textEls.length) return null;
+
+    const rect = el.getBoundingClientRect();
+    const labelLen = (el.textContent || '').replace(/\s+/g, ' ').trim().length;
+
+    let wghtDelta = 260, wdthDelta = 18;
+    if (mode === 'hero') {
+      wghtDelta = 280; wdthDelta = 24;
+    } else if (mode === 'stat') {
+      wghtDelta = 240; wdthDelta = 10;
+    } else {
+      wghtDelta = labelLen <= 7 ? 260 : 250;
+      wdthDelta = labelLen <= 7 ? 20 : 14;
+    }
+
+    const owners = textEls.map(node => {
+      const origInlineFvs = node.style.fontVariationSettings;
+      const origInlineFw = node.style.fontWeight;
+      const origInlineTr = node.style.transition;
+      const cs = getComputedStyle(node);
+      const baseMap = parseFvs(cs.fontVariationSettings);
+      const baseWght = typeof baseMap.wght === 'number' ? baseMap.wght : (parseFloat(cs.fontWeight) || 500);
+      const baseWdth = typeof baseMap.wdth === 'number' ? baseMap.wdth : fallbackWdth;
+
+      // Never thin or narrow a pill that is already at or above the slider/font maximum
+      const targetWght = baseWght >= limits.maxWght ? baseWght : Math.min(limits.maxWght, baseWght + wghtDelta);
+      const targetWdth = baseWdth >= limits.maxWdth ? baseWdth : Math.min(limits.maxWdth, baseWdth + wdthDelta);
+
+      const hasChange = targetWght !== baseWght || targetWdth !== baseWdth;
+      if (hasChange && node !== el && /all|font-variation-settings/.test(cs.transitionProperty || '')) {
+        node.style.transition = 'none';
+      }
+
+      return {
+        node, origInlineFvs, origInlineFw, origInlineTr,
+        baseMap, baseWght, baseWdth, targetWght, targetWdth,
+        minWght: Math.min(limits.minWght, baseWght), maxWght: limits.maxWght,
+        minWdth: Math.min(limits.minWdth, baseWdth), maxWdth: limits.maxWdth
+      };
+    });
+
+    if (!owners.some(o => o.targetWght !== o.baseWght || o.targetWdth !== o.baseWdth)) return null;
+
+    const csEl = getComputedStyle(el);
+    const origW = el.style.width, origH = el.style.height;
+    const origBs = el.style.boxSizing, origPadR = el.style.paddingRight, origWs = el.style.whiteSpace;
+    const basePadR = parseFloat(csEl.paddingRight) || 0;
+    const baseTextW = owners.length === 1 ? owners[0].node.getBoundingClientRect().width : 0;
+
+    // Lock pill dimensions during press so pill size never changes or shifts neighbors
+    el.style.boxSizing = 'border-box';
+    el.style.width = `${rect.width.toFixed(2)}px`;
+    el.style.height = `${rect.height.toFixed(2)}px`;
+    el.style.whiteSpace = 'nowrap';
+
+    st = {
+      el, mode, owners, locked: true,
+      origW, origH, origBs, origPadR, origWs,
+      basePadR, baseTextW,
+      p: 0, v: 0, target: 0, downAt: 0, releaseTimer: 0, animating: true
+    };
+    states.set(el, st);
+    return st;
+  }
+
+  function bindPill(el, mode) {
+    if (el.dataset.pfmBound === '1') return;
+    el.dataset.pfmBound = '1';
+    el.classList.add('pfm-ready');
+
+    el.addEventListener('pointerdown', (e) => {
+      if (reduceMotion) return;
+      if (e.button && e.button !== 0) return;
+      const st = prepareState(el, mode);
+      if (!st) return;
+      clearTimeout(st.releaseTimer);
+      st.downAt = performance.now();
+      st.target = 1;
+      kickLoop();
+    }, { passive: true });
+
+    const scheduleRelease = () => {
+      const st = states.get(el);
+      if (!st || !st.animating || st.target === 0) return;
+      const held = performance.now() - st.downAt;
+      const waitMs = held < 120 ? (120 - held) : 0;
+      clearTimeout(st.releaseTimer);
+      if (waitMs > 0) {
+        st.releaseTimer = setTimeout(() => { st.target = 0; kickLoop(); }, waitMs);
+      } else {
+        st.target = 0; kickLoop();
+      }
+    };
+
+    el.addEventListener('pointerup', scheduleRelease, { passive: true });
+    el.addEventListener('pointercancel', scheduleRelease, { passive: true });
+    el.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') scheduleRelease();
+    }, { passive: true });
+  }
+
+  function scanAndBind() {
+    findTargetPills().forEach((mode, el) => bindPill(el, mode));
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+      states.forEach(st => {
+        clearTimeout(st.releaseTimer);
+        if (st.animating) { st.p = 0; st.v = 0; st.target = 0; releaseStyle(st); }
+      });
+    }
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scanAndBind, { once: true });
+  } else {
+    scanAndBind();
+  }
+  window.addEventListener('load', scanAndBind, { once: true });
+
+  let moTimer = 0;
+  const mainEl = document.querySelector('main') || document.body;
+  if (mainEl && typeof MutationObserver !== 'undefined') {
+    const mo = new MutationObserver(() => {
+      clearTimeout(moTimer);
+      moTimer = setTimeout(scanAndBind, 120);
+    });
+    mo.observe(mainEl, { childList: true, subtree: true });
   }
 })();
   </script>
