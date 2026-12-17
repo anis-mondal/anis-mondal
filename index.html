@@ -4233,7 +4233,7 @@ transform-origin: center center;
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function isExcluded(el) {
-    return !el || !!el.closest('header, nav, footer, #settings-dlg, #socials, .floating-bar, .fab-bar, .dock');
+    return !el || !!el.closest('header, nav, footer, #settings-dlg, #socials, #repos, .showcase-car, .floating-bar, .fab-bar, .dock');
   }
 
   function findHobbiesSection() {
@@ -4245,7 +4245,7 @@ transform-origin: center center;
     return document.getElementById('hobbies') || document.getElementById('habits') || document.getElementById('interests') || null;
   }
 
-  // Safety net: convert dynamically rendered Anime <a> pill in Hobbies to non-link sibling tag
+  // Keep Anime pill in Hobbies & Interests non-clickable (Socials card stays untouched)
   function unlinkAnimePillRuntime(hobSec) {
     if (!hobSec) return;
     let siblingTag = 'div';
@@ -4313,9 +4313,7 @@ transform-origin: center center;
     if (!str || str === 'normal') return map;
     const re = /["']([A-Za-z0-9]{4})["']\s+(-?\d+(?:\.\d+)?)/g;
     let m;
-    while ((m = re.exec(str)) !== null) {
-      map[m[1]] = parseFloat(m[2]);
-    }
+    while ((m = re.exec(str)) !== null) map[m[1]] = parseFloat(m[2]);
     return map;
   }
 
@@ -4342,13 +4340,10 @@ transform-origin: center center;
   }
 
   function pickStatPill(leafEl, heroSec) {
-    let cur = leafEl;
-    let best = null;
+    let cur = leafEl, best = null;
     while (cur && cur !== heroSec && cur !== document.body) {
       const txt = cur.textContent || '';
-      const hasCom = /\bcom|\bcommit/i.test(txt);
-      const hasView = /\bviews?\b/i.test(txt);
-      if (hasCom && hasView) break;
+      if (/\bcom|\bcommit/i.test(txt) && /\bviews?\b/i.test(txt)) break;
       const cs = getComputedStyle(cur);
       const rect = cur.getBoundingClientRect();
       const rad = parseFloat(cs.borderTopLeftRadius) || 0;
@@ -4363,7 +4358,6 @@ transform-origin: center center;
   function findTargetPills() {
     const map = new Map();
 
-    // 1. Hero buttons (Visit GitHub Profile, Send an Email, Message on Telegram) & stat pills (commits, views)
     const heroSec = document.querySelector('main section, section.hero, #hero, #hub') || document.querySelector('main');
     if (heroSec) {
       heroSec.querySelectorAll('a, button').forEach(el => {
@@ -4393,7 +4387,6 @@ transform-origin: center center;
       }
     }
 
-    // 2. Hobbies & Interests pills
     const hobSec = findHobbiesSection();
     if (hobSec) {
       unlinkAnimePillRuntime(hobSec);
@@ -4423,32 +4416,36 @@ transform-origin: center center;
   }
 
   const states = new Map();
-  let rafId = 0;
-  let lastNow = 0;
+  let rafId = 0, lastNow = 0;
 
   function applyState(st) {
-    const { el, mode, owners, locked, basePadR, baseTextW, p } = st;
+    const { el, mode, owners, locked, p } = st;
     owners.forEach(o => {
       const dw = o.targetWght - o.baseWght;
       const dd = o.targetWdth - o.baseWdth;
       if (dw === 0 && dd === 0) return;
-
-      let nextW = dw > 0 ? Math.min(o.maxWght, Math.max(o.minWght, o.baseWght + dw * p)) : o.baseWght;
-      let nextD = dd > 0 ? Math.min(o.maxWdth, Math.max(o.minWdth, o.baseWdth + dd * p)) : o.baseWdth;
+      const nextW = dw > 0 ? Math.min(o.maxWght, Math.max(o.minWght, o.baseWght + dw * p)) : o.baseWght;
+      const nextD = dd > 0 ? Math.min(o.maxWdth, Math.max(o.minWdth, o.baseWdth + dd * p)) : o.baseWdth;
       const fvs = Object.assign({}, o.baseMap, { wght: nextW, wdth: nextD });
       o.node.style.fontVariationSettings = formatFvs(fvs);
       o.node.style.fontWeight = String(Math.round(nextW));
     });
 
-    // Keep outer pill width & left icon pinned while letting text expand into right padding slack
-    if (mode === 'hobby' && locked && basePadR > 6) {
-      if (owners.length === 1 && owners[0].node !== el) {
-        const curTextW = owners[0].node.getBoundingClientRect().width;
-        const extra = Math.max(0, curTextW - baseTextW);
-        el.style.paddingRight = `${Math.max(6, basePadR - extra).toFixed(2)}px`;
-      } else if (el.scrollWidth > el.clientWidth + 1) {
-        const extra = el.scrollWidth - el.clientWidth;
-        el.style.paddingRight = `${Math.max(6, basePadR - extra).toFixed(2)}px`;
+    // Symmetrical expansion on BOTH sides (toward the logo icon & opposite edge)
+    if (mode === 'hobby' && locked && st.symMode !== 'none') {
+      const curTextW = st.measureEl ? st.measureEl.getBoundingClientRect().width : st.baseTextW;
+      const extra = curTextW - st.baseTextW;
+      const rawHalf = extra * 0.5;
+      const leftShift = Math.max(-2.5, Math.min(st.maxLeftShift, rawHalf));
+      const rightShift = extra - leftShift;
+
+      if (st.symMode === 'flex-child' && st.flexChild) {
+        st.flexChild.style.marginRight = `${(st.baseFCMarginR - extra).toFixed(2)}px`;
+        const baseTrf = st.origFCTransform && st.origFCTransform !== 'none' ? st.origFCTransform + ' ' : '';
+        st.flexChild.style.transform = `${baseTrf}translate3d(${(-leftShift).toFixed(2)}px, 0, 0)`;
+      } else if (st.symMode === 'gap-pad') {
+        el.style.columnGap = `${Math.max(4, st.baseGap - leftShift).toFixed(2)}px`;
+        el.style.paddingRight = `${Math.max(5, st.basePadR - rightShift).toFixed(2)}px`;
       }
     }
   }
@@ -4459,10 +4456,16 @@ transform-origin: center center;
       o.node.style.fontWeight = o.origInlineFw;
       o.node.style.transition = o.origInlineTr;
     });
+    if (st.flexChild) {
+      st.flexChild.style.marginRight = st.origFCMarginR;
+      st.flexChild.style.transform = st.origFCTransform;
+      st.flexChild.style.transition = st.origFCTr;
+    }
     if (st.locked) {
       st.el.style.width = st.origW;
       st.el.style.height = st.origH;
       st.el.style.boxSizing = st.origBs;
+      st.el.style.columnGap = st.origColGap;
       st.el.style.paddingRight = st.origPadR;
       st.el.style.whiteSpace = st.origWs;
       st.locked = false;
@@ -4477,7 +4480,8 @@ transform-origin: center center;
 
     states.forEach(st => {
       if (!st.animating) return;
-      const k = st.target === 1 ? 340 : 210;
+      const isHobby = st.mode === 'hobby';
+      const k = st.target === 1 ? (isHobby ? 320 : 340) : (isHobby ? 200 : 210);
       const d = st.target === 1 ? 22.0 : 17.5;
       let rem = frameDt;
       while (rem > 0) {
@@ -4529,8 +4533,9 @@ transform-origin: center center;
     } else if (mode === 'stat') {
       wghtDelta = 240; wdthDelta = 10;
     } else {
-      wghtDelta = labelLen <= 7 ? 260 : 250;
-      wdthDelta = labelLen <= 7 ? 20 : 14;
+      // Gentler weight & width jump for Hobbies & Interests small pills
+      wghtDelta = labelLen <= 7 ? 140 : 125;
+      wdthDelta = labelLen <= 7 ? 9 : 6;
     }
 
     const owners = textEls.map(node => {
@@ -4542,12 +4547,10 @@ transform-origin: center center;
       const baseWght = typeof baseMap.wght === 'number' ? baseMap.wght : (parseFloat(cs.fontWeight) || 500);
       const baseWdth = typeof baseMap.wdth === 'number' ? baseMap.wdth : fallbackWdth;
 
-      // Never thin or narrow a pill that is already at or above the slider/font maximum
       const targetWght = baseWght >= limits.maxWght ? baseWght : Math.min(limits.maxWght, baseWght + wghtDelta);
       const targetWdth = baseWdth >= limits.maxWdth ? baseWdth : Math.min(limits.maxWdth, baseWdth + wdthDelta);
 
-      const hasChange = targetWght !== baseWght || targetWdth !== baseWdth;
-      if (hasChange && node !== el && /all|font-variation-settings/.test(cs.transitionProperty || '')) {
+      if ((targetWght !== baseWght || targetWdth !== baseWdth) && node !== el && /all|font-variation-settings/.test(cs.transitionProperty || '')) {
         node.style.transition = 'none';
       }
 
@@ -4563,11 +4566,49 @@ transform-origin: center center;
 
     const csEl = getComputedStyle(el);
     const origW = el.style.width, origH = el.style.height;
-    const origBs = el.style.boxSizing, origPadR = el.style.paddingRight, origWs = el.style.whiteSpace;
+    const origBs = el.style.boxSizing, origColGap = el.style.columnGap;
+    const origPadR = el.style.paddingRight, origWs = el.style.whiteSpace;
     const basePadR = parseFloat(csEl.paddingRight) || 0;
-    const baseTextW = owners.length === 1 ? owners[0].node.getBoundingClientRect().width : 0;
+    const baseGap = parseFloat(csEl.columnGap) || 0;
 
-    // Lock pill dimensions during press so pill size never changes or shifts neighbors
+    let symMode = 'none', flexChild = null, measureEl = null;
+    let origFCMarginR = '', origFCTransform = '', origFCTr = '', baseFCMarginR = 0;
+    let baseTextW = 0, maxLeftShift = 8;
+
+    if (mode === 'hobby') {
+      const isFlexLike = /flex|grid/.test(csEl.display);
+      if (owners.length === 1 && owners[0].node !== el) {
+        measureEl = owners[0].node;
+        let fc = measureEl;
+        while (fc && fc.parentElement !== el) fc = fc.parentElement;
+        if (isFlexLike && fc && fc !== el) {
+          const csFC = getComputedStyle(fc);
+          const centeredGrow = (parseFloat(csFC.flexGrow) || 0) > 0 && csFC.textAlign === 'center';
+          if (!centeredGrow) {
+            symMode = 'flex-child';
+            flexChild = fc;
+            origFCMarginR = fc.style.marginRight;
+            origFCTransform = fc.style.transform;
+            origFCTr = fc.style.transition;
+            baseFCMarginR = parseFloat(csFC.marginRight) || 0;
+            fc.style.transition = 'none';
+            const tRect = measureEl.getBoundingClientRect();
+            baseTextW = tRect.width;
+            const prev = fc.previousElementSibling;
+            const prevRect = prev ? prev.getBoundingClientRect() : null;
+            const availLeft = (prevRect && prevRect.width > 0) ? Math.max(0, tRect.left - prevRect.right) : (parseFloat(csEl.paddingLeft) || 12);
+            maxLeftShift = Math.max(0, availLeft - 3.5);
+          }
+        }
+      }
+      if (symMode === 'none' && baseGap > 4 && owners.length === 1) {
+        symMode = 'gap-pad';
+        measureEl = owners[0].node;
+        baseTextW = measureEl.getBoundingClientRect().width;
+        maxLeftShift = Math.max(0, baseGap - 4);
+      }
+    }
+
     el.style.boxSizing = 'border-box';
     el.style.width = `${rect.width.toFixed(2)}px`;
     el.style.height = `${rect.height.toFixed(2)}px`;
@@ -4575,8 +4616,10 @@ transform-origin: center center;
 
     st = {
       el, mode, owners, locked: true,
-      origW, origH, origBs, origPadR, origWs,
-      basePadR, baseTextW,
+      origW, origH, origBs, origColGap, origPadR, origWs,
+      baseGap, basePadR, symMode, flexChild, measureEl,
+      origFCMarginR, origFCTransform, origFCTr, baseFCMarginR,
+      baseTextW, maxLeftShift,
       p: 0, v: 0, target: 0, downAt: 0, releaseTimer: 0, animating: true
     };
     states.set(el, st);
@@ -4650,6 +4693,376 @@ transform-origin: center center;
     });
     mo.observe(mainEl, { childList: true, subtree: true });
   }
+})();
+  </script>
+  <script id="repo-center-flex-fx">
+(() => {
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rootCar = document.querySelector('.showcase-car') || document.getElementById('repos');
+  if (!rootCar) return;
+
+  function getAxisLimits() {
+    let minWght = 100, maxWght = 1000;
+    let minWdth = 25, maxWdth = 151;
+    const scope = document.getElementById('settings-dlg') || document;
+    scope.querySelectorAll('input[type="range"]').forEach(inp => {
+      const row = inp.closest('.ctl-row, label, div');
+      const lblEl = row ? row.querySelector('.ctl-label, label, span') : null;
+      const lbl = ((lblEl ? lblEl.textContent : '') + ' ' + (inp.id || '') + ' ' + (inp.name || '')).toLowerCase();
+      const mn = parseFloat(inp.min);
+      const mx = parseFloat(inp.max);
+      if (/thickness|weight|wght/.test(lbl)) {
+        if (!Number.isNaN(mn)) minWght = Math.max(1, mn);
+        if (!Number.isNaN(mx)) maxWght = Math.min(1000, mx);
+      } else if (/width|stretch|wdth/.test(lbl)) {
+        if (!Number.isNaN(mn)) minWdth = Math.max(25, mn);
+        if (!Number.isNaN(mx)) maxWdth = Math.min(151, mx);
+      }
+    });
+    return { minWght, maxWght, minWdth, maxWdth };
+  }
+
+  function readSliderFallbackWdth() {
+    const scope = document.getElementById('settings-dlg') || document;
+    for (const inp of scope.querySelectorAll('input[type="range"]')) {
+      const row = inp.closest('.ctl-row, label, div');
+      const lblEl = row ? row.querySelector('.ctl-label, label, span') : null;
+      const lbl = ((lblEl ? lblEl.textContent : '') + ' ' + (inp.id || '')).toLowerCase();
+      if (/width|stretch|wdth/.test(lbl)) {
+        const v = parseFloat(inp.value);
+        if (!Number.isNaN(v)) return v;
+      }
+    }
+    return 100;
+  }
+
+  function parseFvs(str) {
+    const map = {};
+    if (!str || str === 'normal') return map;
+    const re = /["']([A-Za-z0-9]{4})["']\s+(-?\d+(?:\.\d+)?)/g;
+    let m;
+    while ((m = re.exec(str)) !== null) map[m[1]] = parseFloat(m[2]);
+    return map;
+  }
+
+  function formatFvs(map) {
+    return Object.keys(map)
+      .sort()
+      .map(k => `"${k}" ${k === 'wght' ? Math.round(map[k]) : Number(map[k].toFixed(2))}`)
+      .join(', ');
+  }
+
+  function getSlides() {
+    return [...rootCar.querySelectorAll('.car-slide')];
+  }
+
+  function findActiveSlide(slides) {
+    if (!slides.length) return null;
+    const explicit = slides.find(s => s.classList.contains('is-active') || s.getAttribute('aria-current') === 'true' || s.getAttribute('data-active') === 'true');
+    if (explicit) return explicit;
+
+    const activeDot = rootCar.querySelector('.car-dot[aria-current="true"]');
+    if (activeDot && activeDot.dataset && activeDot.dataset.idx !== undefined) {
+      const idx = parseInt(activeDot.dataset.idx, 10);
+      if (!Number.isNaN(idx) && slides[idx]) return slides[idx];
+    }
+
+    const countEl = rootCar.querySelector('.car-count');
+    if (countEl) {
+      const m = (countEl.textContent || '').match(/(\d+)\s*\/\s*(\d+)/);
+      if (m) {
+        const idx = parseInt(m[1], 10) - 1;
+        if (idx >= 0 && slides[idx]) return slides[idx];
+      }
+    }
+
+    const stage = rootCar.querySelector('.car-stage') || rootCar;
+    const sr = stage.getBoundingClientRect();
+    const midX = sr.left + sr.width / 2;
+    let best = null, bestScore = Infinity;
+    slides.forEach(s => {
+      const r = s.getBoundingClientRect();
+      const dx = Math.abs((r.left + r.width / 2) - midX);
+      if (dx < bestScore) { bestScore = dx; best = s; }
+    });
+    return best;
+  }
+
+  function collectSlideItems(slide) {
+    const roleMap = new Map();
+    const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        const p = node.parentElement;
+        if (!p || p.closest('svg')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+
+    let tn;
+    while ((tn = walker.nextNode())) {
+      const el = tn.parentElement;
+      if (!el) continue;
+      const heading = el.closest('h1, h2, h3, h4, .repo-name, .slide-title');
+      if (heading && slide.contains(heading)) {
+        roleMap.set(heading, 'title');
+        continue;
+      }
+      const para = el.closest('p');
+      if (para && slide.contains(para)) {
+        roleMap.set(para, 'desc');
+        continue;
+      }
+      let badge = el, cur = el;
+      while (cur && cur !== slide) {
+        const cs = getComputedStyle(cur);
+        const rad = parseFloat(cs.borderTopLeftRadius) || 0;
+        const r = cur.getBoundingClientRect();
+        if (rad >= 8 && r.height > 0 && r.height <= 46 && r.width < slide.getBoundingClientRect().width * 0.92) {
+          badge = cur;
+          break;
+        }
+        cur = cur.parentElement;
+      }
+      let skip = false;
+      roleMap.forEach((_, existing) => {
+        if (existing.contains(badge) && existing !== badge) skip = true;
+      });
+      if (!skip) roleMap.set(badge, 'badge');
+    }
+
+    const allNodes = [...roleMap.keys()];
+    allNodes.forEach(node => {
+      if (allNodes.some(other => other !== node && other.contains(node))) {
+        roleMap.delete(node);
+      }
+    });
+
+    return [...roleMap.entries()].map(([node, role]) => {
+      const len = (node.textContent || '').replace(/\s+/g, ' ').trim().length;
+      let wghtDelta = 125, wdthDelta = 8, scaleDelta = 0.036;
+      if (role === 'title') {
+        wghtDelta = 175;
+        wdthDelta = len > 14 ? 9 : 13;
+        scaleDelta = 0.068;
+      } else if (role === 'desc') {
+        wghtDelta = 115;
+        wdthDelta = 6;
+        scaleDelta = 0.03;
+      }
+      return {
+        node, role, wghtDelta, wdthDelta, scaleDelta,
+        origFvs: node.style.fontVariationSettings,
+        origFw: node.style.fontWeight,
+        origTrf: node.style.transform,
+        origTrfOrigin: node.style.transformOrigin,
+        origTr: node.style.transition,
+        canScale: false,
+        baseMap: {}, baseWght: 500, baseWdth: 100,
+        targetWght: 500, targetWdth: 100,
+        minWght: 100, maxWght: 1000, minWdth: 25, maxWdth: 151
+      };
+    });
+  }
+
+  function sampleItemBase(item, limits, fallbackWdth) {
+    const { node } = item;
+    const prevFvs = node.style.fontVariationSettings;
+    const prevFw = node.style.fontWeight;
+    node.style.fontVariationSettings = item.origFvs;
+    node.style.fontWeight = item.origFw;
+    const cs = getComputedStyle(node);
+    item.baseMap = parseFvs(cs.fontVariationSettings);
+    item.baseWght = typeof item.baseMap.wght === 'number' ? item.baseMap.wght : (parseFloat(cs.fontWeight) || 500);
+    item.baseWdth = typeof item.baseMap.wdth === 'number' ? item.baseMap.wdth : fallbackWdth;
+    item.minWght = Math.min(limits.minWght, item.baseWght);
+    item.maxWght = limits.maxWght;
+    item.minWdth = Math.min(limits.minWdth, item.baseWdth);
+    item.maxWdth = limits.maxWdth;
+    item.targetWght = item.baseWght >= limits.maxWght ? item.baseWght : Math.min(limits.maxWght, item.baseWght + item.wghtDelta);
+    item.targetWdth = item.baseWdth >= limits.maxWdth ? item.baseWdth : Math.min(limits.maxWdth, item.baseWdth + item.wdthDelta);
+    item.canScale = cs.display !== 'inline';
+    node.style.transition = 'none';
+    node.style.fontVariationSettings = prevFvs;
+    node.style.fontWeight = prevFw;
+  }
+
+  const slideStates = new Map();
+  let activeSlide = null;
+  let rafId = 0, lastNow = 0;
+
+  function ensureSlideState(slide) {
+    let st = slideStates.get(slide);
+    if (!st) {
+      st = { slide, items: collectSlideItems(slide), p: 0, v: 0, target: 0, sampled: false };
+      slideStates.set(slide, st);
+    }
+    return st;
+  }
+
+  function paintSlide(st) {
+    const p = st.p;
+    st.items.forEach(item => {
+      const { node } = item;
+      const dw = item.targetWght - item.baseWght;
+      const dd = item.targetWdth - item.baseWdth;
+      if (dw > 0 || dd > 0) {
+        const nextW = dw > 0 ? Math.min(item.maxWght, Math.max(item.minWght, item.baseWght + dw * p)) : item.baseWght;
+        const nextD = dd > 0 ? Math.min(item.maxWdth, Math.max(item.minWdth, item.baseWdth + dd * p)) : item.baseWdth;
+        const fvs = Object.assign({}, item.baseMap, { wght: nextW, wdth: nextD });
+        node.style.fontVariationSettings = formatFvs(fvs);
+        node.style.fontWeight = String(Math.round(nextW));
+      }
+      if (item.canScale) {
+        const sc = Math.max(0.97, 1 + item.scaleDelta * p);
+        const baseTrf = item.origTrf && item.origTrf !== 'none' ? item.origTrf + ' ' : '';
+        node.style.transformOrigin = 'center center';
+        node.style.transform = `${baseTrf}scale(${sc.toFixed(4)})`;
+      }
+    });
+  }
+
+  function restoreSlide(st) {
+    st.items.forEach(item => {
+      item.node.style.fontVariationSettings = item.origFvs;
+      item.node.style.fontWeight = item.origFw;
+      item.node.style.transform = item.origTrf;
+      item.node.style.transformOrigin = item.origTrfOrigin;
+      item.node.style.transition = item.origTr;
+    });
+    st.sampled = false;
+  }
+
+  function stepAll(now) {
+    const frameDt = Math.min(0.036, Math.max(0.002, (now - lastNow) / 1000));
+    lastNow = now;
+    let anyActive = false;
+
+    slideStates.forEach(st => {
+      if (!st.sampled && st.target === 0 && st.p === 0) return;
+      if (!document.body.contains(st.slide)) { slideStates.delete(st.slide); return; }
+      const k = st.target === 1 ? 145 : 160;
+      const d = st.target === 1 ? 14.5 : 16.5;
+      let rem = frameDt;
+      while (rem > 0) {
+        const dt = Math.min(0.004, rem);
+        rem -= dt;
+        st.v += ((st.target - st.p) * k - st.v * d) * dt;
+        st.p += st.v * dt;
+      }
+      const settledOut = st.target === 0 && Math.abs(st.p) < 0.003 && Math.abs(st.v) < 0.015;
+      const settledIn = st.target === 1 && Math.abs(1 - st.p) < 0.003 && Math.abs(st.v) < 0.012;
+      if (settledOut) {
+        st.p = 0; st.v = 0;
+        restoreSlide(st);
+      } else if (settledIn) {
+        st.p = 1; st.v = 0;
+        paintSlide(st);
+      } else {
+        paintSlide(st);
+        anyActive = true;
+      }
+    });
+
+    if (anyActive) rafId = requestAnimationFrame(stepAll);
+    else rafId = 0;
+  }
+
+  function kickLoop() {
+    if (!rafId) {
+      lastNow = performance.now();
+      rafId = requestAnimationFrame(stepAll);
+    }
+  }
+
+  function syncActiveSlide(forceResample = false) {
+    const slides = getSlides();
+    if (!slides.length) return;
+    const next = findActiveSlide(slides);
+    if (!next) return;
+
+    const limits = getAxisLimits();
+    const fallbackWdth = readSliderFallbackWdth();
+
+    if (next !== activeSlide || forceResample) {
+      activeSlide = next;
+      slides.forEach(s => {
+        const st = ensureSlideState(s);
+        if (s === next) {
+          if (!st.sampled || forceResample) {
+            st.items.forEach(item => sampleItemBase(item, limits, fallbackWdth));
+            st.sampled = true;
+          }
+          st.target = 1;
+          if (reduceMotion) { st.p = 1; st.v = 0; paintSlide(st); }
+        } else if (st.sampled || st.p !== 0 || st.target !== 0) {
+          st.target = 0;
+          if (reduceMotion) { st.p = 0; st.v = 0; restoreSlide(st); }
+        }
+      });
+      if (!reduceMotion) kickLoop();
+    }
+  }
+
+  // Keep active center repo card synced live when user adjusts Typography & Style sliders
+  const dlg = document.getElementById('settings-dlg');
+  let sliderRaf = 0;
+  const onSliderChange = () => {
+    cancelAnimationFrame(sliderRaf);
+    sliderRaf = requestAnimationFrame(() => {
+      const limits = getAxisLimits();
+      const fallbackWdth = readSliderFallbackWdth();
+      slideStates.forEach(st => {
+        if (!st.sampled) return;
+        st.items.forEach(item => sampleItemBase(item, limits, fallbackWdth));
+        paintSlide(st);
+      });
+    });
+  };
+  if (dlg) {
+    dlg.addEventListener('input', onSliderChange, { passive: true });
+    dlg.addEventListener('click', (e) => {
+      const btn = e.target.closest && e.target.closest('button');
+      if (btn && /reset/i.test(btn.textContent || '')) setTimeout(onSliderChange, 40);
+    }, { passive: true });
+  }
+
+  let syncTimer = 0;
+  const scheduleSync = (delay = 0) => {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => syncActiveSlide(false), delay);
+  };
+
+  if (typeof MutationObserver !== 'undefined') {
+    const mo = new MutationObserver((muts) => {
+      for (const m of muts) {
+        if (m.type === 'childList' || m.type === 'characterData') {
+          scheduleSync(16); return;
+        }
+        if (m.type === 'attributes') {
+          scheduleSync(0); return;
+        }
+      }
+    });
+    mo.observe(rootCar, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['aria-current', 'class', 'data-active']
+    });
+  }
+
+  rootCar.addEventListener('click', () => scheduleSync(40), { passive: true });
+  rootCar.addEventListener('pointerup', () => scheduleSync(60), { passive: true });
+  rootCar.addEventListener('touchend', () => scheduleSync(60), { passive: true });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => scheduleSync(80), { once: true });
+  } else {
+    scheduleSync(80);
+  }
+  window.addEventListener('load', () => scheduleSync(120), { once: true });
 })();
   </script>
 </body>
