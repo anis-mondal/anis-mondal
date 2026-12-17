@@ -1129,6 +1129,25 @@ transform-origin: center center;
       touch-action: manipulation;
     }
   </style>
+  <style id="repo-spring-carousel-css">
+    .showcase-car.spring-live .car-stage {
+      touch-action: pan-y;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .showcase-car.spring-live.is-dragging .car-stage {
+      cursor: grabbing;
+    }
+    .showcase-car.spring-live .car-slide {
+      transition: none !important;
+      will-change: transform, opacity;
+    }
+    .showcase-car.spring-live .car-spring-bg {
+      transition: fill 0.45s ease, color 0.45s ease !important;
+      will-change: transform;
+    }
+  </style>
 </head>
 <body>
 
@@ -5063,6 +5082,437 @@ transform-origin: center center;
     scheduleSync(80);
   }
   window.addEventListener('load', () => scheduleSync(120), { once: true });
+})();
+  </script>
+  <script id="repo-spring-carousel-fx">
+(() => {
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rootCar = document.querySelector('.showcase-car') || document.getElementById('repos');
+  if (!rootCar || reduceMotion) return;
+
+  function wrapDelta(diff, n) {
+    if (n <= 0) return 0;
+    let d = ((diff % n) + n) % n;
+    if (d > n / 2) d -= n;
+    return d;
+  }
+
+  function getSlides() {
+    return [...rootCar.querySelectorAll('.car-slide')];
+  }
+
+  function getDots() {
+    return [...rootCar.querySelectorAll('.car-dot')];
+  }
+
+  function getActiveIndex(slides) {
+    const dots = getDots();
+    const activeDotIdx = dots.findIndex(d => d.getAttribute('aria-current') === 'true');
+    if (activeDotIdx >= 0 && activeDotIdx < slides.length) return activeDotIdx;
+    const explicit = slides.findIndex(s => s.classList.contains('is-active') || s.getAttribute('aria-current') === 'true');
+    if (explicit >= 0) return explicit;
+    const countEl = rootCar.querySelector('.car-count');
+    if (countEl) {
+      const m = (countEl.textContent || '').match(/(\d+)\s*\/\s*(\d+)/);
+      if (m) {
+        const idx = parseInt(m[1], 10) - 1;
+        if (idx >= 0 && idx < slides.length) return idx;
+      }
+    }
+    return 0;
+  }
+
+  function detectBasePrefix(trfStr) {
+    if (!trfStr || trfStr === 'none') return '';
+    const m = trfStr.match(/^(translate(?:3d)?\(\s*-50%\s*,\s*-50%(?:\s*,\s*0(?:px)?)?\s*\)|translateX\(\s*-50%\s*\))/i);
+    return m ? m[1] + ' ' : '';
+  }
+
+  function findBgShape() {
+    const candidates = [...rootCar.querySelectorAll('svg, .car-bg, .car-aura, .car-blob, .car-shape, .car-backdrop')];
+    let best = null, bestArea = 0;
+    for (const el of candidates) {
+      if (el.closest('.car-slide, .car-dots, .car-ctrl, .car-controls, .car-nav, button, a')) continue;
+      const r = el.getBoundingClientRect();
+      const area = r.width * r.height;
+      if (r.width >= 150 && r.height >= 150 && area > bestArea) {
+        best = el;
+        bestArea = area;
+      }
+    }
+    return best;
+  }
+
+  let slides = [];
+  let N = 0;
+  let activeIdx = 0;
+  let stride = 230;
+  let baseSlidePrefix = '';
+  let slideStates = [];
+
+  let bgEl = null;
+  let bgBasePrefix = '';
+  let bgSc = 1, bgVSc = 0;
+  let bgRot = 0, bgVRot = 0, bgTgtRot = 0;
+  let bgTx = 0, bgVTx = 0, bgTgtTx = 0;
+
+  let dragging = false;
+  let dragIntent = 0;
+  let dragPointerId = -1;
+  let startX = 0, startY = 0;
+  let lastPtrX = 0, lastPtrT = 0;
+  let dragCards = 0;
+  let velCards = 0;
+  let suppressClickUntil = 0;
+  let wasPausedBeforeDrag = false;
+
+  let rafId = 0;
+  let lastNow = 0;
+  let initialized = false;
+
+  function measureMetrics() {
+    if (!slides.length) return;
+    const cur = slides[activeIdx] || slides[0];
+    const r0 = cur.getBoundingClientRect();
+    if (r0.width > 60) {
+      let measured = 0;
+      if (!initialized && slides.length > 1) {
+        const nextS = slides[(activeIdx + 1) % slides.length];
+        const r1 = nextS.getBoundingClientRect();
+        const dx = Math.abs((r1.left + r1.width / 2) - (r0.left + r0.width / 2));
+        if (dx > r0.width * 0.45 && dx < r0.width * 1.45) measured = dx;
+      }
+      stride = measured || Math.max(175, Math.min(340, r0.width * 0.90));
+    }
+  }
+
+  function paintAll() {
+    if (!N) return;
+    for (let i = 0; i < N; i++) {
+      const st = slideStates[i];
+      const s = st.el;
+      const rel = st.rel;
+      const absRel = Math.abs(rel);
+
+      const tx = rel * stride;
+      const ty = Math.min(22, absRel * 7.5);
+      const tz = -Math.min(180, absRel * 70);
+      const sc = Math.max(0.72, 1 - Math.min(1.6, absRel) * 0.135);
+      const ry = Math.max(-18, Math.min(18, -rel * 10.5));
+      const op = absRel <= 1.15
+        ? Math.max(0.56, 1 - absRel * 0.34)
+        : Math.max(0, 0.56 * (1 - (absRel - 1.15) / 0.72));
+
+      s.style.transform = `${baseSlidePrefix}perspective(1000px) translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, ${tz.toFixed(2)}px) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+      s.style.opacity = op.toFixed(3);
+      s.style.zIndex = String(Math.max(1, Math.round(30 - absRel * 10)));
+      s.style.pointerEvents = (absRel < 0.45 && !dragging) ? 'auto' : 'none';
+    }
+
+    if (bgEl) {
+      const scClamped = Math.max(0.80, Math.min(1.24, bgSc));
+      bgEl.style.transform = `${bgBasePrefix}translate3d(${bgTx.toFixed(2)}px, 0, 0) scale(${scClamped.toFixed(4)}) rotate(${bgRot.toFixed(2)}deg)`;
+    }
+  }
+
+  function stepPhysics(now) {
+    const frameDt = Math.min(0.036, Math.max(0.002, (now - lastNow) / 1000));
+    lastNow = now;
+    let anyMoving = dragging;
+
+    for (let i = 0; i < N; i++) {
+      const st = slideStates[i];
+      const baseTarget = wrapDelta(i - activeIdx, N);
+      const targetRel = baseTarget + (dragging ? dragCards : 0);
+
+      // Teleport hidden back-side slide across the far wrap seam silently
+      if (Math.abs(targetRel - st.rel) > N * 0.52) {
+        st.rel = targetRel;
+        st.vRel = 0;
+        continue;
+      }
+
+      const distFromFront = Math.abs(baseTarget);
+      let k, d;
+      if (dragging) {
+        // Front card tracks finger tightly; neighbors trail on coupled elastic springs
+        if (distFromFront < 0.5) { k = 460; d = 34.0; }
+        else if (distFromFront < 1.5) { k = 175; d = 14.5; }
+        else { k = 125; d = 12.0; }
+      } else {
+        // Bouncy Material 3 Expressive coupled spring snap
+        if (distFromFront < 0.5) { k = 185; d = 14.2; }
+        else if (distFromFront < 1.5) { k = 145; d = 11.8; }
+        else { k = 115; d = 10.6; }
+      }
+
+      let rem = frameDt;
+      while (rem > 0) {
+        const dt = Math.min(0.004, rem);
+        rem -= dt;
+        st.vRel += ((targetRel - st.rel) * k - st.vRel * d) * dt;
+        st.rel += st.vRel * dt;
+      }
+
+      if (!dragging && Math.abs(targetRel - st.rel) < 0.0012 && Math.abs(st.vRel) < 0.006) {
+        st.rel = targetRel;
+        st.vRel = 0;
+      } else {
+        anyMoving = true;
+      }
+    }
+
+    // Bouncy spring physics for the decorative background shape behind the carousel
+    if (bgEl) {
+      const tgtSc = dragging ? (1 - Math.min(0.07, Math.abs(dragCards) * 0.06)) : 1;
+      bgTgtTx = dragging ? (dragCards * 26) : 0;
+      const tgtRot = bgTgtRot + (dragging ? (dragCards * 14) : 0);
+
+      let rem = frameDt;
+      while (rem > 0) {
+        const dt = Math.min(0.004, rem);
+        rem -= dt;
+        bgVSc += ((tgtSc - bgSc) * 135 - bgVSc * 10.2) * dt;
+        bgSc += bgVSc * dt;
+        bgVRot += ((tgtRot - bgRot) * 125 - bgVRot * 10.4) * dt;
+        bgRot += bgVRot * dt;
+        bgVTx += ((bgTgtTx - bgTx) * 150 - bgVTx * 11.8) * dt;
+        bgTx += bgVTx * dt;
+      }
+
+      const bgSettled = !dragging &&
+        Math.abs(tgtSc - bgSc) < 0.0015 && Math.abs(bgVSc) < 0.008 &&
+        Math.abs(tgtRot - bgRot) < 0.04 && Math.abs(bgVRot) < 0.2 &&
+        Math.abs(bgTgtTx - bgTx) < 0.08 && Math.abs(bgVTx) < 0.4;
+      if (bgSettled) {
+        bgSc = tgtSc; bgVSc = 0;
+        bgRot = tgtRot; bgVRot = 0;
+        bgTx = bgTgtTx; bgVTx = 0;
+      } else {
+        anyMoving = true;
+      }
+    }
+
+    paintAll();
+
+    if (anyMoving) {
+      rafId = requestAnimationFrame(stepPhysics);
+    } else {
+      rafId = 0;
+    }
+  }
+
+  function kickPhysics() {
+    if (!rafId) {
+      lastNow = performance.now();
+      rafId = requestAnimationFrame(stepPhysics);
+    }
+  }
+
+  function onActiveIndexChanged(newIdx, momentumVel = 0) {
+    if (!N) return;
+    const step = wrapDelta(newIdx - activeIdx, N);
+    activeIdx = newIdx;
+
+    if (step !== 0 && bgEl) {
+      bgVSc += -1.35;
+      bgTgtRot += (step > 0 ? 18 : -18);
+      bgVTx += (step > 0 ? -75 : 75);
+    }
+
+    if (momentumVel !== 0) {
+      for (let i = 0; i < N; i++) {
+        const dist = Math.abs(wrapDelta(i - activeIdx, N));
+        const factor = dist < 0.5 ? 0.65 : (dist < 1.5 ? 0.48 : 0.30);
+        slideStates[i].vRel += momentumVel * factor;
+      }
+    }
+
+    paintAll();
+    kickPhysics();
+  }
+
+  function initEngine() {
+    const found = getSlides();
+    if (found.length < 2) return;
+    if (initialized && found.length === N && found[0] === slides[0]) return;
+
+    slides = found;
+    N = slides.length;
+    activeIdx = getActiveIndex(slides);
+
+    const centerSlide = slides[activeIdx] || slides[0];
+    baseSlidePrefix = detectBasePrefix(centerSlide.style.transform);
+    measureMetrics();
+
+    slideStates = slides.map((el, i) => ({
+      el,
+      rel: wrapDelta(i - activeIdx, N),
+      vRel: 0
+    }));
+
+    bgEl = findBgShape();
+    if (bgEl) {
+      bgBasePrefix = detectBasePrefix(bgEl.style.transform);
+      bgEl.classList.add('car-spring-bg');
+    }
+
+    initialized = true;
+    rootCar.classList.add('spring-live');
+    paintAll();
+  }
+
+  const stage = rootCar.querySelector('.car-stage') || rootCar;
+
+  stage.addEventListener('pointerdown', (e) => {
+    if (!initialized || N < 2) return;
+    if (e.button && e.button !== 0) return;
+    if (e.target.closest('button, .car-nav, .car-btn, .car-dots, .car-ctrl')) return;
+
+    dragPointerId = e.pointerId;
+    dragIntent = 0;
+    dragging = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    lastPtrX = e.clientX;
+    lastPtrT = performance.now();
+    dragCards = 0;
+    velCards = 0;
+  }, { capture: true, passive: true });
+
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== dragPointerId || dragIntent === -1) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (dragIntent === 0) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      if (Math.abs(dx) > Math.abs(dy) * 1.1) {
+        dragIntent = 1;
+        dragging = true;
+        rootCar.classList.add('is-dragging');
+        wasPausedBeforeDrag = rootCar.classList.contains('is-paused');
+        rootCar.classList.add('is-paused');
+        measureMetrics();
+        kickPhysics();
+      } else {
+        dragIntent = -1;
+        return;
+      }
+    }
+
+    if (dragging) {
+      e.stopImmediatePropagation();
+      if (e.cancelable) e.preventDefault();
+
+      const now = performance.now();
+      const dt = Math.max(4, now - lastPtrT) / 1000;
+      const instVel = ((e.clientX - lastPtrX) / Math.max(120, stride)) / dt;
+      velCards = velCards * 0.45 + instVel * 0.55;
+      lastPtrX = e.clientX;
+      lastPtrT = now;
+
+      const rawCards = dx / Math.max(120, stride);
+      dragCards = Math.abs(rawCards) <= 1.15
+        ? rawCards
+        : Math.sign(rawCards) * (1.15 + (Math.abs(rawCards) - 1.15) * 0.35);
+      kickPhysics();
+    }
+  }, { capture: true, passive: false });
+
+  const finishDrag = (e) => {
+    if (e.pointerId !== dragPointerId) return;
+    dragPointerId = -1;
+
+    if (!dragging) {
+      dragIntent = 0;
+      return;
+    }
+
+    e.stopImmediatePropagation();
+    dragging = false;
+    dragIntent = 0;
+    rootCar.classList.remove('is-dragging');
+    if (!wasPausedBeforeDrag) rootCar.classList.remove('is-paused');
+    suppressClickUntil = performance.now() + 360;
+
+    const releaseOffset = dragCards;
+    const releaseVel = Math.max(-5.5, Math.min(5.5, velCards));
+    dragCards = 0;
+    velCards = 0;
+
+    let targetIdx = activeIdx;
+    if (releaseOffset < -0.22 || releaseVel < -0.60) {
+      targetIdx = (activeIdx + 1) % N;
+    } else if (releaseOffset > 0.22 || releaseVel > 0.60) {
+      targetIdx = (activeIdx - 1 + N) % N;
+    }
+
+    if (targetIdx !== activeIdx) {
+      onActiveIndexChanged(targetIdx, releaseVel);
+      const dots = getDots();
+      if (dots[targetIdx]) {
+        dots[targetIdx].click();
+        paintAll();
+      }
+    } else {
+      if (bgEl) bgVSc += -0.45;
+      for (let i = 0; i < N; i++) {
+        slideStates[i].vRel += releaseVel * 0.35;
+      }
+      kickPhysics();
+    }
+  };
+
+  window.addEventListener('pointerup', finishDrag, { capture: true });
+  window.addEventListener('pointercancel', finishDrag, { capture: true });
+
+  stage.addEventListener('click', (e) => {
+    if (performance.now() < suppressClickUntil) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, { capture: true });
+
+  if (typeof MutationObserver !== 'undefined') {
+    const mo = new MutationObserver(() => {
+      if (!initialized) {
+        initEngine();
+        return;
+      }
+      const curSlides = getSlides();
+      if (curSlides.length !== N || curSlides[0] !== slides[0]) {
+        initialized = false;
+        initEngine();
+        return;
+      }
+      const nextIdx = getActiveIndex(slides);
+      if (nextIdx !== activeIdx && !dragging) {
+        onActiveIndexChanged(nextIdx, 0);
+      } else {
+        paintAll();
+      }
+    });
+    mo.observe(rootCar, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['aria-current', 'class']
+    });
+  }
+
+  window.addEventListener('resize', () => {
+    if (!initialized) return;
+    measureMetrics();
+    paintAll();
+  }, { passive: true });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(initEngine, 60), { once: true });
+  } else {
+    setTimeout(initEngine, 60);
+  }
+  window.addEventListener('load', () => setTimeout(initEngine, 120), { once: true });
 })();
   </script>
 </body>
