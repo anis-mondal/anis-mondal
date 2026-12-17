@@ -5097,6 +5097,10 @@ transform-origin: center center;
     return d;
   }
 
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
   function getSlides() {
     return [...rootCar.querySelectorAll('.car-slide')];
   }
@@ -5128,6 +5132,44 @@ transform-origin: center center;
     return m ? m[1] + ' ' : '';
   }
 
+  // Parse original inline transform & opacity set by updateScene() so we preserve the EXACT 5-card look
+  function parseSlidePose(el) {
+    const raw = (el.style.transform || '').trim();
+    const prefix = detectBasePrefix(raw);
+    const rest = prefix ? raw.slice(prefix.length).trim() : raw;
+
+    let tx = 0, ty = 0, tz = 0, sc = 1, ry = 0, rz = 0, hasPersp = false, persp = 1000;
+    const pM = rest.match(/perspective\(\s*(-?[\d.]+)px\s*\)/i);
+    if (pM) { hasPersp = true; persp = parseFloat(pM[1]) || 1000; }
+
+    const t3 = rest.match(/translate3d\(\s*(-?[\d.]+)px\s*,\s*(-?[\d.]+)px\s*,\s*(-?[\d.]+)px\s*\)/i);
+    if (t3) {
+      tx = parseFloat(t3[1]) || 0;
+      ty = parseFloat(t3[2]) || 0;
+      tz = parseFloat(t3[3]) || 0;
+    } else {
+      const txM = rest.match(/translateX\(\s*(-?[\d.]+)px\s*\)/i);
+      const tyM = rest.match(/translateY\(\s*(-?[\d.]+)px\s*\)/i);
+      const tzM = rest.match(/translateZ\(\s*(-?[\d.]+)px\s*\)/i);
+      const t2M = rest.match(/translate\(\s*(-?[\d.]+)px\s*(?:,\s*(-?[\d.]+)px\s*)?\)/i);
+      if (t2M) { tx = parseFloat(t2M[1]) || 0; ty = parseFloat(t2M[2] || '0') || 0; }
+      if (txM) tx = parseFloat(txM[1]) || 0;
+      if (tyM) ty = parseFloat(tyM[1]) || 0;
+      if (tzM) tz = parseFloat(tzM[1]) || 0;
+    }
+
+    const scM = rest.match(/scale(?:3d)?\(\s*(-?[\d.]+)/i);
+    if (scM) sc = parseFloat(scM[1]) || 1;
+    const ryM = rest.match(/rotateY\(\s*(-?[\d.]+)deg\s*\)/i);
+    if (ryM) ry = parseFloat(ryM[1]) || 0;
+    const rzM = rest.match(/rotateZ?\(\s*(-?[\d.]+)deg\s*\)/i);
+    if (rzM) rz = parseFloat(rzM[1]) || 0;
+
+    const opRaw = el.style.opacity !== '' ? parseFloat(el.style.opacity) : parseFloat(getComputedStyle(el).opacity);
+    const op = Number.isNaN(opRaw) ? 1 : opRaw;
+    return { tx, ty, tz, sc, ry, rz, op, hasPersp, persp, hasInline: rest.length > 0 };
+  }
+
   function findBgShape() {
     const candidates = [...rootCar.querySelectorAll('svg, .car-bg, .car-aura, .car-blob, .car-shape, .car-backdrop')];
     let best = null, bestArea = 0;
@@ -5146,8 +5188,12 @@ transform-origin: center center;
   let slides = [];
   let N = 0;
   let activeIdx = 0;
-  let stride = 230;
   let baseSlidePrefix = '';
+  let usePerspective = true;
+  let perspVal = 1000;
+  let dragScalePx = 190;
+  let sampledCardW = 240;
+  let profile = null;
   let slideStates = [];
 
   let bgEl = null;
@@ -5170,47 +5216,129 @@ transform-origin: center center;
   let lastNow = 0;
   let initialized = false;
 
-  function measureMetrics() {
-    if (!slides.length) return;
-    const cur = slides[activeIdx] || slides[0];
-    const r0 = cur.getBoundingClientRect();
-    if (r0.width > 60) {
-      let measured = 0;
-      if (!initialized && slides.length > 1) {
-        const nextS = slides[(activeIdx + 1) % slides.length];
-        const r1 = nextS.getBoundingClientRect();
-        const dx = Math.abs((r1.left + r1.width / 2) - (r0.left + r0.width / 2));
-        if (dx > r0.width * 0.45 && dx < r0.width * 1.45) measured = dx;
-      }
-      stride = measured || Math.max(175, Math.min(340, r0.width * 0.90));
+  function buildDefault5CardProfile(cardW) {
+    const w = Math.max(180, Math.min(340, cardW || 240));
+    return [
+      { tx: 0,        ty: 0,  tz: 0,    sc: 1.00, ry: 0,    rz: 0, op: 1.00 },
+      { tx: w * 0.64, ty: 8,  tz: -65,  sc: 0.87, ry: -9,   rz: 0, op: 0.84 },
+      { tx: w * 1.14, ty: 18, tz: -135, sc: 0.74, ry: -16,  rz: 0, op: 0.56 },
+      { tx: w * 1.48, ty: 26, tz: -200, sc: 0.62, ry: -22,  rz: 0, op: 0.00 }
+    ];
+  }
+
+  function sampleOriginal5CardProfile() {
+    const centerSlide = slides[activeIdx] || slides[0];
+    const r0 = centerSlide.getBoundingClientRect();
+    const cardW = r0.width > 60 ? r0.width : 240;
+    sampledCardW = cardW;
+    const fallback = buildDefault5CardProfile(cardW);
+
+    const p0 = parseSlidePose(centerSlide);
+    if (p0.hasPersp) { usePerspective = true; perspVal = p0.persp; }
+
+    const tier1Slide = slides[(activeIdx + 1) % N];
+    const tier2Slide = N >= 5 ? slides[(activeIdx + 2) % N] : null;
+    const tier3Slide = N >= 7 ? slides[(activeIdx + 3) % N] : null;
+
+    const p1 = tier1Slide ? parseSlidePose(tier1Slide) : null;
+    const p2 = tier2Slide ? parseSlidePose(tier2Slide) : null;
+    const p3 = tier3Slide ? parseSlidePose(tier3Slide) : null;
+
+    if (p1 && p1.hasPersp) { usePerspective = true; perspVal = p1.persp; }
+
+    const t0 = { tx: 0, ty: p0.ty, tz: p0.tz, sc: p0.sc || 1, ry: 0, rz: 0, op: Math.max(0.95, p0.op) };
+    const t1 = (p1 && p1.hasInline && Math.abs(p1.tx) > 20) ? {
+      tx: Math.abs(p1.tx),
+      ty: p1.ty,
+      tz: p1.tz,
+      sc: p1.sc,
+      ry: p1.tx >= 0 ? p1.ry : -p1.ry,
+      rz: p1.tx >= 0 ? p1.rz : -p1.rz,
+      op: Math.max(0.60, p1.op)
+    } : fallback[1];
+
+    const t2 = (p2 && p2.hasInline && Math.abs(p2.tx) > t1.tx * 1.15 && p2.op > 0.12) ? {
+      tx: Math.abs(p2.tx),
+      ty: p2.ty,
+      tz: p2.tz,
+      sc: p2.sc,
+      ry: p2.tx >= 0 ? p2.ry : -p2.ry,
+      rz: p2.tx >= 0 ? p2.rz : -p2.rz,
+      op: p2.op
+    } : {
+      tx: t1.tx * 1.78,
+      ty: t1.ty * 2.1,
+      tz: t1.tz * 2.05,
+      sc: Math.max(0.66, t1.sc * 0.86),
+      ry: t1.ry * 1.75,
+      rz: t1.rz * 1.75,
+      op: Math.max(0.46, t1.op * 0.65)
+    };
+
+    const t3 = (p3 && p3.hasInline && Math.abs(p3.tx) > t2.tx * 1.05) ? {
+      tx: Math.abs(p3.tx),
+      ty: p3.ty,
+      tz: p3.tz,
+      sc: Math.min(t2.sc * 0.88, p3.sc),
+      ry: p3.tx >= 0 ? p3.ry : -p3.ry,
+      rz: p3.tx >= 0 ? p3.rz : -p3.rz,
+      op: 0
+    } : {
+      tx: t2.tx + (t2.tx - t1.tx) * 0.72,
+      ty: t2.ty + 10,
+      tz: t2.tz - 60,
+      sc: Math.max(0.56, t2.sc * 0.86),
+      ry: t2.ry * 1.3,
+      rz: t2.rz * 1.3,
+      op: 0
+    };
+
+    profile = [t0, t1, t2, t3];
+    dragScalePx = Math.max(135, Math.min(280, t1.tx * 1.08));
+  }
+
+  function evalPose(rel) {
+    const sign = rel < 0 ? -1 : 1;
+    const a = Math.abs(rel);
+    let pA, pB, f;
+    if (a <= 1) {
+      pA = profile[0]; pB = profile[1]; f = a;
+    } else if (a <= 2) {
+      pA = profile[1]; pB = profile[2]; f = a - 1;
+    } else {
+      pA = profile[2]; pB = profile[3]; f = Math.min(1, a - 2);
     }
+    return {
+      tx: sign * lerp(pA.tx, pB.tx, f),
+      ty: lerp(pA.ty, pB.ty, f),
+      tz: lerp(pA.tz, pB.tz, f),
+      sc: lerp(pA.sc, pB.sc, f),
+      ry: sign * lerp(pA.ry, pB.ry, f),
+      rz: sign * lerp(pA.rz, pB.rz, f),
+      op: lerp(pA.op, pB.op, f)
+    };
   }
 
   function paintAll() {
-    if (!N) return;
+    if (!N || !profile) return;
     for (let i = 0; i < N; i++) {
       const st = slideStates[i];
       const s = st.el;
       const rel = st.rel;
       const absRel = Math.abs(rel);
+      const pose = evalPose(rel);
 
-      const tx = rel * stride;
-      const ty = Math.min(22, absRel * 7.5);
-      const tz = -Math.min(180, absRel * 70);
-      const sc = Math.max(0.72, 1 - Math.min(1.6, absRel) * 0.135);
-      const ry = Math.max(-18, Math.min(18, -rel * 10.5));
-      const op = absRel <= 1.15
-        ? Math.max(0.56, 1 - absRel * 0.34)
-        : Math.max(0, 0.56 * (1 - (absRel - 1.15) / 0.72));
-
-      s.style.transform = `${baseSlidePrefix}perspective(1000px) translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, ${tz.toFixed(2)}px) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
-      s.style.opacity = op.toFixed(3);
-      s.style.zIndex = String(Math.max(1, Math.round(30 - absRel * 10)));
-      s.style.pointerEvents = (absRel < 0.45 && !dragging) ? 'auto' : 'none';
+      const perspPart = usePerspective ? `perspective(${perspVal}px) ` : '';
+      const ryPart = Math.abs(pose.ry) > 0.01 ? ` rotateY(${pose.ry.toFixed(2)}deg)` : '';
+      const rzPart = Math.abs(pose.rz) > 0.01 ? ` rotate(${pose.rz.toFixed(2)}deg)` : '';
+      s.style.transform = `${baseSlidePrefix}${perspPart}translate3d(${pose.tx.toFixed(2)}px, ${pose.ty.toFixed(2)}px, ${pose.tz.toFixed(2)}px)${ryPart}${rzPart} scale(${pose.sc.toFixed(4)})`;
+      s.style.opacity = Math.max(0, Math.min(1, pose.op)).toFixed(3);
+      s.style.zIndex = String(Math.max(1, Math.round(30 - absRel * 8)));
+      s.style.pointerEvents = (absRel < 0.42 && !dragging) ? 'auto' : 'none';
     }
 
     if (bgEl) {
-      const scClamped = Math.max(0.80, Math.min(1.24, bgSc));
+      const scClamped = Math.max(0.90, Math.min(1.12, bgSc));
       bgEl.style.transform = `${bgBasePrefix}translate3d(${bgTx.toFixed(2)}px, 0, 0) scale(${scClamped.toFixed(4)}) rotate(${bgRot.toFixed(2)}deg)`;
     }
   }
@@ -5225,7 +5353,6 @@ transform-origin: center center;
       const baseTarget = wrapDelta(i - activeIdx, N);
       const targetRel = baseTarget + (dragging ? dragCards : 0);
 
-      // Teleport hidden back-side slide across the far wrap seam silently
       if (Math.abs(targetRel - st.rel) > N * 0.52) {
         st.rel = targetRel;
         st.vRel = 0;
@@ -5235,15 +5362,15 @@ transform-origin: center center;
       const distFromFront = Math.abs(baseTarget);
       let k, d;
       if (dragging) {
-        // Front card tracks finger tightly; neighbors trail on coupled elastic springs
-        if (distFromFront < 0.5) { k = 460; d = 34.0; }
-        else if (distFromFront < 1.5) { k = 175; d = 14.5; }
-        else { k = 125; d = 12.0; }
+        // Crisp 1:1 finger tracking on center card; gentle coupled trail on neighbors
+        if (distFromFront < 0.5) { k = 520; d = 42.0; }
+        else if (distFromFront < 1.5) { k = 240; d = 24.5; }
+        else { k = 175; d = 20.5; }
       } else {
-        // Bouncy Material 3 Expressive coupled spring snap
-        if (distFromFront < 0.5) { k = 185; d = 14.2; }
-        else if (distFromFront < 1.5) { k = 145; d = 11.8; }
-        else { k = 115; d = 10.6; }
+        // Refined Material 3 spring (subtle ~3-4% settle, never over-bouncy)
+        if (distFromFront < 0.5) { k = 210; d = 21.5; }
+        else if (distFromFront < 1.5) { k = 180; d = 19.2; }
+        else { k = 155; d = 17.6; }
       }
 
       let rem = frameDt;
@@ -5262,21 +5389,21 @@ transform-origin: center center;
       }
     }
 
-    // Bouncy spring physics for the decorative background shape behind the carousel
+    // Subtle, refined spring physics for the decorative background shape
     if (bgEl) {
-      const tgtSc = dragging ? (1 - Math.min(0.07, Math.abs(dragCards) * 0.06)) : 1;
-      bgTgtTx = dragging ? (dragCards * 26) : 0;
-      const tgtRot = bgTgtRot + (dragging ? (dragCards * 14) : 0);
+      const tgtSc = dragging ? (1 - Math.min(0.04, Math.abs(dragCards) * 0.035)) : 1;
+      bgTgtTx = dragging ? (dragCards * 14) : 0;
+      const tgtRot = bgTgtRot + (dragging ? (dragCards * 7) : 0);
 
       let rem = frameDt;
       while (rem > 0) {
         const dt = Math.min(0.004, rem);
         rem -= dt;
-        bgVSc += ((tgtSc - bgSc) * 135 - bgVSc * 10.2) * dt;
+        bgVSc += ((tgtSc - bgSc) * 160 - bgVSc * 18.2) * dt;
         bgSc += bgVSc * dt;
-        bgVRot += ((tgtRot - bgRot) * 125 - bgVRot * 10.4) * dt;
+        bgVRot += ((tgtRot - bgRot) * 155 - bgVRot * 18.0) * dt;
         bgRot += bgVRot * dt;
-        bgVTx += ((bgTgtTx - bgTx) * 150 - bgVTx * 11.8) * dt;
+        bgVTx += ((bgTgtTx - bgTx) * 170 - bgVTx * 19.2) * dt;
         bgTx += bgVTx * dt;
       }
 
@@ -5295,11 +5422,8 @@ transform-origin: center center;
 
     paintAll();
 
-    if (anyMoving) {
-      rafId = requestAnimationFrame(stepPhysics);
-    } else {
-      rafId = 0;
-    }
+    if (anyMoving) rafId = requestAnimationFrame(stepPhysics);
+    else rafId = 0;
   }
 
   function kickPhysics() {
@@ -5315,15 +5439,15 @@ transform-origin: center center;
     activeIdx = newIdx;
 
     if (step !== 0 && bgEl) {
-      bgVSc += -1.35;
-      bgTgtRot += (step > 0 ? 18 : -18);
-      bgVTx += (step > 0 ? -75 : 75);
+      bgVSc += -0.55;
+      bgTgtRot += (step > 0 ? 8 : -8);
+      bgVTx += (step > 0 ? -32 : 32);
     }
 
     if (momentumVel !== 0) {
       for (let i = 0; i < N; i++) {
         const dist = Math.abs(wrapDelta(i - activeIdx, N));
-        const factor = dist < 0.5 ? 0.65 : (dist < 1.5 ? 0.48 : 0.30);
+        const factor = dist < 0.5 ? 0.42 : (dist < 1.5 ? 0.30 : 0.18);
         slideStates[i].vRel += momentumVel * factor;
       }
     }
@@ -5343,7 +5467,7 @@ transform-origin: center center;
 
     const centerSlide = slides[activeIdx] || slides[0];
     baseSlidePrefix = detectBasePrefix(centerSlide.style.transform);
-    measureMetrics();
+    sampleOriginal5CardProfile();
 
     slideStates = slides.map((el, i) => ({
       el,
@@ -5393,7 +5517,6 @@ transform-origin: center center;
         rootCar.classList.add('is-dragging');
         wasPausedBeforeDrag = rootCar.classList.contains('is-paused');
         rootCar.classList.add('is-paused');
-        measureMetrics();
         kickPhysics();
       } else {
         dragIntent = -1;
@@ -5407,15 +5530,15 @@ transform-origin: center center;
 
       const now = performance.now();
       const dt = Math.max(4, now - lastPtrT) / 1000;
-      const instVel = ((e.clientX - lastPtrX) / Math.max(120, stride)) / dt;
+      const instVel = ((e.clientX - lastPtrX) / dragScalePx) / dt;
       velCards = velCards * 0.45 + instVel * 0.55;
       lastPtrX = e.clientX;
       lastPtrT = now;
 
-      const rawCards = dx / Math.max(120, stride);
-      dragCards = Math.abs(rawCards) <= 1.15
+      const rawCards = dx / dragScalePx;
+      dragCards = Math.abs(rawCards) <= 1.10
         ? rawCards
-        : Math.sign(rawCards) * (1.15 + (Math.abs(rawCards) - 1.15) * 0.35);
+        : Math.sign(rawCards) * (1.10 + (Math.abs(rawCards) - 1.10) * 0.30);
       kickPhysics();
     }
   }, { capture: true, passive: false });
@@ -5437,14 +5560,14 @@ transform-origin: center center;
     suppressClickUntil = performance.now() + 360;
 
     const releaseOffset = dragCards;
-    const releaseVel = Math.max(-5.5, Math.min(5.5, velCards));
+    const releaseVel = Math.max(-4.0, Math.min(4.0, velCards));
     dragCards = 0;
     velCards = 0;
 
     let targetIdx = activeIdx;
-    if (releaseOffset < -0.22 || releaseVel < -0.60) {
+    if (releaseOffset < -0.22 || releaseVel < -0.65) {
       targetIdx = (activeIdx + 1) % N;
-    } else if (releaseOffset > 0.22 || releaseVel > 0.60) {
+    } else if (releaseOffset > 0.22 || releaseVel > 0.65) {
       targetIdx = (activeIdx - 1 + N) % N;
     }
 
@@ -5456,9 +5579,9 @@ transform-origin: center center;
         paintAll();
       }
     } else {
-      if (bgEl) bgVSc += -0.45;
+      if (bgEl) bgVSc += -0.20;
       for (let i = 0; i < N; i++) {
-        slideStates[i].vRel += releaseVel * 0.35;
+        slideStates[i].vRel += releaseVel * 0.22;
       }
       kickPhysics();
     }
@@ -5501,10 +5624,19 @@ transform-origin: center center;
     });
   }
 
+  // Keep 5-card spacing proportional when resizing viewport
   window.addEventListener('resize', () => {
-    if (!initialized) return;
-    measureMetrics();
-    paintAll();
+    if (!initialized || !profile || !slides.length) return;
+    const curW = slides[activeIdx].getBoundingClientRect().width;
+    if (curW > 60 && sampledCardW > 60) {
+      const ratio = curW / sampledCardW;
+      if (Math.abs(ratio - 1) > 0.02) {
+        profile.forEach(p => { p.tx *= ratio; });
+        dragScalePx = Math.max(135, Math.min(280, profile[1].tx * 1.08));
+        sampledCardW = curW;
+        paintAll();
+      }
+    }
   }, { passive: true });
 
   if (document.readyState === 'loading') {
