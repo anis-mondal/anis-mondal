@@ -1,35 +1,22 @@
-name: PR - Material 3 GitHub Insights Bottom Sheet & Activity Graphs
+name: One-Time Polish Material 3 GitHub Insights Sheet
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/pr-github-insights-sheet.yml"]
+    paths: [".github/workflows/polish-github-insights-sheet.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
-  pull-requests: write
-
-concurrency:
-  group: pr-github-insights-sheet
-  cancel-in-progress: false
 
 jobs:
-  create-insights-pr:
+  polish-insights-sheet:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Main
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Create Feature Branch
-        run: |
-          BRANCH="feat/github-insights-bottom-sheet"
-          git checkout -B "$BRANCH"
-          echo "BRANCH=$BRANCH" >> "$GITHUB_ENV"
-
-      - name: Fetch Real GitHub Insights Data
+      - name: Sync Accurate GitHub Insights (Distinct PRs vs Issues)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -57,15 +44,33 @@ jobs:
           stars = sum(int(r.get("stargazers_count") or 0) for r in repos)
           repo_cnt = int(user.get("public_repos") or len(repos))
 
+          # 1. Exact, strictly distinct Pull Requests vs Issues Opened counts via GraphQL first
+          pr_cnt = None
+          issue_cnt = None
+          if TOKEN:
+              try:
+                  gql_counts = "query($u:String!){user(login:$u){pullRequests{totalCount} issues{totalCount}}}"
+                  cr = json.loads(req("https://api.github.com/graphql", "POST", {"query": gql_counts, "variables": {"u": USER}}))
+                  u_node = (cr.get("data") or {}).get("user") or {}
+                  if isinstance(u_node.get("pullRequests"), dict):
+                      pr_cnt = int(u_node["pullRequests"].get("totalCount") or 0)
+                  if isinstance(u_node.get("issues"), dict):
+                      issue_cnt = int(u_node["issues"].get("totalCount") or 0)
+              except Exception as e:
+                  print("GraphQL PR/Issue count warn:", e)
+
           def cnt_q(q):
               try:
-                  return int(get_j("https://api.github.com/search/issues?per_page=1&q=" + urllib.parse.quote(q)).get("total_count") or 0)
+                  return int(get_j("https://api.github.com/search/issues?per_page=1&q=" + urllib.parse.quote_plus(q)).get("total_count") or 0)
               except Exception:
                   return 0
 
-          pr_cnt = cnt_q(f"author:{USER} type:pr")
-          issue_cnt = cnt_q(f"author:{USER} type:issue")
+          if pr_cnt is None:
+              pr_cnt = cnt_q(f"author:{USER} is:pr is:public")
+          if issue_cnt is None:
+              issue_cnt = cnt_q(f"author:{USER} is:issue -is:pr is:public")
 
+          # 2. Byte-weighted Top 5 Languages across non-fork public repos
           lang_b = {}
           for r in repos:
               if r.get("fork"):
@@ -81,6 +86,7 @@ jobs:
           s_langs = sorted(lang_b.items(), key=lambda x: x[1], reverse=True)
           top_langs = [{"name": k, "bytes": v, "pct": round(v * 100.0 / tot_b, 1)} for k, v in s_langs[:5]]
 
+          # 3. Full Daily Contribution Calendar
           today = datetime.date.today()
           try:
               start_dt = max(datetime.date(today.year - 4, 1, 1), datetime.date.fromisoformat((user.get("created_at") or "")[:10]))
@@ -104,7 +110,7 @@ jobs:
                                   c = int(d.get("contributionCount") or 0)
                                   daily[d["date"]] = {"date": d["date"], "count": c, "level": LV.get(d.get("contributionLevel"), 1 if c else 0)}
                   except Exception as e:
-                      print("GQL warn:", e)
+                      print("GQL cal warn:", e)
                   cur = end + datetime.timedelta(days=1)
 
           if not daily:
@@ -155,7 +161,7 @@ jobs:
           print(f"Synced: stars={stars}, repos={repo_cnt}, prs={pr_cnt}, issues={issue_cnt}, days={len(d_list)}")
           EOF
 
-      - name: Patch index.html with Material 3 GitHub Insights Sheet
+      - name: Upgrade GitHub Insights Bottom Sheet UI, Expressive Springs & Layout Fixes
         run: |
           python3 - << 'EOF'
           import re
@@ -163,131 +169,163 @@ jobs:
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          def wire_btn(src, rx, label, mode):
-              pat = re.compile(r'<(a|button)\b([^>]*)>([\s\S]*?)</\1>', re.I)
-              ok = False
-              def repl(m):
-                  nonlocal ok
-                  t, a, inn = m.group(1), m.group(2), m.group(3)
-                  if f'data-gh-sheet="{mode}"' in a:
-                      ok = True
-                      return m.group(0)
-                  if not re.search(rx, inn, re.I):
-                      return m.group(0)
-                  ok = True
-                  inn = re.sub(rx, label, inn, count=1, flags=re.I)
-                  if 'data-gh-sheet=' not in a:
-                      a += f' data-gh-sheet="{mode}"'
-                  return f'<{t}{a}>{inn}</{t}>'
-              return pat.sub(repl, src), ok
-
-          html, f1 = wire_btn(html, r'Open\s+GitHub\s+Profile', 'View GitHub Insights', 'overview')
-          html, f2 = wire_btn(html, r'Explore\s+Contributions', 'View Activity Graphs', 'activity')
-          print(f"Hub buttons wired: overview={f1}, activity={f2}")
-
+          # Remove prior sheet blocks cleanly (100% idempotent)
           html = re.sub(r'[ \t]*<style id="gh-sheet-css">[\s\S]*?</style>\s*\n?', '', html, flags=re.I)
-          html = re.sub(r'[ \t]*<!-- START: GitHub Insights Sheet -->[\s\S]*?<!-- END: GitHub Insights Sheet -->\s*\n?', '', html)
+          html = re.sub(r'[ \t]*<!-- START: GitHub Insights(?: Material 3 Bottom)? Sheet -->[\s\S]*?<!-- END: GitHub Insights(?: Material 3 Bottom)? Sheet -->\s*\n?', '', html)
           html = re.sub(r'[ \t]*<script id="gh-sheet-js">[\s\S]*?</script>\s*\n?', '', html, flags=re.I)
 
           css = """  <style id="gh-sheet-css">
-            .gs-bd{position:fixed;inset:0;z-index:88;background:rgba(10,7,13,.56);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;pointer-events:none;will-change:opacity}
+            .gs-bd{position:fixed;inset:0;z-index:88;background:rgba(10,7,13,.56);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;pointer-events:none;will-change:opacity}
             .gs-bd.on{pointer-events:auto}
-            .gs-sh{--g-bg:#f8f1f8;--g-c:#efe4ef;--g-c2:#e6d8e8;--g-c3:#dfd1e4;--g-pl:#e4d7e6;--g-i:var(--ink,#231b24);--g-m:var(--ink-muted,#625664);--g-a:var(--pri,#6d3fd1);--g-af:#fff;--g-as:var(--pri-c,#e5d4ff);--g-asf:#2b1457;--gc1:#7b4ce2;--gc2:#e05297;--gc3:#2a9d8f;--gc4:#e08d3c;--gc5:#4f7de8;--h0:rgba(110,92,120,.16);--h1:color-mix(in srgb,var(--g-a) 32%,var(--g-c));--h2:color-mix(in srgb,var(--g-a) 56%,var(--g-c));--h3:color-mix(in srgb,var(--g-a) 82%,var(--g-c));--h4:var(--g-a);position:fixed;left:0;right:0;bottom:0;top:clamp(46px,calc(var(--hdr-h,74px) - 8px),80px);z-index:90;margin:0 auto;max-width:1080px;background:var(--g-bg);color:var(--g-i);border-radius:30px 30px 0 0;box-shadow:0 -18px 54px rgba(0,0,0,.34);display:flex;flex-direction:column;overflow:hidden;transform:translate3d(0,110%,0);visibility:hidden;pointer-events:none;will-change:transform;box-sizing:border-box}
-            html[data-theme="dark"] .gs-sh{--g-bg:#171219;--g-c:#231c26;--g-c2:#2f2534;--g-c3:#392c3e;--g-pl:#2a222e;--g-i:var(--ink,#f4e9f5);--g-m:var(--ink-muted,#b5a6b8);--g-a:var(--pri,#ccb3ff);--g-af:#210e42;--g-as:#3a2d52;--g-asf:#ebdfff;--gc1:#cfb9ff;--gc2:#f5b3d0;--gc3:#90e0cf;--gc4:#f5c68a;--gc5:#9fc4ff;--h0:rgba(255,255,255,.08);--h1:color-mix(in srgb,var(--g-a) 28%,#261f2b);--h2:color-mix(in srgb,var(--g-a) 52%,#261f2b);--h3:color-mix(in srgb,var(--g-a) 78%,#261f2b);--h4:var(--g-a)}
+            .gs-sh{
+              --g-bg:#faf3fa;--g-c:#f1e6f2;--g-c2:#e8d9eb;--g-c3:#e2d2e7;--g-pl:#e6d9ea;
+              --g-i:var(--ink,#221924);--g-m:var(--ink-muted,#645767);--g-a:var(--pri,#6d3fd1);
+              --g-af:#fff;--g-as:var(--pri-c,#e6d7ff);--g-asf:#27114f;
+              --st1-bg:color-mix(in srgb,var(--g-a) 22%,#efe5ff);--st1-fg:color-mix(in srgb,var(--g-a) 88%,#210a54);
+              --st2-bg:#ebe1f6;--st2-fg:#2d2238;
+              --st3-bg:#f8d8ef;--st3-fg:#5b1f49;
+              --st4-bg:#e5ebf8;--st4-fg:#22314d;
+              --h0:rgba(105,88,118,.14);
+              --h1:color-mix(in srgb,var(--g-a) 30%,var(--g-c));
+              --h2:color-mix(in srgb,var(--g-a) 55%,var(--g-c));
+              --h3:color-mix(in srgb,var(--g-a) 78%,var(--g-c));
+              --h4:color-mix(in srgb,var(--g-a) 96%,#1d0d3d);
+              position:fixed;left:0;right:0;bottom:0;top:clamp(16px,2.8vh,26px);top:clamp(16px,2.8dvh,26px);
+              z-index:90;margin:0 auto;max-width:1080px;background:var(--g-bg);color:var(--g-i);
+              border-radius:32px 32px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.38);
+              display:flex;flex-direction:column;overflow:hidden;transform:translate3d(0,110%,0);
+              visibility:hidden;pointer-events:none;will-change:transform;box-sizing:border-box;
+            }
+            html[data-theme="dark"] .gs-sh{
+              --g-bg:#161118;--g-c:#221b25;--g-c2:#2d2332;--g-c3:#382b3f;--g-pl:#29202e;
+              --g-i:var(--ink,#f5eaf6);--g-m:var(--ink-muted,#b4a5b9);--g-a:var(--pri,#ccb3ff);
+              --g-af:#200d42;--g-as:#3b2d54;--g-asf:#efe4ff;
+              --st1-bg:color-mix(in srgb,var(--g-a) 44%,#2c1464);--st1-fg:#ffffff;
+              --st2-bg:#352c44;--st2-fg:#efe5ff;
+              --st3-bg:#4a2944;--st3-fg:#ffdbf2;
+              --st4-bg:#29364a;--st4-fg:#dcebff;
+              --h0:rgba(255,255,255,.08);
+              --h1:color-mix(in srgb,var(--g-a) 26%,#251e2a);
+              --h2:color-mix(in srgb,var(--g-a) 50%,#251e2a);
+              --h3:color-mix(in srgb,var(--g-a) 76%,#251e2a);
+              --h4:color-mix(in srgb,var(--g-a) 96%,#ffffff);
+            }
             .gs-sh.on{visibility:visible;pointer-events:auto}
-            .gs-gr{flex:none;padding:10px 20px 12px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:var(--g-bg);border-bottom:1px solid color-mix(in srgb,var(--g-i) 8%,transparent)}
+            .gs-gr{flex:none;padding:12px 22px 10px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:var(--g-bg)}
             .gs-gr:active{cursor:grabbing}
-            .gs-hd{width:44px;height:4.5px;border-radius:999px;background:color-mix(in srgb,var(--g-m) 60%,transparent);margin:0 auto 14px;transition:width .25s ease,background-color .25s ease}
-            .gs-gr:active .gs-hd{width:58px;background:var(--g-a)}
+            .gs-hd{width:46px;height:4.5px;border-radius:999px;background:color-mix(in srgb,var(--g-m) 58%,transparent);margin:0 auto 14px;transition:width .28s cubic-bezier(.34,1.56,.64,1),background-color .22s}
+            .gs-gr:active .gs-hd{width:64px;background:var(--g-a)}
             .gs-hr{display:flex;align-items:center;justify-content:space-between;gap:12px}
-            .gs-tl{margin:0;font-size:clamp(1.32rem,3.2vw,1.62rem);font-weight:820;letter-spacing:-.02em;line-height:1.15}
+            .gs-tl{margin:0;font-size:clamp(1.38rem,3.4vw,1.68rem);font-weight:860;font-variation-settings:"wght" 820,"ROND" 100;letter-spacing:-.025em;line-height:1.15}
             .gs-ha{display:flex;align-items:center;gap:8px;flex:none}
-            .gs-eb{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--g-c);color:var(--g-i);text-decoration:none;font-size:.84rem;font-weight:700;transition:transform .16s ease}
-            .gs-eb:active{transform:scale(.94)}
-            .gs-cb{width:40px;height:40px;border:0;border-radius:50%;background:var(--g-c);color:var(--g-i);display:grid;place-items:center;cursor:pointer;transition:transform .18s cubic-bezier(.34,1.5,.64,1)}
-            .gs-cb:active{transform:scale(.9)}
+            .gs-eb{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;background:var(--g-c);color:var(--g-i);text-decoration:none;font-size:.85rem;font-weight:760;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+            .gs-eb:active{transform:scale(.93)}
+            .gs-cb{width:40px;height:40px;border:0;border-radius:50%;background:var(--g-c);color:var(--g-i);display:grid;place-items:center;cursor:pointer;transition:transform .22s cubic-bezier(.34,1.56,.64,1)}
+            .gs-cb:active{transform:scale(.88)}
             .gs-cb svg,.gs-eb svg{width:18px;height:18px;fill:currentColor}
-            .gs-sc{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:18px 18px 42px;display:flex;flex-direction:column;gap:24px}
-            @media(min-width:760px){.gs-sc{padding:22px 28px 48px;gap:28px}}
-            .gs-shd h3{margin:0 0 4px;font-size:1.28rem;font-weight:800;letter-spacing:-.015em}
-            .gs-shd p{margin:0;font-size:.9rem;color:var(--g-m);line-height:1.45}
+            .gs-sc{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 18px 46px;display:flex;flex-direction:column;gap:26px;box-sizing:border-box}
+            .gs-sc>section{min-width:0;max-width:100%}
+            @media(min-width:760px){.gs-sc{padding:16px 28px 52px;gap:30px}}
+            .gs-shd h3{margin:0 0 3px;font-size:1.34rem;font-weight:840;font-variation-settings:"wght" 800,"ROND" 100;letter-spacing:-.02em}
+            .gs-shd p{margin:0;font-size:.88rem;color:var(--g-m);line-height:1.4}
             .gs-sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-            .gs-st{padding:22px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:122px;background:var(--g-c2);color:var(--g-i);transition:transform .28s cubic-bezier(.34,1.56,.64,1);user-select:none}
-            .gs-st:active{transform:scale(.96)}
-            .gs-st.hero{background:var(--g-a);color:var(--g-af)}
-            .gs-st.hero .gs-sl{color:color-mix(in srgb,var(--g-af) 84%,transparent)}
-            .gs-st.ton{background:var(--g-c3)}
-            .gs-st:nth-child(1){border-radius:34px 12px 12px 12px}.gs-st:nth-child(2){border-radius:12px 34px 12px 12px}
-            .gs-st:nth-child(3){border-radius:12px 12px 12px 34px}.gs-st:nth-child(4){border-radius:12px 12px 34px 12px}
-            @media(min-width:760px){.gs-sg{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.gs-st{min-height:116px}.gs-st:nth-child(1){border-radius:32px 10px 10px 32px}.gs-st:nth-child(2),.gs-st:nth-child(3){border-radius:10px}.gs-st:nth-child(4){border-radius:10px 32px 32px 10px}}
-            .gs-sn{font-size:clamp(1.85rem,4.6vw,2.35rem);font-weight:850;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
-            .gs-sl{font-size:.86rem;font-weight:600;color:var(--g-m)}
-            .gs-pn{background:var(--g-c);border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:16px}
-            .gs-lb{display:flex;width:100%;height:26px;gap:4px}
-            .gs-ls{height:100%;min-width:10px;border-radius:6px;cursor:pointer;transition:transform .35s cubic-bezier(.34,1.56,.64,1),filter .2s}
-            .gs-ls:first-child{border-radius:13px 6px 6px 13px}.gs-ls:last-child{border-radius:6px 13px 13px 6px}.gs-ls:only-child{border-radius:13px}
-            .gs-ls.hi{transform:scaleY(1.16);filter:brightness(1.08)}
-            .gs-ll{display:flex;flex-direction:column;gap:10px}
-            .gs-lr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 6px;border-radius:12px;cursor:pointer;transition:background-color .2s,transform .24s cubic-bezier(.34,1.5,.64,1)}
-            .gs-lr.hi{background:color-mix(in srgb,var(--g-i) 7%,transparent);transform:translateX(3px)}
-            .gs-lf{display:flex;align-items:center;gap:10px;font-size:.94rem;font-weight:650}
-            .gs-dt{width:11px;height:11px;border-radius:50%;flex:none}
-            .gs-lp{font-size:.92rem;font-weight:760;font-variant-numeric:tabular-nums}
-            .gs-mp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-            .gs-mc{border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:3px}
-            .gs-mc.ta{background:var(--g-as);color:var(--g-asf)}.gs-mc.tb{background:var(--g-c3)}
-            .gs-mv{font-size:1.48rem;font-weight:840;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
-            .gs-ml{font-size:.82rem;font-weight:600;opacity:.82}
-            .gs-seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--g-pl);border-radius:999px;padding:4px;gap:2px;overflow:hidden}
+            .gs-st{
+              padding:26px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+              text-align:center;gap:6px;min-height:132px;cursor:pointer;user-select:none;
+              -webkit-tap-highlight-color:transparent;will-change:border-radius,transform;box-sizing:border-box;
+            }
+            .gs-st.c1{background:var(--st1-bg);color:var(--st1-fg)}
+            .gs-st.c2{background:var(--st2-bg);color:var(--st2-fg)}
+            .gs-st.c3{background:var(--st3-bg);color:var(--st3-fg)}
+            .gs-st.c4{background:var(--st4-bg);color:var(--st4-fg)}
+            .gs-st:nth-child(1){border-radius:36px 12px 12px 12px}.gs-st:nth-child(2){border-radius:12px 36px 12px 12px}
+            .gs-st:nth-child(3){border-radius:12px 12px 12px 36px}.gs-st:nth-child(4){border-radius:12px 12px 36px 12px}
+            @media(min-width:760px){
+              .gs-sg{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+              .gs-st{min-height:126px}
+              .gs-st:nth-child(1){border-radius:34px 10px 10px 34px}
+              .gs-st:nth-child(2),.gs-st:nth-child(3){border-radius:10px}
+              .gs-st:nth-child(4){border-radius:10px 34px 34px 10px}
+            }
+            .gs-sn{font-size:clamp(2.35rem,6.4vw,2.95rem);font-weight:900;font-variation-settings:"wght" 860,"ROND" 100;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
+            .gs-sl{font-size:.92rem;font-weight:720;font-variation-settings:"wght" 660,"ROND" 100;opacity:.86}
+            .gs-pn{min-width:0;max-width:100%;overflow:hidden;box-sizing:border-box;background:var(--g-c);border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:16px}
+            .gs-lb{display:flex;width:100%;height:28px;gap:4px}
+            .gs-ls{height:100%;min-width:10px;border-radius:7px;cursor:pointer;transform-origin:center;transition:transform .38s cubic-bezier(.34,1.6,.64,1),filter .2s}
+            .gs-ls:first-child{border-radius:14px 7px 7px 14px}.gs-ls:last-child{border-radius:7px 14px 14px 7px}.gs-ls:only-child{border-radius:14px}
+            .gs-ls.hi{transform:scaleY(1.22);filter:brightness(1.08)}
+            .gs-ll{display:flex;flex-direction:column;gap:8px}
+            .gs-lr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px;border-radius:14px;cursor:pointer;transition:background-color .2s,transform .32s cubic-bezier(.34,1.56,.64,1)}
+            .gs-lr.hi{background:color-mix(in srgb,var(--g-i) 8%,transparent);transform:translateX(4px)}
+            .gs-lf{display:flex;align-items:center;gap:10px;font-size:.96rem;font-weight:780;font-variation-settings:"wght" 730,"ROND" 100}
+            .gs-dt{width:12px;height:12px;border-radius:50%;flex:none;transition:transform .3s cubic-bezier(.34,1.6,.64,1)}
+            .gs-lr.hi .gs-dt{transform:scale(1.25)}
+            .gs-lp{font-size:.94rem;font-weight:820;font-variation-settings:"wght" 760,"ROND" 100;font-variant-numeric:tabular-nums}
+            .gs-mp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
+            .gs-mc{min-width:0;border-radius:22px;padding:15px 14px;display:flex;align-items:center;gap:11px;transition:transform .32s cubic-bezier(.34,1.56,.64,1);user-select:none}
+            .gs-mc:active{transform:scale(.95)}
+            .gs-mc.ta{background:var(--g-as);color:var(--g-asf)}.gs-mc.tb{background:var(--g-c3);color:var(--g-i)}
+            .gs-mc-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+            .gs-mv{font-size:clamp(1.22rem,3.6vw,1.48rem);font-weight:860;font-variation-settings:"wght" 820,"ROND" 100;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+            .gs-ml{font-size:.8rem;font-weight:660;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+            .gs-sk-ic{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,currentColor 14%,transparent);transition:border-radius .35s cubic-bezier(.34,1.56,.64,1),transform .35s cubic-bezier(.34,1.56,.64,1)}
+            .gs-mc:active .gs-sk-ic{border-radius:50%;transform:scale(1.08)}
+            .gs-sk-ic svg{width:22px;height:22px;fill:currentColor}
+            .gs-seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--g-pl);border-radius:999px;padding:4px;gap:2px;overflow:hidden;min-width:0}
             .gs-th{position:absolute;top:4px;bottom:4px;left:0;border-radius:999px;background:var(--g-a);pointer-events:none;z-index:0;will-change:transform,width}
-            .gs-sb{position:relative;z-index:1;border:0;background:none;color:var(--g-m);padding:10px 12px;border-radius:999px;font-family:inherit;font-size:.88rem;font-weight:740;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:color .22s;-webkit-tap-highlight-color:transparent}
-            .gs-sb svg{width:16px;height:16px;fill:currentColor;flex:none}
+            .gs-sb{position:relative;z-index:1;border:0;background:none;color:var(--g-m);padding:11px 12px;border-radius:999px;font-family:inherit;font-size:.9rem;font-weight:760;font-variation-settings:"wght" 720,"ROND" 100;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:color .22s;-webkit-tap-highlight-color:transparent}
+            .gs-sb svg{width:17px;height:17px;fill:currentColor;flex:none}
             .gs-sb[aria-selected="true"]{color:var(--g-af)}
-            .gs-aw{display:flex;flex-direction:column;gap:14px}
-            .gs-ag{display:grid;grid-template-columns:1fr;gap:16px}
+            .gs-aw{display:flex;flex-direction:column;gap:14px;min-width:0;max-width:100%}
+            .gs-ag{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;max-width:100%}
             @media(max-width:839px){.gs-aw[data-mv="graphs"] .gs-chm{display:none}.gs-aw[data-mv="heatmap"] .gs-cgr{display:none}}
             @media(min-width:840px){.gs-mt{display:none!important}.gs-ag{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.gs-chm,.gs-cgr{display:flex!important}}
-            .gs-ch{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
-            .gs-ct{margin:0;font-size:1.08rem;font-weight:800}.gs-cs{margin:2px 0 0;font-size:.84rem;color:var(--g-m)}
-            .gs-tp{font-size:.78rem;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--g-as);color:var(--g-asf);white-space:nowrap;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
-            .gs-tp.pop{transform:scale(1.06)}
-            .gs-hs{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding:4px 2px 8px;scrollbar-width:thin}
-            .gs-hi{display:inline-flex;flex-direction:column;gap:6px;min-width:max-content}
-            .gs-hm{display:grid;grid-auto-flow:column;grid-auto-columns:15px;gap:4px;font-size:.72rem;font-weight:700;color:var(--g-m);height:16px}
+            .gs-ch{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;min-width:0}
+            .gs-ct{margin:0;font-size:1.12rem;font-weight:820;font-variation-settings:"wght" 780,"ROND" 100}.gs-cs{margin:2px 0 0;font-size:.84rem;color:var(--g-m)}
+            .gs-tp{font-size:.78rem;font-weight:740;padding:6px 12px;border-radius:999px;background:var(--g-as);color:var(--g-asf);white-space:nowrap;transition:transform .3s cubic-bezier(.34,1.65,.64,1)}
+            .gs-tp.pop{transform:scale(1.08)}
+            .gs-hs,.gs-ps{width:100%;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}
+            .gs-hs::-webkit-scrollbar,.gs-ps::-webkit-scrollbar{display:none}
+            .gs-sbar{position:relative;width:100%;height:7px;border-radius:999px;background:color-mix(in srgb,var(--g-m) 18%,transparent);overflow:hidden;margin-top:2px;touch-action:none;cursor:pointer;transition:opacity .25s ease}
+            .gs-sbar.hide{opacity:0;pointer-events:none;height:0;margin:0}
+            .gs-sth{position:absolute;top:0;bottom:0;left:0;border-radius:999px;background:color-mix(in srgb,var(--g-a) 78%,var(--g-i));min-width:34px;will-change:transform,width}
+            .gs-hs{padding:6px 10px 8px;box-sizing:border-box}
+            .gs-hi{display:inline-flex;flex-direction:column;gap:6px;min-width:max-content;padding-right:6px}
+            .gs-hm{display:grid;grid-auto-flow:column;grid-auto-columns:15px;gap:4px;font-size:.72rem;font-weight:720;color:var(--g-m);height:16px;padding:0 4px}
             .gs-hm span{white-space:nowrap}
-            .gs-hg{display:grid;grid-template-rows:repeat(7,15px);grid-auto-flow:column;grid-auto-columns:15px;gap:4px}
-            .gs-hc{width:15px;height:15px;border:0;padding:0;background:var(--h0);border-radius:4px;cursor:pointer;transition:transform .28s cubic-bezier(.34,1.65,.64,1),box-shadow .2s}
-            .gs-hc[data-lv="1"]{background:var(--h1);border-radius:5px}.gs-hc[data-lv="2"]{background:var(--h2);border-radius:6px}.gs-hc[data-lv="3"]{background:var(--h3);border-radius:50%}.gs-hc[data-lv="4"]{background:var(--h4);border-radius:4.5px;transform:rotate(45deg) scale(.84)}
-            .gs-hc.sel{transform:scale(1.28)!important;box-shadow:0 0 0 2px var(--g-i);z-index:2}
-            .gs-hc[data-lv="4"].sel{transform:rotate(45deg) scale(1.1)!important}
-            .gs-hl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.76rem;color:var(--g-m);font-weight:600}
+            .gs-hg{display:grid;grid-template-rows:repeat(7,15px);grid-auto-flow:column;grid-auto-columns:15px;gap:4px;padding:4px}
+            .gs-hc{width:15px;height:15px;border:0;padding:0;background:var(--h0);border-radius:5.5px;cursor:pointer;position:relative;transition:transform .32s cubic-bezier(.34,1.7,.64,1),box-shadow .2s}
+            .gs-hc[data-lv="1"]{background:var(--h1)}.gs-hc[data-lv="2"]{background:var(--h2)}.gs-hc[data-lv="3"]{background:var(--h3)}.gs-hc[data-lv="4"]{background:var(--h4)}
+            .gs-hc.sel{transform:scale(1.15);box-shadow:0 0 0 1.8px var(--g-c),0 0 0 3.6px var(--g-i);z-index:3}
+            .gs-hl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.76rem;color:var(--g-m);font-weight:650;flex-wrap:wrap}
             .gs-hls{display:inline-flex;align-items:center;gap:5px}
-            .gs-hls i{display:block;width:12px;height:12px;border-radius:3.5px;background:var(--h0)}
-            .gs-hls i[data-lv="1"]{background:var(--h1);border-radius:4.5px}.gs-hls i[data-lv="2"]{background:var(--h2);border-radius:5.5px}.gs-hls i[data-lv="3"]{background:var(--h3);border-radius:50%}.gs-hls i[data-lv="4"]{background:var(--h4);border-radius:3.5px;transform:rotate(45deg) scale(.84)}
+            .gs-hls i{display:block;width:13px;height:13px;border-radius:4.5px;background:var(--h0)}
+            .gs-hls i[data-lv="1"]{background:var(--h1)}.gs-hls i[data-lv="2"]{background:var(--h2)}.gs-hls i[data-lv="3"]{background:var(--h3)}.gs-hls i[data-lv="4"]{background:var(--h4)}
             .gs-bm{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-            .gs-bn{font-size:1.85rem;font-weight:850;letter-spacing:-.025em;line-height:1;font-variant-numeric:tabular-nums}
-            .gs-ba{font-size:.85rem;font-weight:600;color:var(--g-m)}
-            .gs-cs2{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;align-items:stretch;min-height:184px}
-            .gs-ya{display:flex;flex-direction:column;justify-content:space-between;padding:4px 0 24px;font-size:.72rem;font-weight:650;color:var(--g-m);text-align:right;font-variant-numeric:tabular-nums}
-            .gs-ps{position:relative;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-            .gs-bw{position:relative;height:184px;display:flex;align-items:flex-end;gap:6px;padding:8px 4px 24px;box-sizing:border-box;min-width:100%}
-            .gs-bw.m{min-width:480px;gap:5px}.gs-bw.y{justify-content:space-between;gap:7px}
-            .gs-al{position:absolute;left:0;right:0;border-top:1.5px dashed color-mix(in srgb,var(--g-m) 55%,transparent);pointer-events:none;z-index:1}
-            .gs-bc{position:relative;flex:1 1 0;min-width:11px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
-            .gs-bp{width:100%;max-width:24px;min-height:3px;border-radius:999px;background:color-mix(in srgb,var(--g-a) 42%,var(--g-c3));transform-origin:bottom;will-change:height,transform;transition:background-color .22s,transform .25s cubic-bezier(.34,1.56,.64,1)}
-            .gs-bw.m .gs-bp{max-width:11px}
+            .gs-bn{font-size:2rem;font-weight:880;font-variation-settings:"wght" 840,"ROND" 100;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+            .gs-ba{font-size:.86rem;font-weight:650;color:var(--g-m)}
+            .gs-cs2{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;align-items:stretch;min-height:186px;min-width:0}
+            .gs-ya{display:flex;flex-direction:column;justify-content:space-between;padding:6px 0 24px;font-size:.72rem;font-weight:680;color:var(--g-m);text-align:right;font-variant-numeric:tabular-nums}
+            .gs-bw{position:relative;height:186px;display:flex;align-items:flex-end;gap:6px;padding:10px 6px 24px;box-sizing:border-box;min-width:100%}
+            .gs-bw.m{min-width:520px;gap:5px}.gs-bw.y{justify-content:space-between;gap:7px}
+            .gs-bc{position:relative;flex:1 1 0;min-width:12px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+            .gs-bp{width:100%;max-width:24px;min-height:4px;border-radius:999px;background:color-mix(in srgb,var(--g-a) 44%,var(--g-c3));transform-origin:bottom;will-change:height,transform;transition:background-color .22s,transform .32s cubic-bezier(.34,1.65,.64,1)}
+            .gs-bw.m .gs-bp{max-width:12px}
             .gs-bp.z{background:color-mix(in srgb,var(--g-m) 22%,transparent)}
             .gs-bp.pk,.gs-bc.sel .gs-bp{background:var(--g-a)}
-            .gs-bc.sel .gs-bp{transform:scaleX(1.16)}
-            .gs-bl{position:absolute;bottom:-20px;font-size:.68rem;font-weight:650;color:var(--g-m);white-space:nowrap;font-variant-numeric:tabular-nums}
-            .gs-bc.sel .gs-bl{color:var(--g-i);font-weight:800}
-            .gs-wb{position:relative;width:100%;height:184px;padding:6px 0 24px;box-sizing:border-box}
-            .gs-ws{width:100%;height:148px;overflow:visible;display:block}
-            .gs-wx{display:flex;justify-content:space-between;font-size:.72rem;font-weight:650;color:var(--g-m);margin-top:6px}
-            @media(prefers-reduced-motion:reduce){.gs-st,.gs-ls,.gs-hc,.gs-bp,.gs-cb{transition:none!important}}
+            .gs-bc.sel .gs-bp{transform:scaleX(1.22)}
+            .gs-bl{position:absolute;bottom:-20px;font-size:.69rem;font-weight:680;color:var(--g-m);white-space:nowrap;font-variant-numeric:tabular-nums}
+            .gs-bc.sel .gs-bl{color:var(--g-i);font-weight:820}
+            .gs-wb{position:relative;height:186px;padding:10px 10px 24px;box-sizing:border-box}
+            .gs-ws{width:100%;height:146px;overflow:visible;display:block}
+            .gs-wx{display:flex;justify-content:space-between;font-size:.71rem;font-weight:680;color:var(--g-m);margin-top:6px}
+            @media(prefers-reduced-motion:reduce){.gs-st,.gs-ls,.gs-hc,.gs-bp,.gs-cb,.gs-mc,.gs-sk-ic{transition:none!important}}
           </style>"""
 
-          markup = """  <!-- START: GitHub Insights Sheet -->
+          on_fire_svg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.62 2.42c-.42-.38-1.1-.12-1.15.44-.22 2.48-1.56 4.18-3.04 5.62-1.62 1.58-3.43 3.35-3.43 6.52 0 3.87 3.13 7 7 7s7-3.13 7-7c0-2.66-1.18-5.08-3.02-6.82-.38-.36-1-.16-1.1.35-.24 1.16-.86 2.12-1.78 2.62.48-2.85-.02-5.73-2.48-7.73Zm-.62 16.58c-1.78 0-3.22-1.4-3.22-3.15 0-1.12.56-2.06 1.54-2.88.58-.48 1.24-.98 1.58-1.64.2-.38.74-.34.86.08.34 1.18 1.04 1.94 1.66 2.6.48.52.8 1.14.8 1.84 0 1.75-1.44 3.15-3.22 3.15Z"/></svg>'
+          unstop_svg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M13.35 2.55c-.46-.36-1.14-.04-1.12.54.06 2.02-.96 3.44-2.48 4.92-2.18 2.12-4.25 4.14-4.25 7.49 0 3.59 2.91 6.5 6.5 6.5s6.5-2.91 6.5-6.5c0-4.96-2.48-9.78-5.15-12.95Zm-1.35 16.2c-1.82 0-3.25-1.42-3.25-3.2 0-1.62.98-2.82 2.25-3.98.36-.33.94-.12.98.36.08 1.06.72 1.88 1.68 2.38.56.3.94.88.94 1.56 0 1.6-1.16 2.88-2.6 2.88Z"/></svg>'
+
+          markup = f"""  <!-- START: GitHub Insights Sheet -->
           <div class="gs-bd" id="gs-bd" aria-hidden="true"></div>
           <aside class="gs-sh" id="gs-sh" role="dialog" aria-modal="true" aria-labelledby="gs-tl" aria-hidden="true">
             <div class="gs-gr" id="gs-gr">
@@ -301,27 +339,27 @@ jobs:
               </div>
             </div>
             <div class="gs-sc" id="gs-sc">
-              <section aria-label="GitHub Stats">
-                <div class="gs-sg">
-                  <div class="gs-st hero"><span class="gs-sn" data-st="stars">—</span><span class="gs-sl">Total Stars</span></div>
-                  <div class="gs-st"><span class="gs-sn" data-st="repos">—</span><span class="gs-sl">Public Repos</span></div>
-                  <div class="gs-st ton"><span class="gs-sn" data-st="prs">—</span><span class="gs-sl">Pull Requests</span></div>
-                  <div class="gs-st"><span class="gs-sn" data-st="issues">—</span><span class="gs-sl">Issues Opened</span></div>
+              <section class="gs-ent" aria-label="GitHub Stats">
+                <div class="gs-sg" id="gs-sg">
+                  <div class="gs-st c1" data-ci="0"><span class="gs-sn" data-st="stars">—</span><span class="gs-sl">Total Stars</span></div>
+                  <div class="gs-st c2" data-ci="1"><span class="gs-sn" data-st="repos">—</span><span class="gs-sl">Public Repos</span></div>
+                  <div class="gs-st c3" data-ci="2"><span class="gs-sn" data-st="prs">—</span><span class="gs-sl">Pull Requests</span></div>
+                  <div class="gs-st c4" data-ci="3"><span class="gs-sn" data-st="issues">—</span><span class="gs-sl">Issues Opened</span></div>
                 </div>
               </section>
-              <section aria-labelledby="gs-lh">
-                <div class="gs-shd"><h3 id="gs-lh">Top Languages</h3><p>How your codebase is distributed across your top 5 languages.</p></div>
+              <section class="gs-ent" aria-labelledby="gs-lh">
+                <div class="gs-shd"><h3 id="gs-lh">Top Languages</h3><p>Most-used languages across public repositories</p></div>
                 <div class="gs-pn" style="margin-top:12px">
                   <div class="gs-lb" id="gs-lb"></div>
                   <div class="gs-ll" id="gs-ll"></div>
                   <div class="gs-mp">
-                    <div class="gs-mc ta"><span class="gs-mv" id="gs-t3">—</span><span class="gs-ml">Top 3 share</span></div>
-                    <div class="gs-mc tb"><span class="gs-mv" id="gs-lt">—</span><span class="gs-ml">Languages used</span></div>
+                    <div class="gs-mc ta"><div class="gs-mc-txt"><span class="gs-mv" id="gs-prim">—</span><span class="gs-ml">Primary language</span></div></div>
+                    <div class="gs-mc tb"><div class="gs-mc-txt"><span class="gs-mv" id="gs-lt">—</span><span class="gs-ml">Languages used</span></div></div>
                   </div>
                 </div>
               </section>
-              <section id="gs-as" aria-labelledby="gs-ah">
-                <div class="gs-shd"><h3 id="gs-ah">GitHub Activity</h3><p>Funky contribution calendar and rolling activity graphs.</p></div>
+              <section class="gs-ent" id="gs-as" aria-labelledby="gs-ah">
+                <div class="gs-shd"><h3 id="gs-ah">GitHub Activity</h3><p>Daily commits, streaks &amp; contribution trends</p></div>
                 <div class="gs-aw" id="gs-aw" data-mv="graphs" style="margin-top:12px">
                   <div class="gs-seg gs-mt" id="gs-ms" role="tablist" aria-label="Activity view">
                     <span class="gs-th" aria-hidden="true"></span>
@@ -335,22 +373,24 @@ jobs:
                         <span class="gs-tp" id="gs-htip">Swipe &amp; tap</span>
                       </div>
                       <div class="gs-hs" id="gs-hs"><div class="gs-hi"><div class="gs-hm" id="gs-hm"></div><div class="gs-hg" id="gs-hg"></div></div></div>
+                      <div class="gs-sbar" id="gs-hbar"><span class="gs-sth" id="gs-hth"></span></div>
                       <div class="gs-hl">
-                        <span>Swipe left for older months</span>
+                        <span>Swipe for older months</span>
                         <span class="gs-hls">Less <i data-lv="0"></i><i data-lv="1"></i><i data-lv="2"></i><i data-lv="3"></i><i data-lv="4"></i> More</span>
                       </div>
                       <div class="gs-mp">
-                        <div class="gs-mc ta"><span class="gs-mv" id="gs-scur">—</span><span class="gs-ml">Current streak</span></div>
-                        <div class="gs-mc tb"><span class="gs-mv" id="gs-smax">—</span><span class="gs-ml">Longest streak</span></div>
+                        <div class="gs-mc ta"><span class="gs-sk-ic">{on_fire_svg}</span><div class="gs-mc-txt"><span class="gs-mv" id="gs-scur">—</span><span class="gs-ml">Current streak</span></div></div>
+                        <div class="gs-mc tb"><span class="gs-sk-ic">{unstop_svg}</span><div class="gs-mc-txt"><span class="gs-mv" id="gs-smax">—</span><span class="gs-ml">Longest streak</span></div></div>
                       </div>
                     </div>
                     <div class="gs-pn gs-cgr">
                       <div class="gs-ch">
-                        <div><h4 class="gs-ct" id="gs-gt">Past 30 Days</h4><p class="gs-cs" id="gs-gs">Rolling monthly breakdown</p></div>
+                        <div><h4 class="gs-ct" id="gs-gt">Past 30 Days</h4><p class="gs-cs" id="gs-gs">Rolling 30-day activity</p></div>
                         <span class="gs-tp" id="gs-gtip">Tap a bar</span>
                       </div>
                       <div class="gs-bm"><span class="gs-bn" id="gs-gtot">—</span><span class="gs-ba" id="gs-gavg">contributions</span></div>
                       <div class="gs-cs2"><div class="gs-ya" id="gs-ya"><span>—</span><span>—</span><span>0</span></div><div class="gs-ps" id="gs-ps"></div></div>
+                      <div class="gs-sbar" id="gs-pbar"><span class="gs-sth" id="gs-pth"></span></div>
                       <div class="gs-seg" id="gs-rs" role="tablist" aria-label="Graph timeframe">
                         <span class="gs-th" aria-hidden="true"></span>
                         <button type="button" class="gs-sb" role="tab" data-rg="monthly" aria-selected="true">Monthly</button>
@@ -374,19 +414,144 @@ jobs:
 
             const vibe = (m) => { if (!RM && navigator.vibrate) try { navigator.vibrate(m); } catch {} };
             const MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-            const LC = ['var(--gc1)','var(--gc2)','var(--gc3)','var(--gc4)','var(--gc5)'];
             const fN = (n) => { const v = Math.round(+n || 0); return v >= 10000 ? (v / 1000).toFixed(1).replace(/\.0$/, '') + 'K' : v.toLocaleString(); };
             const fD = (s) => { const p = (s || '').split('-').map(Number); return p.length === 3 ? `${MO[(p[1] - 1) % 12]} ${p[2]}, ${p[0]}` : s; };
             const tip = (el, t) => { if (!el) return; el.textContent = t; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); };
 
-            // 1. Bottom Sheet Spring Physics & Drag-to-Dismiss
+            // Future-proof Material You Language Color Palette (curated + deterministic HSL fallback for any future language)
+            const LANG_PAL = {
+              kotlin:['#7c4dff','#ccb6ff'], html:['#e05288','#f7a8c6'], typescript:['#2d86d6','#96ccff'],
+              javascript:['#d69b1a','#f6d57a'], css:['#4f6de8','#a4b8ff'], 'c++':['#e07a3c','#f8bc90'],
+              c:['#5e768c','#a9bfd4'], python:['#2a9d8f','#8ce0d2'], java:['#c95c38','#f5a689'],
+              rust:['#b5543c','#eba08d'], go:['#1e96a8','#84dbe8'], dart:['#1d89c4','#8ad0f5'],
+              swift:['#e5653e','#ffb094'], shell:['#4a9957','#9de3a8'], scss:['#c94b8c','#f4a1cc'],
+              vue:['#2fa374','#8ce6c0'], svelte:['#e35d35','#ffa68a'], ruby:['#c73e55','#f494a4'],
+              php:['#6c63c9','#b7b0f7'], 'c#':['#6f4bb8','#c0a6f5'], sql:['#3a80b8','#98c7ed'],
+              markdown:['#5f6f8a','#aebcd4'], json:['#8d7c38','#dbd08c'], yaml:['#9e5280','#e6a3cb']
+            };
+            function langColor(name, idx) {
+              const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+              const key = (name || '').trim().toLowerCase();
+              if (LANG_PAL[key]) return LANG_PAL[key][dark ? 1 : 0];
+              let h = 2166136261;
+              for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
+              const hue = (Math.abs(h) + idx * 53) % 360;
+              return dark ? `hsl(${hue}, 74%, 76%)` : `hsl(${hue}, 64%, 48%)`;
+            }
+
+            // 1. Custom Pill Scrollbar Sync & Drag Support (Graphs + Heatmap)
+            function bindPillBar(scrollBox, barEl, thumbEl) {
+              if (!scrollBox || !barEl || !thumbEl) return () => {};
+              const sync = () => {
+                const sw = scrollBox.scrollWidth, cw = scrollBox.clientWidth;
+                if (sw <= cw + 2) { barEl.classList.add('hide'); return; }
+                barEl.classList.remove('hide');
+                const bw = barEl.clientWidth || cw;
+                const tw = Math.max(36, Math.min(bw * 0.72, (cw / sw) * bw));
+                const maxX = Math.max(1, bw - tw);
+                const frac = scrollBox.scrollLeft / Math.max(1, sw - cw);
+                thumbEl.style.width = `${tw.toFixed(1)}px`;
+                thumbEl.style.transform = `translate3d(${(frac * maxX).toFixed(1)}px,0,0)`;
+              };
+              scrollBox.addEventListener('scroll', sync, { passive: true });
+              let bDrag = false, bPid = -1;
+              const scrub = (clientX) => {
+                const r = barEl.getBoundingClientRect();
+                const frac = Math.max(0, Math.min(1, (clientX - r.left) / Math.max(1, r.width)));
+                scrollBox.scrollLeft = frac * Math.max(0, scrollBox.scrollWidth - scrollBox.clientWidth);
+              };
+              barEl.addEventListener('pointerdown', (e) => {
+                bDrag = true; bPid = e.pointerId;
+                try { barEl.setPointerCapture(bPid); } catch {}
+                scrub(e.clientX); vibe(5);
+              });
+              barEl.addEventListener('pointermove', (e) => { if (bDrag && e.pointerId === bPid) scrub(e.clientX); });
+              const stopB = (e) => { if (e.pointerId === bPid) { bDrag = false; bPid = -1; } };
+              barEl.addEventListener('pointerup', stopB);
+              barEl.addEventListener('pointercancel', stopB);
+              return sync;
+            }
+            const syncHmBar = bindPillBar($('gs-hs'), $('gs-hbar'), $('gs-hth'));
+            const syncPlBar = bindPillBar($('gs-ps'), $('gs-pbar'), $('gs-pth'));
+
+            // 2. PixelPlayer-style 4-Stat-Card Real Spring Physics Morph (all 4 corners -> full rounded on tap/hover)
+            const statCards = [...sh.querySelectorAll('.gs-st')];
+            const stMap = new Map(); let stRaf = 0, stLt = 0;
+            function baseCorners(idx) {
+              const desk = innerWidth >= 760;
+              if (desk) {
+                if (idx === 0) return [34, 10, 10, 34];
+                if (idx === 3) return [10, 34, 34, 10];
+                return [10, 10, 10, 10];
+              }
+              return [[36,12,12,12],[12,36,12,12],[12,12,12,36],[12,12,36,12]][idx] || [16,16,16,16];
+            }
+            function paintStatCard(s) {
+              const b = baseCorners(s.idx), p = s.p, tgtR = 54;
+              const r = b.map(v => Math.max(8, v + (tgtR - v) * p).toFixed(1) + 'px').join(' ');
+              const scV = 1 - Math.max(0, p) * 0.032;
+              s.el.style.borderRadius = r;
+              s.el.style.transform = `scale(${scV.toFixed(4)})`;
+            }
+            function stepStatCards(now) {
+              const fdt = Math.min(0.036, Math.max(0.002, (now - stLt) / 1000)); stLt = now; let any = false;
+              stMap.forEach(s => {
+                if (!s.active) return;
+                let rem = fdt;
+                while (rem > 0) { const dt = Math.min(0.004, rem); rem -= dt; s.v += ((s.t - s.p) * 230 - s.v * 17.0) * dt; s.p += s.v * dt; }
+                if (Math.abs(s.t - s.p) < 0.002 && Math.abs(s.v) < 0.01) {
+                  s.p = s.t; s.v = 0;
+                  if (s.t === 0) { s.el.style.borderRadius = ''; s.el.style.transform = ''; s.active = false; }
+                  else paintStatCard(s);
+                } else { paintStatCard(s); any = true; }
+              });
+              stRaf = any ? requestAnimationFrame(stepStatCards) : 0;
+            }
+            function setStatTarget(el, tgt) {
+              const s = stMap.get(el); if (!s) return;
+              s.t = tgt; s.active = true;
+              if (RM) { s.p = tgt; s.v = 0; if (tgt === 0) { el.style.borderRadius = ''; el.style.transform = ''; s.active = false; } else paintStatCard(s); return; }
+              if (!stRaf) { stLt = performance.now(); stRaf = requestAnimationFrame(stepStatCards); }
+            }
+            statCards.forEach((el, idx) => {
+              const s = { el, idx, p: 0, v: 0, t: 0, active: false, tm: 0, downAt: 0, tch: false };
+              stMap.set(el, s);
+              el.addEventListener('pointerdown', (e) => {
+                if (e.pointerType === 'mouse') return;
+                s.tch = true; s.downAt = performance.now(); clearTimeout(s.tm);
+                statCards.forEach(o => { if (o !== el) { const os = stMap.get(o); if (os) { clearTimeout(os.tm); setStatTarget(o, 0); } } });
+                setStatTarget(el, 1); vibe(7);
+              }, { passive: true });
+              const endT = () => {
+                if (!s.tch) return;
+                s.tch = false;
+                const hold = performance.now() - s.downAt;
+                clearTimeout(s.tm);
+                s.tm = setTimeout(() => setStatTarget(el, 0), hold > 320 ? 90 : 620);
+              };
+              el.addEventListener('pointerup', endT, { passive: true });
+              el.addEventListener('pointercancel', endT, { passive: true });
+              el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(s.tm); setStatTarget(el, 1); } });
+              el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { clearTimeout(s.tm); setStatTarget(el, 0); } });
+            });
+
+            // 3. Bottom Sheet Spring Physics, Staggered Entrance & Drag-to-Dismiss
             let open = false, hPush = false, y = 900, vy = 0, ty = 900, raf = 0, lt = 0;
             let drg = false, sy = 0, ly = 0, lpt = 0, dv = 0, pid = -1, spid = -1, spy = 0;
             let loaded = false, data = null, curRg = 'monthly';
             const cy = () => Math.max(innerHeight, sh.offsetHeight || innerHeight) + 32;
 
+            function playStagger() {
+              if (RM) return;
+              sh.querySelectorAll('.gs-ent').forEach((sec, i) => {
+                sec.animate(
+                  [{ opacity: 0, transform: 'translate3d(0,22px,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }],
+                  { duration: 480, delay: 75 + i * 75, easing: 'cubic-bezier(0.22, 1.18, 0.36, 1)', fill: 'both' }
+                );
+              });
+            }
             function paintSh() {
-              sh.style.transform = `translate3d(0,${Math.max(-28, y).toFixed(2)}px,0)`;
+              sh.style.transform = `translate3d(0,${Math.max(-24, y).toFixed(2)}px,0)`;
               bd.style.opacity = Math.max(0, Math.min(1, 1 - Math.max(0, y) / Math.max(240, cy() * 0.85))).toFixed(3);
             }
             function hideSh() {
@@ -396,7 +561,7 @@ jobs:
             }
             function stepSh(now) {
               const fdt = Math.min(0.036, Math.max(0.002, (now - lt) / 1000)); lt = now;
-              const k = open ? 245 : 290, d = open ? 23.5 : 29;
+              const k = open ? 235 : 290, d = open ? 22.0 : 29.0;
               let rem = fdt;
               while (rem > 0) { const dt = Math.min(0.004, rem); rem -= dt; vy += ((ty - y) * k - vy * d) * dt; y += vy * dt; }
               paintSh();
@@ -414,11 +579,11 @@ jobs:
                 sh.setAttribute('aria-hidden', 'false'); bd.setAttribute('aria-hidden', 'false');
                 document.documentElement.style.overflow = 'hidden';
                 try { if (!history.state || !history.state.ghSheet) { history.pushState({ ghSheet: true }, ''); hPush = true; } } catch {}
-                vibe(9); paintSh(); kickSh();
+                vibe(9); paintSh(); kickSh(); playStagger();
                 loadData().then(() => {
                   renderAll(true);
                   requestAnimationFrame(() => {
-                    syncSeg(ms, true); syncSeg(rs, true);
+                    syncSeg(ms, true); syncSeg(rs, true); syncHmBar(); syncPlBar();
                     if (focus === 'activity' && as) setTimeout(() => as.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }), 180);
                     else sc.scrollTop = 0;
                   });
@@ -440,20 +605,20 @@ jobs:
               sy = e.clientY - y; ly = e.clientY; lpt = performance.now(); dv = 0;
             }, { passive: true });
             sc.addEventListener('pointerdown', (e) => {
-              if (!open || sc.scrollTop > 2 || e.target.closest('.gs-hs,.gs-ps,button,a')) return;
+              if (!open || sc.scrollTop > 2 || e.target.closest('.gs-hs,.gs-ps,.gs-sbar,button,a,.gs-st')) return;
               spid = e.pointerId; spy = e.clientY;
             }, { passive: true });
             addEventListener('pointermove', (e) => {
               if (spid === e.pointerId && !drg) {
                 const dy = e.clientY - spy;
-                if (dy > 12 && sc.scrollTop <= 0) { spid = -1; cancelAnimationFrame(raf); raf = 0; drg = true; pid = e.pointerId; sy = e.clientY - y; ly = e.clientY; lpt = performance.now(); dv = 0; }
+                if (dy > 14 && sc.scrollTop <= 0) { spid = -1; cancelAnimationFrame(raf); raf = 0; drg = true; pid = e.pointerId; sy = e.clientY - y; ly = e.clientY; lpt = performance.now(); dv = 0; }
                 else if (dy < -8) spid = -1;
               }
               if (!drg || e.pointerId !== pid) return;
               if (e.cancelable) e.preventDefault();
               const now = performance.now(), dt = Math.max(4, now - lpt) / 1000;
               dv = dv * 0.4 + ((e.clientY - ly) / dt) * 0.6; ly = e.clientY; lpt = now;
-              const raw = e.clientY - sy; y = raw < 0 ? raw * 0.18 : raw; paintSh();
+              const raw = e.clientY - sy; y = raw < 0 ? raw * 0.16 : raw; paintSh();
             }, { passive: false });
             const endD = (e) => {
               if (e.pointerId === spid) spid = -1;
@@ -469,7 +634,7 @@ jobs:
             addEventListener('popstate', () => { if (open) closeSh(true); });
             addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) closeSh(false); });
 
-            // 2. Spring-Physics Sliding Pill Thumbs
+            // 4. Spring-Physics Sliding Segmented Pill Thumbs
             const sMap = new Map(); let sRaf = 0, sLt = 0;
             function syncSeg(seg, inst = false) {
               if (!seg) return;
@@ -486,7 +651,7 @@ jobs:
               const fdt = Math.min(0.036, Math.max(0.002, (now - sLt) / 1000)); sLt = now; let any = false;
               sMap.forEach(s => {
                 let rem = fdt;
-                while (rem > 0) { const dt = Math.min(0.004, rem); rem -= dt; s.vx += ((s.tx - s.x) * 260 - s.vx * 21.5) * dt; s.x += s.vx * dt; s.vw += ((s.tw - s.w) * 260 - s.vw * 21.5) * dt; s.w += s.vw * dt; }
+                while (rem > 0) { const dt = Math.min(0.004, rem); rem -= dt; s.vx += ((s.tx - s.x) * 240 - s.vx * 18.5) * dt; s.x += s.vx * dt; s.vw += ((s.tw - s.w) * 240 - s.vw * 18.5) * dt; s.w += s.vw * dt; }
                 if (Math.abs(s.tx - s.x) < 0.2 && Math.abs(s.vx) < 1 && Math.abs(s.tw - s.w) < 0.2) { s.x = s.tx; s.vx = 0; s.w = s.tw; s.vw = 0; } else any = true;
                 s.th.style.width = `${Math.max(20, s.w).toFixed(2)}px`;
                 s.th.style.transform = `translate3d(${s.x.toFixed(2)}px,0,0)`;
@@ -494,7 +659,7 @@ jobs:
               sRaf = any ? requestAnimationFrame(stepSeg) : 0;
             }
 
-            // 3. Load Data (data/github-insights.json + live GitHub API fallback)
+            // 5. Load Data (data/github-insights.json + live GitHub API fallback with distinct PR/Issue queries)
             async function loadData() {
               if (loaded && data) return data;
               try {
@@ -505,8 +670,8 @@ jobs:
                 const [uR, rR, pR, iR] = await Promise.all([
                   fetch(`https://api.github.com/users/${U}`),
                   fetch(`https://api.github.com/users/${U}/repos?type=public&per_page=100`),
-                  fetch(`https://api.github.com/search/issues?q=author:${U}+type:pr&per_page=1`),
-                  fetch(`https://api.github.com/search/issues?q=author:${U}+type:issue&per_page=1`)
+                  fetch(`https://api.github.com/search/issues?q=author:${U}+is:pr+is:public&per_page=1`),
+                  fetch(`https://api.github.com/search/issues?q=author:${U}+is:issue+-is:pr+is:public&per_page=1`)
                 ]);
                 const u = uR.ok ? await uR.json() : {}, arr = rR.ok ? await rR.json() : [];
                 const prs = pR.ok ? (await pR.json()).total_count || 0 : 0, iss = iR.ok ? (await iR.json()).total_count || 0 : 0;
@@ -524,14 +689,14 @@ jobs:
               return data;
             }
 
-            // 4. Render Stats, Languages, Heatmap & Rolling Graphs
+            // 6. Render Stats, Languages, Heatmap & Rolling Graphs
             function animStats(d) {
               const vals = { stars: d.stars || 0, repos: d.public_repos || 0, prs: d.pull_requests || 0, issues: d.issues_opened || 0 };
               const ns = [...sh.querySelectorAll('.gs-sn[data-st]')];
               if (RM) { ns.forEach(n => n.textContent = fN(vals[n.dataset.st])); return; }
               const t0 = performance.now();
               const tk = (now) => {
-                const t = Math.min(1, (now - t0) / 560), e = 1 - Math.pow(1 - t, 3);
+                const t = Math.min(1, (now - t0) / 580), e = 1 - Math.pow(1 - t, 3);
                 ns.forEach(n => n.textContent = fN(Math.round((vals[n.dataset.st] || 0) * e)));
                 if (t < 1) requestAnimationFrame(tk);
               };
@@ -542,10 +707,16 @@ jobs:
               const bar = $('gs-lb'), list = $('gs-ll'), langs = (d.top_languages || []).slice(0, 5);
               if (!langs.length) { bar.innerHTML = ''; list.innerHTML = '<div style="color:var(--g-m);font-size:.88rem">No language data.</div>'; return; }
               const sum = langs.reduce((a, l) => a + (+l.pct || 0), 0) || 1;
-              bar.innerHTML = langs.map((l, i) => `<span class="gs-ls" data-li="${i}" style="flex:${Math.max(4, (+l.pct / sum) * 100).toFixed(2)};background:${LC[i % 5]}" title="${l.name}: ${l.pct}%"></span>`).join('');
-              list.innerHTML = langs.map((l, i) => `<div class="gs-lr" data-li="${i}"><span class="gs-lf"><i class="gs-dt" style="background:${LC[i % 5]}"></i><span>${l.name}</span></span><span class="gs-lp">${(+l.pct).toFixed(1)}%</span></div>`).join('');
-              $('gs-t3').textContent = `${Math.round(Math.min(100, langs.slice(0, 3).reduce((a, l) => a + (+l.pct || 0), 0)))}%`;
+              bar.innerHTML = langs.map((l, i) => `<span class="gs-ls" data-li="${i}" style="flex:${Math.max(4, (+l.pct / sum) * 100).toFixed(2)};background:${langColor(l.name, i)}" title="${l.name}: ${l.pct}%"></span>`).join('');
+              list.innerHTML = langs.map((l, i) => `<div class="gs-lr" data-li="${i}"><span class="gs-lf"><i class="gs-dt" style="background:${langColor(l.name, i)}"></i><span>${l.name}</span></span><span class="gs-lp">${(+l.pct).toFixed(1)}%</span></div>`).join('');
+              $('gs-prim').textContent = langs[0].name || '—';
               $('gs-lt').textContent = String(d.total_languages || langs.length);
+              if (!RM) {
+                bar.querySelectorAll('.gs-ls').forEach((seg, i) => {
+                  seg.animate([{ transform: 'scaleX(0.15)', opacity: 0 }, { transform: 'scaleX(1)', opacity: 1 }],
+                    { duration: 520, delay: 90 + i * 55, easing: 'cubic-bezier(0.34, 1.45, 0.64, 1)', fill: 'both' });
+                });
+              }
               const hi = (idx) => {
                 bar.querySelectorAll('.gs-ls').forEach(el => el.classList.toggle('hi', +el.dataset.li === idx));
                 list.querySelectorAll('.gs-lr').forEach(el => el.classList.toggle('hi', +el.dataset.li === idx));
@@ -561,7 +732,7 @@ jobs:
               const g = $('gs-hg'), mEl = $('gs-hm'), box = $('gs-hs'), days = d.daily_contributions || [];
               $('gs-scur').textContent = `${d.current_streak || 0} days`;
               $('gs-smax').textContent = `${d.longest_streak || 0} days`;
-              if (!days.length) { $('gs-hsum').textContent = 'Run workflow to populate calendar'; g.innerHTML = mEl.innerHTML = ''; return; }
+              if (!days.length) { $('gs-hsum').textContent = 'Syncing contribution calendar...'; g.innerHTML = mEl.innerHTML = ''; syncHmBar(); return; }
               $('gs-hsum').textContent = `${fN(d.total_contributions)} contributions across ${fN(d.active_days)} active days`;
               const pad = new Date(days[0].date + 'T00:00:00Z').getUTCDay();
               const cHtml = [];
@@ -582,23 +753,23 @@ jobs:
                 cl.classList.add('sel'); vibe(6);
                 const x = days[+cl.dataset.di]; if (x) tip($('gs-htip'), `${x.count} on ${fD(x.date)}`);
               };
-              requestAnimationFrame(() => { box.scrollLeft = box.scrollWidth; });
+              requestAnimationFrame(() => { box.scrollLeft = box.scrollWidth; syncHmBar(); });
             }
 
             let bRaf = 0;
             function animBars(bars) {
               cancelAnimationFrame(bRaf);
               if (RM || !bars.length) { bars.forEach(b => b.style.height = b.dataset.th + 'px'); return; }
-              const st = bars.map((el, i) => ({ el, h: 3, v: 0, th: +el.dataset.th, dl: i * 11 }));
+              const st = bars.map((el, i) => ({ el, h: 4, v: 0, th: +el.dataset.th, dl: i * 11 }));
               const t0 = performance.now(); let last = t0;
               const step = (now) => {
                 const fdt = Math.min(0.036, Math.max(0.002, (now - last) / 1000)); last = now; let any = false;
                 for (const s of st) {
                   if (now - t0 < s.dl) { any = true; continue; }
                   let rem = fdt;
-                  while (rem > 0) { const dt = Math.min(0.004, rem); rem -= dt; s.v += ((s.th - s.h) * 230 - s.v * 18.5) * dt; s.h += s.v * dt; }
+                  while (rem > 0) { const dt = Math.min(0.004, rem); rem -= dt; s.v += ((s.th - s.h) * 225 - s.v * 16.5) * dt; s.h += s.v * dt; }
                   if (Math.abs(s.th - s.h) < 0.25 && Math.abs(s.v) < 1.5) { s.h = s.th; s.v = 0; } else any = true;
-                  s.el.style.height = `${Math.max(3, s.h).toFixed(2)}px`;
+                  s.el.style.height = `${Math.max(4, s.h).toFixed(2)}px`;
                 }
                 bRaf = any ? requestAnimationFrame(step) : 0;
               };
@@ -611,13 +782,13 @@ jobs:
               $('gs-gtot').textContent = fN(cfg.total); $('gs-gavg').textContent = cfg.avgTxt;
               tip($('gs-gtip'), cfg.hint);
               $('gs-ya').innerHTML = `<span>${fN(maxV)}</span><span>${fN(Math.round(maxV / 2))}</span><span>0</span>`;
-              const pH = 148, avgB = 24 + (cfg.avg / maxV) * pH;
+              const pH = 148;
               const cols = cfg.items.map((x, i) => {
-                const h = x.v > 0 ? Math.max(cfg.minH, (x.v / maxV) * pH) : 3;
+                const h = x.v > 0 ? Math.max(cfg.minH, (x.v / maxV) * pH) : 4;
                 const cls = x.v === 0 ? 'z' : (x.v === peak && peak > 0 ? 'pk' : '');
-                return `<div class="gs-bc" data-bi="${i}"><div class="gs-bp ${cls}" data-th="${h.toFixed(1)}" style="height:3px"></div><span class="gs-bl">${x.lbl}</span></div>`;
+                return `<div class="gs-bc" data-bi="${i}"><div class="gs-bp ${cls}" data-th="${h.toFixed(1)}" style="height:4px"></div><span class="gs-bl">${x.lbl}</span></div>`;
               }).join('');
-              plot.innerHTML = `<div class="gs-bw ${cfg.cls}"><div class="gs-al" style="bottom:${avgB.toFixed(1)}px"></div>${cols}</div>`;
+              plot.innerHTML = `<div class="gs-bw ${cfg.cls}">${cols}</div>`;
               plot.onclick = (e) => {
                 const c = e.target.closest('.gs-bc'); if (!c) return;
                 plot.querySelectorAll('.gs-bc.sel').forEach(x => x.classList.remove('sel'));
@@ -625,19 +796,19 @@ jobs:
                 const it = cfg.items[+c.dataset.bi]; if (it) tip($('gs-gtip'), it.tip);
               };
               animBars([...plot.querySelectorAll('.gs-bp')]);
-              if (cfg.scrollEnd) requestAnimationFrame(() => { plot.scrollLeft = plot.scrollWidth; });
+              requestAnimationFrame(() => { if (cfg.scrollEnd) plot.scrollLeft = plot.scrollWidth; else plot.scrollLeft = 0; syncPlBar(); });
             }
 
             function renderGraph(rg) {
               curRg = rg;
               const days = (data && data.daily_contributions) || [], plot = $('gs-ps');
-              if (!days.length) { $('gs-gtot').textContent = '0'; $('gs-gavg').textContent = 'no data yet'; plot.innerHTML = ''; return; }
+              if (!days.length) { $('gs-gtot').textContent = '0'; $('gs-gavg').textContent = 'no data yet'; plot.innerHTML = ''; syncPlBar(); return; }
 
               if (rg === 'monthly') {
                 const sl = days.slice(-30), tot = sl.reduce((a, x) => a + x.count, 0), avg = tot / Math.max(1, sl.length);
                 renderBars({
-                  cls: 'm', minH: 8, scrollEnd: true, title: 'Past 30 Days', sub: `${fD(sl[0].date)} – ${fD(sl[sl.length - 1].date)}`,
-                  total: tot, avg, avgTxt: `${avg.toFixed(1)} / day (avg)`, hint: 'Tap a bar',
+                  cls: 'm', minH: 9, scrollEnd: true, title: 'Past 30 Days', sub: `${fD(sl[0].date)} – ${fD(sl[sl.length - 1].date)}`,
+                  total: tot, avgTxt: `${avg.toFixed(1)} / day (avg)`, hint: 'Tap a bar',
                   items: sl.map((x, i) => { const d = parseInt(x.date.slice(8, 10), 10); return { v: x.count, lbl: (i === 0 || i === sl.length - 1 || d === 1 || i % 3 === 0) ? d : '', tip: `${x.count} on ${fD(x.date)}` }; })
                 });
                 return;
@@ -655,23 +826,22 @@ jobs:
                 const tot = bk.reduce((a, b) => a + b.v, 0), avg = tot / 12;
                 renderBars({
                   cls: 'y', minH: 10, scrollEnd: false, title: 'Past 12 Months', sub: `${bk[0].full} – ${bk[11].full}`,
-                  total: tot, avg, avgTxt: `${Math.round(avg)} / month (avg)`, hint: 'Tap a month',
+                  total: tot, avgTxt: `${Math.round(avg)} / month (avg)`, hint: 'Tap a month',
                   items: bk.map(b => ({ v: b.v, lbl: b.lbl, tip: `${fN(b.v)} in ${b.full}` }))
                 });
                 return;
               }
-              // All Time: smooth organic wave SVG across full history
-              const nP = Math.min(28, Math.max(8, Math.ceil(days.length / 14))), sz = Math.max(1, Math.ceil(days.length / nP)), pts = [];
+              // All Time: wide horizontally-scrollable smooth wave curve (no dotted line)
+              const sz = Math.max(4, Math.min(10, Math.ceil(days.length / 36))), pts = [];
               for (let i = 0; i < days.length; i += sz) {
                 const sg = days.slice(i, i + sz);
-                pts.push({ v: sg.reduce((a, x) => a + x.count, 0), s: sg[0].date });
+                pts.push({ v: sg.reduce((a, x) => a + x.count, 0), s: sg[0].date, e: sg[sg.length - 1].date });
               }
-              const tot = days.reduce((a, x) => a + x.count, 0), avgD = tot / Math.max(1, days.length);
-              const avgB = pts.reduce((a, p) => a + p.v, 0) / Math.max(1, pts.length), maxV = Math.max(4, ...pts.map(p => p.v));
+              const tot = days.reduce((a, x) => a + x.count, 0), avgD = tot / Math.max(1, days.length), maxV = Math.max(4, ...pts.map(p => p.v));
               $('gs-gt').textContent = 'All Time'; $('gs-gs').textContent = `${fD(days[0].date)} – Today`;
-              $('gs-gtot').textContent = fN(tot); $('gs-gavg').textContent = `${avgD.toFixed(1)} / day (avg)`; tip($('gs-gtip'), 'Tap the curve');
+              $('gs-gtot').textContent = fN(tot); $('gs-gavg').textContent = `${avgD.toFixed(1)} / day (avg)`; tip($('gs-gtip'), 'Swipe & tap');
               $('gs-ya').innerHTML = `<span>${fN(maxV)}</span><span>${fN(Math.round(maxV / 2))}</span><span>0</span>`;
-              const W = 320, H = 140, pY = 10;
+              const W = Math.max(640, pts.length * 26), H = 140, pY = 12;
               const co = pts.map((p, i) => ({ x: pts.length === 1 ? W / 2 : (i / (pts.length - 1)) * W, y: pY + (1 - p.v / maxV) * (H - pY * 2), p }));
               let dStr = `M${co[0].x.toFixed(1)},${co[0].y.toFixed(1)}`;
               for (let i = 0; i < co.length - 1; i++) {
@@ -681,13 +851,17 @@ jobs:
                 dStr += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${c.x.toFixed(1)},${c.y.toFixed(1)}`;
               }
               const aStr = `${dStr} L${co[co.length - 1].x.toFixed(1)},${H} L${co[0].x.toFixed(1)},${H} Z`;
-              const avgY = pY + (1 - avgB / maxV) * (H - pY * 2);
-              const hits = co.map((c, i) => `<circle class="gs-wh" data-wi="${i}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="10" fill="transparent" style="cursor:pointer"/><circle class="gs-wp" data-wi="${i}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.2" fill="var(--g-a)" opacity="0"/>`).join('');
-              plot.innerHTML = `<div class="gs-wb"><svg class="gs-ws" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="gs-wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--g-a)" stop-opacity=".28"/><stop offset="100%" stop-color="var(--g-a)" stop-opacity=".01"/></linearGradient></defs><line x1="0" y1="${avgY.toFixed(1)}" x2="${W}" y2="${avgY.toFixed(1)}" stroke="var(--g-m)" stroke-opacity=".48" stroke-width="1.2" stroke-dasharray="3 4"/><path d="${aStr}" fill="url(#gs-wg)"/><path id="gs-wl" d="${dStr}" fill="none" stroke="var(--g-a)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>${hits}</svg><div class="gs-wx"><span>${fD(days[0].date)}</span><span>Today</span></div></div>`;
+              const hits = co.map((c, i) => `<circle class="gs-wh" data-wi="${i}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="12" fill="transparent" style="cursor:pointer"/><circle class="gs-wp" data-wi="${i}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="var(--g-a)" stroke="var(--g-c)" stroke-width="1.8" opacity="0"/>`).join('');
+              const tickCnt = Math.min(6, Math.max(3, Math.floor(W / 125))), xLbls = [];
+              for (let k = 0; k < tickCnt; k++) {
+                const pt = pts[Math.min(pts.length - 1, Math.round((k / (tickCnt - 1)) * (pts.length - 1)))];
+                xLbls.push(`<span>${k === tickCnt - 1 ? 'Today' : fD(pt.s).replace(/,\s*\d+/, '')}</span>`);
+              }
+              plot.innerHTML = `<div class="gs-wb" style="width:${W}px"><svg class="gs-ws" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="gs-wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--g-a)" stop-opacity=".30"/><stop offset="100%" stop-color="var(--g-a)" stop-opacity=".01"/></linearGradient></defs><path d="${aStr}" fill="url(#gs-wg)"/><path id="gs-wl" d="${dStr}" fill="none" stroke="var(--g-a)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>${hits}</svg><div class="gs-wx">${xLbls.join('')}</div></div>`;
               const ln = $('gs-wl');
               if (ln && !RM && ln.getTotalLength) {
                 const len = ln.getTotalLength(); ln.style.strokeDasharray = `${len}`; ln.style.strokeDashoffset = `${len}`;
-                ln.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 680, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+                ln.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 720, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
               }
               plot.onclick = (e) => {
                 const h = e.target.closest('.gs-wh'); if (!h) return;
@@ -695,6 +869,7 @@ jobs:
                 plot.querySelectorAll('.gs-wp').forEach(p => p.setAttribute('opacity', +p.dataset.wi === wi ? '1' : '0'));
                 const c = co[wi]; if (c) tip($('gs-gtip'), `${fN(c.p.v)} (${fD(c.p.s).slice(0, 6)})`);
               };
+              requestAnimationFrame(() => { plot.scrollLeft = plot.scrollWidth; syncPlBar(); });
             }
 
             function renderAll(anim = false) {
@@ -703,11 +878,16 @@ jobs:
               renderLangs(data); renderHeatmap(data); renderGraph(curRg);
             }
 
+            // Re-tint language dots/bars automatically if user switches light/dark theme
+            if (typeof MutationObserver !== 'undefined') {
+              new MutationObserver(() => { if (data && open) renderLangs(data); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+            }
+
             ms.addEventListener('click', (e) => {
               const b = e.target.closest('.gs-sb'); if (!b) return;
               ms.querySelectorAll('.gs-sb').forEach(x => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
               aw.setAttribute('data-mv', b.dataset.mv); vibe(7); syncSeg(ms, false);
-              if (b.dataset.mv === 'heatmap') { const s = $('gs-hs'); if (s) requestAnimationFrame(() => { s.scrollLeft = s.scrollWidth; }); }
+              if (b.dataset.mv === 'heatmap') { const s = $('gs-hs'); if (s) requestAnimationFrame(() => { s.scrollLeft = s.scrollWidth; syncHmBar(); }); }
               else requestAnimationFrame(() => { syncSeg(rs, true); renderGraph(curRg); });
             });
             rs.addEventListener('click', (e) => {
@@ -715,7 +895,7 @@ jobs:
               rs.querySelectorAll('.gs-sb').forEach(x => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
               vibe(7); syncSeg(rs, false); renderGraph(b.dataset.rg);
             });
-            addEventListener('resize', () => { if (open) { syncSeg(ms, true); syncSeg(rs, true); } }, { passive: true });
+            addEventListener('resize', () => { if (open) { syncSeg(ms, true); syncSeg(rs, true); syncHmBar(); syncPlBar(); } }, { passive: true });
             document.addEventListener('click', (e) => {
               const tr = e.target.closest('[data-gh-sheet]');
               if (tr) { e.preventDefault(); openSh(tr.dataset.ghSheet || 'overview'); return; }
@@ -740,34 +920,17 @@ jobs:
               f.write(html)
           with open("/tmp/gh-sheet-check.js", "w", encoding="utf-8") as jf:
               jf.write(js + "\n")
-          print("Patched index.html with GitHub Insights Bottom Sheet!")
+          print("Upgraded GitHub Insights Bottom Sheet cleanly!")
           EOF
 
       - name: Verify Injected JavaScript Syntax
         run: node --check /tmp/gh-sheet-check.js
 
-      - name: Commit & Push Feature Branch
+      - name: Commit Directly to main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html data/github-insights.json
-          if git diff --staged --quiet; then
-            echo "HAS_CHANGES=false" >> "$GITHUB_ENV"
-          else
-            git commit -m "feat: add Material 3 Expressive GitHub Insights bottom sheet & activity graphs"
-            git push --force-with-lease -u origin "$BRANCH"
-            echo "HAS_CHANGES=true" >> "$GITHUB_ENV"
-          fi
-
-      - name: Open or Update Pull Request Against main
-        if: env.HAS_CHANGES == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          BODY="### Summary\n- Relabeled **Open GitHub Profile** → **View GitHub Insights** and **Explore Contributions** → **View Activity Graphs**.\n- Added spring-physics Material 3 Expressive bottom sheet (drag pill handle, pull-to-dismiss, Back button & Esc support).\n- Added responsive 4-card stats grid (Stars, Public Repos, Pull Requests, Issues Opened), Top 5 Languages card, Funky Contribution Heatmap (horizontal swipe), and rolling Monthly/Yearly pill + All Time wave graphs (mobile switcher, desktop side-by-side 2-card layout).\n- Synced real GitHub data into \`data/github-insights.json\`."
-          EXISTING=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')
-          if [ -n "$EXISTING" ]; then
-            gh pr edit "$EXISTING" --body "$(printf "$BODY")"
-          else
-            gh pr create --base main --head "$BRANCH" --title "feat: Material 3 GitHub Insights bottom sheet & activity graphs" --body "$(printf "$BODY")"
-          fi
+          git diff --staged --quiet || git commit -m "feat: polish GitHub Insights sheet layout, distinct PR/Issue counts, spring cards, pill scrollbars & streak icons"
+          git pull --rebase origin main
+          git push
