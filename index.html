@@ -1197,13 +1197,13 @@ transform-origin: center center;
   .gs-gr:active .gs-hd{width:64px;background:var(--g-a)}
   .gs-hr{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .gs-tl{margin:0;font-size:clamp(1.38rem,3.4vw,1.68rem);font-weight:880;font-variation-settings:"wght" 840,"ROND" 100;letter-spacing:-.025em;line-height:1.15}
-  .gs-cb{width:40px;height:40px;border:1px solid var(--g-edge);border-radius:50%;background:var(--g-c);color:var(--g-i);display:grid;place-items:center;cursor:pointer;flex:none;transition:transform .24s cubic-bezier(.34,1.6,.64,1),background-color .2s}
+  .gs-cb{width:40px;height:40px;border:0;border-radius:50%;background:var(--g-c);color:var(--g-i);display:grid;place-items:center;cursor:pointer;flex:none;transition:transform .24s cubic-bezier(.34,1.6,.64,1),background-color .2s}
   .gs-cb:active{transform:scale(.86)}
   .gs-cb svg{width:18px;height:18px;fill:currentColor}
   /* Tight, clean spacing — overrides global page <section> padding */
-  .gs-sc{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px 18px 42px;display:flex;flex-direction:column;gap:18px;box-sizing:border-box}
+  .gs-sc{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px 18px 42px;display:flex;flex-direction:column;gap:22px;box-sizing:border-box}
   .gs-sc>section{padding:0!important;margin:0!important;min-width:0;max-width:100%}
-  @media(min-width:760px){.gs-sc{padding:10px 26px 48px;gap:22px}}
+  @media(min-width:760px){.gs-sc{padding:10px 26px 48px;gap:26px}}
   .gs-shd h3{margin:0 0 2px;font-size:1.34rem;font-weight:860;font-variation-settings:"wght" 820,"ROND" 100;letter-spacing:-.02em}
   .gs-shd p{margin:0;font-size:.88rem;color:var(--g-m);line-height:1.4}
   /* 4-Card Solid Expressive Stats Grid */
@@ -1211,10 +1211,10 @@ transform-origin: center center;
   .gs-st{
     padding:24px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;
     text-align:center;gap:6px;min-height:128px;cursor:pointer;user-select:none;
-    border:1px solid var(--g-edge);-webkit-tap-highlight-color:transparent;
+    -webkit-tap-highlight-color:transparent;
     will-change:border-radius,transform;box-sizing:border-box;
   }
-  .gs-st.c1{background:var(--st1-bg);color:var(--st1-fg);border-color:transparent}
+  .gs-st.c1{background:var(--st1-bg);color:var(--st1-fg)}
   .gs-st.c2{background:var(--st2-bg);color:var(--st2-fg)}
   .gs-st.c3{background:var(--st3-bg);color:var(--st3-fg)}
   .gs-st.c4{background:var(--st4-bg);color:var(--st4-fg)}
@@ -1230,7 +1230,7 @@ transform-origin: center center;
   .gs-sn{font-size:clamp(2.35rem,6.4vw,2.95rem);font-weight:900;font-variation-settings:"wght" 880,"ROND" 100;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
   .gs-sl{font-size:.92rem;font-weight:740;font-variation-settings:"wght" 680,"ROND" 100;opacity:.9}
   /* Solid Expressive Surface Panels */
-  .gs-pn{min-width:0;max-width:100%;overflow:hidden;box-sizing:border-box;background:var(--g-c);border:1px solid var(--g-edge);border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:14px}
+  .gs-pn{min-width:0;max-width:100%;overflow:hidden;box-sizing:border-box;background:var(--g-c);border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:14px}
   /* Top Languages with Spring Vertical Height Expansion */
   .gs-lb{display:flex;align-items:center;width:100%;height:42px;gap:5px}
   .gs-ls{height:24px;min-width:12px;border-radius:7px;cursor:pointer;will-change:height,border-radius;transition:filter .22s ease,opacity .22s ease}
@@ -1248,7 +1248,7 @@ transform-origin: center center;
   .gs-mp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
   .gs-mp.gs-streaks{grid-template-columns:1fr;gap:10px}
   @media(min-width:640px){.gs-mp.gs-streaks{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  .gs-mc{min-width:0;border-radius:22px;padding:15px 16px;display:flex;align-items:center;gap:13px;border:1px solid var(--g-edge);transition:transform .32s cubic-bezier(.34,1.6,.64,1);user-select:none}
+  .gs-mc{min-width:0;border-radius:22px;padding:15px 16px;display:flex;align-items:center;gap:13px;transition:transform .32s cubic-bezier(.34,1.6,.64,1);user-select:none}
   .gs-mc:active{transform:scale(.965)}
   .gs-mc.ta{background:var(--g-as);color:var(--g-asf)}.gs-mc.tb{background:var(--g-c3);color:var(--g-i)}
   .gs-mc.sk1{background:var(--sk1-bg);color:var(--sk1-fg)}.gs-mc.sk2{background:var(--sk2-bg);color:var(--sk2-fg)}
@@ -1260,8 +1260,8 @@ transform-origin: center center;
   .gs-mc:active .gs-sk-ic{border-radius:50%;transform:scale(1.08)}
   .gs-sk-ic svg{width:24px;height:24px;fill:currentColor}
   /* Spring Segmented Switchers */
-  .gs-seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--g-pl);border:1px solid var(--g-edge);border-radius:999px;padding:4px;gap:2px;overflow:hidden;min-width:0}
-  .gs-th{position:absolute;top:4px;bottom:4px;left:0;border-radius:999px;background:var(--g-a);box-shadow:0 3px 10px rgba(0,0,0,.18);pointer-events:none;z-index:0;will-change:transform,width}
+  .gs-seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--g-pl);border-radius:999px;padding:4px;gap:2px;overflow:hidden;min-width:0}
+  .gs-th{position:absolute;top:4px;bottom:4px;left:0;border-radius:999px;background:var(--g-a);pointer-events:none;z-index:0;will-change:transform,width}
   .gs-sb{position:relative;z-index:1;border:0;background:none;color:var(--g-m);padding:11px 12px;border-radius:999px;font-family:inherit;font-size:.9rem;font-weight:780;font-variation-settings:"wght" 740,"ROND" 100;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:color .22s;-webkit-tap-highlight-color:transparent}
   .gs-sb svg{width:17px;height:17px;fill:currentColor;flex:none}
   .gs-sb[aria-selected="true"]{color:var(--g-af)}
