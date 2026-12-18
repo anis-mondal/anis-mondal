@@ -1,0 +1,205 @@
+name: Auto Sync GitHub Insights Data
+
+on:
+  schedule:
+    # Runs automatically every 6 hours
+    - cron: "0 */6 * * *"
+  push:
+    branches: ["main"]
+    paths: [".github/workflows/sync-github-insights.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-github-insights
+  cancel-in-progress: true
+
+jobs:
+  sync-insights:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Main
+        uses: actions/checkout@v4
+
+      - name: Fetch Fresh GitHub Insights Data
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - << 'EOF'
+          import datetime, json, os, re, urllib.parse, urllib.request
+
+          USER = "anis-mondal"
+          TOKEN = os.environ.get("GH_TOKEN", "").strip()
+          OUT_PATH = "data/github-insights.json"
+
+          def req(url, method="GET", body=None, accept="application/vnd.github+json"):
+              h = {"User-Agent": "anis-mondal-insights", "Accept": accept}
+              if TOKEN and "api.github.com" in url:
+                  h["Authorization"] = f"Bearer {TOKEN}"
+              if body is not None:
+                  h["Content-Type"] = "application/json"
+                  body = json.dumps(body).encode()
+              r = urllib.request.Request(url, data=body, headers=h, method=method)
+              with urllib.request.urlopen(r, timeout=25) as resp:
+                  return resp.read().decode("utf-8")
+
+          get_j = lambda u: json.loads(req(u))
+
+          # 1. Profile & public repos
+          user = get_j(f"https://api.github.com/users/{USER}")
+          repos = [r for r in get_j(f"https://api.github.com/users/{USER}/repos?type=public&sort=updated&per_page=100") if not r.get("private")]
+          stars = sum(int(r.get("stargazers_count") or 0) for r in repos)
+          repo_cnt = int(user.get("public_repos") or len(repos))
+
+          # 2. Strictly distinct Pull Requests & Issues Opened counts
+          pr_cnt = None
+          issue_cnt = None
+          if TOKEN:
+              try:
+                  gql_counts = "query($u:String!){user(login:$u){pullRequests{totalCount} issues{totalCount}}}"
+                  cr = json.loads(req("https://api.github.com/graphql", "POST", {"query": gql_counts, "variables": {"u": USER}}))
+                  u_node = (cr.get("data") or {}).get("user") or {}
+                  if isinstance(u_node.get("pullRequests"), dict):
+                      pr_cnt = int(u_node["pullRequests"].get("totalCount") or 0)
+                  if isinstance(u_node.get("issues"), dict):
+                      issue_cnt = int(u_node["issues"].get("totalCount") or 0)
+              except Exception as e:
+                  print("GraphQL PR/Issue warn:", e)
+
+          def cnt_q(q):
+              try:
+                  return int(get_j("https://api.github.com/search/issues?per_page=1&q=" + urllib.parse.quote_plus(q)).get("total_count") or 0)
+              except Exception:
+                  return 0
+
+          if pr_cnt is None:
+              pr_cnt = cnt_q(f"author:{USER} is:pr is:public")
+          if issue_cnt is None:
+              issue_cnt = cnt_q(f"author:{USER} is:issue -is:pr is:public")
+
+          # 3. Byte-weighted Top 5 Languages across non-fork public repos
+          lang_b = {}
+          for r in repos:
+              if r.get("fork"):
+                  continue
+              try:
+                  for k, v in get_j(r["languages_url"]).items():
+                      lang_b[k] = lang_b.get(k, 0) + int(v or 0)
+              except Exception:
+                  if r.get("language"):
+                      lang_b[r["language"]] = lang_b.get(r["language"], 0) + max(1, int(r.get("size") or 1))
+
+          tot_b = sum(lang_b.values()) or 1
+          s_langs = sorted(lang_b.items(), key=lambda x: x[1], reverse=True)
+          top_langs = [{"name": k, "bytes": v, "pct": round(v * 100.0 / tot_b, 1)} for k, v in s_langs[:5]]
+
+          # 4. Full Daily Contribution Calendar (up to today)
+          today = datetime.date.today()
+          try:
+              start_dt = max(datetime.date(today.year - 4, 1, 1), datetime.date.fromisoformat((user.get("created_at") or "")[:10]))
+          except Exception:
+              start_dt = today - datetime.timedelta(days=365)
+
+          LV = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2, "THIRD_QUARTILE": 3, "FOURTH_QUARTILE": 4}
+          daily = {}
+
+          if TOKEN:
+              gql = "query($u:String!,$f:DateTime!,$t:DateTime!){user(login:$u){contributionsCollection(from:$f,to:$t){contributionCalendar{weeks{contributionDays{date contributionCount contributionLevel}}}}}}"
+              cur = start_dt
+              while cur <= today:
+                  end = min(today, cur + datetime.timedelta(days=364))
+                  try:
+                      res = json.loads(req("https://api.github.com/graphql", "POST", {"query": gql, "variables": {"u": USER, "f": f"{cur}T00:00:00Z", "t": f"{end}T23:59:59Z"}}))
+                      cal = (((res.get("data") or {}).get("user") or {}).get("contributionsCollection") or {}).get("contributionCalendar") or {}
+                      for w in cal.get("weeks") or []:
+                          for d in w.get("contributionDays") or []:
+                              if d.get("date"):
+                                  c = int(d.get("contributionCount") or 0)
+                                  daily[d["date"]] = {"date": d["date"], "count": c, "level": LV.get(d.get("contributionLevel"), 1 if c else 0)}
+                  except Exception as e:
+                      print("GQL cal warn:", e)
+                  cur = end + datetime.timedelta(days=1)
+
+          if not daily:
+              for yr in range(start_dt.year, today.year + 1):
+                  try:
+                      h = req(f"https://github.com/users/{USER}/contributions?from={max(start_dt, datetime.date(yr,1,1))}&to={min(today, datetime.date(yr,12,31))}", accept="text/html")
+                      tips = {m.group(1): int(cm.group(1).replace(",", "")) if (cm := re.search(r'(\d[\d,]*)\s+contribution', m.group(2), re.I)) else 0
+                              for m in re.finditer(r'<tool-tip[^>]*for="([^"]+)"[^>]*>([\s\S]*?)</tool-tip>', h, re.I)}
+                      for dm in re.finditer(r'<td\b([^>]*data-date="(\d{4}-\d{2}-\d{2})"[^>]*)>', h, re.I):
+                          a, ds = dm.group(1), dm.group(2)
+                          lv = int(lm.group(1)) if (lm := re.search(r'data-level="(\d)"', a)) else 0
+                          cnt = tips.get(im.group(1), 0) if (im := re.search(r'id="([^"]+)"', a)) else 0
+                          daily[ds] = {"date": ds, "count": cnt or lv, "level": lv}
+                  except Exception as e:
+                      print("HTML cal warn:", e)
+
+          d_list = []
+          if daily:
+              c = datetime.date.fromisoformat(min(daily))
+              while c <= today:
+                  iso = c.isoformat()
+                  d_list.append(daily.get(iso, {"date": iso, "count": 0, "level": 0}))
+                  c += datetime.timedelta(days=1)
+
+          tot_c = sum(x["count"] for x in d_list)
+          act_d = sum(1 for x in d_list if x["count"] > 0)
+          best_s = run = 0
+          for x in d_list:
+              run = run + 1 if x["count"] > 0 else 0
+              best_s = max(best_s, run)
+          cur_s, i = 0, len(d_list) - 1
+          if i >= 0 and d_list[i]["count"] == 0:
+              i -= 1
+          while i >= 0 and d_list[i]["count"] > 0:
+              cur_s += 1
+              i -= 1
+
+          new_data = {
+              "user": USER,
+              "stars": stars,
+              "public_repos": repo_cnt,
+              "pull_requests": pr_cnt,
+              "issues_opened": issue_cnt,
+              "total_languages": len(s_langs),
+              "top_languages": top_langs,
+              "total_contributions": tot_c,
+              "active_days": act_d,
+              "current_streak": cur_s,
+              "longest_streak": best_s,
+              "daily_contributions": d_list,
+          }
+
+          # Smart diff: only overwrite & commit when actual stats or daily calendar changed
+          prev_clean = None
+          if os.path.exists(OUT_PATH):
+              try:
+                  with open(OUT_PATH, "r", encoding="utf-8") as pf:
+                      old = json.load(pf)
+                  if isinstance(old, dict):
+                      prev_clean = {k: v for k, v in old.items() if k != "generated_at"}
+              except Exception:
+                  prev_clean = None
+
+          if prev_clean == new_data:
+              print("No changes in GitHub Insights data; skipping write.")
+          else:
+              payload = {"generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")}
+              payload.update(new_data)
+              os.makedirs("data", exist_ok=True)
+              with open(OUT_PATH, "w", encoding="utf-8") as f:
+                  json.dump(payload, f, separators=(",", ":"))
+                  f.write("\n")
+              print(f"Updated {OUT_PATH}: stars={stars}, repos={repo_cnt}, prs={pr_cnt}, issues={issue_cnt}, days={len(d_list)}")
+          EOF
+
+      - name: Commit Fresh GitHub Insights Data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/github-insights.json
+          git diff --staged --quiet || git commit -m "chore: auto-sync GitHub Insights data"
+          git pull --rebase origin main
+          git push
