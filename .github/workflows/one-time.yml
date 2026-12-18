@@ -1,9 +1,9 @@
-name: PR - Refined 5-Card Spring Repo Carousel
+name: PR - Material 3 GitHub Insights Bottom Sheet & Activity Graphs
 
 on:
   push:
     branches: ["main"]
-    paths: [".github/workflows/pr-repo-spring-5card-refined.yml"]
+    paths: [".github/workflows/pr-github-insights-sheet.yml"]
   workflow_dispatch:
 
 permissions:
@@ -11,25 +11,151 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: pr-repo-spring-5card-refined
+  group: pr-github-insights-sheet
   cancel-in-progress: false
 
 jobs:
-  create-pr:
+  create-insights-pr:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Main Repository
+      - name: Checkout Main
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Create Feature Branch
         run: |
-          BRANCH="feat/repo-spring-5card-refined"
+          BRANCH="feat/github-insights-bottom-sheet"
           git checkout -B "$BRANCH"
           echo "BRANCH=$BRANCH" >> "$GITHUB_ENV"
 
-      - name: Inject Original-Layout-Preserving 5-Card Subtle Spring Carousel Engine
+      - name: Fetch Real GitHub Insights Data
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - << 'EOF'
+          import datetime, json, os, re, urllib.parse, urllib.request
+
+          USER = "anis-mondal"
+          TOKEN = os.environ.get("GH_TOKEN", "").strip()
+
+          def req(url, method="GET", body=None, accept="application/vnd.github+json"):
+              h = {"User-Agent": "anis-mondal-insights", "Accept": accept}
+              if TOKEN and "api.github.com" in url:
+                  h["Authorization"] = f"Bearer {TOKEN}"
+              if body is not None:
+                  h["Content-Type"] = "application/json"
+                  body = json.dumps(body).encode()
+              r = urllib.request.Request(url, data=body, headers=h, method=method)
+              with urllib.request.urlopen(r, timeout=25) as resp:
+                  return resp.read().decode("utf-8")
+
+          get_j = lambda u: json.loads(req(u))
+
+          user = get_j(f"https://api.github.com/users/{USER}")
+          repos = [r for r in get_j(f"https://api.github.com/users/{USER}/repos?type=public&sort=updated&per_page=100") if not r.get("private")]
+          stars = sum(int(r.get("stargazers_count") or 0) for r in repos)
+          repo_cnt = int(user.get("public_repos") or len(repos))
+
+          def cnt_q(q):
+              try:
+                  return int(get_j("https://api.github.com/search/issues?per_page=1&q=" + urllib.parse.quote(q)).get("total_count") or 0)
+              except Exception:
+                  return 0
+
+          pr_cnt = cnt_q(f"author:{USER} type:pr")
+          issue_cnt = cnt_q(f"author:{USER} type:issue")
+
+          lang_b = {}
+          for r in repos:
+              if r.get("fork"):
+                  continue
+              try:
+                  for k, v in get_j(r["languages_url"]).items():
+                      lang_b[k] = lang_b.get(k, 0) + int(v or 0)
+              except Exception:
+                  if r.get("language"):
+                      lang_b[r["language"]] = lang_b.get(r["language"], 0) + max(1, int(r.get("size") or 1))
+
+          tot_b = sum(lang_b.values()) or 1
+          s_langs = sorted(lang_b.items(), key=lambda x: x[1], reverse=True)
+          top_langs = [{"name": k, "bytes": v, "pct": round(v * 100.0 / tot_b, 1)} for k, v in s_langs[:5]]
+
+          today = datetime.date.today()
+          try:
+              start_dt = max(datetime.date(today.year - 4, 1, 1), datetime.date.fromisoformat((user.get("created_at") or "")[:10]))
+          except Exception:
+              start_dt = today - datetime.timedelta(days=365)
+
+          LV = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2, "THIRD_QUARTILE": 3, "FOURTH_QUARTILE": 4}
+          daily = {}
+
+          if TOKEN:
+              gql = "query($u:String!,$f:DateTime!,$t:DateTime!){user(login:$u){contributionsCollection(from:$f,to:$t){contributionCalendar{weeks{contributionDays{date contributionCount contributionLevel}}}}}}"
+              cur = start_dt
+              while cur <= today:
+                  end = min(today, cur + datetime.timedelta(days=364))
+                  try:
+                      res = json.loads(req("https://api.github.com/graphql", "POST", {"query": gql, "variables": {"u": USER, "f": f"{cur}T00:00:00Z", "t": f"{end}T23:59:59Z"}}))
+                      cal = (((res.get("data") or {}).get("user") or {}).get("contributionsCollection") or {}).get("contributionCalendar") or {}
+                      for w in cal.get("weeks") or []:
+                          for d in w.get("contributionDays") or []:
+                              if d.get("date"):
+                                  c = int(d.get("contributionCount") or 0)
+                                  daily[d["date"]] = {"date": d["date"], "count": c, "level": LV.get(d.get("contributionLevel"), 1 if c else 0)}
+                  except Exception as e:
+                      print("GQL warn:", e)
+                  cur = end + datetime.timedelta(days=1)
+
+          if not daily:
+              for yr in range(start_dt.year, today.year + 1):
+                  try:
+                      h = req(f"https://github.com/users/{USER}/contributions?from={max(start_dt, datetime.date(yr,1,1))}&to={min(today, datetime.date(yr,12,31))}", accept="text/html")
+                      tips = {m.group(1): int(cm.group(1).replace(",", "")) if (cm := re.search(r'(\d[\d,]*)\s+contribution', m.group(2), re.I)) else 0
+                              for m in re.finditer(r'<tool-tip[^>]*for="([^"]+)"[^>]*>([\s\S]*?)</tool-tip>', h, re.I)}
+                      for dm in re.finditer(r'<td\b([^>]*data-date="(\d{4}-\d{2}-\d{2})"[^>]*)>', h, re.I):
+                          a, ds = dm.group(1), dm.group(2)
+                          lv = int(lm.group(1)) if (lm := re.search(r'data-level="(\d)"', a)) else 0
+                          cnt = tips.get(im.group(1), 0) if (im := re.search(r'id="([^"]+)"', a)) else 0
+                          daily[ds] = {"date": ds, "count": cnt or lv, "level": lv}
+                  except Exception as e:
+                      print("HTML cal warn:", e)
+
+          d_list = []
+          if daily:
+              c = datetime.date.fromisoformat(min(daily))
+              while c <= today:
+                  iso = c.isoformat()
+                  d_list.append(daily.get(iso, {"date": iso, "count": 0, "level": 0}))
+                  c += datetime.timedelta(days=1)
+
+          tot_c = sum(x["count"] for x in d_list)
+          act_d = sum(1 for x in d_list if x["count"] > 0)
+          best_s = run = 0
+          for x in d_list:
+              run = run + 1 if x["count"] > 0 else 0
+              best_s = max(best_s, run)
+          cur_s, i = 0, len(d_list) - 1
+          if i >= 0 and d_list[i]["count"] == 0:
+              i -= 1
+          while i >= 0 and d_list[i]["count"] > 0:
+              cur_s += 1
+              i -= 1
+
+          os.makedirs("data", exist_ok=True)
+          with open("data/github-insights.json", "w", encoding="utf-8") as f:
+              json.dump({
+                  "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"),
+                  "user": USER, "stars": stars, "public_repos": repo_cnt, "pull_requests": pr_cnt, "issues_opened": issue_cnt,
+                  "total_languages": len(s_langs), "top_languages": top_langs,
+                  "total_contributions": tot_c, "active_days": act_d, "current_streak": cur_s, "longest_streak": best_s,
+                  "daily_contributions": d_list,
+              }, f, separators=(",", ":"))
+              f.write("\n")
+          print(f"Synced: stars={stars}, repos={repo_cnt}, prs={pr_cnt}, issues={issue_cnt}, days={len(d_list)}")
+          EOF
+
+      - name: Patch index.html with Material 3 GitHub Insights Sheet
         run: |
           python3 - << 'EOF'
           import re
@@ -37,637 +163,598 @@ jobs:
           with open("index.html", "r", encoding="utf-8") as f:
               html = f.read()
 
-          # Cleanly remove any previous spring carousel block so this is 100% idempotent
-          html = re.sub(r'[ \t]*<style id="repo-spring-carousel-css">[\s\S]*?</style>\s*\n?', '', html, flags=re.IGNORECASE)
-          html = re.sub(r'[ \t]*<script id="repo-spring-carousel-fx">[\s\S]*?</script>\s*\n?', '', html, flags=re.IGNORECASE)
+          def wire_btn(src, rx, label, mode):
+              pat = re.compile(r'<(a|button)\b([^>]*)>([\s\S]*?)</\1>', re.I)
+              ok = False
+              def repl(m):
+                  nonlocal ok
+                  t, a, inn = m.group(1), m.group(2), m.group(3)
+                  if f'data-gh-sheet="{mode}"' in a:
+                      ok = True
+                      return m.group(0)
+                  if not re.search(rx, inn, re.I):
+                      return m.group(0)
+                  ok = True
+                  inn = re.sub(rx, label, inn, count=1, flags=re.I)
+                  if 'data-gh-sheet=' not in a:
+                      a += f' data-gh-sheet="{mode}"'
+                  return f'<{t}{a}>{inn}</{t}>'
+              return pat.sub(repl, src), ok
 
-          css_block = "\n".join([
-              '  <style id="repo-spring-carousel-css">',
-              "    .showcase-car.spring-live .car-stage {",
-              "      touch-action: pan-y;",
-              "      cursor: grab;",
-              "      user-select: none;",
-              "      -webkit-user-select: none;",
-              "    }",
-              "    .showcase-car.spring-live.is-dragging .car-stage {",
-              "      cursor: grabbing;",
-              "    }",
-              "    .showcase-car.spring-live .car-slide {",
-              "      transition: none !important;",
-              "      will-change: transform, opacity;",
-              "    }",
-              "    .showcase-car.spring-live .car-spring-bg {",
-              "      transition: fill 0.45s ease, color 0.45s ease !important;",
-              "      will-change: transform;",
-              "    }",
-              "  </style>"
-          ])
+          html, f1 = wire_btn(html, r'Open\s+GitHub\s+Profile', 'View GitHub Insights', 'overview')
+          html, f2 = wire_btn(html, r'Explore\s+Contributions', 'View Activity Graphs', 'activity')
+          print(f"Hub buttons wired: overview={f1}, activity={f2}")
 
-          js_inner = "\n".join([
-              "(() => {",
-              "  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;",
-              "  const rootCar = document.querySelector('.showcase-car') || document.getElementById('repos');",
-              "  if (!rootCar || reduceMotion) return;",
-              "",
-              "  function wrapDelta(diff, n) {",
-              "    if (n <= 0) return 0;",
-              "    let d = ((diff % n) + n) % n;",
-              "    if (d > n / 2) d -= n;",
-              "    return d;",
-              "  }",
-              "",
-              "  function lerp(a, b, t) {",
-              "    return a + (b - a) * t;",
-              "  }",
-              "",
-              "  function getSlides() {",
-              "    return [...rootCar.querySelectorAll('.car-slide')];",
-              "  }",
-              "",
-              "  function getDots() {",
-              "    return [...rootCar.querySelectorAll('.car-dot')];",
-              "  }",
-              "",
-              "  function getActiveIndex(slides) {",
-              "    const dots = getDots();",
-              "    const activeDotIdx = dots.findIndex(d => d.getAttribute('aria-current') === 'true');",
-              "    if (activeDotIdx >= 0 && activeDotIdx < slides.length) return activeDotIdx;",
-              "    const explicit = slides.findIndex(s => s.classList.contains('is-active') || s.getAttribute('aria-current') === 'true');",
-              "    if (explicit >= 0) return explicit;",
-              "    const countEl = rootCar.querySelector('.car-count');",
-              "    if (countEl) {",
-              "      const m = (countEl.textContent || '').match(/(\\d+)\\s*\\/\\s*(\\d+)/);",
-              "      if (m) {",
-              "        const idx = parseInt(m[1], 10) - 1;",
-              "        if (idx >= 0 && idx < slides.length) return idx;",
-              "      }",
-              "    }",
-              "    return 0;",
-              "  }",
-              "",
-              "  function detectBasePrefix(trfStr) {",
-              "    if (!trfStr || trfStr === 'none') return '';",
-              "    const m = trfStr.match(/^(translate(?:3d)?\\(\\s*-50%\\s*,\\s*-50%(?:\\s*,\\s*0(?:px)?)?\\s*\\)|translateX\\(\\s*-50%\\s*\\))/i);",
-              "    return m ? m[1] + ' ' : '';",
-              "  }",
-              "",
-              "  // Parse original inline transform & opacity set by updateScene() so we preserve the EXACT 5-card look",
-              "  function parseSlidePose(el) {",
-              "    const raw = (el.style.transform || '').trim();",
-              "    const prefix = detectBasePrefix(raw);",
-              "    const rest = prefix ? raw.slice(prefix.length).trim() : raw;",
-              "",
-              "    let tx = 0, ty = 0, tz = 0, sc = 1, ry = 0, rz = 0, hasPersp = false, persp = 1000;",
-              "    const pM = rest.match(/perspective\\(\\s*(-?[\\d.]+)px\\s*\\)/i);",
-              "    if (pM) { hasPersp = true; persp = parseFloat(pM[1]) || 1000; }",
-              "",
-              "    const t3 = rest.match(/translate3d\\(\\s*(-?[\\d.]+)px\\s*,\\s*(-?[\\d.]+)px\\s*,\\s*(-?[\\d.]+)px\\s*\\)/i);",
-              "    if (t3) {",
-              "      tx = parseFloat(t3[1]) || 0;",
-              "      ty = parseFloat(t3[2]) || 0;",
-              "      tz = parseFloat(t3[3]) || 0;",
-              "    } else {",
-              "      const txM = rest.match(/translateX\\(\\s*(-?[\\d.]+)px\\s*\\)/i);",
-              "      const tyM = rest.match(/translateY\\(\\s*(-?[\\d.]+)px\\s*\\)/i);",
-              "      const tzM = rest.match(/translateZ\\(\\s*(-?[\\d.]+)px\\s*\\)/i);",
-              "      const t2M = rest.match(/translate\\(\\s*(-?[\\d.]+)px\\s*(?:,\\s*(-?[\\d.]+)px\\s*)?\\)/i);",
-              "      if (t2M) { tx = parseFloat(t2M[1]) || 0; ty = parseFloat(t2M[2] || '0') || 0; }",
-              "      if (txM) tx = parseFloat(txM[1]) || 0;",
-              "      if (tyM) ty = parseFloat(tyM[1]) || 0;",
-              "      if (tzM) tz = parseFloat(tzM[1]) || 0;",
-              "    }",
-              "",
-              "    const scM = rest.match(/scale(?:3d)?\\(\\s*(-?[\\d.]+)/i);",
-              "    if (scM) sc = parseFloat(scM[1]) || 1;",
-              "    const ryM = rest.match(/rotateY\\(\\s*(-?[\\d.]+)deg\\s*\\)/i);",
-              "    if (ryM) ry = parseFloat(ryM[1]) || 0;",
-              "    const rzM = rest.match(/rotateZ?\\(\\s*(-?[\\d.]+)deg\\s*\\)/i);",
-              "    if (rzM) rz = parseFloat(rzM[1]) || 0;",
-              "",
-              "    const opRaw = el.style.opacity !== '' ? parseFloat(el.style.opacity) : parseFloat(getComputedStyle(el).opacity);",
-              "    const op = Number.isNaN(opRaw) ? 1 : opRaw;",
-              "    return { tx, ty, tz, sc, ry, rz, op, hasPersp, persp, hasInline: rest.length > 0 };",
-              "  }",
-              "",
-              "  function findBgShape() {",
-              "    const candidates = [...rootCar.querySelectorAll('svg, .car-bg, .car-aura, .car-blob, .car-shape, .car-backdrop')];",
-              "    let best = null, bestArea = 0;",
-              "    for (const el of candidates) {",
-              "      if (el.closest('.car-slide, .car-dots, .car-ctrl, .car-controls, .car-nav, button, a')) continue;",
-              "      const r = el.getBoundingClientRect();",
-              "      const area = r.width * r.height;",
-              "      if (r.width >= 150 && r.height >= 150 && area > bestArea) {",
-              "        best = el;",
-              "        bestArea = area;",
-              "      }",
-              "    }",
-              "    return best;",
-              "  }",
-              "",
-              "  let slides = [];",
-              "  let N = 0;",
-              "  let activeIdx = 0;",
-              "  let baseSlidePrefix = '';",
-              "  let usePerspective = true;",
-              "  let perspVal = 1000;",
-              "  let dragScalePx = 190;",
-              "  let sampledCardW = 240;",
-              "  let profile = null;",
-              "  let slideStates = [];",
-              "",
-              "  let bgEl = null;",
-              "  let bgBasePrefix = '';",
-              "  let bgSc = 1, bgVSc = 0;",
-              "  let bgRot = 0, bgVRot = 0, bgTgtRot = 0;",
-              "  let bgTx = 0, bgVTx = 0, bgTgtTx = 0;",
-              "",
-              "  let dragging = false;",
-              "  let dragIntent = 0;",
-              "  let dragPointerId = -1;",
-              "  let startX = 0, startY = 0;",
-              "  let lastPtrX = 0, lastPtrT = 0;",
-              "  let dragCards = 0;",
-              "  let velCards = 0;",
-              "  let suppressClickUntil = 0;",
-              "  let wasPausedBeforeDrag = false;",
-              "",
-              "  let rafId = 0;",
-              "  let lastNow = 0;",
-              "  let initialized = false;",
-              "",
-              "  function buildDefault5CardProfile(cardW) {",
-              "    const w = Math.max(180, Math.min(340, cardW || 240));",
-              "    return [",
-              "      { tx: 0,        ty: 0,  tz: 0,    sc: 1.00, ry: 0,    rz: 0, op: 1.00 },",
-              "      { tx: w * 0.64, ty: 8,  tz: -65,  sc: 0.87, ry: -9,   rz: 0, op: 0.84 },",
-              "      { tx: w * 1.14, ty: 18, tz: -135, sc: 0.74, ry: -16,  rz: 0, op: 0.56 },",
-              "      { tx: w * 1.48, ty: 26, tz: -200, sc: 0.62, ry: -22,  rz: 0, op: 0.00 }",
-              "    ];",
-              "  }",
-              "",
-              "  function sampleOriginal5CardProfile() {",
-              "    const centerSlide = slides[activeIdx] || slides[0];",
-              "    const r0 = centerSlide.getBoundingClientRect();",
-              "    const cardW = r0.width > 60 ? r0.width : 240;",
-              "    sampledCardW = cardW;",
-              "    const fallback = buildDefault5CardProfile(cardW);",
-              "",
-              "    const p0 = parseSlidePose(centerSlide);",
-              "    if (p0.hasPersp) { usePerspective = true; perspVal = p0.persp; }",
-              "",
-              "    const tier1Slide = slides[(activeIdx + 1) % N];",
-              "    const tier2Slide = N >= 5 ? slides[(activeIdx + 2) % N] : null;",
-              "    const tier3Slide = N >= 7 ? slides[(activeIdx + 3) % N] : null;",
-              "",
-              "    const p1 = tier1Slide ? parseSlidePose(tier1Slide) : null;",
-              "    const p2 = tier2Slide ? parseSlidePose(tier2Slide) : null;",
-              "    const p3 = tier3Slide ? parseSlidePose(tier3Slide) : null;",
-              "",
-              "    if (p1 && p1.hasPersp) { usePerspective = true; perspVal = p1.persp; }",
-              "",
-              "    const t0 = { tx: 0, ty: p0.ty, tz: p0.tz, sc: p0.sc || 1, ry: 0, rz: 0, op: Math.max(0.95, p0.op) };",
-              "    const t1 = (p1 && p1.hasInline && Math.abs(p1.tx) > 20) ? {",
-              "      tx: Math.abs(p1.tx),",
-              "      ty: p1.ty,",
-              "      tz: p1.tz,",
-              "      sc: p1.sc,",
-              "      ry: p1.tx >= 0 ? p1.ry : -p1.ry,",
-              "      rz: p1.tx >= 0 ? p1.rz : -p1.rz,",
-              "      op: Math.max(0.60, p1.op)",
-              "    } : fallback[1];",
-              "",
-              "    const t2 = (p2 && p2.hasInline && Math.abs(p2.tx) > t1.tx * 1.15 && p2.op > 0.12) ? {",
-              "      tx: Math.abs(p2.tx),",
-              "      ty: p2.ty,",
-              "      tz: p2.tz,",
-              "      sc: p2.sc,",
-              "      ry: p2.tx >= 0 ? p2.ry : -p2.ry,",
-              "      rz: p2.tx >= 0 ? p2.rz : -p2.rz,",
-              "      op: p2.op",
-              "    } : {",
-              "      tx: t1.tx * 1.78,",
-              "      ty: t1.ty * 2.1,",
-              "      tz: t1.tz * 2.05,",
-              "      sc: Math.max(0.66, t1.sc * 0.86),",
-              "      ry: t1.ry * 1.75,",
-              "      rz: t1.rz * 1.75,",
-              "      op: Math.max(0.46, t1.op * 0.65)",
-              "    };",
-              "",
-              "    const t3 = (p3 && p3.hasInline && Math.abs(p3.tx) > t2.tx * 1.05) ? {",
-              "      tx: Math.abs(p3.tx),",
-              "      ty: p3.ty,",
-              "      tz: p3.tz,",
-              "      sc: Math.min(t2.sc * 0.88, p3.sc),",
-              "      ry: p3.tx >= 0 ? p3.ry : -p3.ry,",
-              "      rz: p3.tx >= 0 ? p3.rz : -p3.rz,",
-              "      op: 0",
-              "    } : {",
-              "      tx: t2.tx + (t2.tx - t1.tx) * 0.72,",
-              "      ty: t2.ty + 10,",
-              "      tz: t2.tz - 60,",
-              "      sc: Math.max(0.56, t2.sc * 0.86),",
-              "      ry: t2.ry * 1.3,",
-              "      rz: t2.rz * 1.3,",
-              "      op: 0",
-              "    };",
-              "",
-              "    profile = [t0, t1, t2, t3];",
-              "    dragScalePx = Math.max(135, Math.min(280, t1.tx * 1.08));",
-              "  }",
-              "",
-              "  function evalPose(rel) {",
-              "    const sign = rel < 0 ? -1 : 1;",
-              "    const a = Math.abs(rel);",
-              "    let pA, pB, f;",
-              "    if (a <= 1) {",
-              "      pA = profile[0]; pB = profile[1]; f = a;",
-              "    } else if (a <= 2) {",
-              "      pA = profile[1]; pB = profile[2]; f = a - 1;",
-              "    } else {",
-              "      pA = profile[2]; pB = profile[3]; f = Math.min(1, a - 2);",
-              "    }",
-              "    return {",
-              "      tx: sign * lerp(pA.tx, pB.tx, f),",
-              "      ty: lerp(pA.ty, pB.ty, f),",
-              "      tz: lerp(pA.tz, pB.tz, f),",
-              "      sc: lerp(pA.sc, pB.sc, f),",
-              "      ry: sign * lerp(pA.ry, pB.ry, f),",
-              "      rz: sign * lerp(pA.rz, pB.rz, f),",
-              "      op: lerp(pA.op, pB.op, f)",
-              "    };",
-              "  }",
-              "",
-              "  function paintAll() {",
-              "    if (!N || !profile) return;",
-              "    for (let i = 0; i < N; i++) {",
-              "      const st = slideStates[i];",
-              "      const s = st.el;",
-              "      const rel = st.rel;",
-              "      const absRel = Math.abs(rel);",
-              "      const pose = evalPose(rel);",
-              "",
-              "      const perspPart = usePerspective ? `perspective(${perspVal}px) ` : '';",
-              "      const ryPart = Math.abs(pose.ry) > 0.01 ? ` rotateY(${pose.ry.toFixed(2)}deg)` : '';",
-              "      const rzPart = Math.abs(pose.rz) > 0.01 ? ` rotate(${pose.rz.toFixed(2)}deg)` : '';",
-              "      s.style.transform = `${baseSlidePrefix}${perspPart}translate3d(${pose.tx.toFixed(2)}px, ${pose.ty.toFixed(2)}px, ${pose.tz.toFixed(2)}px)${ryPart}${rzPart} scale(${pose.sc.toFixed(4)})`;",
-              "      s.style.opacity = Math.max(0, Math.min(1, pose.op)).toFixed(3);",
-              "      s.style.zIndex = String(Math.max(1, Math.round(30 - absRel * 8)));",
-              "      s.style.pointerEvents = (absRel < 0.42 && !dragging) ? 'auto' : 'none';",
-              "    }",
-              "",
-              "    if (bgEl) {",
-              "      const scClamped = Math.max(0.90, Math.min(1.12, bgSc));",
-              "      bgEl.style.transform = `${bgBasePrefix}translate3d(${bgTx.toFixed(2)}px, 0, 0) scale(${scClamped.toFixed(4)}) rotate(${bgRot.toFixed(2)}deg)`;",
-              "    }",
-              "  }",
-              "",
-              "  function stepPhysics(now) {",
-              "    const frameDt = Math.min(0.036, Math.max(0.002, (now - lastNow) / 1000));",
-              "    lastNow = now;",
-              "    let anyMoving = dragging;",
-              "",
-              "    for (let i = 0; i < N; i++) {",
-              "      const st = slideStates[i];",
-              "      const baseTarget = wrapDelta(i - activeIdx, N);",
-              "      const targetRel = baseTarget + (dragging ? dragCards : 0);",
-              "",
-              "      if (Math.abs(targetRel - st.rel) > N * 0.52) {",
-              "        st.rel = targetRel;",
-              "        st.vRel = 0;",
-              "        continue;",
-              "      }",
-              "",
-              "      const distFromFront = Math.abs(baseTarget);",
-              "      let k, d;",
-              "      if (dragging) {",
-              "        // Crisp 1:1 finger tracking on center card; gentle coupled trail on neighbors",
-              "        if (distFromFront < 0.5) { k = 520; d = 42.0; }",
-              "        else if (distFromFront < 1.5) { k = 240; d = 24.5; }",
-              "        else { k = 175; d = 20.5; }",
-              "      } else {",
-              "        // Refined Material 3 spring (subtle ~3-4% settle, never over-bouncy)",
-              "        if (distFromFront < 0.5) { k = 210; d = 21.5; }",
-              "        else if (distFromFront < 1.5) { k = 180; d = 19.2; }",
-              "        else { k = 155; d = 17.6; }",
-              "      }",
-              "",
-              "      let rem = frameDt;",
-              "      while (rem > 0) {",
-              "        const dt = Math.min(0.004, rem);",
-              "        rem -= dt;",
-              "        st.vRel += ((targetRel - st.rel) * k - st.vRel * d) * dt;",
-              "        st.rel += st.vRel * dt;",
-              "      }",
-              "",
-              "      if (!dragging && Math.abs(targetRel - st.rel) < 0.0012 && Math.abs(st.vRel) < 0.006) {",
-              "        st.rel = targetRel;",
-              "        st.vRel = 0;",
-              "      } else {",
-              "        anyMoving = true;",
-              "      }",
-              "    }",
-              "",
-              "    // Subtle, refined spring physics for the decorative background shape",
-              "    if (bgEl) {",
-              "      const tgtSc = dragging ? (1 - Math.min(0.04, Math.abs(dragCards) * 0.035)) : 1;",
-              "      bgTgtTx = dragging ? (dragCards * 14) : 0;",
-              "      const tgtRot = bgTgtRot + (dragging ? (dragCards * 7) : 0);",
-              "",
-              "      let rem = frameDt;",
-              "      while (rem > 0) {",
-              "        const dt = Math.min(0.004, rem);",
-              "        rem -= dt;",
-              "        bgVSc += ((tgtSc - bgSc) * 160 - bgVSc * 18.2) * dt;",
-              "        bgSc += bgVSc * dt;",
-              "        bgVRot += ((tgtRot - bgRot) * 155 - bgVRot * 18.0) * dt;",
-              "        bgRot += bgVRot * dt;",
-              "        bgVTx += ((bgTgtTx - bgTx) * 170 - bgVTx * 19.2) * dt;",
-              "        bgTx += bgVTx * dt;",
-              "      }",
-              "",
-              "      const bgSettled = !dragging &&",
-              "        Math.abs(tgtSc - bgSc) < 0.0015 && Math.abs(bgVSc) < 0.008 &&",
-              "        Math.abs(tgtRot - bgRot) < 0.04 && Math.abs(bgVRot) < 0.2 &&",
-              "        Math.abs(bgTgtTx - bgTx) < 0.08 && Math.abs(bgVTx) < 0.4;",
-              "      if (bgSettled) {",
-              "        bgSc = tgtSc; bgVSc = 0;",
-              "        bgRot = tgtRot; bgVRot = 0;",
-              "        bgTx = bgTgtTx; bgVTx = 0;",
-              "      } else {",
-              "        anyMoving = true;",
-              "      }",
-              "    }",
-              "",
-              "    paintAll();",
-              "",
-              "    if (anyMoving) rafId = requestAnimationFrame(stepPhysics);",
-              "    else rafId = 0;",
-              "  }",
-              "",
-              "  function kickPhysics() {",
-              "    if (!rafId) {",
-              "      lastNow = performance.now();",
-              "      rafId = requestAnimationFrame(stepPhysics);",
-              "    }",
-              "  }",
-              "",
-              "  function onActiveIndexChanged(newIdx, momentumVel = 0) {",
-              "    if (!N) return;",
-              "    const step = wrapDelta(newIdx - activeIdx, N);",
-              "    activeIdx = newIdx;",
-              "",
-              "    if (step !== 0 && bgEl) {",
-              "      bgVSc += -0.55;",
-              "      bgTgtRot += (step > 0 ? 8 : -8);",
-              "      bgVTx += (step > 0 ? -32 : 32);",
-              "    }",
-              "",
-              "    if (momentumVel !== 0) {",
-              "      for (let i = 0; i < N; i++) {",
-              "        const dist = Math.abs(wrapDelta(i - activeIdx, N));",
-              "        const factor = dist < 0.5 ? 0.42 : (dist < 1.5 ? 0.30 : 0.18);",
-              "        slideStates[i].vRel += momentumVel * factor;",
-              "      }",
-              "    }",
-              "",
-              "    paintAll();",
-              "    kickPhysics();",
-              "  }",
-              "",
-              "  function initEngine() {",
-              "    const found = getSlides();",
-              "    if (found.length < 2) return;",
-              "    if (initialized && found.length === N && found[0] === slides[0]) return;",
-              "",
-              "    slides = found;",
-              "    N = slides.length;",
-              "    activeIdx = getActiveIndex(slides);",
-              "",
-              "    const centerSlide = slides[activeIdx] || slides[0];",
-              "    baseSlidePrefix = detectBasePrefix(centerSlide.style.transform);",
-              "    sampleOriginal5CardProfile();",
-              "",
-              "    slideStates = slides.map((el, i) => ({",
-              "      el,",
-              "      rel: wrapDelta(i - activeIdx, N),",
-              "      vRel: 0",
-              "    }));",
-              "",
-              "    bgEl = findBgShape();",
-              "    if (bgEl) {",
-              "      bgBasePrefix = detectBasePrefix(bgEl.style.transform);",
-              "      bgEl.classList.add('car-spring-bg');",
-              "    }",
-              "",
-              "    initialized = true;",
-              "    rootCar.classList.add('spring-live');",
-              "    paintAll();",
-              "  }",
-              "",
-              "  const stage = rootCar.querySelector('.car-stage') || rootCar;",
-              "",
-              "  stage.addEventListener('pointerdown', (e) => {",
-              "    if (!initialized || N < 2) return;",
-              "    if (e.button && e.button !== 0) return;",
-              "    if (e.target.closest('button, .car-nav, .car-btn, .car-dots, .car-ctrl')) return;",
-              "",
-              "    dragPointerId = e.pointerId;",
-              "    dragIntent = 0;",
-              "    dragging = false;",
-              "    startX = e.clientX;",
-              "    startY = e.clientY;",
-              "    lastPtrX = e.clientX;",
-              "    lastPtrT = performance.now();",
-              "    dragCards = 0;",
-              "    velCards = 0;",
-              "  }, { capture: true, passive: true });",
-              "",
-              "  window.addEventListener('pointermove', (e) => {",
-              "    if (e.pointerId !== dragPointerId || dragIntent === -1) return;",
-              "    const dx = e.clientX - startX;",
-              "    const dy = e.clientY - startY;",
-              "",
-              "    if (dragIntent === 0) {",
-              "      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;",
-              "      if (Math.abs(dx) > Math.abs(dy) * 1.1) {",
-              "        dragIntent = 1;",
-              "        dragging = true;",
-              "        rootCar.classList.add('is-dragging');",
-              "        wasPausedBeforeDrag = rootCar.classList.contains('is-paused');",
-              "        rootCar.classList.add('is-paused');",
-              "        kickPhysics();",
-              "      } else {",
-              "        dragIntent = -1;",
-              "        return;",
-              "      }",
-              "    }",
-              "",
-              "    if (dragging) {",
-              "      e.stopImmediatePropagation();",
-              "      if (e.cancelable) e.preventDefault();",
-              "",
-              "      const now = performance.now();",
-              "      const dt = Math.max(4, now - lastPtrT) / 1000;",
-              "      const instVel = ((e.clientX - lastPtrX) / dragScalePx) / dt;",
-              "      velCards = velCards * 0.45 + instVel * 0.55;",
-              "      lastPtrX = e.clientX;",
-              "      lastPtrT = now;",
-              "",
-              "      const rawCards = dx / dragScalePx;",
-              "      dragCards = Math.abs(rawCards) <= 1.10",
-              "        ? rawCards",
-              "        : Math.sign(rawCards) * (1.10 + (Math.abs(rawCards) - 1.10) * 0.30);",
-              "      kickPhysics();",
-              "    }",
-              "  }, { capture: true, passive: false });",
-              "",
-              "  const finishDrag = (e) => {",
-              "    if (e.pointerId !== dragPointerId) return;",
-              "    dragPointerId = -1;",
-              "",
-              "    if (!dragging) {",
-              "      dragIntent = 0;",
-              "      return;",
-              "    }",
-              "",
-              "    e.stopImmediatePropagation();",
-              "    dragging = false;",
-              "    dragIntent = 0;",
-              "    rootCar.classList.remove('is-dragging');",
-              "    if (!wasPausedBeforeDrag) rootCar.classList.remove('is-paused');",
-              "    suppressClickUntil = performance.now() + 360;",
-              "",
-              "    const releaseOffset = dragCards;",
-              "    const releaseVel = Math.max(-4.0, Math.min(4.0, velCards));",
-              "    dragCards = 0;",
-              "    velCards = 0;",
-              "",
-              "    let targetIdx = activeIdx;",
-              "    if (releaseOffset < -0.22 || releaseVel < -0.65) {",
-              "      targetIdx = (activeIdx + 1) % N;",
-              "    } else if (releaseOffset > 0.22 || releaseVel > 0.65) {",
-              "      targetIdx = (activeIdx - 1 + N) % N;",
-              "    }",
-              "",
-              "    if (targetIdx !== activeIdx) {",
-              "      onActiveIndexChanged(targetIdx, releaseVel);",
-              "      const dots = getDots();",
-              "      if (dots[targetIdx]) {",
-              "        dots[targetIdx].click();",
-              "        paintAll();",
-              "      }",
-              "    } else {",
-              "      if (bgEl) bgVSc += -0.20;",
-              "      for (let i = 0; i < N; i++) {",
-              "        slideStates[i].vRel += releaseVel * 0.22;",
-              "      }",
-              "      kickPhysics();",
-              "    }",
-              "  };",
-              "",
-              "  window.addEventListener('pointerup', finishDrag, { capture: true });",
-              "  window.addEventListener('pointercancel', finishDrag, { capture: true });",
-              "",
-              "  stage.addEventListener('click', (e) => {",
-              "    if (performance.now() < suppressClickUntil) {",
-              "      e.preventDefault();",
-              "      e.stopImmediatePropagation();",
-              "    }",
-              "  }, { capture: true });",
-              "",
-              "  if (typeof MutationObserver !== 'undefined') {",
-              "    const mo = new MutationObserver(() => {",
-              "      if (!initialized) {",
-              "        initEngine();",
-              "        return;",
-              "      }",
-              "      const curSlides = getSlides();",
-              "      if (curSlides.length !== N || curSlides[0] !== slides[0]) {",
-              "        initialized = false;",
-              "        initEngine();",
-              "        return;",
-              "      }",
-              "      const nextIdx = getActiveIndex(slides);",
-              "      if (nextIdx !== activeIdx && !dragging) {",
-              "        onActiveIndexChanged(nextIdx, 0);",
-              "      } else {",
-              "        paintAll();",
-              "      }",
-              "    });",
-              "    mo.observe(rootCar, {",
-              "      childList: true,",
-              "      subtree: true,",
-              "      attributes: true,",
-              "      attributeFilter: ['aria-current', 'class']",
-              "    });",
-              "  }",
-              "",
-              "  // Keep 5-card spacing proportional when resizing viewport",
-              "  window.addEventListener('resize', () => {",
-              "    if (!initialized || !profile || !slides.length) return;",
-              "    const curW = slides[activeIdx].getBoundingClientRect().width;",
-              "    if (curW > 60 && sampledCardW > 60) {",
-              "      const ratio = curW / sampledCardW;",
-              "      if (Math.abs(ratio - 1) > 0.02) {",
-              "        profile.forEach(p => { p.tx *= ratio; });",
-              "        dragScalePx = Math.max(135, Math.min(280, profile[1].tx * 1.08));",
-              "        sampledCardW = curW;",
-              "        paintAll();",
-              "      }",
-              "    }",
-              "  }, { passive: true });",
-              "",
-              "  if (document.readyState === 'loading') {",
-              "    document.addEventListener('DOMContentLoaded', () => setTimeout(initEngine, 60), { once: true });",
-              "  } else {",
-              "    setTimeout(initEngine, 60);",
-              "  }",
-              "  window.addEventListener('load', () => setTimeout(initEngine, 120), { once: true });",
-              "})();"
-          ])
+          html = re.sub(r'[ \t]*<style id="gh-sheet-css">[\s\S]*?</style>\s*\n?', '', html, flags=re.I)
+          html = re.sub(r'[ \t]*<!-- START: GitHub Insights Sheet -->[\s\S]*?<!-- END: GitHub Insights Sheet -->\s*\n?', '', html)
+          html = re.sub(r'[ \t]*<script id="gh-sheet-js">[\s\S]*?</script>\s*\n?', '', html, flags=re.I)
+
+          css = """  <style id="gh-sheet-css">
+            .gs-bd{position:fixed;inset:0;z-index:88;background:rgba(10,7,13,.56);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;pointer-events:none;will-change:opacity}
+            .gs-bd.on{pointer-events:auto}
+            .gs-sh{--g-bg:#f8f1f8;--g-c:#efe4ef;--g-c2:#e6d8e8;--g-c3:#dfd1e4;--g-pl:#e4d7e6;--g-i:var(--ink,#231b24);--g-m:var(--ink-muted,#625664);--g-a:var(--pri,#6d3fd1);--g-af:#fff;--g-as:var(--pri-c,#e5d4ff);--g-asf:#2b1457;--gc1:#7b4ce2;--gc2:#e05297;--gc3:#2a9d8f;--gc4:#e08d3c;--gc5:#4f7de8;--h0:rgba(110,92,120,.16);--h1:color-mix(in srgb,var(--g-a) 32%,var(--g-c));--h2:color-mix(in srgb,var(--g-a) 56%,var(--g-c));--h3:color-mix(in srgb,var(--g-a) 82%,var(--g-c));--h4:var(--g-a);position:fixed;left:0;right:0;bottom:0;top:clamp(46px,calc(var(--hdr-h,74px) - 8px),80px);z-index:90;margin:0 auto;max-width:1080px;background:var(--g-bg);color:var(--g-i);border-radius:30px 30px 0 0;box-shadow:0 -18px 54px rgba(0,0,0,.34);display:flex;flex-direction:column;overflow:hidden;transform:translate3d(0,110%,0);visibility:hidden;pointer-events:none;will-change:transform;box-sizing:border-box}
+            html[data-theme="dark"] .gs-sh{--g-bg:#171219;--g-c:#231c26;--g-c2:#2f2534;--g-c3:#392c3e;--g-pl:#2a222e;--g-i:var(--ink,#f4e9f5);--g-m:var(--ink-muted,#b5a6b8);--g-a:var(--pri,#ccb3ff);--g-af:#210e42;--g-as:#3a2d52;--g-asf:#ebdfff;--gc1:#cfb9ff;--gc2:#f5b3d0;--gc3:#90e0cf;--gc4:#f5c68a;--gc5:#9fc4ff;--h0:rgba(255,255,255,.08);--h1:color-mix(in srgb,var(--g-a) 28%,#261f2b);--h2:color-mix(in srgb,var(--g-a) 52%,#261f2b);--h3:color-mix(in srgb,var(--g-a) 78%,#261f2b);--h4:var(--g-a)}
+            .gs-sh.on{visibility:visible;pointer-events:auto}
+            .gs-gr{flex:none;padding:10px 20px 12px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:var(--g-bg);border-bottom:1px solid color-mix(in srgb,var(--g-i) 8%,transparent)}
+            .gs-gr:active{cursor:grabbing}
+            .gs-hd{width:44px;height:4.5px;border-radius:999px;background:color-mix(in srgb,var(--g-m) 60%,transparent);margin:0 auto 14px;transition:width .25s ease,background-color .25s ease}
+            .gs-gr:active .gs-hd{width:58px;background:var(--g-a)}
+            .gs-hr{display:flex;align-items:center;justify-content:space-between;gap:12px}
+            .gs-tl{margin:0;font-size:clamp(1.32rem,3.2vw,1.62rem);font-weight:820;letter-spacing:-.02em;line-height:1.15}
+            .gs-ha{display:flex;align-items:center;gap:8px;flex:none}
+            .gs-eb{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--g-c);color:var(--g-i);text-decoration:none;font-size:.84rem;font-weight:700;transition:transform .16s ease}
+            .gs-eb:active{transform:scale(.94)}
+            .gs-cb{width:40px;height:40px;border:0;border-radius:50%;background:var(--g-c);color:var(--g-i);display:grid;place-items:center;cursor:pointer;transition:transform .18s cubic-bezier(.34,1.5,.64,1)}
+            .gs-cb:active{transform:scale(.9)}
+            .gs-cb svg,.gs-eb svg{width:18px;height:18px;fill:currentColor}
+            .gs-sc{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:18px 18px 42px;display:flex;flex-direction:column;gap:24px}
+            @media(min-width:760px){.gs-sc{padding:22px 28px 48px;gap:28px}}
+            .gs-shd h3{margin:0 0 4px;font-size:1.28rem;font-weight:800;letter-spacing:-.015em}
+            .gs-shd p{margin:0;font-size:.9rem;color:var(--g-m);line-height:1.45}
+            .gs-sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+            .gs-st{padding:22px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:122px;background:var(--g-c2);color:var(--g-i);transition:transform .28s cubic-bezier(.34,1.56,.64,1);user-select:none}
+            .gs-st:active{transform:scale(.96)}
+            .gs-st.hero{background:var(--g-a);color:var(--g-af)}
+            .gs-st.hero .gs-sl{color:color-mix(in srgb,var(--g-af) 84%,transparent)}
+            .gs-st.ton{background:var(--g-c3)}
+            .gs-st:nth-child(1){border-radius:34px 12px 12px 12px}.gs-st:nth-child(2){border-radius:12px 34px 12px 12px}
+            .gs-st:nth-child(3){border-radius:12px 12px 12px 34px}.gs-st:nth-child(4){border-radius:12px 12px 34px 12px}
+            @media(min-width:760px){.gs-sg{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.gs-st{min-height:116px}.gs-st:nth-child(1){border-radius:32px 10px 10px 32px}.gs-st:nth-child(2),.gs-st:nth-child(3){border-radius:10px}.gs-st:nth-child(4){border-radius:10px 32px 32px 10px}}
+            .gs-sn{font-size:clamp(1.85rem,4.6vw,2.35rem);font-weight:850;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+            .gs-sl{font-size:.86rem;font-weight:600;color:var(--g-m)}
+            .gs-pn{background:var(--g-c);border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:16px}
+            .gs-lb{display:flex;width:100%;height:26px;gap:4px}
+            .gs-ls{height:100%;min-width:10px;border-radius:6px;cursor:pointer;transition:transform .35s cubic-bezier(.34,1.56,.64,1),filter .2s}
+            .gs-ls:first-child{border-radius:13px 6px 6px 13px}.gs-ls:last-child{border-radius:6px 13px 13px 6px}.gs-ls:only-child{border-radius:13px}
+            .gs-ls.hi{transform:scaleY(1.16);filter:brightness(1.08)}
+            .gs-ll{display:flex;flex-direction:column;gap:10px}
+            .gs-lr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 6px;border-radius:12px;cursor:pointer;transition:background-color .2s,transform .24s cubic-bezier(.34,1.5,.64,1)}
+            .gs-lr.hi{background:color-mix(in srgb,var(--g-i) 7%,transparent);transform:translateX(3px)}
+            .gs-lf{display:flex;align-items:center;gap:10px;font-size:.94rem;font-weight:650}
+            .gs-dt{width:11px;height:11px;border-radius:50%;flex:none}
+            .gs-lp{font-size:.92rem;font-weight:760;font-variant-numeric:tabular-nums}
+            .gs-mp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+            .gs-mc{border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:3px}
+            .gs-mc.ta{background:var(--g-as);color:var(--g-asf)}.gs-mc.tb{background:var(--g-c3)}
+            .gs-mv{font-size:1.48rem;font-weight:840;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+            .gs-ml{font-size:.82rem;font-weight:600;opacity:.82}
+            .gs-seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--g-pl);border-radius:999px;padding:4px;gap:2px;overflow:hidden}
+            .gs-th{position:absolute;top:4px;bottom:4px;left:0;border-radius:999px;background:var(--g-a);pointer-events:none;z-index:0;will-change:transform,width}
+            .gs-sb{position:relative;z-index:1;border:0;background:none;color:var(--g-m);padding:10px 12px;border-radius:999px;font-family:inherit;font-size:.88rem;font-weight:740;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:color .22s;-webkit-tap-highlight-color:transparent}
+            .gs-sb svg{width:16px;height:16px;fill:currentColor;flex:none}
+            .gs-sb[aria-selected="true"]{color:var(--g-af)}
+            .gs-aw{display:flex;flex-direction:column;gap:14px}
+            .gs-ag{display:grid;grid-template-columns:1fr;gap:16px}
+            @media(max-width:839px){.gs-aw[data-mv="graphs"] .gs-chm{display:none}.gs-aw[data-mv="heatmap"] .gs-cgr{display:none}}
+            @media(min-width:840px){.gs-mt{display:none!important}.gs-ag{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.gs-chm,.gs-cgr{display:flex!important}}
+            .gs-ch{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+            .gs-ct{margin:0;font-size:1.08rem;font-weight:800}.gs-cs{margin:2px 0 0;font-size:.84rem;color:var(--g-m)}
+            .gs-tp{font-size:.78rem;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--g-as);color:var(--g-asf);white-space:nowrap;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+            .gs-tp.pop{transform:scale(1.06)}
+            .gs-hs{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding:4px 2px 8px;scrollbar-width:thin}
+            .gs-hi{display:inline-flex;flex-direction:column;gap:6px;min-width:max-content}
+            .gs-hm{display:grid;grid-auto-flow:column;grid-auto-columns:15px;gap:4px;font-size:.72rem;font-weight:700;color:var(--g-m);height:16px}
+            .gs-hm span{white-space:nowrap}
+            .gs-hg{display:grid;grid-template-rows:repeat(7,15px);grid-auto-flow:column;grid-auto-columns:15px;gap:4px}
+            .gs-hc{width:15px;height:15px;border:0;padding:0;background:var(--h0);border-radius:4px;cursor:pointer;transition:transform .28s cubic-bezier(.34,1.65,.64,1),box-shadow .2s}
+            .gs-hc[data-lv="1"]{background:var(--h1);border-radius:5px}.gs-hc[data-lv="2"]{background:var(--h2);border-radius:6px}.gs-hc[data-lv="3"]{background:var(--h3);border-radius:50%}.gs-hc[data-lv="4"]{background:var(--h4);border-radius:4.5px;transform:rotate(45deg) scale(.84)}
+            .gs-hc.sel{transform:scale(1.28)!important;box-shadow:0 0 0 2px var(--g-i);z-index:2}
+            .gs-hc[data-lv="4"].sel{transform:rotate(45deg) scale(1.1)!important}
+            .gs-hl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.76rem;color:var(--g-m);font-weight:600}
+            .gs-hls{display:inline-flex;align-items:center;gap:5px}
+            .gs-hls i{display:block;width:12px;height:12px;border-radius:3.5px;background:var(--h0)}
+            .gs-hls i[data-lv="1"]{background:var(--h1);border-radius:4.5px}.gs-hls i[data-lv="2"]{background:var(--h2);border-radius:5.5px}.gs-hls i[data-lv="3"]{background:var(--h3);border-radius:50%}.gs-hls i[data-lv="4"]{background:var(--h4);border-radius:3.5px;transform:rotate(45deg) scale(.84)}
+            .gs-bm{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+            .gs-bn{font-size:1.85rem;font-weight:850;letter-spacing:-.025em;line-height:1;font-variant-numeric:tabular-nums}
+            .gs-ba{font-size:.85rem;font-weight:600;color:var(--g-m)}
+            .gs-cs2{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;align-items:stretch;min-height:184px}
+            .gs-ya{display:flex;flex-direction:column;justify-content:space-between;padding:4px 0 24px;font-size:.72rem;font-weight:650;color:var(--g-m);text-align:right;font-variant-numeric:tabular-nums}
+            .gs-ps{position:relative;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+            .gs-bw{position:relative;height:184px;display:flex;align-items:flex-end;gap:6px;padding:8px 4px 24px;box-sizing:border-box;min-width:100%}
+            .gs-bw.m{min-width:480px;gap:5px}.gs-bw.y{justify-content:space-between;gap:7px}
+            .gs-al{position:absolute;left:0;right:0;border-top:1.5px dashed color-mix(in srgb,var(--g-m) 55%,transparent);pointer-events:none;z-index:1}
+            .gs-bc{position:relative;flex:1 1 0;min-width:11px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+            .gs-bp{width:100%;max-width:24px;min-height:3px;border-radius:999px;background:color-mix(in srgb,var(--g-a) 42%,var(--g-c3));transform-origin:bottom;will-change:height,transform;transition:background-color .22s,transform .25s cubic-bezier(.34,1.56,.64,1)}
+            .gs-bw.m .gs-bp{max-width:11px}
+            .gs-bp.z{background:color-mix(in srgb,var(--g-m) 22%,transparent)}
+            .gs-bp.pk,.gs-bc.sel .gs-bp{background:var(--g-a)}
+            .gs-bc.sel .gs-bp{transform:scaleX(1.16)}
+            .gs-bl{position:absolute;bottom:-20px;font-size:.68rem;font-weight:650;color:var(--g-m);white-space:nowrap;font-variant-numeric:tabular-nums}
+            .gs-bc.sel .gs-bl{color:var(--g-i);font-weight:800}
+            .gs-wb{position:relative;width:100%;height:184px;padding:6px 0 24px;box-sizing:border-box}
+            .gs-ws{width:100%;height:148px;overflow:visible;display:block}
+            .gs-wx{display:flex;justify-content:space-between;font-size:.72rem;font-weight:650;color:var(--g-m);margin-top:6px}
+            @media(prefers-reduced-motion:reduce){.gs-st,.gs-ls,.gs-hc,.gs-bp,.gs-cb{transition:none!important}}
+          </style>"""
+
+          markup = """  <!-- START: GitHub Insights Sheet -->
+          <div class="gs-bd" id="gs-bd" aria-hidden="true"></div>
+          <aside class="gs-sh" id="gs-sh" role="dialog" aria-modal="true" aria-labelledby="gs-tl" aria-hidden="true">
+            <div class="gs-gr" id="gs-gr">
+              <div class="gs-hd" aria-hidden="true"></div>
+              <div class="gs-hr">
+                <h2 class="gs-tl" id="gs-tl">GitHub Insights</h2>
+                <div class="gs-ha">
+                  <a class="gs-eb" href="https://github.com/anis-mondal" target="_blank" rel="noopener noreferrer"><span>GitHub</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.05 16.95a1.1 1.1 0 0 1 0-1.56l6.79-6.79H8.8a1.1 1.1 0 1 1 0-2.2h7.7a1.1 1.1 0 0 1 1.1 1.1v7.7a1.1 1.1 0 1 1-2.2 0v-5.04l-6.79 6.79a1.1 1.1 0 0 1-1.56 0Z"/></svg></a>
+                  <button type="button" class="gs-cb" id="gs-cb" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5l5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19Z"/></svg></button>
+                </div>
+              </div>
+            </div>
+            <div class="gs-sc" id="gs-sc">
+              <section aria-label="GitHub Stats">
+                <div class="gs-sg">
+                  <div class="gs-st hero"><span class="gs-sn" data-st="stars">—</span><span class="gs-sl">Total Stars</span></div>
+                  <div class="gs-st"><span class="gs-sn" data-st="repos">—</span><span class="gs-sl">Public Repos</span></div>
+                  <div class="gs-st ton"><span class="gs-sn" data-st="prs">—</span><span class="gs-sl">Pull Requests</span></div>
+                  <div class="gs-st"><span class="gs-sn" data-st="issues">—</span><span class="gs-sl">Issues Opened</span></div>
+                </div>
+              </section>
+              <section aria-labelledby="gs-lh">
+                <div class="gs-shd"><h3 id="gs-lh">Top Languages</h3><p>How your codebase is distributed across your top 5 languages.</p></div>
+                <div class="gs-pn" style="margin-top:12px">
+                  <div class="gs-lb" id="gs-lb"></div>
+                  <div class="gs-ll" id="gs-ll"></div>
+                  <div class="gs-mp">
+                    <div class="gs-mc ta"><span class="gs-mv" id="gs-t3">—</span><span class="gs-ml">Top 3 share</span></div>
+                    <div class="gs-mc tb"><span class="gs-mv" id="gs-lt">—</span><span class="gs-ml">Languages used</span></div>
+                  </div>
+                </div>
+              </section>
+              <section id="gs-as" aria-labelledby="gs-ah">
+                <div class="gs-shd"><h3 id="gs-ah">GitHub Activity</h3><p>Funky contribution calendar and rolling activity graphs.</p></div>
+                <div class="gs-aw" id="gs-aw" data-mv="graphs" style="margin-top:12px">
+                  <div class="gs-seg gs-mt" id="gs-ms" role="tablist" aria-label="Activity view">
+                    <span class="gs-th" aria-hidden="true"></span>
+                    <button type="button" class="gs-sb" role="tab" data-mv="graphs" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M5 19a1.5 1.5 0 0 1-1.5-1.5v-5a1.5 1.5 0 0 1 3 0v5A1.5 1.5 0 0 1 5 19Zm7 0a1.5 1.5 0 0 1-1.5-1.5v-11a1.5 1.5 0 0 1 3 0v11A1.5 1.5 0 0 1 12 19Zm7 0a1.5 1.5 0 0 1-1.5-1.5v-8a1.5 1.5 0 0 1 3 0v8A1.5 1.5 0 0 1 19 19Z"/></svg><span>Graphs</span></button>
+                    <button type="button" class="gs-sb" role="tab" data-mv="heatmap" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 5v2h2V8H7Zm4 0v2h2V8h-2Zm4 0v2h2V8h-2Zm-8 4v2h2v-2H7Zm4 0v2h2v-2h-2Zm4 0v2h2v-2h-2Zm-8 4v2h2v-2H7Zm4 0v2h2v-2h-2Z"/></svg><span>Heatmap</span></button>
+                  </div>
+                  <div class="gs-ag">
+                    <div class="gs-pn gs-chm">
+                      <div class="gs-ch">
+                        <div><h4 class="gs-ct">Contribution Heatmap</h4><p class="gs-cs" id="gs-hsum">Loading activity...</p></div>
+                        <span class="gs-tp" id="gs-htip">Swipe &amp; tap</span>
+                      </div>
+                      <div class="gs-hs" id="gs-hs"><div class="gs-hi"><div class="gs-hm" id="gs-hm"></div><div class="gs-hg" id="gs-hg"></div></div></div>
+                      <div class="gs-hl">
+                        <span>Swipe left for older months</span>
+                        <span class="gs-hls">Less <i data-lv="0"></i><i data-lv="1"></i><i data-lv="2"></i><i data-lv="3"></i><i data-lv="4"></i> More</span>
+                      </div>
+                      <div class="gs-mp">
+                        <div class="gs-mc ta"><span class="gs-mv" id="gs-scur">—</span><span class="gs-ml">Current streak</span></div>
+                        <div class="gs-mc tb"><span class="gs-mv" id="gs-smax">—</span><span class="gs-ml">Longest streak</span></div>
+                      </div>
+                    </div>
+                    <div class="gs-pn gs-cgr">
+                      <div class="gs-ch">
+                        <div><h4 class="gs-ct" id="gs-gt">Past 30 Days</h4><p class="gs-cs" id="gs-gs">Rolling monthly breakdown</p></div>
+                        <span class="gs-tp" id="gs-gtip">Tap a bar</span>
+                      </div>
+                      <div class="gs-bm"><span class="gs-bn" id="gs-gtot">—</span><span class="gs-ba" id="gs-gavg">contributions</span></div>
+                      <div class="gs-cs2"><div class="gs-ya" id="gs-ya"><span>—</span><span>—</span><span>0</span></div><div class="gs-ps" id="gs-ps"></div></div>
+                      <div class="gs-seg" id="gs-rs" role="tablist" aria-label="Graph timeframe">
+                        <span class="gs-th" aria-hidden="true"></span>
+                        <button type="button" class="gs-sb" role="tab" data-rg="monthly" aria-selected="true">Monthly</button>
+                        <button type="button" class="gs-sb" role="tab" data-rg="yearly" aria-selected="false">Yearly</button>
+                        <button type="button" class="gs-sb" role="tab" data-rg="alltime" aria-selected="false">All Time</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </aside>
+          <!-- END: GitHub Insights Sheet -->"""
+
+          js = r"""(() => {
+            const U = 'anis-mondal', RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const $ = (id) => document.getElementById(id);
+            const sh = $('gs-sh'), bd = $('gs-bd'), gr = $('gs-gr'), sc = $('gs-sc');
+            const cb = $('gs-cb'), aw = $('gs-aw'), as = $('gs-as'), ms = $('gs-ms'), rs = $('gs-rs');
+            if (!sh || !bd) return;
+
+            const vibe = (m) => { if (!RM && navigator.vibrate) try { navigator.vibrate(m); } catch {} };
+            const MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            const LC = ['var(--gc1)','var(--gc2)','var(--gc3)','var(--gc4)','var(--gc5)'];
+            const fN = (n) => { const v = Math.round(+n || 0); return v >= 10000 ? (v / 1000).toFixed(1).replace(/\.0$/, '') + 'K' : v.toLocaleString(); };
+            const fD = (s) => { const p = (s || '').split('-').map(Number); return p.length === 3 ? `${MO[(p[1] - 1) % 12]} ${p[2]}, ${p[0]}` : s; };
+            const tip = (el, t) => { if (!el) return; el.textContent = t; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); };
+
+            // 1. Bottom Sheet Spring Physics & Drag-to-Dismiss
+            let open = false, hPush = false, y = 900, vy = 0, ty = 900, raf = 0, lt = 0;
+            let drg = false, sy = 0, ly = 0, lpt = 0, dv = 0, pid = -1, spid = -1, spy = 0;
+            let loaded = false, data = null, curRg = 'monthly';
+            const cy = () => Math.max(innerHeight, sh.offsetHeight || innerHeight) + 32;
+
+            function paintSh() {
+              sh.style.transform = `translate3d(0,${Math.max(-28, y).toFixed(2)}px,0)`;
+              bd.style.opacity = Math.max(0, Math.min(1, 1 - Math.max(0, y) / Math.max(240, cy() * 0.85))).toFixed(3);
+            }
+            function hideSh() {
+              sh.classList.remove('on'); bd.classList.remove('on');
+              sh.setAttribute('aria-hidden', 'true'); bd.setAttribute('aria-hidden', 'true');
+              document.documentElement.style.overflow = '';
+            }
+            function stepSh(now) {
+              const fdt = Math.min(0.036, Math.max(0.002, (now - lt) / 1000)); lt = now;
+              const k = open ? 245 : 290, d = open ? 23.5 : 29;
+              let rem = fdt;
+              while (rem > 0) { const dt = Math.min(0.004, rem); rem -= dt; vy += ((ty - y) * k - vy * d) * dt; y += vy * dt; }
+              paintSh();
+              if (Math.abs(ty - y) < 0.6 && Math.abs(vy) < 4) { y = ty; vy = 0; paintSh(); raf = 0; if (!open) hideSh(); }
+              else raf = requestAnimationFrame(stepSh);
+            }
+            function kickSh() {
+              if (RM) { y = ty; vy = 0; paintSh(); if (!open) hideSh(); return; }
+              if (!raf) { lt = performance.now(); raf = requestAnimationFrame(stepSh); }
+            }
+            function openSh(focus = 'overview') {
+              if (!open) {
+                open = true; y = cy(); vy = 0; ty = 0;
+                sh.classList.add('on'); bd.classList.add('on');
+                sh.setAttribute('aria-hidden', 'false'); bd.setAttribute('aria-hidden', 'false');
+                document.documentElement.style.overflow = 'hidden';
+                try { if (!history.state || !history.state.ghSheet) { history.pushState({ ghSheet: true }, ''); hPush = true; } } catch {}
+                vibe(9); paintSh(); kickSh();
+                loadData().then(() => {
+                  renderAll(true);
+                  requestAnimationFrame(() => {
+                    syncSeg(ms, true); syncSeg(rs, true);
+                    if (focus === 'activity' && as) setTimeout(() => as.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }), 180);
+                    else sc.scrollTop = 0;
+                  });
+                });
+              } else if (focus === 'activity' && as) as.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+            }
+            function closeSh(fromPop = false, iv = 0) {
+              if (!open) return;
+              open = false; drg = false; pid = -1; ty = cy();
+              if (iv > 0) vy = Math.min(2600, iv);
+              vibe(7); kickSh();
+              if (!fromPop && hPush) { hPush = false; try { if (history.state && history.state.ghSheet) history.back(); } catch {} }
+              else if (fromPop) hPush = false;
+            }
+
+            gr.addEventListener('pointerdown', (e) => {
+              if (!open || (e.button && e.button !== 0) || e.target.closest('a,button')) return;
+              cancelAnimationFrame(raf); raf = 0; drg = true; pid = e.pointerId;
+              sy = e.clientY - y; ly = e.clientY; lpt = performance.now(); dv = 0;
+            }, { passive: true });
+            sc.addEventListener('pointerdown', (e) => {
+              if (!open || sc.scrollTop > 2 || e.target.closest('.gs-hs,.gs-ps,button,a')) return;
+              spid = e.pointerId; spy = e.clientY;
+            }, { passive: true });
+            addEventListener('pointermove', (e) => {
+              if (spid === e.pointerId && !drg) {
+                const dy = e.clientY - spy;
+                if (dy > 12 && sc.scrollTop <= 0) { spid = -1; cancelAnimationFrame(raf); raf = 0; drg = true; pid = e.pointerId; sy = e.clientY - y; ly = e.clientY; lpt = performance.now(); dv = 0; }
+                else if (dy < -8) spid = -1;
+              }
+              if (!drg || e.pointerId !== pid) return;
+              if (e.cancelable) e.preventDefault();
+              const now = performance.now(), dt = Math.max(4, now - lpt) / 1000;
+              dv = dv * 0.4 + ((e.clientY - ly) / dt) * 0.6; ly = e.clientY; lpt = now;
+              const raw = e.clientY - sy; y = raw < 0 ? raw * 0.18 : raw; paintSh();
+            }, { passive: false });
+            const endD = (e) => {
+              if (e.pointerId === spid) spid = -1;
+              if (!drg || e.pointerId !== pid) return;
+              drg = false; pid = -1;
+              if (y > Math.min(130, (sh.offsetHeight || 500) * 0.22) || dv > 650) closeSh(false, Math.max(400, dv));
+              else { ty = 0; vy = dv * 0.35; kickSh(); }
+            };
+            addEventListener('pointerup', endD, { passive: true });
+            addEventListener('pointercancel', endD, { passive: true });
+            cb.addEventListener('click', () => closeSh(false));
+            bd.addEventListener('click', () => closeSh(false));
+            addEventListener('popstate', () => { if (open) closeSh(true); });
+            addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) closeSh(false); });
+
+            // 2. Spring-Physics Sliding Pill Thumbs
+            const sMap = new Map(); let sRaf = 0, sLt = 0;
+            function syncSeg(seg, inst = false) {
+              if (!seg) return;
+              const th = seg.querySelector('.gs-th'), b = seg.querySelector('.gs-sb[aria-selected="true"]');
+              if (!th || !b || b.offsetWidth <= 0) return;
+              const tx = b.offsetLeft, tw = b.offsetWidth;
+              let s = sMap.get(seg);
+              if (!s) { s = { th, x: tx, vx: 0, w: tw, vw: 0, tx, tw }; sMap.set(seg, s); inst = true; }
+              s.tx = tx; s.tw = tw;
+              if (inst || RM) { s.x = tx; s.vx = 0; s.w = tw; s.vw = 0; th.style.width = `${tw.toFixed(2)}px`; th.style.transform = `translate3d(${tx.toFixed(2)}px,0,0)`; return; }
+              if (!sRaf) { sLt = performance.now(); sRaf = requestAnimationFrame(stepSeg); }
+            }
+            function stepSeg(now) {
+              const fdt = Math.min(0.036, Math.max(0.002, (now - sLt) / 1000)); sLt = now; let any = false;
+              sMap.forEach(s => {
+                let rem = fdt;
+                while (rem > 0) { const dt = Math.min(0.004, rem); rem -= dt; s.vx += ((s.tx - s.x) * 260 - s.vx * 21.5) * dt; s.x += s.vx * dt; s.vw += ((s.tw - s.w) * 260 - s.vw * 21.5) * dt; s.w += s.vw * dt; }
+                if (Math.abs(s.tx - s.x) < 0.2 && Math.abs(s.vx) < 1 && Math.abs(s.tw - s.w) < 0.2) { s.x = s.tx; s.vx = 0; s.w = s.tw; s.vw = 0; } else any = true;
+                s.th.style.width = `${Math.max(20, s.w).toFixed(2)}px`;
+                s.th.style.transform = `translate3d(${s.x.toFixed(2)}px,0,0)`;
+              });
+              sRaf = any ? requestAnimationFrame(stepSeg) : 0;
+            }
+
+            // 3. Load Data (data/github-insights.json + live GitHub API fallback)
+            async function loadData() {
+              if (loaded && data) return data;
+              try {
+                const r = await fetch('data/github-insights.json', { cache: 'no-cache' });
+                if (r.ok) { const d = await r.json(); if (d && Array.isArray(d.daily_contributions)) { data = d; loaded = true; return data; } }
+              } catch {}
+              try {
+                const [uR, rR, pR, iR] = await Promise.all([
+                  fetch(`https://api.github.com/users/${U}`),
+                  fetch(`https://api.github.com/users/${U}/repos?type=public&per_page=100`),
+                  fetch(`https://api.github.com/search/issues?q=author:${U}+type:pr&per_page=1`),
+                  fetch(`https://api.github.com/search/issues?q=author:${U}+type:issue&per_page=1`)
+                ]);
+                const u = uR.ok ? await uR.json() : {}, arr = rR.ok ? await rR.json() : [];
+                const prs = pR.ok ? (await pR.json()).total_count || 0 : 0, iss = iR.ok ? (await iR.json()).total_count || 0 : 0;
+                const list = Array.isArray(arr) ? arr : [], lm = {};
+                list.forEach(x => { if (x.language) lm[x.language] = (lm[x.language] || 0) + Math.max(1, x.size || 1); });
+                const tot = Object.values(lm).reduce((a, b) => a + b, 0) || 1;
+                data = {
+                  stars: list.reduce((a, x) => a + (x.stargazers_count || 0), 0), public_repos: u.public_repos || list.length,
+                  pull_requests: prs, issues_opened: iss, total_languages: Object.keys(lm).length,
+                  top_languages: Object.entries(lm).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, val]) => ({ name, pct: +(val * 100 / tot).toFixed(1) })),
+                  total_contributions: 0, active_days: 0, current_streak: 0, longest_streak: 0, daily_contributions: []
+                };
+                loaded = true;
+              } catch {}
+              return data;
+            }
+
+            // 4. Render Stats, Languages, Heatmap & Rolling Graphs
+            function animStats(d) {
+              const vals = { stars: d.stars || 0, repos: d.public_repos || 0, prs: d.pull_requests || 0, issues: d.issues_opened || 0 };
+              const ns = [...sh.querySelectorAll('.gs-sn[data-st]')];
+              if (RM) { ns.forEach(n => n.textContent = fN(vals[n.dataset.st])); return; }
+              const t0 = performance.now();
+              const tk = (now) => {
+                const t = Math.min(1, (now - t0) / 560), e = 1 - Math.pow(1 - t, 3);
+                ns.forEach(n => n.textContent = fN(Math.round((vals[n.dataset.st] || 0) * e)));
+                if (t < 1) requestAnimationFrame(tk);
+              };
+              requestAnimationFrame(tk);
+            }
+
+            function renderLangs(d) {
+              const bar = $('gs-lb'), list = $('gs-ll'), langs = (d.top_languages || []).slice(0, 5);
+              if (!langs.length) { bar.innerHTML = ''; list.innerHTML = '<div style="color:var(--g-m);font-size:.88rem">No language data.</div>'; return; }
+              const sum = langs.reduce((a, l) => a + (+l.pct || 0), 0) || 1;
+              bar.innerHTML = langs.map((l, i) => `<span class="gs-ls" data-li="${i}" style="flex:${Math.max(4, (+l.pct / sum) * 100).toFixed(2)};background:${LC[i % 5]}" title="${l.name}: ${l.pct}%"></span>`).join('');
+              list.innerHTML = langs.map((l, i) => `<div class="gs-lr" data-li="${i}"><span class="gs-lf"><i class="gs-dt" style="background:${LC[i % 5]}"></i><span>${l.name}</span></span><span class="gs-lp">${(+l.pct).toFixed(1)}%</span></div>`).join('');
+              $('gs-t3').textContent = `${Math.round(Math.min(100, langs.slice(0, 3).reduce((a, l) => a + (+l.pct || 0), 0)))}%`;
+              $('gs-lt').textContent = String(d.total_languages || langs.length);
+              const hi = (idx) => {
+                bar.querySelectorAll('.gs-ls').forEach(el => el.classList.toggle('hi', +el.dataset.li === idx));
+                list.querySelectorAll('.gs-lr').forEach(el => el.classList.toggle('hi', +el.dataset.li === idx));
+              };
+              [bar, list].forEach(bx => {
+                bx.onpointerover = (e) => { const t = e.target.closest('[data-li]'); if (t) hi(+t.dataset.li); };
+                bx.onpointerout = () => hi(-1);
+                bx.onclick = (e) => { const t = e.target.closest('[data-li]'); if (t) { vibe(6); hi(+t.dataset.li); } };
+              });
+            }
+
+            function renderHeatmap(d) {
+              const g = $('gs-hg'), mEl = $('gs-hm'), box = $('gs-hs'), days = d.daily_contributions || [];
+              $('gs-scur').textContent = `${d.current_streak || 0} days`;
+              $('gs-smax').textContent = `${d.longest_streak || 0} days`;
+              if (!days.length) { $('gs-hsum').textContent = 'Run workflow to populate calendar'; g.innerHTML = mEl.innerHTML = ''; return; }
+              $('gs-hsum').textContent = `${fN(d.total_contributions)} contributions across ${fN(d.active_days)} active days`;
+              const pad = new Date(days[0].date + 'T00:00:00Z').getUTCDay();
+              const cHtml = [];
+              for (let i = 0; i < pad; i++) cHtml.push('<span style="width:15px;height:15px"></span>');
+              days.forEach((x, i) => cHtml.push(`<button type="button" class="gs-hc" data-lv="${x.level || 0}" data-di="${i}" aria-label="${x.count} on ${x.date}"></button>`));
+              g.innerHTML = cHtml.join('');
+              const cols = Math.ceil((pad + days.length) / 7);
+              let prevM = -1, mHtml = [];
+              for (let c = 0; c < cols; c++) {
+                const ref = days[Math.min(days.length - 1, Math.max(0, c * 7 - pad))];
+                const m = ref ? parseInt(ref.date.slice(5, 7), 10) - 1 : -1;
+                if (m !== prevM && m >= 0) { mHtml.push(`<span>${MO[m]}</span>`); prevM = m; } else mHtml.push('<span></span>');
+              }
+              mEl.innerHTML = mHtml.join('');
+              g.onclick = (e) => {
+                const cl = e.target.closest('.gs-hc'); if (!cl) return;
+                g.querySelectorAll('.gs-hc.sel').forEach(x => x.classList.remove('sel'));
+                cl.classList.add('sel'); vibe(6);
+                const x = days[+cl.dataset.di]; if (x) tip($('gs-htip'), `${x.count} on ${fD(x.date)}`);
+              };
+              requestAnimationFrame(() => { box.scrollLeft = box.scrollWidth; });
+            }
+
+            let bRaf = 0;
+            function animBars(bars) {
+              cancelAnimationFrame(bRaf);
+              if (RM || !bars.length) { bars.forEach(b => b.style.height = b.dataset.th + 'px'); return; }
+              const st = bars.map((el, i) => ({ el, h: 3, v: 0, th: +el.dataset.th, dl: i * 11 }));
+              const t0 = performance.now(); let last = t0;
+              const step = (now) => {
+                const fdt = Math.min(0.036, Math.max(0.002, (now - last) / 1000)); last = now; let any = false;
+                for (const s of st) {
+                  if (now - t0 < s.dl) { any = true; continue; }
+                  let rem = fdt;
+                  while (rem > 0) { const dt = Math.min(0.004, rem); rem -= dt; s.v += ((s.th - s.h) * 230 - s.v * 18.5) * dt; s.h += s.v * dt; }
+                  if (Math.abs(s.th - s.h) < 0.25 && Math.abs(s.v) < 1.5) { s.h = s.th; s.v = 0; } else any = true;
+                  s.el.style.height = `${Math.max(3, s.h).toFixed(2)}px`;
+                }
+                bRaf = any ? requestAnimationFrame(step) : 0;
+              };
+              bRaf = requestAnimationFrame(step);
+            }
+
+            function renderBars(cfg) {
+              const plot = $('gs-ps'), maxV = Math.max(4, ...cfg.items.map(x => x.v)), peak = Math.max(...cfg.items.map(x => x.v));
+              $('gs-gt').textContent = cfg.title; $('gs-gs').textContent = cfg.sub;
+              $('gs-gtot').textContent = fN(cfg.total); $('gs-gavg').textContent = cfg.avgTxt;
+              tip($('gs-gtip'), cfg.hint);
+              $('gs-ya').innerHTML = `<span>${fN(maxV)}</span><span>${fN(Math.round(maxV / 2))}</span><span>0</span>`;
+              const pH = 148, avgB = 24 + (cfg.avg / maxV) * pH;
+              const cols = cfg.items.map((x, i) => {
+                const h = x.v > 0 ? Math.max(cfg.minH, (x.v / maxV) * pH) : 3;
+                const cls = x.v === 0 ? 'z' : (x.v === peak && peak > 0 ? 'pk' : '');
+                return `<div class="gs-bc" data-bi="${i}"><div class="gs-bp ${cls}" data-th="${h.toFixed(1)}" style="height:3px"></div><span class="gs-bl">${x.lbl}</span></div>`;
+              }).join('');
+              plot.innerHTML = `<div class="gs-bw ${cfg.cls}"><div class="gs-al" style="bottom:${avgB.toFixed(1)}px"></div>${cols}</div>`;
+              plot.onclick = (e) => {
+                const c = e.target.closest('.gs-bc'); if (!c) return;
+                plot.querySelectorAll('.gs-bc.sel').forEach(x => x.classList.remove('sel'));
+                c.classList.add('sel'); vibe(6);
+                const it = cfg.items[+c.dataset.bi]; if (it) tip($('gs-gtip'), it.tip);
+              };
+              animBars([...plot.querySelectorAll('.gs-bp')]);
+              if (cfg.scrollEnd) requestAnimationFrame(() => { plot.scrollLeft = plot.scrollWidth; });
+            }
+
+            function renderGraph(rg) {
+              curRg = rg;
+              const days = (data && data.daily_contributions) || [], plot = $('gs-ps');
+              if (!days.length) { $('gs-gtot').textContent = '0'; $('gs-gavg').textContent = 'no data yet'; plot.innerHTML = ''; return; }
+
+              if (rg === 'monthly') {
+                const sl = days.slice(-30), tot = sl.reduce((a, x) => a + x.count, 0), avg = tot / Math.max(1, sl.length);
+                renderBars({
+                  cls: 'm', minH: 8, scrollEnd: true, title: 'Past 30 Days', sub: `${fD(sl[0].date)} – ${fD(sl[sl.length - 1].date)}`,
+                  total: tot, avg, avgTxt: `${avg.toFixed(1)} / day (avg)`, hint: 'Tap a bar',
+                  items: sl.map((x, i) => { const d = parseInt(x.date.slice(8, 10), 10); return { v: x.count, lbl: (i === 0 || i === sl.length - 1 || d === 1 || i % 3 === 0) ? d : '', tip: `${x.count} on ${fD(x.date)}` }; })
+                });
+                return;
+              }
+              if (rg === 'yearly') {
+                const last = days[days.length - 1].date, eY = +last.slice(0, 4), eM = +last.slice(5, 7) - 1;
+                const bk = [], map = {};
+                for (let o = 11; o >= 0; o--) {
+                  const dt = new Date(Date.UTC(eY, eM - o, 1));
+                  const k = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
+                  map[k] = bk.length;
+                  bk.push({ lbl: MO[dt.getUTCMonth()].slice(0, 1), full: `${MO[dt.getUTCMonth()]} ${dt.getUTCFullYear()}`, v: 0 });
+                }
+                days.slice(-366).forEach(x => { const bi = map[x.date.slice(0, 7)]; if (bi !== undefined) bk[bi].v += x.count; });
+                const tot = bk.reduce((a, b) => a + b.v, 0), avg = tot / 12;
+                renderBars({
+                  cls: 'y', minH: 10, scrollEnd: false, title: 'Past 12 Months', sub: `${bk[0].full} – ${bk[11].full}`,
+                  total: tot, avg, avgTxt: `${Math.round(avg)} / month (avg)`, hint: 'Tap a month',
+                  items: bk.map(b => ({ v: b.v, lbl: b.lbl, tip: `${fN(b.v)} in ${b.full}` }))
+                });
+                return;
+              }
+              // All Time: smooth organic wave SVG across full history
+              const nP = Math.min(28, Math.max(8, Math.ceil(days.length / 14))), sz = Math.max(1, Math.ceil(days.length / nP)), pts = [];
+              for (let i = 0; i < days.length; i += sz) {
+                const sg = days.slice(i, i + sz);
+                pts.push({ v: sg.reduce((a, x) => a + x.count, 0), s: sg[0].date });
+              }
+              const tot = days.reduce((a, x) => a + x.count, 0), avgD = tot / Math.max(1, days.length);
+              const avgB = pts.reduce((a, p) => a + p.v, 0) / Math.max(1, pts.length), maxV = Math.max(4, ...pts.map(p => p.v));
+              $('gs-gt').textContent = 'All Time'; $('gs-gs').textContent = `${fD(days[0].date)} – Today`;
+              $('gs-gtot').textContent = fN(tot); $('gs-gavg').textContent = `${avgD.toFixed(1)} / day (avg)`; tip($('gs-gtip'), 'Tap the curve');
+              $('gs-ya').innerHTML = `<span>${fN(maxV)}</span><span>${fN(Math.round(maxV / 2))}</span><span>0</span>`;
+              const W = 320, H = 140, pY = 10;
+              const co = pts.map((p, i) => ({ x: pts.length === 1 ? W / 2 : (i / (pts.length - 1)) * W, y: pY + (1 - p.v / maxV) * (H - pY * 2), p }));
+              let dStr = `M${co[0].x.toFixed(1)},${co[0].y.toFixed(1)}`;
+              for (let i = 0; i < co.length - 1; i++) {
+                const a = co[Math.max(0, i - 1)], b = co[i], c = co[i + 1], e = co[Math.min(co.length - 1, i + 2)];
+                const c1x = b.x + (c.x - a.x) / 6, c1y = Math.max(4, Math.min(H - 4, b.y + (c.y - a.y) / 6));
+                const c2x = c.x - (e.x - b.x) / 6, c2y = Math.max(4, Math.min(H - 4, c.y - (e.y - b.y) / 6));
+                dStr += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${c.x.toFixed(1)},${c.y.toFixed(1)}`;
+              }
+              const aStr = `${dStr} L${co[co.length - 1].x.toFixed(1)},${H} L${co[0].x.toFixed(1)},${H} Z`;
+              const avgY = pY + (1 - avgB / maxV) * (H - pY * 2);
+              const hits = co.map((c, i) => `<circle class="gs-wh" data-wi="${i}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="10" fill="transparent" style="cursor:pointer"/><circle class="gs-wp" data-wi="${i}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.2" fill="var(--g-a)" opacity="0"/>`).join('');
+              plot.innerHTML = `<div class="gs-wb"><svg class="gs-ws" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="gs-wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--g-a)" stop-opacity=".28"/><stop offset="100%" stop-color="var(--g-a)" stop-opacity=".01"/></linearGradient></defs><line x1="0" y1="${avgY.toFixed(1)}" x2="${W}" y2="${avgY.toFixed(1)}" stroke="var(--g-m)" stroke-opacity=".48" stroke-width="1.2" stroke-dasharray="3 4"/><path d="${aStr}" fill="url(#gs-wg)"/><path id="gs-wl" d="${dStr}" fill="none" stroke="var(--g-a)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>${hits}</svg><div class="gs-wx"><span>${fD(days[0].date)}</span><span>Today</span></div></div>`;
+              const ln = $('gs-wl');
+              if (ln && !RM && ln.getTotalLength) {
+                const len = ln.getTotalLength(); ln.style.strokeDasharray = `${len}`; ln.style.strokeDashoffset = `${len}`;
+                ln.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 680, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+              }
+              plot.onclick = (e) => {
+                const h = e.target.closest('.gs-wh'); if (!h) return;
+                const wi = +h.dataset.wi; vibe(6);
+                plot.querySelectorAll('.gs-wp').forEach(p => p.setAttribute('opacity', +p.dataset.wi === wi ? '1' : '0'));
+                const c = co[wi]; if (c) tip($('gs-gtip'), `${fN(c.p.v)} (${fD(c.p.s).slice(0, 6)})`);
+              };
+            }
+
+            function renderAll(anim = false) {
+              if (!data) return;
+              if (anim) animStats(data);
+              renderLangs(data); renderHeatmap(data); renderGraph(curRg);
+            }
+
+            ms.addEventListener('click', (e) => {
+              const b = e.target.closest('.gs-sb'); if (!b) return;
+              ms.querySelectorAll('.gs-sb').forEach(x => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
+              aw.setAttribute('data-mv', b.dataset.mv); vibe(7); syncSeg(ms, false);
+              if (b.dataset.mv === 'heatmap') { const s = $('gs-hs'); if (s) requestAnimationFrame(() => { s.scrollLeft = s.scrollWidth; }); }
+              else requestAnimationFrame(() => { syncSeg(rs, true); renderGraph(curRg); });
+            });
+            rs.addEventListener('click', (e) => {
+              const b = e.target.closest('.gs-sb'); if (!b) return;
+              rs.querySelectorAll('.gs-sb').forEach(x => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
+              vibe(7); syncSeg(rs, false); renderGraph(b.dataset.rg);
+            });
+            addEventListener('resize', () => { if (open) { syncSeg(ms, true); syncSeg(rs, true); } }, { passive: true });
+            document.addEventListener('click', (e) => {
+              const tr = e.target.closest('[data-gh-sheet]');
+              if (tr) { e.preventDefault(); openSh(tr.dataset.ghSheet || 'overview'); return; }
+              const b = e.target.closest('a,button'); if (!b || b.closest('#gs-sh')) return;
+              const t = (b.textContent || '').replace(/\s+/g, ' ').trim();
+              if (/^(open\s+github\s+profile|view\s+github\s+insights)$/i.test(t)) { e.preventDefault(); openSh('overview'); }
+              else if (/^(explore\s+contributions|view\s+activity\s+graphs)$/i.test(t)) { e.preventDefault(); openSh('activity'); }
+            });
+          })();"""
 
           if "</head>" not in html or "</body>" not in html:
               raise SystemExit("ERROR: Missing </head> or </body> in index.html.")
 
-          html = html.replace("</head>", css_block + "\n</head>", 1)
-          body_end = html.rfind("</body>")
-          script_block = '  <script id="repo-spring-carousel-fx">\n' + js_inner + '\n  </script>'
-          html = html[:body_end] + script_block + "\n" + html[body_end:]
+          html = html.replace("</head>", css + "\n</head>", 1)
+          be = html.rfind("</body>")
+          html = html[:be] + markup + '\n  <script id="gh-sheet-js">\n' + js + '\n  </script>\n' + html[be:]
 
-          if html.count("<script") != html.count("</script>"):
-              raise SystemExit("ERROR: Unbalanced <script> tags detected!")
-          if html.count("<style") != html.count("</style>"):
-              raise SystemExit("ERROR: Unbalanced <style> tags detected!")
+          if html.count("<script") != html.count("</script>") or html.count("<style") != html.count("</style>"):
+              raise SystemExit("ERROR: Unbalanced script/style tags!")
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(html)
-
-          with open("/tmp/repo-spring-check.js", "w", encoding="utf-8") as jf:
-              jf.write(js_inner + "\n")
-
-          with open("/tmp/pr-body.md", "w", encoding="utf-8") as rf:
-              rf.write("### Summary of Changes\n\n")
-              rf.write("- **Restored original 5-card stacked layout:** Samples the exact original `transform` & `opacity` poses of tier-0 (center), tier-1 (inner pair), and tier-2 (outer pair) from the carousel's own `updateScene()` so all 5 cards remain visible with the exact original look.\n")
-              rf.write("- **Toned-down, refined Material 3 spring physics:** Increased damping (`zeta ~ 0.71–0.74`, subtle ~3–4% settle instead of heavy bounce) on both the coupled cards and the decorative background shape.\n")
-              rf.write("- **Crisp 1:1 finger-tracking drag:** Smoothly drags the center card left/right under your finger while all 4 visible neighbor cards follow along the exact original 5-card curve.\n")
-
-          print("Applied original-layout-preserving 5-card subtle spring carousel engine!")
+          with open("/tmp/gh-sheet-check.js", "w", encoding="utf-8") as jf:
+              jf.write(js + "\n")
+          print("Patched index.html with GitHub Insights Bottom Sheet!")
           EOF
 
       - name: Verify Injected JavaScript Syntax
-        run: node --check /tmp/repo-spring-check.js
+        run: node --check /tmp/gh-sheet-check.js
 
       - name: Commit & Push Feature Branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html
+          git add index.html data/github-insights.json
           if git diff --staged --quiet; then
             echo "HAS_CHANGES=false" >> "$GITHUB_ENV"
-            echo "No changes to commit."
           else
-            git commit -m "fix: preserve original 5-card carousel layout and refine spring bounciness"
+            git commit -m "feat: add Material 3 Expressive GitHub Insights bottom sheet & activity graphs"
             git push --force-with-lease -u origin "$BRANCH"
             echo "HAS_CHANGES=true" >> "$GITHUB_ENV"
           fi
@@ -677,14 +764,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          BODY="### Summary\n- Relabeled **Open GitHub Profile** → **View GitHub Insights** and **Explore Contributions** → **View Activity Graphs**.\n- Added spring-physics Material 3 Expressive bottom sheet (drag pill handle, pull-to-dismiss, Back button & Esc support).\n- Added responsive 4-card stats grid (Stars, Public Repos, Pull Requests, Issues Opened), Top 5 Languages card, Funky Contribution Heatmap (horizontal swipe), and rolling Monthly/Yearly pill + All Time wave graphs (mobile switcher, desktop side-by-side 2-card layout).\n- Synced real GitHub data into \`data/github-insights.json\`."
           EXISTING=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')
           if [ -n "$EXISTING" ]; then
-            gh pr edit "$EXISTING" --body-file /tmp/pr-body.md
-            echo "Updated existing PR #$EXISTING"
+            gh pr edit "$EXISTING" --body "$(printf "$BODY")"
           else
-            gh pr create \
-              --base main \
-              --head "$BRANCH" \
-              --title "fix: preserve 5-card Top Repositories layout & refine subtle spring physics" \
-              --body-file /tmp/pr-body.md
+            gh pr create --base main --head "$BRANCH" --title "feat: Material 3 GitHub Insights bottom sheet & activity graphs" --body "$(printf "$BODY")"
           fi
