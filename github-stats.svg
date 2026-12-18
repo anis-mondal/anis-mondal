@@ -9,7 +9,7 @@
         aria-labelledby="descId"
       >
         <title id="titleId">Anis Mondal's GitHub Stats, Rank: B-</title>
-        <desc id="descId">Total Stars Earned: 37, Total Commits  : 1210, Total PRs: 31, Total Issues: 22, Contributed to (last year): 17</desc>
+        <desc id="descId">Total Stars Earned: 37, Total Commits  : 1212, Total PRs: 31, Total Issues: 22, Contributed to (last year): 17</desc>
         <style>
           .header {
             font: 600 18px 'Segoe UI', Ubuntu, Sans-Serif;
@@ -73,7 +73,7 @@
         stroke-dashoffset: 251.32741228718345;
       }
       to {
-        stroke-dashoffset: 160.4048623238865;
+        stroke-dashoffset: 160.3797783248143;
       }
     }
   
