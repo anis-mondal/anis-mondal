@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-18T17:16:28.871Z",
-  "public_repos": 9,
+  "updated": "2026-12-19T03:36:21.465Z",
+  "public_repos": 10,
   "followers": 0,
   "repos": [
     {
@@ -44,12 +44,12 @@
       "category": "ai"
     },
     {
-      "name": "anis-mondal.github.io",
+      "name": "flac-music",
       "description": "A creative public project on GitHub.",
-      "url": "https://github.com/anis-mondal/anis-mondal.github.io",
-      "language": "",
+      "url": "https://github.com/anis-mondal/flac-music",
+      "language": "Python",
       "stars": 0,
-      "category": "web"
+      "category": "music"
     }
   ]
 }
