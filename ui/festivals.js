@@ -391,7 +391,7 @@
     const activeNow = running ? currentFestId : null;
     box.innerHTML = Object.entries(FESTIVALS).map(([id, f]) =>
       `<div style="display:flex;align-items:center;gap:5px;padding:6px 8px;border-radius:14px;background:var(--surf-highest,rgba(128,128,128,.12));font-size:.76rem;font-weight:650;user-select:none;"><label style="display:flex;align-items:center;gap:6px;flex:1;min-width:0;cursor:pointer"><input type="checkbox" data-dev-fest="${id}" ${activeNow === id ? 'checked' : ''} style="width:15px;height:15px;accent-color:var(--pri);cursor:pointer;flex:none"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${f.label}</span></label><button type="button" data-dev-pop="${id}" style="border:0;border-radius:999px;padding:3px 7px;font-size:.68rem;font-weight:760;background:var(--pri-c);color:var(--on-pri-c);cursor:pointer;flex:none">Pop</button></div>`
-    ).join('');
+    ).join('') + `<label style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:14px;background:var(--pri-c);color:var(--on-pri-c);font-size:.78rem;font-weight:740;cursor:pointer;user-select:none;"><span>Test UPI QR Code Mode</span><input type="checkbox" data-dev-qr="1" ${window.__getDevForceQr && window.__getDevForceQr() ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--pri);cursor:pointer;flex:none"></label>`;
     box.onclick = (e) => {
       const pb = e.target.closest("button[data-dev-pop]");
       if (!pb) return;
@@ -399,6 +399,8 @@
       if (typeof window.__showFestivalPopup === "function") window.__showFestivalPopup(pb.dataset.devPop);
     };
     box.onchange = (e) => {
+      const qcb = e.target.closest('input[data-dev-qr]');
+      if (qcb) { vibe(7); if (typeof window.__setDevForceQr === 'function') window.__setDevForceQr(qcb.checked); return; }
       const cb = e.target.closest('input[data-dev-fest]'); if (!cb) return;
       const fid = cb.dataset.devFest, mainCb = document.getElementById('festive-toggle-cb'), sub = document.getElementById('festive-sub-lbl');
       vibe(7);

@@ -1483,10 +1483,10 @@ transform-origin: center center;
             <button class="seg-opt" type="button" data-mode="repos" aria-pressed="false"><strong>Repos</strong><small>projects</small></button>
             <button class="seg-opt" type="button" data-mode="stars" aria-pressed="false"><strong>Stars</strong><small>favorites</small></button>
           </div>
-          <a class="btn btn-fill" id="hub-action" href="https://github.com/anis-mondal" target="_blank" rel="noopener" data-gh-sheet="overview">
+          <button type="button" class="btn btn-fill" id="hub-action" data-gh-sheet="overview">
             <svg class="svg-ic"><use href="#ic-gh"/></svg>
             <span id="hub-btn-text">View GitHub Insights</span>
-          </a>
+          </button>
         </article>
 
         <article class="hub-card tone-blue">
@@ -1503,10 +1503,10 @@ transform-origin: center center;
             <button class="seg-opt" type="button" data-act="issues" aria-pressed="false"><strong>Issues</strong><small>PRs &amp; bugs</small></button>
             <button class="seg-opt" type="button" data-act="langs" aria-pressed="false"><strong>Stack</strong><small>languages</small></button>
           </div>
-          <a class="btn btn-fill" id="act-action" href="https://github.com/anis-mondal" target="_blank" rel="noopener" data-gh-sheet="activity">
+          <button type="button" class="btn btn-fill" id="act-action" data-gh-sheet="activity">
             <svg class="svg-ic"><use href="#ic-graph"/></svg>
             <span id="act-btn-text">View Activity Graphs</span>
-          </a>
+          </button>
         </article>
       </div>
     </section>
@@ -6525,16 +6525,17 @@ transform-origin: center center;
   addEventListener('resize', () => { if (open) { syncSeg(ms, true); syncSeg(rs, true); syncHmBar(); syncPlBar(); } }, { passive: true });
   document.addEventListener('click', (e) => {
     const tr = e.target.closest('[data-gh-sheet]');
-    if (tr) { e.preventDefault(); openSh(tr.dataset.ghSheet || 'overview'); return; }
+    if (tr) { e.preventDefault(); e.stopPropagation(); openSh(tr.dataset.ghSheet || 'overview'); return; }
     const b = e.target.closest('a,button'); if (!b || b.closest('#gs-sh')) return;
     const t = (b.textContent || '').replace(/\s+/g, ' ').trim();
     if (/^(open\s+github\s+profile|view\s+github\s+insights)$/i.test(t)) { e.preventDefault(); openSh('overview'); }
     else if (/^(explore\s+contributions|view\s+activity\s+graphs)$/i.test(t)) { e.preventDefault(); openSh('activity'); }
-  });
+  }, true);
 })();
   </script>
   <script src="ui/festivals.js" defer></script>
   <script src="ui/festival-popup.js" defer></script>
   <script src="ui/scrollbar.js" defer></script>
+  <script src="ui/upi-qr.js" defer></script>
 </body>
 </html>
