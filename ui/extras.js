@@ -12,6 +12,7 @@
     '.m3-top-btn svg{width:24px;height:24px;fill:currentColor;pointer-events:none}' +
     '.m3-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:195;display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:var(--ink,#352d35);color:var(--bg,#fff7fa);font-size:.88rem;font-weight:740;box-shadow:0 12px 32px rgba(0,0,0,.28);pointer-events:none;white-space:nowrap;opacity:0;will-change:transform,opacity}' +
     '.m3-toast.above-top{bottom:calc(84px + env(safe-area-inset-bottom,0px))}' +
+    '@media(max-width:900px){.m3-top-btn{bottom:calc(10px + env(safe-area-inset-bottom,0px))}.m3-toast.above-top{bottom:calc(72px + env(safe-area-inset-bottom,0px))}}' +
     '.m3-toast svg{width:17px;height:17px;fill:currentColor;flex:none}' +
     '#upi-copy,#support .upi-actions .btn{touch-action:manipulation;position:relative;z-index:3}' +
     '::view-transition,::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){pointer-events:none!important}' +
@@ -42,8 +43,8 @@
     const IDLE_MS = 2400;
 
     const paint = () => {
-      const r = Math.max(12, 26 - pressP * 13);
-      const sc = Math.max(0.2, (0.36 + visP * 0.64) * (1 - pressP * 0.11));
+      const r = Math.max(10, Math.min(26, 26 - pressP * 12));
+      const sc = Math.max(0.2, 0.36 + visP * 0.64);
       const ty = (1 - Math.max(0, visP)) * 22;
       btn.style.borderRadius = `${r.toFixed(2)}px`;
       btn.style.opacity = Math.max(0, Math.min(1, visP)).toFixed(3);
