@@ -444,6 +444,130 @@
     });
   }
 
+  // --- 6. Material You Spring Confetti Burst (Custom 60/120fps Canvas Engine) ---
+  let confCv = null, confCtx = null, confList = [], confRaf = 0, confLast = 0;
+
+  function stepConfetti(now) {
+    if (!confCv || !confList.length) {
+      confRaf = 0;
+      if (confCv) { confCv.remove(); confCv = null; confCtx = null; }
+      return;
+    }
+    const dt = clamp((now - confLast) / 1000, 0.002, 0.032);
+    confLast = now;
+    const cw = window.innerWidth, ch = window.innerHeight;
+    confCtx.clearRect(0, 0, cw, ch);
+
+    for (let i = confList.length - 1; i >= 0; i--) {
+      const p = confList[i];
+      p.age += dt;
+      if (p.age >= p.life || p.y > ch + 40) { confList.splice(i, 1); continue; }
+
+      const drag = Math.exp(-2.15 * dt);
+      p.vx *= drag;
+      p.vy = p.vy * drag + 520 * dt;
+      p.x += (p.vx + Math.sin(p.age * p.swayF + p.phase) * p.swayA) * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vrot * dt;
+      p.tilt += p.vtilt * dt;
+
+      p.vsc += ((1 - p.sc) * 240 - p.vsc * 14) * dt;
+      p.sc += p.vsc * dt;
+
+      const u = p.age / p.life;
+      const alpha = u < 0.62 ? 0.96 : Math.max(0, 0.96 * (1 - (u - 0.62) / 0.38));
+      const r = p.size * Math.max(0.1, p.sc);
+
+      confCtx.save();
+      confCtx.globalAlpha = alpha;
+      confCtx.translate(p.x, p.y);
+      confCtx.rotate(p.rot);
+      confCtx.scale(1, Math.max(0.22, Math.abs(Math.cos(p.tilt))));
+      confCtx.fillStyle = p.color;
+
+      if (p.shape === 'pill') {
+        const pw = r * 1.15, ph = r * 0.48;
+        confCtx.beginPath();
+        confCtx.roundRect(-pw / 2, -ph / 2, pw, ph, ph * 0.5);
+        confCtx.fill();
+      } else if (p.shape === 'squircle') {
+        confCtx.beginPath();
+        confCtx.roundRect(-r * 0.45, -r * 0.45, r * 0.9, r * 0.9, r * 0.28);
+        confCtx.fill();
+      } else if (p.shape === 'star') {
+        confCtx.beginPath();
+        for (let k = 0; k < 10; k++) {
+          const a = (k * Math.PI) / 5 - Math.PI / 2, rad = k % 2 === 0 ? r * 0.55 : r * 0.24;
+          if (k === 0) confCtx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else confCtx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        confCtx.closePath();
+        confCtx.fill();
+      } else {
+        confCtx.beginPath();
+        confCtx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+        confCtx.fill();
+      }
+      confCtx.restore();
+    }
+    confRaf = requestAnimationFrame(stepConfetti);
+  }
+
+  function burstConfetti(x, y) {
+    if (RM) return;
+    if (!confCv) {
+      confCv = document.createElement('canvas');
+      confCv.id = 'm3-confetti-layer';
+      confCv.setAttribute('aria-hidden', 'true');
+      confCv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:195;pointer-events:none;';
+      document.body.appendChild(confCv);
+      confCtx = confCv.getContext('2d');
+    }
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cw = window.innerWidth, ch = window.innerHeight;
+    if (confCv.width !== Math.round(cw * dpr) || confCv.height !== Math.round(ch * dpr)) {
+      confCv.width = Math.round(cw * dpr);
+      confCv.height = Math.round(ch * dpr);
+      confCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    const cs = getComputedStyle(document.documentElement);
+    const pri = cs.getPropertyValue('--pri').trim() || '#78527c';
+    const pric = cs.getPropertyValue('--pri-c').trim() || '#f5c5f7';
+    const palette = [pri, pric, '#ffd54f', '#f48fb1', '#81d4fa', '#a5d6a7', '#ce93d8', '#ffab91'];
+    const shapes = ['pill', 'pill', 'squircle', 'circle', 'star'];
+    const count = cw < 760 ? 44 : 60;
+
+    for (let i = 0; i < count; i++) {
+      const ang = -Math.PI / 2 + rand(-1.12, 1.12);
+      const spd = rand(230, 560);
+      confList.push({
+        x: x + rand(-18, 18), y: y + rand(-6, 6),
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - rand(40, 120),
+        swayA: rand(14, 38), swayF: rand(3.5, 7.0), phase: rand(0, Math.PI * 2),
+        size: rand(7.5, 13.5), sc: 0.18, vsc: rand(5.5, 8.5),
+        rot: rand(0, Math.PI * 2), vrot: rand(-8, 8),
+        tilt: rand(0, Math.PI * 2), vtilt: rand(5, 11),
+        age: 0, life: rand(1.25, 2.15),
+        color: pick(palette), shape: pick(shapes)
+      });
+    }
+    if (confList.length > 160) confList.splice(0, confList.length - 160);
+    vibe([10, 22, 12]);
+    if (!confRaf) { confLast = performance.now(); confRaf = requestAnimationFrame(stepConfetti); }
+  }
+
+  function bindUpiConfetti() {
+    const btn = document.getElementById('upi-copy');
+    if (!btn || btn._confBound) return;
+    btn._confBound = true;
+    btn.addEventListener('click', () => {
+      const r = btn.getBoundingClientRect();
+      burstConfetti(r.left + r.width * 0.5, r.top + r.height * 0.35);
+    });
+  }
+  window.__burstConfetti = burstConfetti;
+
   const deferStart = () => {
     if (!currentFestId || !isEnabled()) return;
     const run = () => startFestival(currentFestId);
@@ -451,7 +575,7 @@
     else setTimeout(run, 380);
   };
   const init = () => {
-    injectToggle(); bindSecretAvatarTap();
+    injectToggle(); bindSecretAvatarTap(); bindUpiConfetti();
     if (document.readyState === 'complete') deferStart();
     else window.addEventListener('load', deferStart, { once: true });
   };
