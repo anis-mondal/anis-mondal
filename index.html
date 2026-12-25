@@ -6201,29 +6201,27 @@ transform-origin: center center;
     sRaf = any ? requestAnimationFrame(stepSeg) : 0;
   }
 
-  // 6. Load Live Data (/api/github-insights + 10-min cache + direct live fallback)
-  function loadData() {
-    if (loaded && data) return Promise.resolve(data);
-    if (loadPromise) return loadPromise;
-    loadPromise = _fetchInsights().finally(() => { loadPromise = null; });
-    return loadPromise;
-  }
-  async function _fetchInsights() {
-    const CK = 'anis-gh-insights-live-v1';
+  // 6. Load Live Data (Instant SWR localStorage cache + 15-min fresh TTL + background revalidate)
+  const INS_CK = 'anis-gh-insights-live-v1';
+  const INS_TTL = 900000;
+  function readInsCache() {
     try {
-      const c = JSON.parse(localStorage.getItem(CK) || 'null');
-      if (c && c.t && (Date.now() - c.t) < 600000 && c.d && Array.isArray(c.d.daily_contributions) && c.d.daily_contributions.length) {
-        data = c.d; loaded = true; return data;
-      }
+      const c = JSON.parse(localStorage.getItem(INS_CK) || 'null');
+      if (c && c.d && Array.isArray(c.d.daily_contributions) && c.d.daily_contributions.length) return c;
     } catch {}
+    return null;
+  }
+  function saveInsCache(d) {
+    try { localStorage.setItem(INS_CK, JSON.stringify({ t: Date.now(), d })); } catch {}
+  }
+  async function fetchFreshInsights() {
     try {
-      const r = await fetch('/api/github-insights', { cache: 'no-store' });
+      const r = await fetch('/api/github-insights');
       if (r.ok) {
         const d = await r.json();
         if (d && Array.isArray(d.daily_contributions) && d.daily_contributions.length) {
-          data = d; loaded = true;
-          try { localStorage.setItem(CK, JSON.stringify({ t: Date.now(), d })); } catch {}
-          return data;
+          saveInsCache(d);
+          return d;
         }
       }
     } catch {}
@@ -6253,21 +6251,40 @@ transform-origin: center center;
         if (i >= 0 && daily[i].count === 0) i--;
         while (i >= 0 && daily[i].count > 0) { curS++; i--; }
       }
-      data = {
+      const d = {
         stars: list.reduce((a, x) => a + (x.stargazers_count || 0), 0), public_repos: u.public_repos || list.length,
         pull_requests: prs, issues_opened: iss, total_languages: Object.keys(lm).length,
         top_languages: Object.entries(lm).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, val]) => ({ name, pct: +(val * 100 / tot).toFixed(1) })),
         total_contributions: totC, active_days: actD, current_streak: curS, longest_streak: maxS, daily_contributions: daily
       };
-      loaded = true;
-      try { localStorage.setItem(CK, JSON.stringify({ t: Date.now(), d: data })); } catch {}
-      return data;
+      if (daily.length) saveInsCache(d);
+      return d;
     } catch {}
     try {
       const r = await fetch('data/github-insights.json', { cache: 'no-cache' });
-      if (r.ok) { const d = await r.json(); if (d && Array.isArray(d.daily_contributions)) { data = d; loaded = true; return data; } }
+      if (r.ok) { const d = await r.json(); if (d && Array.isArray(d.daily_contributions)) return d; }
     } catch {}
-    return data;
+    return null;
+  }
+  function loadData() {
+    if (loaded && data) return Promise.resolve(data);
+    const cached = readInsCache();
+    if (cached) {
+      data = cached.d; loaded = true;
+      if ((Date.now() - (cached.t || 0)) >= INS_TTL && !loadPromise) {
+        loadPromise = fetchFreshInsights().then((fresh) => {
+          if (fresh) { data = fresh; if (open) renderAll(false); }
+          return data;
+        }).finally(() => { loadPromise = null; });
+      }
+      return Promise.resolve(data);
+    }
+    if (loadPromise) return loadPromise;
+    loadPromise = fetchFreshInsights().then((fresh) => {
+      if (fresh) { data = fresh; loaded = true; }
+      return data;
+    }).finally(() => { loadPromise = null; });
+    return loadPromise;
   }
 
   // 7. Render Stats, Languages, Heatmap & Rolling Graphs
