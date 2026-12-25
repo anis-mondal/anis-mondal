@@ -833,7 +833,9 @@ h1, h2, h3, .brand-link {
     }
     @keyframes barFill { to { transform: scaleX(1); } }
     .showcase-car.is-paused .car-worm-fill { animation-play-state: paused; }
-    .car-count { font-size: 0.88rem; color: var(--ink-muted); min-width: 3em; text-align: right; font-variant-numeric: tabular-nums; }
+    .car-count { display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.26em; font-size: 0.88rem; color: var(--ink-muted); min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+    .car-cnt-slot { position: relative; display: inline-block; height: 1.35em; line-height: 1.35em; min-width: 1.25em; overflow: hidden; text-align: right; -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%); }
+    .car-cnt-num { position: absolute; right: 0; top: 0; left: 0; text-align: right; will-change: transform, opacity; }
 
     .badge-tag {
       display: inline-block; padding: 3px 12px; border-radius: 999px;
@@ -2753,9 +2755,56 @@ transform-origin: center center;
           kickIndicatorLoop();
         }
 
-        function updateMarks(instant = false) {
+        let cntShown = -1, cntRaf = 0;
+        function renderRollCount(nextNum, dir, instant) {
+          cancelAnimationFrame(cntRaf); cntRaf = 0;
+          if (instant || reduceMotion || cntShown < 0 || cntShown === nextNum) {
+            cntShown = nextNum;
+            countEl.innerHTML = `<span class="car-cnt-slot"><span class="car-cnt-num">${nextNum}</span></span><span>/ ${N}</span>`;
+            return;
+          }
+          const prevNum = cntShown;
+          cntShown = nextNum;
+          const stepDir = dir < 0 ? -1 : 1;
+          countEl.innerHTML = `<span class="car-cnt-slot"><span class="car-cnt-num" data-old>${prevNum}</span><span class="car-cnt-num" data-new>${nextNum}</span></span><span>/ ${N}</span>`;
+          const oldEl = countEl.querySelector('[data-old]');
+          const newEl = countEl.querySelector('[data-new]');
+          const travel = 1.25;
+          let p = 0, v = 0, lastT = performance.now();
+          const paint = (val) => {
+            const oldY = -stepDir * travel * val;
+            const newY = stepDir * travel * (1 - val);
+            oldEl.style.transform = `translate3d(0,${oldY.toFixed(3)}em,0)`;
+            oldEl.style.opacity = Math.max(0, 1 - val * 1.35).toFixed(3);
+            newEl.style.transform = `translate3d(0,${newY.toFixed(3)}em,0)`;
+            newEl.style.opacity = Math.max(0, Math.min(1, val * 1.45)).toFixed(3);
+          };
+          paint(0);
+          const tick = (now) => {
+            const fdt = Math.min(0.036, Math.max(0.002, (now - lastT) / 1000));
+            lastT = now;
+            let rem = fdt;
+            while (rem > 0) {
+              const dt = Math.min(0.004, rem); rem -= dt;
+              v += ((1 - p) * 230 - v * 18.2) * dt;
+              p += v * dt;
+            }
+            if (Math.abs(1 - p) < 0.002 && Math.abs(v) < 0.015) {
+              if (oldEl) oldEl.remove();
+              newEl.style.transform = '';
+              newEl.style.opacity = '1';
+              cntRaf = 0;
+              return;
+            }
+            paint(p);
+            cntRaf = requestAnimationFrame(tick);
+          };
+          cntRaf = requestAnimationFrame(tick);
+        }
+
+        function updateMarks(instant = false, dir = 1) {
           dots.forEach((d, i) => i === active ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'));
-          countEl.textContent = `${active + 1} / ${N}`;
+          renderRollCount(active + 1, dir, instant);
           animateWorm(active, instant);
           if (wormFillEl) {
             wormFillEl.style.animation = 'none';
@@ -2796,7 +2845,8 @@ transform-origin: center center;
               }
             });
           }
-          layout(); updateScene(dir || (d > 0 ? 1 : -1), false); updateMarks();
+          const moveDir = dir || (d > 0 ? 1 : -1);
+          layout(); updateScene(moveDir, false); updateMarks(false, moveDir);
         }
         function syncPlay() { car.classList.toggle('is-paused', !(playing && !hov && seen && !document.hidden)); }
 
