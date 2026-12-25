@@ -2,7 +2,6 @@
   const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const PREF_KEY = 'anis-festive-enabled';
 
-  // --- 1. Global, Indian, Bengali & Islamic Festival Calendar (IST, 2026–2030) ---
   const LUNAR_RANGES = {
     'saraswati-puja': [['2026-01-23','2026-01-23'],['2027-02-11','2027-02-11'],['2028-01-31','2028-01-31'],['2029-02-18','2029-02-18'],['2030-02-07','2030-02-07']],
     'holi':           [['2026-03-03','2026-03-04'],['2027-03-22','2027-03-23'],['2028-03-11','2028-03-12'],['2029-02-28','2029-03-01'],['2030-03-19','2030-03-20']],
@@ -14,15 +13,12 @@
   };
 
   function getTodayIST() {
-    const parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
-    }).formatToParts(new Date());
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
     const m = {};
     parts.forEach(p => { m[p.type] = p.value; });
     return { iso: `${m.year}-${m.month}-${m.day}`, mmdd: `${m.month}-${m.day}` };
   }
 
-  // --- 2. Crisp Vector SVG Sprites ---
   const svgToImg = (svg) => new Promise((res) => {
     const img = new Image();
     img.onload = () => res(img);
@@ -45,77 +41,26 @@
     star: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="#ffd54f"><path d="M16 3l3.6 8.4L28.5 13l-6.8 6 2 9-7.7-4.6L8.3 28l2-9-6.8-6 8.9-1.6z"/></svg>'
   };
 
-  // --- 3. Calm, Eye-Soothing Festival Profiles ---
   const FESTIVALS = {
-    christmas: {
-      label: 'Christmas Snow', count: 40, dir: 1, speed: [12, 28], sway: [10, 24],
-      size: [9, 21], spin: [-0.28, 0.28], opacity: [0.32, 0.82],
-      sprites: (dark) => dark ? ['snowDark', 'snowDotDark', 'snowDotDark'] : ['snowLight', 'snowDotLight', 'snowDotLight']
-    },
-    newyear: {
-      label: 'New Year Sparkles', count: 32, dir: 1, speed: [14, 30], sway: [12, 26],
-      size: [6, 13], spin: [-0.4, 0.4], opacity: [0.42, 0.86],
-      colors: ['#ffd54f', '#f48fb1', '#90caf9', '#a5d6a7', '#ce93d8'], shapes: ['circle', 'star']
-    },
-    valentines: {
-      label: "Valentine's Hearts", count: 24, dir: -1, speed: [10, 22], sway: [10, 22],
-      size: [11, 20], spin: [-0.2, 0.2], opacity: [0.35, 0.78], sprites: () => ['heart']
-    },
-    halloween: {
-      label: 'Halloween Night', count: 20, dir: 0, speed: [10, 22], sway: [14, 28],
-      size: [16, 28], spin: [-0.22, 0.22], opacity: [0.45, 0.85], sprites: () => ['pumpkin', 'bat', 'bat']
-    },
-    republicday: {
-      label: 'Republic Day', count: 28, dir: 1, speed: [12, 24], sway: [12, 24],
-      size: [7, 13], spin: [-0.3, 0.3], opacity: [0.40, 0.82],
-      colors: ['#ff9933', '#ffffff', '#138808'], shapes: ['pill', 'circle']
-    },
-    independenceday: {
-      label: 'Independence Day', count: 28, dir: 1, speed: [12, 24], sway: [12, 24],
-      size: [7, 13], spin: [-0.3, 0.3], opacity: [0.40, 0.82],
-      colors: ['#ff9933', '#ffffff', '#138808'], shapes: ['pill', 'circle']
-    },
-    pohelaboishakh: {
-      label: 'Pohela Boishakh', count: 26, dir: 1, speed: [11, 22], sway: [12, 24],
-      size: [12, 22], spin: [-0.3, 0.3], opacity: [0.42, 0.84], sprites: () => ['shiuli']
-    },
-    ramadan: {
-      label: 'Ramadan Kareem', count: 24, dir: 0, speed: [7, 16], sway: [10, 20],
-      size: [12, 22], spin: [-0.15, 0.15], opacity: [0.38, 0.80], sprites: () => ['crescent', 'star', 'lantern']
-    },
-    'eid-fitr': {
-      label: 'Eid-ul-Fitr', count: 26, dir: -1, speed: [9, 19], sway: [10, 22],
-      size: [13, 24], spin: [-0.18, 0.18], opacity: [0.42, 0.84], sprites: () => ['crescent', 'lantern', 'star']
-    },
-    'eid-adha': {
-      label: 'Eid-ul-Adha', count: 24, dir: 0, speed: [8, 17], sway: [10, 20],
-      size: [12, 22], spin: [-0.16, 0.16], opacity: [0.40, 0.82], sprites: () => ['crescent', 'star']
-    },
-    'saraswati-puja': {
-      label: 'Saraswati Puja', count: 26, dir: 1, speed: [11, 23], sway: [12, 24],
-      size: [7, 14], spin: [-0.3, 0.3], opacity: [0.42, 0.84],
-      colors: ['#ffca28', '#ff9800', '#ffe082'], shapes: ['pill', 'star']
-    },
-    holi: {
-      label: 'Holi Colors', count: 30, dir: 0, speed: [9, 20], sway: [14, 26],
-      size: [10, 22], spin: [-0.15, 0.15], opacity: [0.28, 0.62],
-      colors: ['#f48fb1', '#81d4fa', '#fff176', '#a5d6a7', '#ce93d8', '#ffab91'], shapes: ['circle']
-    },
-    durgapuja: {
-      label: 'Durga Puja', count: 26, dir: 1, speed: [11, 22], sway: [14, 26],
-      size: [13, 22], spin: [-0.28, 0.28], opacity: [0.42, 0.84], sprites: () => ['shiuli']
-    },
-    diwali: {
-      label: 'Diwali Lights', count: 24, dir: -1, speed: [8, 18], sway: [10, 20],
-      size: [13, 24], spin: [-0.12, 0.12], opacity: [0.42, 0.86], sprites: () => ['diya', 'star']
-    }
+    christmas: { label: 'Christmas Snow', count: 38, dir: 1, speed: [11, 23], sway: [8, 18], size: [9, 20], spin: [-0.24, 0.24], opacity: [0.34, 0.84], sprites: (d) => d ? ['snowDark', 'snowDotDark', 'snowDotDark'] : ['snowLight', 'snowDotLight', 'snowDotLight'] },
+    newyear: { label: 'New Year Sparkles', count: 30, dir: 1, speed: [12, 24], sway: [10, 22], size: [6, 13], spin: [-0.35, 0.35], opacity: [0.42, 0.86], colors: ['#ffd54f', '#f48fb1', '#90caf9', '#a5d6a7', '#ce93d8'], shapes: ['circle', 'star'] },
+    valentines: { label: "Valentine's Hearts", count: 24, dir: -1, speed: [9, 20], sway: [9, 19], size: [11, 20], spin: [-0.18, 0.18], opacity: [0.36, 0.78], sprites: () => ['heart'] },
+    halloween: { label: 'Halloween Night', count: 20, dir: 0, speed: [9, 19], sway: [12, 24], size: [16, 27], spin: [-0.2, 0.2], opacity: [0.46, 0.86], sprites: () => ['pumpkin', 'bat', 'bat'] },
+    republicday: { label: 'Republic Day', count: 26, dir: 1, speed: [11, 22], sway: [10, 20], size: [7, 13], spin: [-0.26, 0.26], opacity: [0.40, 0.82], colors: ['#ff9933', '#ffffff', '#138808'], shapes: ['pill', 'circle'] },
+    independenceday: { label: 'Independence Day', count: 26, dir: 1, speed: [11, 22], sway: [10, 20], size: [7, 13], spin: [-0.26, 0.26], opacity: [0.40, 0.82], colors: ['#ff9933', '#ffffff', '#138808'], shapes: ['pill', 'circle'] },
+    pohelaboishakh: { label: 'Pohela Boishakh', count: 24, dir: 1, speed: [10, 20], sway: [10, 20], size: [12, 21], spin: [-0.26, 0.26], opacity: [0.42, 0.84], sprites: () => ['shiuli'] },
+    ramadan: { label: 'Ramadan Kareem', count: 22, dir: 0, speed: [7, 15], sway: [8, 18], size: [12, 21], spin: [-0.14, 0.14], opacity: [0.38, 0.80], sprites: () => ['crescent', 'star', 'lantern'] },
+    'eid-fitr': { label: 'Eid-ul-Fitr', count: 24, dir: -1, speed: [8, 18], sway: [9, 19], size: [13, 23], spin: [-0.16, 0.16], opacity: [0.42, 0.84], sprites: () => ['crescent', 'lantern', 'star'] },
+    'eid-adha': { label: 'Eid-ul-Adha', count: 22, dir: 0, speed: [8, 16], sway: [9, 18], size: [12, 21], spin: [-0.15, 0.15], opacity: [0.40, 0.82], sprites: () => ['crescent', 'star'] },
+    'saraswati-puja': { label: 'Saraswati Puja', count: 26, dir: 1, speed: [10, 21], sway: [10, 20], size: [7, 14], spin: [-0.26, 0.26], opacity: [0.42, 0.84], colors: ['#ffca28', '#ff9800', '#ffe082'], shapes: ['pill', 'star'] },
+    holi: { label: 'Holi Colors', count: 28, dir: 0, speed: [8, 18], sway: [12, 22], size: [10, 21], spin: [-0.14, 0.14], opacity: [0.30, 0.64], colors: ['#f48fb1', '#81d4fa', '#fff176', '#a5d6a7', '#ce93d8', '#ffab91'], shapes: ['circle'] },
+    durgapuja: { label: 'Durga Puja', count: 24, dir: 1, speed: [10, 20], sway: [12, 22], size: [13, 21], spin: [-0.25, 0.25], opacity: [0.42, 0.84], sprites: () => ['shiuli'] },
+    diwali: { label: 'Diwali Lights', count: 22, dir: -1, speed: [8, 16], sway: [9, 18], size: [13, 23], spin: [-0.12, 0.12], opacity: [0.42, 0.86], sprites: () => ['diya', 'star'] }
   };
-
-  function detectFestival() {
+  function detectAutoFestival() {
     const param = new URLSearchParams(location.search).get('festival');
     if (param === 'off') return null;
     if (param && FESTIVALS[param]) return param;
-
     const { iso, mmdd } = getTodayIST();
     if (mmdd >= '12-23' && mmdd <= '12-26') return 'christmas';
     if (mmdd >= '12-31' || mmdd <= '01-02') return 'newyear';
@@ -124,7 +69,6 @@
     if (mmdd >= '04-14' && mmdd <= '04-15') return 'pohelaboishakh';
     if (mmdd === '08-15') return 'independenceday';
     if (mmdd >= '10-28' && mmdd <= '10-31') return 'halloween';
-
     for (const [id, ranges] of Object.entries(LUNAR_RANGES)) {
       if (ranges.some(([a, b]) => iso >= a && iso <= b)) return id;
     }
@@ -139,126 +83,122 @@
   }
 
   const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const pick = (arr) => arr[(Math.random() * arr.length) | 0];
   const isEnabled = () => { try { return localStorage.getItem(PREF_KEY) !== '0'; } catch { return true; } };
   const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+  const vibe = (p) => { if (!RM && navigator.vibrate) try { navigator.vibrate(p); } catch {} };
 
-  const activeFestId = detectFestival();
+  const autoFestId = detectAutoFestival();
+  let currentFestId = autoFestId, devMode = false;
   const spriteCache = {};
 
   async function ensureSprites(names) {
-    const unique = [...new Set(names)];
-    await Promise.all(unique.map(async (name) => {
-      if (!spriteCache[name] && SPRITE_SVGS[name]) {
-        spriteCache[name] = await svgToImg(SPRITE_SVGS[name]);
-      }
+    await Promise.all([...new Set(names)].map(async (n) => {
+      if (!spriteCache[n] && SPRITE_SVGS[n]) spriteCache[n] = await svgToImg(SPRITE_SVGS[n]);
     }));
   }
 
-  // --- 4. Ultra-Smooth 60/120fps Spring-Physics Canvas Engine ---
   let canvas = null, ctx = null, W = 0, H = 0, DPR = 1;
-  let particles = [], rafId = 0, lastNow = 0, elapsed = 0, running = false;
+  let particles = [], rafId = 0, loopGen = 0, lastNow = 0, elapsed = 0, running = false;
   let ptr = { x: -9999, y: -9999, vx: 0, vy: 0, active: false, lastT: 0 };
+
+  const CARD_SEL = '.pill-bar, .hub-card, .hobby-pill, .stat-badge, .cta-stack .btn, .car-slide.is-active .mock-frame, .step-card, .soc-card, .support-banner, .float-dock.is-shown';
+  let colliderEls = [], cardRects = [], lastScrollY = window.scrollY, scrollVel = 0, lastRectRefresh = 0;
+
+  function refreshColliderList() { colliderEls = [...document.querySelectorAll(CARD_SEL)]; }
+  function refreshCardRects(force = false) {
+    const now = performance.now();
+    if (!force && now - lastRectRefresh < 32) return;
+    lastRectRefresh = now;
+    if (!colliderEls.length) refreshColliderList();
+    const out = [];
+    for (let i = 0; i < colliderEls.length; i++) {
+      const el = colliderEls[i];
+      if (!el.isConnected) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 24 || r.height < 20 || r.bottom < -30 || r.top > H + 30) continue;
+      out.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+    }
+    cardRects = out;
+  }
 
   function resizeCanvas() {
     if (!canvas) return;
     DPR = Math.min(2, window.devicePixelRatio || 1);
-    W = window.innerWidth;
-    H = window.innerHeight;
-    canvas.width = Math.round(W * DPR);
-    canvas.height = Math.round(H * DPR);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    refreshColliderList(); refreshCardRects(true);
   }
 
   function makeParticle(cfg, spawnPos = null) {
-    const depth = rand(0.45, 1.0);
-    const sz = rand(cfg.size[0], cfg.size[1]) * (0.65 + depth * 0.45);
+    const depth = rand(0.45, 1.0), sz = rand(cfg.size[0], cfg.size[1]) * (0.65 + depth * 0.45);
     const spd = rand(cfg.speed[0], cfg.speed[1]) * (0.55 + depth * 0.55);
-    const sNames = cfg.sprites ? cfg.sprites(isDark()) : null;
-    const isBurst = !!spawnPos;
-
+    const sNames = cfg.sprites ? cfg.sprites(isDark()) : null, isBurst = !!spawnPos;
     return {
-      x: isBurst ? spawnPos.x : rand(0, W),
-      y: isBurst ? spawnPos.y : rand(0, H),
-      vx: cfg.dir === 0 ? rand(-spd, spd) * 0.7 : rand(-4, 4),
-      vy: cfg.dir === 0 ? rand(-spd, spd) * 0.7 : cfg.dir * spd,
-      swayAmp: rand(cfg.sway[0], cfg.sway[1]),
-      swayFreq: rand(0.35, 0.85),
-      phase: rand(0, Math.PI * 2),
-      size: sz,
-      op: rand(cfg.opacity[0], cfg.opacity[1]) * (0.65 + depth * 0.35),
-      rot: rand(0, Math.PI * 2),
-      baseSpin: rand(cfg.spin[0], cfg.spin[1]),
-      ox: 0, oy: 0, vox: isBurst ? rand(-160, 160) : 0, voy: isBurst ? rand(-160, 160) : 0,
-      sc: isBurst ? 0.12 : 1, vsc: isBurst ? 6.2 : 0,
-      vrot: isBurst ? rand(-5, 5) : 0,
-      life: isBurst ? rand(4.5, 7.5) : -1,
-      sprite: sNames ? pick(sNames) : null,
-      color: cfg.colors ? pick(cfg.colors) : '#ffffff',
+      x: isBurst ? spawnPos.x : rand(0, W), y: isBurst ? spawnPos.y : rand(0, H),
+      vx: cfg.dir === 0 ? rand(-spd, spd) * 0.65 : rand(-3.5, 3.5),
+      vy: cfg.dir === 0 ? rand(-spd, spd) * 0.65 : cfg.dir * spd,
+      swayAmp: rand(cfg.sway[0], cfg.sway[1]), swayFreq: rand(0.32, 0.72), phase: rand(0, Math.PI * 2),
+      size: sz, op: rand(cfg.opacity[0], cfg.opacity[1]) * (0.68 + depth * 0.32),
+      rot: rand(0, Math.PI * 2), baseSpin: rand(cfg.spin[0], cfg.spin[1]),
+      ox: 0, oy: 0, vox: isBurst ? rand(-150, 150) : 0, voy: isBurst ? rand(-150, 150) : 0,
+      sc: isBurst ? 0.14 : 1, vsc: isBurst ? 6.0 : 0, vrot: isBurst ? rand(-4.5, 4.5) : 0,
+      hitCd: 0, life: isBurst ? rand(4.5, 7.0) : -1,
+      sprite: sNames ? pick(sNames) : null, color: cfg.colors ? pick(cfg.colors) : '#ffffff',
       shape: cfg.shapes ? pick(cfg.shapes) : 'circle'
     };
   }
 
   function drawParticle(p) {
-    const px = p.x + p.ox;
-    const py = p.y + p.oy;
-    const r = p.size * Math.max(0.05, p.sc);
+    const px = p.x + p.ox, py = p.y + p.oy, r = p.size * Math.max(0.05, p.sc);
     if (px < -r * 2 || px > W + r * 2 || py < -r * 2 || py > H + r * 2) return;
-
     let alpha = p.op;
     if (p.life >= 0 && p.life < 1.2) alpha *= Math.max(0, p.life / 1.2);
     if (alpha <= 0.01) return;
-
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.translate(px, py);
-    ctx.rotate(p.rot);
-
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(px, py); ctx.rotate(p.rot);
     const img = p.sprite ? spriteCache[p.sprite] : null;
-    if (img) {
-      ctx.drawImage(img, -r * 0.5, -r * 0.5, r, r);
-    } else if (p.shape === 'pill') {
-      ctx.fillStyle = p.color;
-      const pw = r * 0.9, ph = r * 0.42;
-      ctx.beginPath();
-      ctx.roundRect(-pw / 2, -ph / 2, pw, ph, ph * 0.5);
-      ctx.fill();
+    if (img) ctx.drawImage(img, -r * 0.5, -r * 0.5, r, r);
+    else if (p.shape === 'pill') {
+      ctx.fillStyle = p.color; const pw = r * 0.9, ph = r * 0.42;
+      ctx.beginPath(); ctx.roundRect(-pw / 2, -ph / 2, pw, ph, ph * 0.5); ctx.fill();
     } else if (p.shape === 'star') {
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
+      ctx.fillStyle = p.color; ctx.beginPath();
       for (let i = 0; i < 10; i++) {
-        const ang = (i * Math.PI) / 5 - Math.PI / 2;
-        const rad = i % 2 === 0 ? r * 0.52 : r * 0.24;
+        const ang = (i * Math.PI) / 5 - Math.PI / 2, rad = i % 2 === 0 ? r * 0.52 : r * 0.24;
         if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
         else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
       }
-      ctx.closePath();
-      ctx.fill();
+      ctx.closePath(); ctx.fill();
     } else {
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 0.45, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(0, 0, r * 0.45, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   }
+  function step(now, myGen) {
+    if (!running || myGen !== loopGen) { if (myGen === loopGen) rafId = 0; return; }
+    const dtFrame = clamp((now - lastNow) / 1000, 0.002, 0.032);
+    lastNow = now; elapsed += dtFrame;
 
-  function step(now) {
-    if (!running) { rafId = 0; return; }
-    const dtFrame = Math.min(0.036, Math.max(0.002, (now - lastNow) / 1000));
-    lastNow = now;
-    elapsed += dtFrame;
-
-    ptr.vx *= Math.exp(-dtFrame * 7);
-    ptr.vy *= Math.exp(-dtFrame * 7);
+    const curSY = window.scrollY, dSY = curSY - lastScrollY; lastScrollY = curSY;
+    if (Math.abs(dSY) > 0.2) {
+      scrollVel = scrollVel * 0.5 + clamp(dSY / dtFrame, -1600, 1600) * 0.5;
+      refreshCardRects(false);
+    } else {
+      scrollVel *= Math.exp(-dtFrame * 10);
+      if (Math.abs(scrollVel) < 4) scrollVel = 0;
+      if (now - lastRectRefresh > 350) refreshCardRects(true);
+    }
+    ptr.vx *= Math.exp(-dtFrame * 7); ptr.vy *= Math.exp(-dtFrame * 7);
 
     ctx.clearRect(0, 0, W, H);
-    const pad = 34;
-    const interactR = W < 760 ? 128 : 155;
-    const interactR2 = interactR * interactR;
+    const pad = 34, interactR = W < 760 ? 148 : 180, interactR2 = interactR * interactR;
+    const scrollingNow = Math.abs(scrollVel) > 18;
 
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
+      if (p.hitCd > 0) p.hitCd = Math.max(0, p.hitCd - dtFrame);
 
       p.x += (p.vx + Math.sin(elapsed * p.swayFreq + p.phase) * p.swayAmp) * dtFrame;
       p.y += p.vy * dtFrame;
@@ -267,197 +207,206 @@
         p.life -= dtFrame;
         if (p.life <= 0) { particles.splice(i, 1); continue; }
       } else {
-        if (p.y > H + pad) { p.y = -pad; p.x = rand(0, W); }
-        else if (p.y < -pad) { p.y = H + pad; p.x = rand(0, W); }
+        if (p.y > H + pad) { p.y = -pad; p.x = rand(0, W); p.ox *= 0.2; p.oy *= 0.2; }
+        else if (p.y < -pad) { p.y = H + pad; p.x = rand(0, W); p.ox *= 0.2; p.oy *= 0.2; }
         if (p.x > W + pad) p.x = -pad;
         else if (p.x < -pad) p.x = W + pad;
       }
 
+      const rad = p.size * 0.45, px = p.x + p.ox, py = p.y + p.oy;
+      if (p.hitCd <= 0 && cardRects.length) {
+        for (let c = 0; c < cardRects.length; c++) {
+          const r = cardRects[c];
+          if (px + rad > r.l && px - rad < r.r && py + rad > r.t && py - rad < r.b) {
+            const dT = Math.abs(py - r.t), dB = Math.abs(r.b - py), dL = Math.abs(px - r.l), dR = Math.abs(r.r - px);
+            const minD = Math.min(dT, dB, dL, dR), band = scrollingNow ? 36 : 14;
+            if (minD <= band) {
+              const cardVy = -scrollVel, kick = scrollingNow ? clamp(Math.abs(scrollVel) * 0.34, 85, 290) : 55;
+              if (minD === dT) { p.voy -= kick + Math.max(0, -cardVy * 0.18); p.vox += (px < (r.l + r.r) * 0.5 ? -1 : 1) * rand(35, 95); }
+              else if (minD === dB) { p.voy += kick + Math.max(0, cardVy * 0.18); p.vox += (px < (r.l + r.r) * 0.5 ? -1 : 1) * rand(35, 95); }
+              else if (minD === dL) { p.vox -= kick; p.voy += cardVy * 0.16; }
+              else { p.vox += kick; p.voy += cardVy * 0.16; }
+              p.vsc += scrollingNow ? 4.4 : 2.2;
+              p.vrot += (px < (r.l + r.r) * 0.5 ? -1 : 1) * (scrollingNow ? 5.2 : 2.4);
+              p.hitCd = 0.16; break;
+            }
+          }
+        }
+      }
+      if (scrollingNow) p.voy += clamp(-scrollVel * 0.18, -140, 140) * dtFrame;
+
       if (ptr.active) {
-        const dx = (p.x + p.ox) - ptr.x;
-        const dy = (p.y + p.oy) - ptr.y;
-        const d2 = dx * dx + dy * dy;
+        const dx = (p.x + p.ox) - ptr.x, dy = (p.y + p.oy) - ptr.y, d2 = dx * dx + dy * dy;
         if (d2 < interactR2 && d2 > 0.01) {
-          const dist = Math.sqrt(d2);
-          const f = 1 - dist / interactR;
-          const force = f * f;
-          const nx = dx / dist, ny = dy / dist;
-          p.vox += (nx * 420 * force + ptr.vx * 0.42 * force) * dtFrame;
-          p.voy += (ny * 420 * force + ptr.vy * 0.42 * force) * dtFrame;
-          p.vsc += 6.5 * force * dtFrame;
-          p.vrot += ((ptr.vx * 0.006 - ptr.vy * 0.004) + (nx > 0 ? 2.2 : -2.2)) * force * dtFrame;
+          const dist = Math.sqrt(d2), f = 1 - dist / interactR, force = f * f, nx = dx / dist, ny = dy / dist;
+          p.vox += (nx * 620 * force + ptr.vx * 0.58 * force) * dtFrame;
+          p.voy += (ny * 620 * force + ptr.vy * 0.58 * force) * dtFrame;
+          p.vsc += 8.8 * force * dtFrame;
+          p.vrot += ((ptr.vx * 0.008 - ptr.vy * 0.005) + (nx > 0 ? 3.2 : -3.2)) * force * dtFrame;
         }
       }
 
-      // Sub-stepped damped spring physics for displacement, scale & spin
+      p.vox = clamp(p.vox, -460, 460); p.voy = clamp(p.voy, -460, 460); p.vsc = clamp(p.vsc, -12, 12);
       let rem = dtFrame;
       while (rem > 0) {
-        const dt = Math.min(0.004, rem);
-        rem -= dt;
-        p.vox += (-p.ox * 28 - p.vox * 5.2) * dt;
-        p.voy += (-p.oy * 28 - p.voy * 5.2) * dt;
-        p.ox += p.vox * dt;
-        p.oy += p.voy * dt;
-
-        p.vsc += ((1 - p.sc) * 145 - p.vsc * 10.5) * dt;
-        p.sc += p.vsc * dt;
-
-        p.vrot *= Math.exp(-3.4 * dt);
-        p.rot += (p.baseSpin + p.vrot) * dt;
+        const dt = Math.min(0.004, rem); rem -= dt;
+        p.vox += (-p.ox * 32 - p.vox * 4.8) * dt; p.voy += (-p.oy * 32 - p.voy * 4.8) * dt;
+        p.ox += p.vox * dt; p.oy += p.voy * dt;
+        p.vsc += ((1 - p.sc) * 145 - p.vsc * 9.8) * dt; p.sc += p.vsc * dt;
+        p.vrot *= Math.exp(-3.2 * dt); p.rot += (p.baseSpin + p.vrot) * dt;
       }
-
       drawParticle(p);
     }
-
-    rafId = requestAnimationFrame(step);
+    rafId = requestAnimationFrame((t) => step(t, myGen));
   }
-
   function triggerTapRipple(x, y) {
-    if (!running || !activeFestId) return;
-    const cfg = FESTIVALS[activeFestId];
-    const shockR = W < 760 ? 175 : 210;
-    const shockR2 = shockR * shockR;
-
+    if (!running || !currentFestId) return;
+    const cfg = FESTIVALS[currentFestId], shockR = W < 760 ? 195 : 230, shockR2 = shockR * shockR;
     for (const p of particles) {
-      const dx = (p.x + p.ox) - x;
-      const dy = (p.y + p.oy) - y;
-      const d2 = dx * dx + dy * dy;
+      const dx = (p.x + p.ox) - x, dy = (p.y + p.oy) - y, d2 = dx * dx + dy * dy;
       if (d2 < shockR2 && d2 > 0.01) {
-        const dist = Math.sqrt(d2);
-        const f = 1 - dist / shockR;
-        const nx = dx / dist, ny = dy / dist;
-        p.vox += nx * 240 * f;
-        p.voy += ny * 240 * f;
-        p.vsc += 4.2 * f;
-        p.vrot += (nx >= 0 ? 4.5 : -4.5) * f;
+        const dist = Math.sqrt(d2), f = 1 - dist / shockR, nx = dx / dist, ny = dy / dist;
+        p.vox += nx * 310 * f; p.voy += ny * 310 * f; p.vsc += 5.2 * f; p.vrot += (nx >= 0 ? 5.5 : -5.5) * f;
       }
     }
-
     const maxCap = W < 760 ? 44 : 64;
-    for (let k = 0; k < 3 && particles.length < maxCap; k++) {
-      particles.push(makeParticle(cfg, { x: x + rand(-14, 14), y: y + rand(-14, 14) }));
-    }
+    for (let k = 0; k < 4 && particles.length < maxCap; k++) particles.push(makeParticle(cfg, { x: x + rand(-16, 16), y: y + rand(-16, 16) }));
   }
 
+  let pointerBound = false;
   function bindPointerEvents() {
+    if (pointerBound) return; pointerBound = true;
     const onMove = (x, y) => {
-      const now = performance.now();
-      const dt = Math.max(8, now - ptr.lastT) / 1000;
-      if (ptr.active) {
-        ptr.vx = ptr.vx * 0.45 + Math.max(-700, Math.min(700, (x - ptr.x) / dt)) * 0.55;
-        ptr.vy = ptr.vy * 0.45 + Math.max(-700, Math.min(700, (y - ptr.y) / dt)) * 0.55;
-      }
+      const now = performance.now(), dt = Math.max(8, now - ptr.lastT) / 1000;
+      if (ptr.active) { ptr.vx = ptr.vx * 0.45 + clamp((x - ptr.x) / dt, -750, 750) * 0.55; ptr.vy = ptr.vy * 0.45 + clamp((y - ptr.y) / dt, -750, 750) * 0.55; }
       ptr.x = x; ptr.y = y; ptr.active = true; ptr.lastT = now;
     };
-
-    window.addEventListener('pointerdown', (e) => {
-      onMove(e.clientX, e.clientY);
-      triggerTapRipple(e.clientX, e.clientY);
-    }, { passive: true });
-    window.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'mouse' || e.buttons > 0 || ptr.active) onMove(e.clientX, e.clientY);
-    }, { passive: true });
-    window.addEventListener('pointerup', () => { ptr.active = false; }, { passive: true });
-    window.addEventListener('pointercancel', () => { ptr.active = false; }, { passive: true });
-    window.addEventListener('pointerleave', () => { ptr.active = false; }, { passive: true });
+    window.addEventListener('pointerdown', (e) => { onMove(e.clientX, e.clientY); triggerTapRipple(e.clientX, e.clientY); }, { passive: true });
+    window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons > 0 || ptr.active) onMove(e.clientX, e.clientY); }, { passive: true });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => window.addEventListener(ev, () => { ptr.active = false; }, { passive: true }));
   }
 
   function ensureCanvas() {
     if (canvas) return canvas;
-    canvas = document.createElement('canvas');
-    canvas.id = 'festive-layer';
-    canvas.setAttribute('aria-hidden', 'true');
-    canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;';
-    document.body.prepend(canvas);
-    ctx = canvas.getContext('2d');
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas, { passive: true });
-    bindPointerEvents();
+    canvas = document.createElement('canvas'); canvas.id = 'festive-layer'; canvas.setAttribute('aria-hidden', 'true');
+    canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;transform:translateZ(0);contain:strict;';
+    document.body.prepend(canvas); ctx = canvas.getContext('2d');
+    resizeCanvas(); window.addEventListener('resize', resizeCanvas, { passive: true }); bindPointerEvents();
     return canvas;
   }
 
-  async function startFestival() {
-    if (RM || !activeFestId || !isEnabled()) return;
-    const cfg = FESTIVALS[activeFestId];
+  function stopLoopOnly() { running = false; loopGen++; if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
+
+  async function startFestival(festId = currentFestId) {
+    currentFestId = festId;
+    if (RM || !currentFestId || !FESTIVALS[currentFestId]) { stopFestival(); return; }
+    if (!devMode && !isEnabled()) return;
+    stopLoopOnly(); const myStartGen = loopGen, cfg = FESTIVALS[currentFestId];
     if (cfg.sprites) await ensureSprites(cfg.sprites(isDark()));
-    ensureCanvas();
-    canvas.style.display = 'block';
+    if (myStartGen !== loopGen) return;
+    ensureCanvas(); canvas.style.display = 'block'; refreshColliderList(); refreshCardRects(true);
     const baseCount = W < 760 ? Math.round(cfg.count * 0.72) : cfg.count;
-    particles = [];
-    for (let i = 0; i < baseCount; i++) particles.push(makeParticle(cfg));
-    running = true;
-    lastNow = performance.now();
-    if (!rafId) rafId = requestAnimationFrame(step);
+    particles = []; for (let i = 0; i < baseCount; i++) particles.push(makeParticle(cfg));
+    running = true; lastNow = performance.now(); lastScrollY = window.scrollY;
+    const gen = ++loopGen; rafId = requestAnimationFrame((t) => step(t, gen));
   }
 
   function stopFestival() {
-    running = false;
-    cancelAnimationFrame(rafId);
-    rafId = 0;
-    particles = [];
-    if (ctx && canvas) {
-      ctx.clearRect(0, 0, W, H);
-      canvas.style.display = 'none';
-    }
+    stopLoopOnly(); particles = [];
+    if (ctx && canvas) { ctx.clearRect(0, 0, W, H); canvas.style.display = 'none'; }
   }
 
   function syncPause() {
-    if (!activeFestId || !isEnabled() || RM) return;
-    const sheetOpen = !!document.querySelector('#gs-sh.on');
-    const shouldPause = document.hidden || sheetOpen;
-    if (shouldPause && running) {
-      running = false;
-      cancelAnimationFrame(rafId);
-      rafId = 0;
-    } else if (!shouldPause && !running && canvas && particles.length) {
-      running = true;
-      lastNow = performance.now();
-      rafId = requestAnimationFrame(step);
+    if (!currentFestId || RM || (!devMode && !isEnabled())) return;
+    const shouldPause = document.hidden || !!document.querySelector('#gs-sh.on');
+    if (shouldPause && running) stopLoopOnly();
+    else if (!shouldPause && !running && canvas && particles.length) {
+      running = true; lastNow = performance.now(); lastScrollY = window.scrollY;
+      const gen = ++loopGen; rafId = requestAnimationFrame((t) => step(t, gen));
     }
   }
-
   document.addEventListener('visibilitychange', syncPause);
   const sheetEl = document.getElementById('gs-sh');
-  if (sheetEl && typeof MutationObserver !== 'undefined') {
-    new MutationObserver(syncPause).observe(sheetEl, { attributes: true, attributeFilter: ['class'] });
-  }
+  if (sheetEl && typeof MutationObserver !== 'undefined') new MutationObserver(syncPause).observe(sheetEl, { attributes: true, attributeFilter: ['class'] });
 
   if (typeof MutationObserver !== 'undefined') {
     new MutationObserver(async () => {
-      if (!activeFestId || !particles.length) return;
-      const cfg = FESTIVALS[activeFestId];
-      if (!cfg.sprites) return;
-      const names = cfg.sprites(isDark());
-      await ensureSprites(names);
+      if (!currentFestId || !particles.length) return;
+      const cfg = FESTIVALS[currentFestId]; if (!cfg || !cfg.sprites) return;
+      const names = cfg.sprites(isDark()); await ensureSprites(names);
       particles.forEach((p, i) => { p.sprite = names[i % names.length]; });
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
+  function showDevToast(msg) {
+    let t = document.getElementById('dev-mode-toast'); if (t) t.remove();
+    t = document.createElement('div'); t.id = 'dev-mode-toast'; t.textContent = msg;
+    t.style.cssText = 'position:fixed;left:50%;top:50%;z-index:200;pointer-events:none;transform:translate(-50%,-50%) scale(0.84);opacity:0;padding:13px 22px;border-radius:999px;font-weight:780;font-size:.95rem;background:var(--pri,#6b3cd4);color:var(--on-pri,#fff);box-shadow:0 14px 36px rgba(0,0,0,.32);white-space:nowrap;transition:transform .38s cubic-bezier(.34,1.56,.64,1),opacity .26s ease;';
+    document.body.appendChild(t);
+    requestAnimationFrame(() => { t.style.opacity = '1'; t.style.transform = 'translate(-50%,-50%) scale(1)'; });
+    setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translate(-50%,-50%) scale(0.9)'; setTimeout(() => t.remove(), 320); }, 2200);
+  }
+
+  function renderDevFestivalList() {
+    const row = document.getElementById('festive-toggle-row'); if (!row) return;
+    let box = document.getElementById('festive-dev-list');
+    if (!devMode) { if (box) box.remove(); return; }
+    if (!box) {
+      box = document.createElement('div'); box.id = 'festive-dev-list';
+      box.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--ink,#333) 10%,transparent);';
+      row.appendChild(box);
+    }
+    const activeNow = running ? currentFestId : null;
+    box.innerHTML = Object.entries(FESTIVALS).map(([id, f]) =>
+      `<label style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:14px;background:var(--surf-highest,rgba(128,128,128,.12));font-size:.8rem;font-weight:650;cursor:pointer;user-select:none;"><input type="checkbox" data-dev-fest="${id}" ${activeNow === id ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--pri);cursor:pointer;flex:none"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${f.label}</span></label>`
+    ).join('');
+    box.onchange = (e) => {
+      const cb = e.target.closest('input[data-dev-fest]'); if (!cb) return;
+      const fid = cb.dataset.devFest, mainCb = document.getElementById('festive-toggle-cb'), sub = document.getElementById('festive-sub-lbl');
+      vibe(7);
+      if (cb.checked) {
+        box.querySelectorAll('input[data-dev-fest]').forEach(x => { if (x !== cb) x.checked = false; });
+        if (mainCb) mainCb.checked = true; if (sub) sub.textContent = `(${FESTIVALS[fid].label})`;
+        startFestival(fid);
+      } else {
+        if (sub) sub.textContent = '(Off)'; stopFestival();
+      }
+    };
+  }
+
+  function bindSecretAvatarTap() {
+    const avatar = document.getElementById('header-avatar-img'), link = avatar ? avatar.closest('.brand-link') : null;
+    if (!avatar || !link) return;
+    let taps = 0, tm = 0;
+    link.addEventListener('click', (e) => {
+      if (e.target !== avatar && !e.target.closest('#header-avatar-img')) return;
+      taps++; clearTimeout(tm); tm = setTimeout(() => { taps = 0; }, 750);
+      if (taps >= 2) e.preventDefault();
+      if (taps >= 5) {
+        taps = 0; clearTimeout(tm);
+        if (!devMode) { devMode = true; vibe([12, 24, 18]); showDevToast('Developer Mode ON'); injectToggle(); renderDevFestivalList(); }
+        else { vibe(8); showDevToast('Developer Mode Already ON'); }
+      }
+    });
   }
 
   function injectToggle() {
     const dlgInner = document.querySelector('#settings-dlg .dlg-inner');
     if (!dlgInner || document.getElementById('festive-toggle-row')) return;
-    const row = document.createElement('div');
-    row.id = 'festive-toggle-row';
-    row.className = 'ctl-row';
-    const festText = activeFestId ? FESTIVALS[activeFestId].label : 'Auto (No festival today)';
-    row.innerHTML =
-      `<label class="ctl-label" style="cursor:pointer;margin:0">` +
-      `<span>Festive Effects <small style="opacity:.7">(${festText})</small></span>` +
-      `<input type="checkbox" id="festive-toggle-cb" ${isEnabled() ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--pri);cursor:pointer">` +
-      `</label>`;
+    const row = document.createElement('div'); row.id = 'festive-toggle-row'; row.className = 'ctl-row';
+    const festText = currentFestId ? FESTIVALS[currentFestId].label : 'Auto (No festival today)';
+    row.innerHTML = `<label class="ctl-label" style="cursor:pointer;margin:0"><span>Festive Effects <small id="festive-sub-lbl" style="opacity:.7">(${festText})</small></span><input type="checkbox" id="festive-toggle-cb" ${isEnabled() ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--pri);cursor:pointer"></label>`;
     dlgInner.appendChild(row);
     row.querySelector('#festive-toggle-cb').addEventListener('change', (e) => {
       const on = e.target.checked;
       try { localStorage.setItem(PREF_KEY, on ? '1' : '0'); } catch {}
-      if (on) startFestival();
+      if (on) startFestival(currentFestId || autoFestId || 'christmas');
       else stopFestival();
+      if (devMode) renderDevFestivalList();
     });
   }
 
-  const init = () => {
-    injectToggle();
-    if (activeFestId && isEnabled()) startFestival();
-  };
+  const init = () => { injectToggle(); bindSecretAvatarTap(); if (currentFestId && isEnabled()) startFestival(currentFestId); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();
 })();
