@@ -269,33 +269,36 @@
       const pric = cs.getPropertyValue('--fp-pric').trim() || '#e5d0ff';
       const ink = cs.getPropertyValue('--fp-ink').trim() || '#221924';
 
-      const step = window.innerWidth < 760 ? 7.5 : 7;
+      // Fine Telegram-like dust clouds (no solid white grid overlay)
+      const step = window.innerWidth < 760 ? 6.5 : 6;
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       const pxList = [];
       for (let y = r.top; y < r.bottom; y += step) {
         for (let x = r.left; x < r.right; x += step) {
           const rx = (x - r.left) / Math.max(1, r.width);
           const ry = (y - r.top) / Math.max(1, r.height);
-          const dxC = Math.max(0, Math.abs(x + step * 0.5 - cx) - (r.width * 0.5 - 32));
-          const dyC = Math.max(0, Math.abs(y + step * 0.5 - cy) - (r.height * 0.5 - 32));
-          if (dxC * dxC + dyC * dyC > 32 * 32) continue;
+          const dxC = Math.max(0, Math.abs(x + step * 0.5 - cx) - (r.width * 0.5 - 34));
+          const dyC = Math.max(0, Math.abs(y + step * 0.5 - cy) - (r.height * 0.5 - 34));
+          if (dxC * dxC + dyC * dyC > 34 * 34) continue;
 
           let col = bg;
-          if (ry > 0.10 && ry < 0.36 && rx > 0.34 && rx < 0.66) col = (Math.random() < 0.42) ? pri : pric;
-          else if (ry > 0.44 && ry < 0.68 && rx > 0.16 && rx < 0.84) col = (Math.random() < 0.30) ? ink : bg;
-          else if (ry > 0.78 && ry < 0.92 && rx > 0.08 && rx < 0.92) col = (rx > 0.74 || Math.random() < 0.36) ? pri : c2;
-          else if (Math.random() < 0.20) col = c2;
+          if (ry > 0.12 && ry < 0.35 && rx > 0.36 && rx < 0.64) col = (Math.random() < 0.55) ? pri : pric;
+          else if (ry > 0.45 && ry < 0.66 && rx > 0.14 && rx < 0.86) col = (Math.random() < 0.45) ? ink : c2;
+          else if (ry > 0.78 && ry < 0.92 && rx > 0.08 && rx < 0.92) col = (rx > 0.74 || Math.random() < 0.4) ? pri : c2;
+          else if (Math.random() < 0.35) col = c2;
 
-          const ang = Math.atan2(y - cy, x - cx) + (Math.random() - 0.5) * 1.3;
-          const spd = 34 + Math.random() * 115;
+          // Sweep outward with a gentle upward & rightward Telegram snap drift
+          const outX = (x - cx) / Math.max(1, r.width * 0.5);
+          const outY = (y - cy) / Math.max(1, r.height * 0.5);
+          const spd = 28 + Math.random() * 88;
           pxList.push({
-            x: x + (Math.random() - 0.5) * 2,
-            y: y + (Math.random() - 0.5) * 2,
-            s: 4.2 + Math.random() * 2.0,
-            vx: Math.cos(ang) * spd + (Math.random() - 0.5) * 35,
-            vy: Math.sin(ang) * spd - 32 - Math.random() * 48,
-            delay: rx * 0.14 + (1 - ry) * 0.10 + Math.random() * 0.16,
-            life: 0.58 + Math.random() * 0.42,
+            x: x + (Math.random() - 0.5) * 3,
+            y: y + (Math.random() - 0.5) * 3,
+            s: 2.8 + Math.random() * 2.4,
+            vx: outX * spd + 18 + (Math.random() - 0.5) * 38,
+            vy: outY * spd * 0.55 - 48 - Math.random() * 52,
+            delay: rx * 0.18 + (1 - ry) * 0.08 + Math.random() * 0.22,
+            life: 0.62 + Math.random() * 0.48,
             age: 0,
             col
           });
@@ -314,10 +317,10 @@
         for (let i = 0; i < pxList.length; i++) {
           const p = pxList[i];
           if (elap < p.delay) {
-            ctx.globalAlpha = 0.95;
+            ctx.globalAlpha = 0.72;
             ctx.fillStyle = p.col;
             ctx.beginPath();
-            ctx.roundRect(p.x, p.y, p.s, p.s, p.s * 0.28);
+            ctx.roundRect(p.x, p.y, p.s, p.s, p.s * 0.35);
             ctx.fill();
             alive++;
             continue;
@@ -327,20 +330,20 @@
           if (u >= 1) continue;
           p.x += p.vx * dt;
           p.y += p.vy * dt;
-          p.vx *= Math.exp(-1.5 * dt);
-          p.vy *= Math.exp(-1.1 * dt);
-          const sz = p.s * (1 - u * 0.42);
-          const rad = sz * Math.min(0.5, 0.28 + u * 0.45);
-          const alpha = u < 0.35 ? 0.95 : Math.max(0, 0.95 * (1 - (u - 0.35) / 0.65));
-          ctx.globalAlpha = alpha * alpha;
+          p.vx *= Math.exp(-1.9 * dt);
+          p.vy *= Math.exp(-1.4 * dt);
+          const sz = p.s * (1 - u * 0.55);
+          const rad = sz * Math.min(0.5, 0.35 + u * 0.25);
+          const fade = Math.pow(1 - u, 1.75);
+          ctx.globalAlpha = 0.72 * fade;
           ctx.fillStyle = p.col;
           ctx.beginPath();
           ctx.roundRect(p.x, p.y, sz, sz, rad);
           ctx.fill();
           alive++;
         }
-        bd.style.opacity = Math.max(0, 1 - elap / 0.48).toFixed(3);
-        if (alive > 0 && elap < 1.3) requestAnimationFrame(anim);
+        bd.style.opacity = Math.max(0, 1 - elap / 0.36).toFixed(3);
+        if (alive > 0 && elap < 1.45) requestAnimationFrame(anim);
         else { cv.remove(); onDone(); }
       };
       requestAnimationFrame(anim);
