@@ -190,7 +190,7 @@
         `<h3 class="fp-h">${info.title}</h3>` +
         `<p class="fp-p">${info.sub}</p>` +
         `<div class="fp-foot">` +
-          `<div class="fp-wave-wrap"><svg class="fp-wave-svg" viewBox="0 0 220 20" preserveAspectRatio="none"><line id="fp-track" x1="4" y1="10" x2="216" y2="10" stroke="var(--fp-pric)" stroke-width="4" stroke-linecap="round"/><path id="fp-wave" d="" fill="none" stroke="var(--fp-pri)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>` +
+          `<div class="fp-wave-wrap"><svg class="fp-wave-svg" id="fp-wave-svg" viewBox="0 0 220 20" shape-rendering="geometricPrecision"><line id="fp-track" x1="4" y1="10" x2="216" y2="10" stroke="var(--fp-pric)" stroke-width="4" stroke-linecap="round"/><path id="fp-wave" d="" fill="none" stroke="var(--fp-pri)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>` +
           `<button type="button" class="fp-pp" id="fp-pp" aria-label="Pause timer">${PAUSE_ICO}</button>` +
         `</div>` +
       `</div>`;
@@ -201,7 +201,9 @@
     const ppBtn = bd.querySelector('#fp-pp');
     const badge = bd.querySelector('#fp-badge');
     const blob = bd.querySelector('#fp-blob');
+    const waveSvg = bd.querySelector('#fp-wave-svg');
     const wavePath = bd.querySelector('#fp-wave');
+    let lastSvgW = 0;
     const trackLine = bd.querySelector('#fp-track');
 
     applyPalette(card, info.pal);
@@ -228,25 +230,49 @@
     } catch {}
 
     function drawWavyBar(frac, phase, amp) {
-      const x0 = 4, xMax = 216, totalW = xMax - x0;
+      const svgW = Math.max(120, Math.round((waveSvg && waveSvg.clientWidth) || 220));
+      if (waveSvg && svgW !== lastSvgW) {
+        lastSvgW = svgW;
+        waveSvg.setAttribute('viewBox', `0 0 ${svgW} 20`);
+        trackLine.setAttribute('x2', (svgW - 4).toFixed(1));
+      }
+      const x0 = 4, xMax = svgW - 4, totalW = xMax - x0;
       const activeEnd = x0 + Math.max(0, Math.min(1, frac)) * totalW;
-      const trackStart = Math.min(xMax, activeEnd + 8);
+      const trackStart = Math.min(xMax, activeEnd + 10);
       if (trackStart < xMax - 2) {
         trackLine.setAttribute('x1', trackStart.toFixed(1));
         trackLine.setAttribute('opacity', '1');
       } else {
         trackLine.setAttribute('opacity', '0');
       }
-      if (activeEnd <= x0 + 1.5) { wavePath.setAttribute('d', ''); return; }
+      if (activeEnd <= x0 + 2) { wavePath.setAttribute('d', ''); return; }
+
       const len = activeEnd - x0;
-      const steps = Math.max(8, Math.round(len / 3.5));
-      let d = '';
-      for (let i = 0; i <= steps; i++) {
-        const u = i / steps;
-        const x = x0 + u * len;
-        const edgeFade = Math.min(1, Math.min(u * 8, (1 - u) * 8));
-        const y = 10 + Math.sin(x * 0.24 - phase) * amp * edgeFade;
-        d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(2);
+      const k = 0.22;
+      const fadePx = Math.min(14, len * 0.28);
+      const sample = (x) => {
+        const dl = x - x0, dr = activeEnd - x;
+        const u = Math.min(1, Math.min(dl, dr) / Math.max(1, fadePx));
+        const f = u * u * (3 - 2 * u);
+        let df = 0;
+        if (dl < fadePx && dl <= dr) df = (6 * u * (1 - u)) / Math.max(1, fadePx);
+        else if (dr < fadePx && dr < dl) df = -(6 * u * (1 - u)) / Math.max(1, fadePx);
+        const s = Math.sin(x * k - phase), c = Math.cos(x * k - phase);
+        return [10 + amp * f * s, amp * (df * s + f * k * c)];
+      };
+
+      const steps = Math.max(10, Math.round(len / 5));
+      const h = len / steps;
+      const h3 = h / 3;
+      let [py, pdy] = sample(x0);
+      let d = `M${x0.toFixed(2)},${py.toFixed(2)}`;
+      for (let i = 1; i <= steps; i++) {
+        const nx = x0 + i * h;
+        const [ny, ndy] = sample(nx);
+        const c1x = (nx - h + h3).toFixed(2), c1y = (py + pdy * h3).toFixed(2);
+        const c2x = (nx - h3).toFixed(2), c2y = (ny - ndy * h3).toFixed(2);
+        d += `C${c1x},${c1y} ${c2x},${c2y} ${nx.toFixed(2)},${ny.toFixed(2)}`;
+        py = ny; pdy = ndy;
       }
       wavePath.setAttribute('d', d);
     }
