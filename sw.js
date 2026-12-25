@@ -1,4 +1,4 @@
-const CACHE = 'anis-portfolio-v7';
+const CACHE = 'anis-portfolio-v8';
 const CORE = [
   '/',
   '/index.html',

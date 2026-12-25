@@ -21,6 +21,23 @@
     return false;
   };
 
+  const findUpiBox = () => {
+    const direct = document.querySelector('#support .upi-box, #support .upi-card, #support .donate-box, #support .upi-panel');
+    if (direct) return direct;
+    const copyBtn = document.getElementById('upi-copy');
+    if (copyBtn) {
+      const act = copyBtn.closest('.upi-actions') || copyBtn.parentElement;
+      if (act && act.parentElement && act.parentElement.id !== 'support' && act.parentElement !== document.body) {
+        return act.parentElement;
+      }
+    }
+    const act = document.querySelector('#support .upi-actions');
+    if (act && act.parentElement && act.parentElement.id !== 'support' && act.parentElement !== document.body) {
+      return act.parentElement;
+    }
+    return document.querySelector('#support .card, #support');
+  };
+
   const parseRgb = (str) => {
     const m = (str || '').match(/[\d.]+/g);
     if (!m || m.length < 3) return null;
@@ -56,7 +73,6 @@
     else { r = c; b = x; }
     return 'rgba(' + Math.round((r + m) * 255) + ',' + Math.round((g + m) * 255) + ',' + Math.round((b + m) * 255) + ',' + a + ')';
   };
-
   const injectStyles = () => {
     if (document.getElementById('m3-aura-css')) return;
     const st = document.createElement('style');
@@ -64,7 +80,7 @@
     st.textContent =
       '.m3-aura-host{isolation:isolate}' +
       '.m3-aura-clip{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1}' +
-      '.m3-aura-orb{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;opacity:.20;' +
+      '.m3-aura-orb{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;opacity:.22;' +
         'background:radial-gradient(ellipse 46% 44% at 50% 50%,var(--ac1,rgba(255,255,255,.45)) 0%,var(--ac2,rgba(255,255,255,.14)) 46%,transparent 94%)}';
     document.head.appendChild(st);
   };
@@ -77,8 +93,9 @@
     p.remove();
     return rgb;
   };
+
   const startUpiEngine = () => {
-    const upiBox = document.querySelector('#support .upi-box');
+    const upiBox = findUpiBox();
     if (!upiBox) return;
 
     const items = [];
@@ -88,12 +105,12 @@
       seen.add(el);
       items.push({
         el, kind, maxDeg, canTilt, orb: null, held: false,
-        opBase: kind === 'btn' ? 0.14 : 0.20,
-        opBoost: kind === 'btn' ? 0.18 : 0.22,
+        opBase: kind === 'btn' ? 0.14 : 0.22,
+        opBoost: kind === 'btn' ? 0.18 : 0.24,
         rx: 0, ry: 0, vrx: 0, vry: 0, trx: 0, try_: 0
       });
     };
-    addItem(upiBox, 'upi', 10, true);
+    addItem(upiBox, 'upi', 11, true);
     const btns = document.querySelectorAll('#support .upi-actions a.btn, #support .upi-actions button, #upi-copy');
     for (let i = 0; i < btns.length; i++) addItem(btns[i], 'btn', 10, false);
 
@@ -107,21 +124,21 @@
       if (!activated) return;
       const priRgb = readPriRgb();
       const hsl = rgbToHsl(priRgb[0], priRgb[1], priRgb[2]);
-      const bs = hsl[1] < 12 ? hsl[1] : clamp(hsl[1] * 1.10, 42, 82);
+      const bs = hsl[1] < 12 ? hsl[1] : clamp(hsl[1] * 1.12, 42, 82);
       for (let i = 0; i < items.length; i++) {
         const it = items[i];
         if (!it.orb || !it.el.isConnected) continue;
         const bgRgb = parseRgb(getComputedStyle(it.el).backgroundColor) || [36, 30, 40];
         if (lumOf(bgRgb) > 0.56) {
-          it.orb.style.setProperty('--ac1', it.kind === 'btn' ? 'rgba(255,255,255,0.58)' : hslStr(hsl[0], bs * 0.85, 76, 0.44));
+          it.orb.style.setProperty('--ac1', it.kind === 'btn' ? 'rgba(255,255,255,0.58)' : hslStr(hsl[0], bs * 0.85, 76, 0.46));
           it.orb.style.setProperty('--ac2', hslStr(hsl[0] - 10, bs * 0.72, 66, 0.14));
-          it.opBase = it.kind === 'btn' ? 0.14 : 0.16;
+          it.opBase = it.kind === 'btn' ? 0.14 : 0.18;
           it.opBoost = it.kind === 'btn' ? 0.16 : 0.18;
         } else {
-          it.orb.style.setProperty('--ac1', hslStr(hsl[0], bs, clamp(hsl[2] + 14, 66, 78), it.kind === 'btn' ? 0.52 : 0.62));
-          it.orb.style.setProperty('--ac2', hslStr(hsl[0] - 10, bs * 0.85, clamp(hsl[2] + 5, 50, 62), 0.20));
-          it.opBase = it.kind === 'btn' ? 0.14 : 0.20;
-          it.opBoost = it.kind === 'btn' ? 0.18 : 0.22;
+          it.orb.style.setProperty('--ac1', hslStr(hsl[0], bs, clamp(hsl[2] + 15, 68, 80), it.kind === 'btn' ? 0.54 : 0.66));
+          it.orb.style.setProperty('--ac2', hslStr(hsl[0] - 10, bs * 0.85, clamp(hsl[2] + 6, 52, 64), 0.22));
+          it.opBase = it.kind === 'btn' ? 0.14 : 0.22;
+          it.opBoost = it.kind === 'btn' ? 0.18 : 0.24;
         }
       }
     };
@@ -147,7 +164,7 @@
       if (it.canTilt && it.el) {
         it.el.style.transform = (Math.abs(it.rx) < 0.04 && Math.abs(it.ry) < 0.04)
           ? ''
-          : 'perspective(600px) rotateX(' + it.rx.toFixed(2) + 'deg) rotateY(' + it.ry.toFixed(2) + 'deg)';
+          : 'perspective(560px) rotateX(' + it.rx.toFixed(2) + 'deg) rotateY(' + it.ry.toFixed(2) + 'deg)';
       }
       if (it.orb) {
         const mag = Math.min(1, Math.hypot(nx, ny));
@@ -158,7 +175,6 @@
         it.orb.style.opacity = (it.opBase + mag * it.opBoost).toFixed(3);
       }
     };
-
     const setWillChange = (on) => {
       for (let i = 0; i < items.length; i++) {
         const it = items[i];
@@ -193,8 +209,8 @@
         let rem = fdt;
         while (rem > 0) {
           const dt = Math.min(0.004, rem); rem -= dt;
-          it.vrx += ((trx - it.rx) * 220 - it.vrx * 19.5) * dt; it.rx += it.vrx * dt;
-          it.vry += ((try_ - it.ry) * 220 - it.vry * 19.5) * dt; it.ry += it.vry * dt;
+          it.vrx += ((trx - it.rx) * 230 - it.vrx * 18.5) * dt; it.rx += it.vrx * dt;
+          it.vry += ((try_ - it.ry) * 230 - it.vry * 18.5) * dt; it.ry += it.vry * dt;
         }
         paint(it);
         if (Math.abs(trx - it.rx) > 0.04 || Math.abs(try_ - it.ry) > 0.04 || Math.abs(it.vrx) > 0.12 || Math.abs(it.vry) > 0.12) {
@@ -213,6 +229,7 @@
       lastT = performance.now();
       loopRaf = requestAnimationFrame(tick);
     };
+
     const activate = () => {
       if (activated) return;
       activated = true;
@@ -259,7 +276,6 @@
       }
       wake();
     };
-
     const detachGyro = () => {
       if (!gyroBound) return;
       gyroBound = false;
@@ -271,7 +287,7 @@
         if (!e || !isNum(e.beta) || !isNum(e.gamma)) return;
         if (!inView || document.hidden || isModalOpen()) return;
         if (!gyroVerified) {
-          if (e.beta === 0 && e.gamma === 0) return;
+          if (e.beta === 0 && e.gamma === 0 && (!isNum(e.alpha) || e.alpha === 0)) return;
           gyroVerified = true;
           activate();
         }
@@ -280,11 +296,11 @@
         if (now - lastGyroAt < 20) return;
         lastGyroAt = now;
         if (baseB === null) { baseB = e.beta; baseG = e.gamma; return; }
-        baseB += (e.beta - baseB) * 0.005;
-        baseG += (e.gamma - baseG) * 0.005;
-        const dx = (e.beta - baseB) * 0.58;
-        const dy = (e.gamma - baseG) * 0.58;
-        if (Math.abs(dx - prevDx) < 0.10 && Math.abs(dy - prevDy) < 0.10) return;
+        baseB += (e.beta - baseB) * 0.003;
+        baseG += (e.gamma - baseG) * 0.003;
+        const dx = (e.beta - baseB) * 0.65;
+        const dy = (e.gamma - baseG) * 0.65;
+        if (Math.abs(dx - prevDx) < 0.09 && Math.abs(dy - prevDy) < 0.09) return;
         prevDx = dx; prevDy = dy;
         setAllTargets(-dx, dy);
       } catch (_) {
@@ -322,7 +338,7 @@
         if (!rectValid) return;
         const px = clamp(((e.clientX - boxRect.left) / boxRect.width) * 2 - 1, -1, 1);
         const py = clamp(((e.clientY - boxRect.top) / boxRect.height) * 2 - 1, -1, 1);
-        setAllTargets(-py * 10, px * 10);
+        setAllTargets(-py * 11, px * 11);
       }, { passive: true });
       const releaseMouse = () => { rectValid = false; items[0].held = false; setAllTargets(0, 0); };
       upiBox.addEventListener('pointerup', () => { items[0].held = false; }, { passive: true });
