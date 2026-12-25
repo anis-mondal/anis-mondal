@@ -2617,7 +2617,7 @@ transform-origin: center center;
         }
         function updateScene(dir, instant) {
           const s = slides[active], j = (active + 1) % N, k = (active + 2) % N;
-          const ms = (instant || reduceMotion) ? 0 : 920;
+          const ms = 0;
           wA.className = `cbg-a tone-${s.dataset.tone}`;
           wB.className = `cbg-b tone-${slides[j].dataset.tone}`;
           wC.className = `cbg-c tone-${slides[k].dataset.tone}`;
@@ -5093,17 +5093,24 @@ transform-origin: center center;
       const dw = item.targetWght - item.baseWght;
       const dd = item.targetWdth - item.baseWdth;
       if (dw > 0 || dd > 0) {
-        const nextW = dw > 0 ? Math.min(item.maxWght, Math.max(item.minWght, item.baseWght + dw * p)) : item.baseWght;
-        const nextD = dd > 0 ? Math.min(item.maxWdth, Math.max(item.minWdth, item.baseWdth + dd * p)) : item.baseWdth;
-        const fvs = Object.assign({}, item.baseMap, { wght: nextW, wdth: nextD });
-        node.style.fontVariationSettings = formatFvs(fvs);
-        node.style.fontWeight = String(Math.round(nextW));
+        const wantBold = p >= 0.85;
+        if (wantBold !== !!item.boldApplied) {
+          item.boldApplied = wantBold;
+          if (wantBold) {
+            const fvs = Object.assign({}, item.baseMap, { wght: item.targetWght, wdth: item.targetWdth });
+            node.style.fontVariationSettings = formatFvs(fvs);
+            node.style.fontWeight = String(Math.round(item.targetWght));
+          } else {
+            node.style.fontVariationSettings = item.origFvs;
+            node.style.fontWeight = item.origFw;
+          }
+        }
       }
       if (item.canScale) {
         const sc = Math.max(0.97, 1 + item.scaleDelta * p);
         const baseTrf = item.origTrf && item.origTrf !== 'none' ? item.origTrf + ' ' : '';
         node.style.transformOrigin = 'center center';
-        node.style.transform = `${baseTrf}scale(${sc.toFixed(4)})`;
+        node.style.transform = `${baseTrf}scale3d(${sc.toFixed(4)}, ${sc.toFixed(4)}, 1)`;
       }
     });
   }
@@ -6439,5 +6446,6 @@ transform-origin: center center;
 })();
   </script>
   <script src="ui/festivals.js" defer></script>
+  <script src="ui/festival-popup.js" defer></script>
 </body>
 </html>

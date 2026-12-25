@@ -209,65 +209,66 @@
 
     ctx.clearRect(0, 0, W, H);
     const pad = 34, interactR = W < 760 ? 148 : 180, interactR2 = interactR * interactR;
-    const scrollingNow = Math.abs(scrollVel) > 18;
+    const scrollingNow = Math.abs(scrollVel) > 28;
 
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
+      if (p.ix === undefined) { p.ix = 0; p.iy = 0; }
       if (p.hitCd > 0) p.hitCd = Math.max(0, p.hitCd - dtFrame);
-      p.x += (p.vx + Math.sin(elapsed * p.swayFreq + p.phase) * p.swayAmp) * dtFrame;
-      p.y += p.vy * dtFrame;
+
+      p.x += (p.vx + p.ix + Math.sin(elapsed * p.swayFreq + p.phase) * p.swayAmp) * dtFrame;
+      p.y += (p.vy + p.iy) * dtFrame;
 
       if (p.life >= 0) {
         p.life -= dtFrame;
         if (p.life <= 0) { particles.splice(i, 1); continue; }
       } else {
-        if (p.y > H + pad) { p.y = -pad; p.x = rand(0, W); p.ox *= 0.2; p.oy *= 0.2; }
-        else if (p.y < -pad) { p.y = H + pad; p.x = rand(0, W); p.ox *= 0.2; p.oy *= 0.2; }
+        if (p.y > H + pad) { p.y = -pad; p.x = rand(0, W); p.ix = p.iy = 0; }
+        else if (p.y < -pad) { p.y = H + pad; p.x = rand(0, W); p.ix = p.iy = 0; }
         if (p.x > W + pad) p.x = -pad;
         else if (p.x < -pad) p.x = W + pad;
       }
 
-      const rad = p.size * 0.45, px = p.x + p.ox, py = p.y + p.oy;
-      if (p.hitCd <= 0 && docColliders.length) {
+      if (scrollingNow && p.hitCd <= 0 && docColliders.length) {
+        const rad = p.size * 0.45;
         for (let c = 0; c < docColliders.length; c++) {
           const rc = docColliders[c];
           const rt = rc.fixed ? rc.t : (rc.t - curSY), rb = rc.fixed ? rc.b : (rc.b - curSY);
           if (rb < -20 || rt > H + 20) continue;
-          if (px + rad > rc.l && px - rad < rc.r && py + rad > rt && py - rad < rb) {
-            const dT = Math.abs(py - rt), dB = Math.abs(rb - py), dL = Math.abs(px - rc.l), dR = Math.abs(rc.r - px);
-            const minD = Math.min(dT, dB, dL, dR), band = scrollingNow ? 36 : 14;
-            if (minD <= band) {
-              const cardVy = -scrollVel, kick = scrollingNow ? clamp(Math.abs(scrollVel) * 0.34, 85, 290) : 55;
-              if (minD === dT) { p.voy -= kick + Math.max(0, -cardVy * 0.18); p.vox += (px < (rc.l + rc.r) * 0.5 ? -1 : 1) * rand(35, 95); }
-              else if (minD === dB) { p.voy += kick + Math.max(0, cardVy * 0.18); p.vox += (px < (rc.l + rc.r) * 0.5 ? -1 : 1) * rand(35, 95); }
-              else if (minD === dL) { p.vox -= kick; p.voy += cardVy * 0.16; }
-              else { p.vox += kick; p.voy += cardVy * 0.16; }
-              p.vsc += scrollingNow ? 4.4 : 2.2;
-              p.vrot += (px < (rc.l + rc.r) * 0.5 ? -1 : 1) * (scrollingNow ? 5.2 : 2.4);
-              p.hitCd = 0.16; break;
+          if (p.x + rad > rc.l && p.x - rad < rc.r && p.y + rad > rt && p.y - rad < rb) {
+            const dT = Math.abs(p.y - rt), dB = Math.abs(rb - p.y), dL = Math.abs(p.x - rc.l), dR = Math.abs(rc.r - p.x);
+            const minD = Math.min(dT, dB, dL, dR);
+            if (minD <= 34) {
+              const kick = clamp(Math.abs(scrollVel) * 0.28, 70, 220);
+              const side = p.x < (rc.l + rc.r) * 0.5 ? -1 : 1;
+              if (minD === dT) { p.iy -= kick; p.ix += side * rand(30, 85); }
+              else if (minD === dB) { p.iy += kick; p.ix += side * rand(30, 85); }
+              else if (minD === dL) { p.ix -= kick; p.iy -= scrollVel * 0.14; }
+              else { p.ix += kick; p.iy -= scrollVel * 0.14; }
+              p.vsc += 4.2; p.vrot += side * 4.8; p.hitCd = 0.48; break;
             }
           }
         }
       }
-      if (scrollingNow) p.voy += clamp(-scrollVel * 0.18, -140, 140) * dtFrame;
 
       if (ptr.active) {
-        const dx = (p.x + p.ox) - ptr.x, dy = (p.y + p.oy) - ptr.y, d2 = dx * dx + dy * dy;
+        const dx = p.x - ptr.x, dy = p.y - ptr.y, d2 = dx * dx + dy * dy;
         if (d2 < interactR2 && d2 > 0.01) {
           const dist = Math.sqrt(d2), f = 1 - dist / interactR, force = f * f, nx = dx / dist, ny = dy / dist;
-          p.vox += (nx * 620 * force + ptr.vx * 0.58 * force) * dtFrame;
-          p.voy += (ny * 620 * force + ptr.vy * 0.58 * force) * dtFrame;
-          p.vsc += 8.8 * force * dtFrame;
-          p.vrot += ((ptr.vx * 0.008 - ptr.vy * 0.005) + (nx > 0 ? 3.2 : -3.2)) * force * dtFrame;
+          p.ix += (nx * 480 * force + ptr.vx * 0.5 * force) * dtFrame;
+          p.iy += (ny * 480 * force + ptr.vy * 0.5 * force) * dtFrame;
+          p.vsc += 8.2 * force * dtFrame;
+          p.vrot += ((ptr.vx * 0.007 - ptr.vy * 0.005) + (nx > 0 ? 3.0 : -3.0)) * force * dtFrame;
         }
       }
 
-      p.vox = clamp(p.vox, -460, 460); p.voy = clamp(p.voy, -460, 460); p.vsc = clamp(p.vsc, -12, 12);
+      p.ix = clamp(p.ix, -340, 340); p.iy = clamp(p.iy, -340, 340); p.vsc = clamp(p.vsc, -12, 12);
+      const decay = Math.exp(-3.4 * dtFrame);
+      p.ix *= decay; p.iy *= decay; p.ox = 0; p.oy = 0;
+
       let rem = dtFrame;
       while (rem > 0) {
         const dt = Math.min(0.004, rem); rem -= dt;
-        p.vox += (-p.ox * 32 - p.vox * 4.8) * dt; p.voy += (-p.oy * 32 - p.voy * 4.8) * dt;
-        p.ox += p.vox * dt; p.oy += p.voy * dt;
         p.vsc += ((1 - p.sc) * 145 - p.vsc * 9.8) * dt; p.sc += p.vsc * dt;
         p.vrot *= Math.exp(-3.2 * dt); p.rot += (p.baseSpin + p.vrot) * dt;
       }
@@ -275,18 +276,24 @@
     }
     rafId = requestAnimationFrame((t) => step(t, myGen));
   }
+
   function triggerTapRipple(x, y) {
     if (!running || !currentFestId) return;
     const cfg = FESTIVALS[currentFestId], shockR = W < 760 ? 195 : 230, shockR2 = shockR * shockR;
     for (const p of particles) {
-      const dx = (p.x + p.ox) - x, dy = (p.y + p.oy) - y, d2 = dx * dx + dy * dy;
+      const dx = p.x - x, dy = p.y - y, d2 = dx * dx + dy * dy;
       if (d2 < shockR2 && d2 > 0.01) {
         const dist = Math.sqrt(d2), f = 1 - dist / shockR, nx = dx / dist, ny = dy / dist;
-        p.vox += nx * 310 * f; p.voy += ny * 310 * f; p.vsc += 5.2 * f; p.vrot += (nx >= 0 ? 5.5 : -5.5) * f;
+        p.ix = (p.ix || 0) + nx * 240 * f; p.iy = (p.iy || 0) + ny * 240 * f;
+        p.vsc += 5.2 * f; p.vrot += (nx >= 0 ? 5.5 : -5.5) * f;
       }
     }
     const maxCap = W < 760 ? 44 : 64;
-    for (let k = 0; k < 4 && particles.length < maxCap; k++) particles.push(makeParticle(cfg, { x: x + rand(-16, 16), y: y + rand(-16, 16) }));
+    for (let k = 0; k < 4 && particles.length < maxCap; k++) {
+      const np = makeParticle(cfg, { x: x + rand(-16, 16), y: y + rand(-16, 16) });
+      np.ix = rand(-110, 110); np.iy = rand(-110, 110);
+      particles.push(np);
+    }
   }
 
   let pointerBound = false;
