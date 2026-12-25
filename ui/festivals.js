@@ -25,7 +25,14 @@
 
   const svgToImg = (svg) => new Promise((res) => {
     const img = new Image();
-    img.onload = () => res(img);
+    img.onload = () => {
+      try {
+        const oc = document.createElement('canvas');
+        oc.width = 64; oc.height = 64;
+        oc.getContext('2d').drawImage(img, 0, 0, 64, 64);
+        res(oc);
+      } catch { res(img); }
+    };
     img.onerror = () => res(null);
     img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
   });
@@ -431,7 +438,17 @@
     });
   }
 
-  const init = () => { injectToggle(); bindSecretAvatarTap(); if (currentFestId && isEnabled()) startFestival(currentFestId); };
+  const deferStart = () => {
+    if (!currentFestId || !isEnabled()) return;
+    const run = () => startFestival(currentFestId);
+    if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1400 });
+    else setTimeout(run, 380);
+  };
+  const init = () => {
+    injectToggle(); bindSecretAvatarTap();
+    if (document.readyState === 'complete') deferStart();
+    else window.addEventListener('load', deferStart, { once: true });
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();
 })();

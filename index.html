@@ -8,7 +8,7 @@
 <head>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="dns-prefetch" href="https://api.github.com">
+  <link rel="preconnect" href="https://api.github.com" crossorigin>
 <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Anis Mondal — Personal Space</title>
@@ -39,7 +39,8 @@
   <meta name="color-scheme" content="light dark" id="meta-scheme">
   <meta name="theme-color" content="#fff7fa" id="meta-theme">
 <!-- External Typography & Pill-to-Squircle Styles -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,slnt,wdth,wght,GRAD,ROND@6..144,-10..0,25..151,1..1000,0..100,0..100&display=swap">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,slnt,wdth,wght,GRAD,ROND@6..144,-10..0,25..151,1..1000,0..100,0..100&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,slnt,wdth,wght,GRAD,ROND@6..144,-10..0,25..151,1..1000,0..100,0..100&display=swap"></noscript>
   <style id="inlined-typography">
 /* Google Sans Flex (All 6 Variable Axes: opsz, slnt, wdth, wght, GRAD, ROND) */
 
@@ -1101,7 +1102,7 @@ transform-origin: center center;
     }
   
     /* Performance Optimizations: Content-Visibility, Touch-Action & Layer Containment */
-    #hub, #hobbies, #doing, #support {
+    #hub, #hobbies, #doing, #socials, #support {
       content-visibility: auto;
       contain-intrinsic-size: auto 480px;
     }
@@ -3256,7 +3257,15 @@ transform-origin: center center;
       const setNav = (open) => { navEl.classList.toggle('is-open', open); navBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
       navBtn.addEventListener('click', (e) => { e.stopPropagation(); setNav(!navEl.classList.contains('is-open')); });
       navEl.addEventListener('click', (e) => { if (e.target.closest('a')) setNav(false); });
-      document.addEventListener('click', (e) => { if (navEl.classList.contains('is-open') && !e.target.closest('.pill-bar')) setNav(false); });
+      /* bg-insights-prefetch */
+  const bgPrefetch = () => {
+    if ('requestIdleCallback' in window) requestIdleCallback(() => loadData(), { timeout: 2000 });
+    else setTimeout(() => loadData(), 650);
+  };
+  if (document.readyState === 'complete') bgPrefetch();
+  else window.addEventListener('load', bgPrefetch, { once: true });
+
+  document.addEventListener('click', (e) => { if (navEl.classList.contains('is-open') && !e.target.closest('.pill-bar')) setNav(false); });
 
       const dock = document.getElementById('float-dock'), heroCta = document.querySelector('.cta-stack');
       if (dock && heroCta && 'IntersectionObserver' in window) {
@@ -3551,8 +3560,7 @@ transform-origin: center center;
           }
         } catch {}
       }
-      loadData();
-      loadTotalViews();
+      requestAnimationFrame(() => { loadData(); loadTotalViews(); });
       /* স্ক্রিনের বাইরে বা ব্যাকগ্রাউন্ডে গেলে ওয়েবসাইট পজ এবং ফিরলেই আবার চালু */
       const setPagePaused = (paused) => {
       document.documentElement.classList.toggle('page-paused', paused);
@@ -6072,7 +6080,7 @@ transform-origin: center center;
   // 4. Bottom Sheet Spring Physics & Drag-to-Dismiss
   let open = false, hPush = false, y = 900, vy = 0, ty = 900, raf = 0, lt = 0;
   let drg = false, sy = 0, ly = 0, lpt = 0, dv = 0, pid = -1, spid = -1, spy = 0;
-  let loaded = false, data = null, curRg = 'monthly';
+  let loaded = false, data = null, loadPromise = null, curRg = 'monthly';
   const cy = () => Math.max(innerHeight, sh.offsetHeight || innerHeight) + 32;
 
   function playStagger() {
@@ -6194,8 +6202,13 @@ transform-origin: center center;
   }
 
   // 6. Load Live Data (/api/github-insights + 10-min cache + direct live fallback)
-  async function loadData() {
-    if (loaded && data) return data;
+  function loadData() {
+    if (loaded && data) return Promise.resolve(data);
+    if (loadPromise) return loadPromise;
+    loadPromise = _fetchInsights().finally(() => { loadPromise = null; });
+    return loadPromise;
+  }
+  async function _fetchInsights() {
     const CK = 'anis-gh-insights-live-v1';
     try {
       const c = JSON.parse(localStorage.getItem(CK) || 'null');

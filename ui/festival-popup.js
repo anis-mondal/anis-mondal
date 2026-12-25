@@ -157,6 +157,10 @@
     const det = detectPopupFestival();
     if (det) setTimeout(() => showFestivalPopup(det.id, det.date, det.forced), 650);
   };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
-  else boot();
+  const idleBoot = () => {
+    if ('requestIdleCallback' in window) requestIdleCallback(boot, { timeout: 1600 });
+    else setTimeout(boot, 350);
+  };
+  if (document.readyState === 'complete') idleBoot();
+  else window.addEventListener('load', idleBoot, { once: true });
 })();

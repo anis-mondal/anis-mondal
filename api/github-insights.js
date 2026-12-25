@@ -8,7 +8,8 @@ export default async function handler(req, res) {
   };
 
   const getJson = async (url, opts = {}) => {
-    const r = await fetch(url, { headers: ghHeaders, ...opts });
+    const sig = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(5500) : undefined;
+    const r = await fetch(url, { headers: ghHeaders, signal: sig, ...opts });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return r.json();
   };
