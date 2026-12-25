@@ -283,6 +283,7 @@
         min + Math.random() * (max - min);
 
       const palette = [];
+
       const addColor = (color) => {
         if (!color || color === "transparent") return;
         if (!palette.includes(color)) palette.push(color);
@@ -298,66 +299,78 @@
         addColor(style.borderColor);
       });
 
-      if (!palette.length) palette.push("#d9c9f5");
+      if (!palette.length) {
+        palette.push("#d9c9f5", "#c6b5f5", "#eee5ff");
+      }
 
       const particles = [];
 
-      // Tiny particles: no large square blocks.
-      const step = 3.2;
-      const particleSize = 2.15;
+      // Slightly fewer, finer particles.
+      const step = 4.0;
 
       for (let y = 0; y < rect.height; y += step) {
         for (let x = 0; x < rect.width; x += step) {
-          const jitterX = random(-0.85, 0.85);
-          const jitterY = random(-0.85, 0.85);
-
-          const px = rect.left + x + jitterX;
-          const py = rect.top + y + jitterY;
+          const px = rect.left + x + random(-0.9, 0.9);
+          const py = rect.top + y + random(-0.9, 0.9);
 
           const dx = px - (rect.left + rect.width / 2);
           const dy = py - (rect.top + rect.height / 2);
 
-          const angle = Math.atan2(dy, dx);
-          const distance = Math.sqrt(dx * dx + dy * dy);
+          const baseAngle = Math.atan2(dy, dx);
 
-          const color = palette[
-            Math.floor(Math.random() * palette.length)
-          ];
+          // Every particle follows its own curved path.
+          const turnDirection = Math.random() < 0.5 ? -1 : 1;
 
           particles.push({
             x: px,
             y: py,
-            angle,
-            distance,
 
-            // Slightly different movement for every particle.
-            speed: random(65, 165),
-            swirl: random(-0.75, 0.75),
-            driftX: random(-32, 32),
-            driftY: random(-48, 18),
+            angle: baseAngle + random(-0.32, 0.32),
 
-            delay: random(0, 0.19),
-            size: random(particleSize * 0.65, particleSize * 1.25),
+            speed: random(75, 155),
+
+            // Different spiral directions and strengths.
+            turn: turnDirection * random(0.35, 1.45),
+            orbit: random(5, 23),
+
+            // Organic, gentle movement variations.
+            wave: random(5, 19),
+            waveSpeed: random(2.0, 5.5),
+            phase: random(0, Math.PI * 2),
+
+            driftX: random(-22, 22),
+            driftY: random(-28, 18),
+
+            delay: random(0, 0.20),
+
+            size: random(1.65, 2.55),
+
             rotation: random(0, Math.PI * 2),
-            spin: random(-4.5, 4.5),
+            spin: random(-5.5, 5.5),
 
-            color,
-            opacity: random(0.78, 1),
+            color: palette[
+              Math.floor(Math.random() * palette.length)
+            ],
+
+            opacity: random(0.82, 1)
           });
         }
       }
 
-      // Shuffle particle order to avoid visible scan-line breakup.
+      // Break the regular grid pattern.
       for (let i = particles.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [particles[i], particles[j]] = [particles[j], particles[i]];
       }
 
-      const duration = 1.65;
+      const duration = 1.8;
       const startTime = performance.now();
 
-      const easeOut = (t) => 1 - Math.pow(1 - t, 3);
-      const smoothStep = (t) => t * t * (3 - 2 * t);
+      const easeOut = (t) =>
+        1 - Math.pow(1 - t, 3);
+
+      const smoothStep = (t) =>
+        t * t * (3 - 2 * t);
 
       function draw(now) {
         const elapsed = (now - startTime) / 1000;
@@ -367,74 +380,92 @@
         let unfinished = false;
 
         for (const p of particles) {
-          const local = (elapsed - p.delay) / duration;
-          if (local <= 0) {
+          const localTime = elapsed - p.delay;
+
+          if (localTime <= 0) {
             unfinished = true;
             continue;
           }
 
-          if (local >= 1) continue;
+          const t = Math.min(1, localTime / duration);
+
+          if (t >= 1) continue;
 
           unfinished = true;
 
-          const t = Math.max(0, Math.min(1, local));
-          const move = easeOut(t);
-          const morph = smoothStep(Math.min(1, t * 1.65));
+          const progress = easeOut(t);
+          const morph = smoothStep(Math.min(1, t * 1.5));
 
-          // Radial movement with a gentle spiral.
-          const spiral = p.swirl * move * 0.75;
-          const angle = p.angle + spiral;
+          // Each particle gently changes its direction while moving.
+          const curve =
+            p.turn * (0.25 + progress * 1.25);
 
-          const travel = p.speed * move;
+          const wave =
+            Math.sin(localTime * p.waveSpeed + p.phase) *
+            p.wave *
+            progress;
+
+          const angle = p.angle + curve;
+
+          const travel = p.speed * progress;
+
+          // A little sideways movement creates a soft spiral effect.
+          const tangentX = -Math.sin(angle) * p.orbit * progress;
+          const tangentY = Math.cos(angle) * p.orbit * progress;
 
           const x =
             p.x +
             Math.cos(angle) * travel +
-            p.driftX * move;
+            tangentX +
+            p.driftX * progress +
+            wave;
 
           const y =
             p.y +
             Math.sin(angle) * travel +
-            p.driftY * move -
-            Math.sin(t * Math.PI) * 12;
+            tangentY +
+            p.driftY * progress +
+            Math.cos(localTime * p.waveSpeed + p.phase) *
+              p.wave * 0.55 * progress;
 
-          const size = p.size * (1 - t * 0.66);
-          const alpha = p.opacity * Math.pow(1 - t, 1.35);
+          // Gradually shrink and fade each particle.
+          const size = p.size * (1 - progress * 0.72);
+          const alpha = p.opacity * Math.pow(1 - t, 1.55);
 
           if (size <= 0.12 || alpha <= 0.008) continue;
 
           ctx.save();
           ctx.translate(x, y);
-          ctx.rotate(p.rotation + p.spin * t);
+          ctx.rotate(p.rotation + p.spin * localTime);
           ctx.globalAlpha = alpha;
           ctx.fillStyle = p.color;
 
-          // Square gradually becomes a soft circle.
+          // Square-to-circle transformation.
           const radius = (size / 2) * morph;
 
+          ctx.beginPath();
+
           if (morph < 0.98) {
-            const r = Math.max(0.1, radius);
-            ctx.beginPath();
             ctx.roundRect(
               -size / 2,
               -size / 2,
               size,
               size,
-              r
+              Math.max(0.1, radius)
             );
-            ctx.fill();
           } else {
-            ctx.beginPath();
             ctx.arc(0, 0, size / 2, 0, Math.PI * 2);
-            ctx.fill();
           }
 
+          ctx.fill();
           ctx.restore();
         }
 
-        // Smoothly fade the popup backdrop.
-        const backdropProgress = Math.min(1, elapsed / 0.95);
-        bd.style.opacity = String(1 - easeOut(backdropProgress));
+        // Smooth backdrop fade.
+        const backdropProgress = Math.min(1, elapsed / 1.05);
+        bd.style.opacity = String(
+          1 - easeOut(backdropProgress)
+        );
 
         if (unfinished && elapsed < duration + 0.25) {
           requestAnimationFrame(draw);
@@ -444,7 +475,7 @@
         }
       }
 
-      // Hide the original card immediately so no square card remains.
+      // Prevent the original card from appearing as a solid box.
       card.style.visibility = "hidden";
 
       requestAnimationFrame(draw);
