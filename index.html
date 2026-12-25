@@ -2601,7 +2601,7 @@ transform-origin: center center;
         const mC = new SpringMorph(wC.querySelector('path'), slides[Math.min(2, N - 1)].dataset.shape);
         const rA = wA.querySelector('.car-rot'), rB = wB.querySelector('.car-rot'), rC = wC.querySelector('.car-rot');
 
-        let active = 0, playing = !reduceMotion && N > 1, hov = false, seen = true, angle = 0;
+        let active = 0, playing = !reduceMotion && N > 1, hov = false, seen = true, angle = 0, lastNavAt = 0;
         const SC = [1, 0.82, 0.66, 0.56], OP = [1, 0.9, 0.48, 0];
         const relOffset = (i) => {
           if (N === 1) return 0;
@@ -2765,8 +2765,11 @@ transform-origin: center center;
         }
         function go(idx, dir) {
           if (N <= 1) return;
+          const nowNav = performance.now();
+          if (nowNav - lastNavAt < 90) return;
           idx = ((idx % N) + N) % N;
           if (idx === active) return;
+          lastNavAt = nowNav;
           let d = idx - active; if (d > N / 2) d -= N; if (d < -N / 2) d += N;
           const prevOffsets = slides.map((_, i) => relOffset(i));
           active = idx;
@@ -2799,13 +2802,13 @@ transform-origin: center center;
 
         const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const opt = ac ? { signal: ac.signal } : undefined;
-        car.querySelector('.prev').addEventListener('click', () => go(active - 1, -1), opt);
-        car.querySelector('.next').addEventListener('click', () => go(active + 1, 1), opt);
+        car.querySelector('.prev').onclick = (e) => { e.preventDefault(); e.stopPropagation(); go(active <= 0 ? N - 1 : active - 1, -1); };
+        car.querySelector('.next').onclick = (e) => { e.preventDefault(); e.stopPropagation(); go(active >= N - 1 ? 0 : active + 1, 1); };
         dots.forEach((d, i) => d.addEventListener('click', () => go(i), opt));
         ppBtn.addEventListener('click', () => {
           playing = !playing; ppBtn.classList.toggle('is-paused', !playing); syncPlay();
         }, opt);
-        car.addEventListener('animationend', (e) => { if (e.animationName === 'barFill' && playing && !car.classList.contains('is-paused')) go(active + 1, 1); }, opt);
+        car.addEventListener('animationend', (e) => { if (e.animationName === 'barFill' && playing && !car.classList.contains('is-paused') && (performance.now() - lastNavAt > 500)) go(active >= N - 1 ? 0 : active + 1, 1); }, opt);
         car.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hov = true; syncPlay(); } }, opt);
         car.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hov = false; syncPlay(); } }, opt);
         document.addEventListener('visibilitychange', syncPlay, opt);

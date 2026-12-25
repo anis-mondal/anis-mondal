@@ -8,11 +8,12 @@
   const st = document.createElement('style');
   st.id = 'm3-sb-css';
   st.textContent =
-    'html.m3-sb-on,html.m3-sb-on body{scrollbar-width:none;-ms-overflow-style:none}' +
-    'html.m3-sb-on::-webkit-scrollbar,html.m3-sb-on body::-webkit-scrollbar{display:none;width:0;height:0}' +
-    '.m3-sb-rail{position:fixed;top:0;right:2px;width:30px;height:100%;z-index:80;pointer-events:none;opacity:0;transition:opacity .25s ease}' +
+    'html.m3-sb-on,html.m3-sb-on body,#gs-sc.m3-sb-host{scrollbar-width:none;-ms-overflow-style:none}' +
+    'html.m3-sb-on::-webkit-scrollbar,html.m3-sb-on body::-webkit-scrollbar,#gs-sc.m3-sb-host::-webkit-scrollbar{display:none;width:0;height:0}' +
+    '.m3-sb-rail{position:fixed;top:0;right:2px;width:30px;height:100%;z-index:80;pointer-events:none;opacity:0;transition:opacity .24s ease;contain:layout style}' +
+    '.m3-sb-rail.sheet{z-index:120}' +
     '.m3-sb-rail.vis{opacity:1}' +
-    '.m3-sb-thumb{position:absolute;right:3px;top:0;width:5.5px;border-radius:999px;background:var(--pri,#78527c);opacity:.30;pointer-events:auto;touch-action:none;cursor:grab;will-change:transform,width,height;transition:opacity .2s ease}' +
+    '.m3-sb-thumb{position:absolute;right:3px;top:0;width:5.5px;border-radius:999px;background:var(--pri,#78527c);opacity:.30;pointer-events:auto;touch-action:none;cursor:grab;will-change:transform,width;transition:opacity .2s ease}' +
     '.m3-sb-thumb::before{content:"";position:absolute;inset:-14px -8px -14px -26px;touch-action:none}' +
     '.m3-sb-rail.hov .m3-sb-thumb{opacity:.42}' +
     '.m3-sb-rail.drag .m3-sb-thumb{cursor:grabbing;opacity:.50}';
@@ -21,47 +22,72 @@
 
   const vibe = (m) => { if (!RM && navigator.vibrate) try { navigator.vibrate(m); } catch {} };
 
-  function initMainScrollbar() {
-    if (window._m3sb) return;
-    window._m3sb = true;
+  function attachScrollbar(target, isWin) {
+    if (!target || target._m3sb) return;
+    target._m3sb = true;
+    if (!isWin) target.classList.add('m3-sb-host');
 
     const rail = document.createElement('div');
-    rail.className = 'm3-sb-rail';
+    rail.className = isWin ? 'm3-sb-rail' : 'm3-sb-rail sheet';
     rail.setAttribute('aria-hidden', 'true');
     const thumb = document.createElement('div');
     thumb.className = 'm3-sb-thumb';
     rail.appendChild(thumb);
     document.body.appendChild(rail);
 
-    let w = 5.5, vw = 0, tw = 5.5, wRaf = 0, wLt = 0, posRaf = 0, hideTm = 0;
+    const padT = isWin ? 10 : 8, padB = isWin ? 10 : 8;
+    let maxS = 0, travel = 1, th = 44, visible = false, lastMeasure = 0;
+    let w = 5.5, vw = 0, tw = 5.5, wRaf = 0, wLt = 0, hideTm = 0;
     let dragging = false, pid = -1, startY = 0, startScroll = 0;
-    const padT = 10, padB = 10;
 
-    function getMetrics() {
-      const doc = document.documentElement;
-      const viewH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-      return { viewH, scrollH: Math.max(doc.scrollHeight, document.body.scrollHeight), scrollT: window.scrollY };
+    function isHostActive() {
+      if (isWin) return true;
+      const sh = document.getElementById('gs-sh');
+      return !!(sh && sh.classList.contains('on'));
     }
 
-    function syncPos(show = false) {
-      const m = getMetrics(), maxS = m.scrollH - m.viewH;
-      if (maxS <= 6 || m.viewH < 60) { rail.classList.remove('vis'); return; }
-      rail.style.height = `${m.viewH.toFixed(1)}px`;
-      const trackH = Math.max(20, m.viewH - padT - padB);
-      const th = Math.max(44, Math.min(trackH * 0.52, (m.viewH / m.scrollH) * trackH));
-      const frac = Math.max(0, Math.min(1, m.scrollT / maxS));
-      thumb.style.height = `${th.toFixed(1)}px`;
-      thumb.style.transform = `translate3d(0,${(padT + frac * (trackH - th)).toFixed(1)}px,0)`;
-      if (show || dragging) {
-        rail.classList.add('vis');
-        clearTimeout(hideTm);
-        if (!dragging) hideTm = setTimeout(() => rail.classList.remove('vis'), 1400);
+    function measure() {
+      lastMeasure = performance.now();
+      if (!isHostActive()) {
+        maxS = 0;
+        if (visible) { visible = false; rail.classList.remove('vis'); }
+        return;
       }
+      let top = 0, right = 2, viewH = 0, scrollH = 0;
+      if (isWin) {
+        const doc = document.documentElement;
+        viewH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+        scrollH = Math.max(doc.scrollHeight, document.body.scrollHeight);
+      } else {
+        const r = target.getBoundingClientRect();
+        top = r.top; right = Math.max(2, window.innerWidth - r.right + 2);
+        viewH = r.height; scrollH = target.scrollHeight;
+      }
+      maxS = Math.max(0, scrollH - viewH);
+      if (maxS <= 6 || viewH < 60) {
+        if (visible) { visible = false; rail.classList.remove('vis'); }
+        return;
+      }
+      rail.style.top = `${top.toFixed(1)}px`;
+      rail.style.height = `${viewH.toFixed(1)}px`;
+      rail.style.right = `${right.toFixed(1)}px`;
+      const trackH = Math.max(20, viewH - padT - padB);
+      th = Math.max(44, Math.min(trackH * 0.52, (viewH / scrollH) * trackH));
+      travel = Math.max(1, trackH - th);
+      thumb.style.height = `${th.toFixed(1)}px`;
+      updateThumbOnly(false);
     }
 
-    function schedSync(show = false) {
-      if (posRaf) return;
-      posRaf = requestAnimationFrame(() => { posRaf = 0; syncPos(show); });
+    function updateThumbOnly(show) {
+      if (maxS <= 6 || !isHostActive()) return;
+      const stPos = isWin ? window.scrollY : target.scrollTop;
+      const frac = stPos <= 0 ? 0 : (stPos >= maxS ? 1 : stPos / maxS);
+      thumb.style.transform = `translate3d(0,${(padT + frac * travel).toFixed(1)}px,0)`;
+      if (show || dragging) {
+        if (!visible) { visible = true; rail.classList.add('vis'); }
+        clearTimeout(hideTm);
+        if (!dragging) hideTm = setTimeout(() => { visible = false; rail.classList.remove('vis'); }, 1400);
+      }
     }
 
     function stepW(now) {
@@ -80,9 +106,10 @@
 
     thumb.addEventListener('pointerdown', (e) => {
       e.preventDefault(); e.stopPropagation();
+      measure();
       dragging = true; pid = e.pointerId; startY = e.clientY;
-      startScroll = window.scrollY;
-      rail.classList.add('drag', 'vis'); clearTimeout(hideTm);
+      startScroll = isWin ? window.scrollY : target.scrollTop;
+      visible = true; rail.classList.add('drag', 'vis'); clearTimeout(hideTm);
       try { thumb.setPointerCapture(pid); } catch {}
       setW(12); vibe(7);
     }, { passive: false });
@@ -90,17 +117,15 @@
     const onMove = (e) => {
       if (!dragging || e.pointerId !== pid) return;
       if (e.cancelable) e.preventDefault();
-      const m = getMetrics(), maxS = Math.max(1, m.scrollH - m.viewH);
-      const trackH = Math.max(20, m.viewH - padT - padB);
-      const th = Math.max(44, Math.min(trackH * 0.52, (m.viewH / m.scrollH) * trackH));
-      const nextS = Math.max(0, Math.min(maxS, startScroll + ((e.clientY - startY) / Math.max(1, trackH - th)) * maxS));
-      window.scrollTo({ top: nextS, behavior: 'instant' });
-      syncPos(true);
+      const nextS = Math.max(0, Math.min(maxS, startScroll + ((e.clientY - startY) / travel) * maxS));
+      if (isWin) window.scrollTo({ top: nextS, behavior: 'instant' });
+      else target.scrollTop = nextS;
+      updateThumbOnly(true);
     };
     const endDrag = (e) => {
       if (!dragging || e.pointerId !== pid) return;
       dragging = false; pid = -1; rail.classList.remove('drag');
-      setW(5.5); hideTm = setTimeout(() => rail.classList.remove('vis'), 1400);
+      setW(5.5); hideTm = setTimeout(() => { visible = false; rail.classList.remove('vis'); }, 1400);
     };
     thumb.addEventListener('pointermove', onMove, { passive: false });
     window.addEventListener('pointermove', onMove, { passive: false });
@@ -111,12 +136,35 @@
     thumb.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !dragging) { rail.classList.add('hov'); setW(9.5); } });
     thumb.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !dragging) { rail.classList.remove('hov'); setW(5.5); } });
 
-    window.addEventListener('scroll', () => schedSync(true), { passive: true });
-    window.addEventListener('resize', () => schedSync(false), { passive: true });
-    if (window.visualViewport) window.visualViewport.addEventListener('resize', () => schedSync(false), { passive: true });
-    syncPos(false);
+    (isWin ? window : target).addEventListener('scroll', () => {
+      if (maxS <= 6 || performance.now() - lastMeasure > 2500) measure();
+      updateThumbOnly(true);
+    }, { passive: true });
+    window.addEventListener('resize', measure, { passive: true });
+    window.addEventListener('load', () => setTimeout(measure, 300), { once: true });
+    if (isWin && window.visualViewport) window.visualViewport.addEventListener('resize', measure, { passive: true });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => { if (!dragging) measure(); });
+      ro.observe(isWin ? document.body : target);
+    }
+    if (!isWin) {
+      const sh = document.getElementById('gs-sh');
+      if (sh && typeof MutationObserver !== 'undefined') {
+        new MutationObserver(() => {
+          if (sh.classList.contains('on')) setTimeout(measure, 380);
+          else { visible = false; rail.classList.remove('vis'); }
+        }).observe(sh, { attributes: true, attributeFilter: ['class'] });
+      }
+    }
+    measure();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initMainScrollbar, { once: true });
-  else initMainScrollbar();
+  const init = () => {
+    attachScrollbar(window, true);
+    const gsSc = document.getElementById('gs-sc');
+    if (gsSc) attachScrollbar(gsSc, false);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
 })();
