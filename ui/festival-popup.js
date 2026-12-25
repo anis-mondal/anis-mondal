@@ -252,193 +252,202 @@
     }
 
     function runPixelDisintegrate(onDone) {
-      const r = card.getBoundingClientRect();
-      const cv = document.createElement('canvas');
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-    
-      cv.width = Math.round(window.innerWidth * dpr);
-      cv.height = Math.round(window.innerHeight * dpr);
-      cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:190;pointer-events:none;';
-    
-      document.body.appendChild(cv);
-    
-      const ctx = cv.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    
-      const cs = getComputedStyle(card);
-    
-      const colors = [
-        cs.getPropertyValue('--fp-bg').trim() || '#f7eaf3',
-        cs.getPropertyValue('--fp-c').trim() || '#e8d8ec',
-        cs.getPropertyValue('--fp-pri').trim() || '#78527c',
-        cs.getPropertyValue('--fp-pric').trim() || '#e5d0ff',
-        cs.getPropertyValue('--fp-ink').trim() || '#221924'
-      ];
-    
-      const [bg, secondary, primary, accent, ink] = colors;
-    
-      const W = window.innerWidth;
-      const H = window.innerHeight;
-    
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
-    
-      const step = W < 760 ? 4.5 : 4.2;
+      const rect = card.getBoundingClientRect();
+
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d", { alpha: true });
+
+      if (!ctx) {
+        onDone();
+        return;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.style.cssText = `
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 999999;
+      `;
+
+      canvas.width = Math.ceil(innerWidth * dpr);
+      canvas.height = Math.ceil(innerHeight * dpr);
+
+      document.body.appendChild(canvas);
+      ctx.scale(dpr, dpr);
+
+      const random = (min, max) =>
+        min + Math.random() * (max - min);
+
+      const palette = [];
+      const addColor = (color) => {
+        if (!color || color === "transparent") return;
+        if (!palette.includes(color)) palette.push(color);
+      };
+
+      addColor(getComputedStyle(card).backgroundColor);
+      addColor(getComputedStyle(card).color);
+
+      card.querySelectorAll("*").forEach((el) => {
+        const style = getComputedStyle(el);
+        addColor(style.color);
+        addColor(style.backgroundColor);
+        addColor(style.borderColor);
+      });
+
+      if (!palette.length) palette.push("#d9c9f5");
+
       const particles = [];
-      const radius = 36;
-    
-      for (let y = r.top; y < r.bottom; y += step) {
-        for (let x = r.left; x < r.right; x += step) {
-          const rx = (x - r.left) / r.width;
-          const ry = (y - r.top) / r.height;
-    
-          const px = x + (Math.random() - 0.5) * 2.2;
-          const py = y + (Math.random() - 0.5) * 2.2;
-    
-          const lx = Math.min(px - r.left, r.right - px);
-          const ly = Math.min(py - r.top, r.bottom - py);
-    
-          if (lx < radius && ly < radius) {
-            const dx = radius - lx;
-            const dy = radius - ly;
-            if (dx * dx + dy * dy > radius * radius) continue;
-          }
-    
-          let col = bg;
-    
-          if (ry > 0.12 && ry < 0.35 && rx > 0.34 && rx < 0.66)
-            col = Math.random() < 0.52 ? primary : accent;
-          else if (ry > 0.43 && ry < 0.68 && rx > 0.12 && rx < 0.88)
-            col = Math.random() < 0.42 ? ink : secondary;
-          else if (ry > 0.76 && ry < 0.94 && rx > 0.06 && rx < 0.94)
-            col = Math.random() < 0.48 ? primary : secondary;
-          else if (Math.random() < 0.38)
-            col = secondary;
-    
-          const dx = px - cx;
-          const dy = py - cy;
-          const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-    
+
+      // Tiny particles: no large square blocks.
+      const step = 3.2;
+      const particleSize = 2.15;
+
+      for (let y = 0; y < rect.height; y += step) {
+        for (let x = 0; x < rect.width; x += step) {
+          const jitterX = random(-0.85, 0.85);
+          const jitterY = random(-0.85, 0.85);
+
+          const px = rect.left + x + jitterX;
+          const py = rect.top + y + jitterY;
+
+          const dx = px - (rect.left + rect.width / 2);
+          const dy = py - (rect.top + rect.height / 2);
+
           const angle = Math.atan2(dy, dx);
-          const direction = angle + (Math.random() - 0.5) * 0.85;
-          const speed = 65 + Math.random() * 125;
-    
-          const size = 3.1 + Math.random() * 1.9;
-    
+          const distance = Math.sqrt(dx * dx + dy * dy);
+
+          const color = palette[
+            Math.floor(Math.random() * palette.length)
+          ];
+
           particles.push({
-            x: px, y: py,
-            size,
-            originalSize: size,
-            col,
-    
-            vx: Math.cos(direction) * speed + dx / dist * 35,
-            vy: Math.sin(direction) * speed - 32 - Math.random() * 48,
-    
-            delay: (1 - rx) * 0.12 + ry * 0.09 + Math.random() * 0.22,
-            life: 0.75 + Math.random() * 0.5,
-            age: 0,
-    
-            rotation: Math.random() * Math.PI * 2,
-            rotationSpeed: (Math.random() - 0.5) * 3,
-    
-            roundness: 0,
-            opacity: 0.88,
-            gravity: 12 + Math.random() * 25
+            x: px,
+            y: py,
+            angle,
+            distance,
+
+            // Slightly different movement for every particle.
+            speed: random(65, 165),
+            swirl: random(-0.75, 0.75),
+            driftX: random(-32, 32),
+            driftY: random(-48, 18),
+
+            delay: random(0, 0.19),
+            size: random(particleSize * 0.65, particleSize * 1.25),
+            rotation: random(0, Math.PI * 2),
+            spin: random(-4.5, 4.5),
+
+            color,
+            opacity: random(0.78, 1),
           });
         }
       }
-    
-      card.style.visibility = 'hidden';
-    
-      const start = performance.now();
-      let previous = start;
-      const duration = 1.65;
-    
-      function drawParticle(p) {
-        const u = Math.min(1, p.age / p.life);
-    
-        p.roundness = 1 - Math.pow(1 - u, 2.2);
-    
-        const size = p.originalSize * (1 - u * 0.64);
-        const alpha = p.opacity * Math.pow(1 - u, 1.85);
-    
-        if (alpha <= 0.005 || size <= 0.1) return;
-    
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = p.col;
-    
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rotation);
-    
-        const half = size / 2;
-    
-        if (p.roundness > 0.94) {
-          ctx.beginPath();
-          ctx.arc(0, 0, half, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          ctx.beginPath();
-          ctx.roundRect(
-            -half, -half, size, size,
-            half * p.roundness
-          );
-          ctx.fill();
-        }
-    
-        ctx.restore();
+
+      // Shuffle particle order to avoid visible scan-line breakup.
+      for (let i = particles.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [particles[i], particles[j]] = [particles[j], particles[i]];
       }
-    
-      function animate(now) {
-        const dt = Math.min(0.033, Math.max(0.001, (now - previous) / 1000));
-        previous = now;
-    
-        const elapsed = (now - start) / 1000;
-    
-        ctx.clearRect(0, 0, W, H);
-    
-        let alive = 0;
-    
+
+      const duration = 1.65;
+      const startTime = performance.now();
+
+      const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+      const smoothStep = (t) => t * t * (3 - 2 * t);
+
+      function draw(now) {
+        const elapsed = (now - startTime) / 1000;
+
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+
+        let unfinished = false;
+
         for (const p of particles) {
-          if (elapsed < p.delay) {
-            drawParticle(p);
-            alive++;
+          const local = (elapsed - p.delay) / duration;
+          if (local <= 0) {
+            unfinished = true;
             continue;
           }
-    
-          p.age += dt;
-    
-          const u = p.age / p.life;
-          if (u >= 1) continue;
-    
-          const drag = Math.exp(-1.15 * dt);
-    
-          p.vx *= drag;
-          p.vy *= drag;
-          p.vy += p.gravity * dt;
-    
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-    
-          p.rotation += p.rotationSpeed * dt;
-    
-          drawParticle(p);
-          alive++;
+
+          if (local >= 1) continue;
+
+          unfinished = true;
+
+          const t = Math.max(0, Math.min(1, local));
+          const move = easeOut(t);
+          const morph = smoothStep(Math.min(1, t * 1.65));
+
+          // Radial movement with a gentle spiral.
+          const spiral = p.swirl * move * 0.75;
+          const angle = p.angle + spiral;
+
+          const travel = p.speed * move;
+
+          const x =
+            p.x +
+            Math.cos(angle) * travel +
+            p.driftX * move;
+
+          const y =
+            p.y +
+            Math.sin(angle) * travel +
+            p.driftY * move -
+            Math.sin(t * Math.PI) * 12;
+
+          const size = p.size * (1 - t * 0.66);
+          const alpha = p.opacity * Math.pow(1 - t, 1.35);
+
+          if (size <= 0.12 || alpha <= 0.008) continue;
+
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(p.rotation + p.spin * t);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
+
+          // Square gradually becomes a soft circle.
+          const radius = (size / 2) * morph;
+
+          if (morph < 0.98) {
+            const r = Math.max(0.1, radius);
+            ctx.beginPath();
+            ctx.roundRect(
+              -size / 2,
+              -size / 2,
+              size,
+              size,
+              r
+            );
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, size / 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
         }
-    
-        bd.style.opacity = Math.max(0, 1 - elapsed / 0.72).toFixed(3);
-    
-        if (alive > 0 && elapsed < duration) {
-          requestAnimationFrame(animate);
+
+        // Smoothly fade the popup backdrop.
+        const backdropProgress = Math.min(1, elapsed / 0.95);
+        bd.style.opacity = String(1 - easeOut(backdropProgress));
+
+        if (unfinished && elapsed < duration + 0.25) {
+          requestAnimationFrame(draw);
         } else {
-          ctx.clearRect(0, 0, W, H);
-          cv.remove();
-          ctx.globalAlpha = 1;
+          canvas.remove();
           onDone();
         }
       }
-    
-      requestAnimationFrame(animate);
+
+      // Hide the original card immediately so no square card remains.
+      card.style.visibility = "hidden";
+
+      requestAnimationFrame(draw);
     }
 
     const close = (fromPop = false) => {
