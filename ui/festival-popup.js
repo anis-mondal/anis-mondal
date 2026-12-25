@@ -269,7 +269,7 @@
       const pric = cs.getPropertyValue('--fp-pric').trim() || '#e5d0ff';
       const ink = cs.getPropertyValue('--fp-ink').trim() || '#221924';
 
-      const step = window.innerWidth < 760 ? 11 : 10;
+      const step = window.innerWidth < 760 ? 7.5 : 7;
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       const pxList = [];
       for (let y = r.top; y < r.bottom; y += step) {
@@ -281,18 +281,23 @@
           if (dxC * dxC + dyC * dyC > 32 * 32) continue;
 
           let col = bg;
-          if (ry > 0.10 && ry < 0.36 && rx > 0.34 && rx < 0.66) col = (Math.random() < 0.38) ? pri : pric;
-          else if (ry > 0.44 && ry < 0.68 && rx > 0.16 && rx < 0.84) col = (Math.random() < 0.28) ? ink : bg;
-          else if (ry > 0.78 && ry < 0.92 && rx > 0.08 && rx < 0.92) col = (rx > 0.74 || Math.random() < 0.35) ? pri : c2;
-          else if (Math.random() < 0.18) col = c2;
+          if (ry > 0.10 && ry < 0.36 && rx > 0.34 && rx < 0.66) col = (Math.random() < 0.42) ? pri : pric;
+          else if (ry > 0.44 && ry < 0.68 && rx > 0.16 && rx < 0.84) col = (Math.random() < 0.30) ? ink : bg;
+          else if (ry > 0.78 && ry < 0.92 && rx > 0.08 && rx < 0.92) col = (rx > 0.74 || Math.random() < 0.36) ? pri : c2;
+          else if (Math.random() < 0.20) col = c2;
 
-          const ang = Math.atan2(y - cy, x - cx) + (Math.random() - 0.5) * 1.1;
-          const spd = 48 + Math.random() * 140;
+          const ang = Math.atan2(y - cy, x - cx) + (Math.random() - 0.5) * 1.3;
+          const spd = 34 + Math.random() * 115;
           pxList.push({
-            x, y, s: step - 1.5,
-            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 35 - Math.random() * 45,
-            delay: (1 - ry) * 0.14 + Math.random() * 0.12,
-            life: 0.52 + Math.random() * 0.34, age: 0, col
+            x: x + (Math.random() - 0.5) * 2,
+            y: y + (Math.random() - 0.5) * 2,
+            s: 4.2 + Math.random() * 2.0,
+            vx: Math.cos(ang) * spd + (Math.random() - 0.5) * 35,
+            vy: Math.sin(ang) * spd - 32 - Math.random() * 48,
+            delay: rx * 0.14 + (1 - ry) * 0.10 + Math.random() * 0.16,
+            life: 0.58 + Math.random() * 0.42,
+            age: 0,
+            col
           });
         }
       }
@@ -309,23 +314,33 @@
         for (let i = 0; i < pxList.length; i++) {
           const p = pxList[i];
           if (elap < p.delay) {
-            ctx.globalAlpha = 0.95; ctx.fillStyle = p.col;
-            ctx.fillRect(p.x, p.y, p.s, p.s);
-            alive++; continue;
+            ctx.globalAlpha = 0.95;
+            ctx.fillStyle = p.col;
+            ctx.beginPath();
+            ctx.roundRect(p.x, p.y, p.s, p.s, p.s * 0.28);
+            ctx.fill();
+            alive++;
+            continue;
           }
           p.age += dt;
           const u = p.age / p.life;
           if (u >= 1) continue;
-          p.x += p.vx * dt; p.y += p.vy * dt;
-          p.vx *= Math.exp(-1.6 * dt); p.vy *= Math.exp(-1.2 * dt);
-          const sz = p.s * (1 - u * 0.55);
-          ctx.globalAlpha = Math.max(0, 1 - u * u);
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= Math.exp(-1.5 * dt);
+          p.vy *= Math.exp(-1.1 * dt);
+          const sz = p.s * (1 - u * 0.42);
+          const rad = sz * Math.min(0.5, 0.28 + u * 0.45);
+          const alpha = u < 0.35 ? 0.95 : Math.max(0, 0.95 * (1 - (u - 0.35) / 0.65));
+          ctx.globalAlpha = alpha * alpha;
           ctx.fillStyle = p.col;
-          ctx.fillRect(p.x, p.y, sz, sz);
+          ctx.beginPath();
+          ctx.roundRect(p.x, p.y, sz, sz, rad);
+          ctx.fill();
           alive++;
         }
-        bd.style.opacity = Math.max(0, 1 - elap / 0.42).toFixed(3);
-        if (alive > 0 && elap < 1.1) requestAnimationFrame(anim);
+        bd.style.opacity = Math.max(0, 1 - elap / 0.48).toFixed(3);
+        if (alive > 0 && elap < 1.3) requestAnimationFrame(anim);
         else { cv.remove(); onDone(); }
       };
       requestAnimationFrame(anim);
