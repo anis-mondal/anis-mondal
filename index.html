@@ -2552,7 +2552,9 @@ transform-origin: center center;
       };
 
       /* 7. Dynamic Variable-Count Top 7 3D Repo Carousel */
+      let _carCleanup = null;
       function initRepoCarousel(repos) {
+        if (_carCleanup) { _carCleanup(); _carCleanup = null; }
         const car = document.getElementById('repo-carousel');
         const slidesSlot = document.getElementById('car-slides-slot');
         const dotsSlot = document.getElementById('car-dots-slot');
@@ -2568,7 +2570,7 @@ transform-origin: center center;
             <figure class="car-slide tone-${tn}" data-tone="${tn}" data-shape="${sh}">
               <div class="mock-frame">
                 <a class="mock-screen" href="${r.html_url || r.url}" target="_blank" rel="noopener">
-                  <span class="screen-badge">0${i + 1} · ${CAT_LABELS[cat] || 'Project'}</span>
+                  <span class="screen-badge">${String(i + 1).padStart(2, '0')} · ${CAT_LABELS[cat] || 'Project'}</span>
                   <span class="m3-ico tone-${tn}" data-shape="${sh}">
                     <svg class="blob-svg"></svg>
                     <svg class="svg-ic"><use href="#cat-${cat}"/></svg>
@@ -2795,34 +2797,45 @@ transform-origin: center center;
         }
         function syncPlay() { car.classList.toggle('is-paused', !(playing && !hov && seen && !document.hidden)); }
 
-        car.querySelector('.prev').addEventListener('click', () => go(active - 1, -1));
-        car.querySelector('.next').addEventListener('click', () => go(active + 1, 1));
-        dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+        const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const opt = ac ? { signal: ac.signal } : undefined;
+        car.querySelector('.prev').addEventListener('click', () => go(active - 1, -1), opt);
+        car.querySelector('.next').addEventListener('click', () => go(active + 1, 1), opt);
+        dots.forEach((d, i) => d.addEventListener('click', () => go(i), opt));
         ppBtn.addEventListener('click', () => {
           playing = !playing; ppBtn.classList.toggle('is-paused', !playing); syncPlay();
-        });
-        car.addEventListener('animationend', (e) => { if (e.animationName === 'barFill' && playing && !car.classList.contains('is-paused')) go(active + 1, 1); });
-        car.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hov = true; syncPlay(); } });
-        car.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hov = false; syncPlay(); } });
-        document.addEventListener('visibilitychange', syncPlay);
-        if ('IntersectionObserver' in window) new IntersectionObserver(en => { seen = en[0].isIntersecting; syncPlay(); }, { threshold: 0.3 }).observe(car);
+        }, opt);
+        car.addEventListener('animationend', (e) => { if (e.animationName === 'barFill' && playing && !car.classList.contains('is-paused')) go(active + 1, 1); }, opt);
+        car.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hov = true; syncPlay(); } }, opt);
+        car.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hov = false; syncPlay(); } }, opt);
+        document.addEventListener('visibilitychange', syncPlay, opt);
+        let carIO = null;
+        if ('IntersectionObserver' in window) {
+          carIO = new IntersectionObserver(en => { seen = en[0].isIntersecting; syncPlay(); }, { threshold: 0.3 });
+          carIO.observe(car);
+        }
 
         slidesSlot.addEventListener('click', (e) => {
           const slide = e.target.closest('.car-slide');
           if (!slide) return;
           const idx = slides.indexOf(slide);
           if (idx !== active) { e.preventDefault(); go(idx); }
-        });
+        }, opt);
 
         let sx = 0, dx = 0, dragging = false;
-        stage.addEventListener('pointerdown', (e) => { if (e.target.closest('.car-arrow')) return; dragging = true; sx = e.clientX; dx = 0; });
-        stage.addEventListener('pointermove', (e) => { if (dragging) dx = e.clientX - sx; });
+        stage.addEventListener('pointerdown', (e) => { if (e.target.closest('.car-arrow')) return; dragging = true; sx = e.clientX; dx = 0; }, opt);
+        stage.addEventListener('pointermove', (e) => { if (dragging) dx = e.clientX - sx; }, opt);
         stage.addEventListener('pointerup', () => {
           if (!dragging) return; dragging = false;
           if (Math.abs(dx) > 45) go(active + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
-        });
+        }, opt);
 
-        window.addEventListener('resize', layout);
+        window.addEventListener('resize', layout, opt);
+        _carCleanup = () => {
+          if (ac) ac.abort();
+          if (carIO) carIO.disconnect();
+          cancelAnimationFrame(wormRaf);
+        };
         ppBtn.classList.toggle('is-paused', !playing);
         layout(); updateScene(0, true); updateMarks(true); syncPlay();
         requestAnimationFrame(() => requestAnimationFrame(() => car.classList.add('is-ready')));
@@ -3365,6 +3378,9 @@ transform-origin: center center;
             el.textContent = (el._fmtFn || formatCompact)(el._rawTarget);
           }
         });
+        if (Array.isArray(window.__allPublicRepos) && window.__allPublicRepos.length) {
+          initRepoCarousel(window.__allPublicRepos.slice(0, nowDesktop ? 10 : 7));
+        }
       }, { passive: true });
 
       let cachedFollowers = 0;
@@ -3398,7 +3414,8 @@ transform-origin: center center;
           actStats.topLangs = sortedLangs.slice(0, 3).join(', ');
         }
         paintActivityCard(currentActTab);
-        initRepoCarousel(publicRepos.slice(0, 7));
+        window.__allPublicRepos = publicRepos;
+        initRepoCarousel(publicRepos.slice(0, isDesktopView() ? 10 : 7));
       }
 
       async function loadTotalViews() {
