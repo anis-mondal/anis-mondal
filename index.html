@@ -696,7 +696,7 @@ h1, h2, h3, .brand-link {
     .hub-meta { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; font-size: var(--fs-body); }
     .hub-meta dt { color: var(--ink-muted); }
     .hub-meta dd { margin: 0; }
-    .hub-card .btn { position: relative; z-index: 1; margin-top: auto; }
+    .hub-card .btn { position: relative; z-index: 1; margin-top: auto; border-radius: 16px; }
     .hub-card .btn.pop-pulse { animation: btnPop 0.32s cubic-bezier(0.34, 1.4, 0.42, 1); }
     @keyframes btnPop { 0% { transform: scale(1); } 45% { transform: scale(1.035); } 100% { transform: scale(1); } }
 
@@ -1206,9 +1206,9 @@ transform-origin: center center;
   .gs-cb:active{transform:scale(.86)}
   .gs-cb svg{width:18px;height:18px;fill:currentColor}
   /* Tight, clean spacing — overrides global page <section> padding */
-  .gs-sc{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px 18px 42px;display:flex;flex-direction:column;gap:22px;box-sizing:border-box}
+  .gs-sc{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 18px;padding:6px 0 42px;border-radius:24px 24px 0 0;display:flex;flex-direction:column;gap:22px;box-sizing:border-box}
   .gs-sc>section{padding:0!important;margin:0!important;min-width:0;max-width:100%}
-  @media(min-width:760px){.gs-sc{padding:10px 26px 48px;gap:26px}}
+  @media(min-width:760px){.gs-sc{margin:0 26px;padding:10px 0 48px;gap:26px}}
   .gs-shd h3{margin:0 0 2px;font-size:1.34rem;font-weight:860;font-variation-settings:"wght" 820,"ROND" 100;letter-spacing:-.02em}
   .gs-shd p{margin:0;font-size:.88rem;color:var(--g-m);line-height:1.4}
   /* 4-Card Solid Expressive Stats Grid */
@@ -1703,9 +1703,11 @@ transform-origin: center center;
         if (!st) {
           const isCircle = el.matches(CIRCLE_SEL);
           const isCard = el.matches(CARD_SEL);
-          const restR = isCard ? 30 : Math.max(18, Math.round((el.offsetHeight || (isCircle ? 46 : 54)) / 2));
+          const isRev = el.matches('.hub-card .btn');
+          const pillR = Math.max(18, Math.round((el.offsetHeight || (isCircle ? 46 : 54)) / 2));
+          const restR = isCard ? 30 : (isRev ? 16 : pillR);
           st = {
-            isCircle, isCard, restR, epoch: sizeEpoch,
+            isCircle, isCard, isRev, pillR, restR, epoch: sizeEpoch,
             r: restR, vr: 0, targetR: restR,
             sx: 1, vsx: 0, targetSx: 1,
             sy: 1, vsy: 0, targetSy: 1,
@@ -1714,7 +1716,8 @@ transform-origin: center center;
           };
           springMap.set(el, st);
         } else if (st.epoch !== sizeEpoch && !st.isCard) {
-          st.restR = Math.max(18, Math.round((el.offsetHeight || (st.isCircle ? 46 : 54)) / 2));
+          st.pillR = Math.max(18, Math.round((el.offsetHeight || (st.isCircle ? 46 : 54)) / 2));
+          st.restR = st.isRev ? 16 : st.pillR;
           st.epoch = sizeEpoch;
         }
         return st;
@@ -1756,7 +1759,8 @@ transform-origin: center center;
           }
 
           if (!st.isCard) {
-            const clampedR = Math.max(6, Math.min(st.restR + 2, st.r));
+            const maxR = Math.max(st.restR, st.pillR || st.restR) + 2;
+            const clampedR = Math.max(6, Math.min(maxR, st.r));
             el.style.borderRadius = `${clampedR.toFixed(2)}px`;
           }
           el.style.transform = `scale3d(${st.sx.toFixed(4)}, ${st.sy.toFixed(4)}, 1)`;
@@ -1785,14 +1789,14 @@ transform-origin: center center;
           st.targetSx = st.pressed ? 0.968 : 1;
           st.targetSy = st.pressed ? 0.962 : 1;
         } else if (st.pressed) {
-          st.targetR = st.isCircle ? 11 : 10;
+          st.targetR = st.isRev ? (st.pillR || 28) : (st.isCircle ? 11 : 10);
           st.targetSx = st.isCircle ? 0.91 : 0.962;
           st.targetSy = st.isCircle ? 0.91 : 0.928;
         } else if (expanded) {
           st.targetR = 14;
           st.targetSx = 1; st.targetSy = 1;
         } else if (st.hovered) {
-          st.targetR = st.isCircle ? 16 : 18;
+          st.targetR = st.isRev ? 22 : (st.isCircle ? 16 : 18);
           st.targetSx = 1.015; st.targetSy = 1.015;
         } else {
           st.targetR = st.restR;
@@ -6189,32 +6193,66 @@ transform-origin: center center;
     sRaf = any ? requestAnimationFrame(stepSeg) : 0;
   }
 
-  // 6. Load Data (data/github-insights.json + live GitHub API fallback)
+  // 6. Load Live Data (/api/github-insights + 10-min cache + direct live fallback)
   async function loadData() {
     if (loaded && data) return data;
+    const CK = 'anis-gh-insights-live-v1';
     try {
-      const r = await fetch('data/github-insights.json', { cache: 'no-cache' });
-      if (r.ok) { const d = await r.json(); if (d && Array.isArray(d.daily_contributions)) { data = d; loaded = true; return data; } }
+      const c = JSON.parse(localStorage.getItem(CK) || 'null');
+      if (c && c.t && (Date.now() - c.t) < 600000 && c.d && Array.isArray(c.d.daily_contributions) && c.d.daily_contributions.length) {
+        data = c.d; loaded = true; return data;
+      }
     } catch {}
     try {
-      const [uR, rR, pR, iR] = await Promise.all([
+      const r = await fetch('/api/github-insights', { cache: 'no-store' });
+      if (r.ok) {
+        const d = await r.json();
+        if (d && Array.isArray(d.daily_contributions) && d.daily_contributions.length) {
+          data = d; loaded = true;
+          try { localStorage.setItem(CK, JSON.stringify({ t: Date.now(), d })); } catch {}
+          return data;
+        }
+      }
+    } catch {}
+    try {
+      const [uR, rR, pR, iR, cR] = await Promise.all([
         fetch(`https://api.github.com/users/${U}`),
         fetch(`https://api.github.com/users/${U}/repos?type=public&per_page=100`),
         fetch(`https://api.github.com/search/issues?q=author:${U}+is:pr+is:public&per_page=1`),
-        fetch(`https://api.github.com/search/issues?q=author:${U}+is:issue+-is:pr+is:public&per_page=1`)
+        fetch(`https://api.github.com/search/issues?q=author:${U}+is:issue+-is:pr+is:public&per_page=1`),
+        fetch(`https://github-contributions-api.jogruber.de/v4/${U}`).catch(() => ({ ok: false }))
       ]);
       const u = uR.ok ? await uR.json() : {}, arr = rR.ok ? await rR.json() : [];
       const prs = pR.ok ? (await pR.json()).total_count || 0 : 0, iss = iR.ok ? (await iR.json()).total_count || 0 : 0;
       const list = Array.isArray(arr) ? arr : [], lm = {};
       list.forEach(x => { if (x.language) lm[x.language] = (lm[x.language] || 0) + Math.max(1, x.size || 1); });
       const tot = Object.values(lm).reduce((a, b) => a + b, 0) || 1;
+      let daily = [], totC = 0, actD = 0, curS = 0, maxS = 0;
+      if (cR.ok) {
+        const cj = await cR.json();
+        const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+        daily = (cj.contributions || []).filter(x => x.date && x.date <= todayIso).sort((a, b) => a.date.localeCompare(b.date));
+        totC = daily.reduce((a, x) => a + (x.count || 0), 0);
+        actD = daily.filter(x => x.count > 0).length;
+        let run = 0;
+        daily.forEach(x => { run = x.count > 0 ? run + 1 : 0; if (run > maxS) maxS = run; });
+        let i = daily.length - 1;
+        if (i >= 0 && daily[i].count === 0) i--;
+        while (i >= 0 && daily[i].count > 0) { curS++; i--; }
+      }
       data = {
         stars: list.reduce((a, x) => a + (x.stargazers_count || 0), 0), public_repos: u.public_repos || list.length,
         pull_requests: prs, issues_opened: iss, total_languages: Object.keys(lm).length,
         top_languages: Object.entries(lm).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, val]) => ({ name, pct: +(val * 100 / tot).toFixed(1) })),
-        total_contributions: 0, active_days: 0, current_streak: 0, longest_streak: 0, daily_contributions: []
+        total_contributions: totC, active_days: actD, current_streak: curS, longest_streak: maxS, daily_contributions: daily
       };
       loaded = true;
+      try { localStorage.setItem(CK, JSON.stringify({ t: Date.now(), d: data })); } catch {}
+      return data;
+    } catch {}
+    try {
+      const r = await fetch('data/github-insights.json', { cache: 'no-cache' });
+      if (r.ok) { const d = await r.json(); if (d && Array.isArray(d.daily_contributions)) { data = d; loaded = true; return data; } }
     } catch {}
     return data;
   }
