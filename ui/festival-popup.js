@@ -215,7 +215,7 @@
 
     let closed = false, closing = false, paused = false, histPushed = false;
     let remMs = AUTO_MS, wavePhase = 0, blobDeg = 0;
-    let entY = RM ? 0 : 42, entVY = 0, entSc = RM ? 1 : 0.84, entVSc = 0, entOp = RM ? 1 : 0;
+    let entY = RM ? 0 : 48, entVY = 0, entSc = RM ? 1 : 0.72, entVSc = 1.6, entOp = RM ? 1 : 0;
     let badgeSc = 1, badgeVSc = 0, badgeRotV = 0;
     let waveAmp = RM ? 0 : 3.4, waveVAmp = 0;
     let rafId = 0, lastT = performance.now();
@@ -251,6 +251,86 @@
       wavePath.setAttribute('d', d);
     }
 
+    function runPixelDisintegrate(onDone) {
+      const r = card.getBoundingClientRect();
+      const cv = document.createElement('canvas');
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = Math.round(window.innerWidth * dpr);
+      cv.height = Math.round(window.innerHeight * dpr);
+      cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:190;pointer-events:none;';
+      document.body.appendChild(cv);
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cs = getComputedStyle(card);
+      const bg = cs.getPropertyValue('--fp-bg').trim() || '#f7eaf3';
+      const c2 = cs.getPropertyValue('--fp-c').trim() || '#e8d8ec';
+      const pri = cs.getPropertyValue('--fp-pri').trim() || '#78527c';
+      const pric = cs.getPropertyValue('--fp-pric').trim() || '#e5d0ff';
+      const ink = cs.getPropertyValue('--fp-ink').trim() || '#221924';
+
+      const step = window.innerWidth < 760 ? 11 : 10;
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const pxList = [];
+      for (let y = r.top; y < r.bottom; y += step) {
+        for (let x = r.left; x < r.right; x += step) {
+          const rx = (x - r.left) / Math.max(1, r.width);
+          const ry = (y - r.top) / Math.max(1, r.height);
+          const dxC = Math.max(0, Math.abs(x + step * 0.5 - cx) - (r.width * 0.5 - 32));
+          const dyC = Math.max(0, Math.abs(y + step * 0.5 - cy) - (r.height * 0.5 - 32));
+          if (dxC * dxC + dyC * dyC > 32 * 32) continue;
+
+          let col = bg;
+          if (ry > 0.10 && ry < 0.36 && rx > 0.34 && rx < 0.66) col = (Math.random() < 0.38) ? pri : pric;
+          else if (ry > 0.44 && ry < 0.68 && rx > 0.16 && rx < 0.84) col = (Math.random() < 0.28) ? ink : bg;
+          else if (ry > 0.78 && ry < 0.92 && rx > 0.08 && rx < 0.92) col = (rx > 0.74 || Math.random() < 0.35) ? pri : c2;
+          else if (Math.random() < 0.18) col = c2;
+
+          const ang = Math.atan2(y - cy, x - cx) + (Math.random() - 0.5) * 1.1;
+          const spd = 48 + Math.random() * 140;
+          pxList.push({
+            x, y, s: step - 1.5,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 35 - Math.random() * 45,
+            delay: (1 - ry) * 0.14 + Math.random() * 0.12,
+            life: 0.52 + Math.random() * 0.34, age: 0, col
+          });
+        }
+      }
+
+      card.style.visibility = 'hidden';
+      const t0 = performance.now();
+      let prev = t0;
+      const anim = (now) => {
+        const dt = Math.min(0.036, Math.max(0.002, (now - prev) / 1000));
+        prev = now;
+        const elap = (now - t0) / 1000;
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        let alive = 0;
+        for (let i = 0; i < pxList.length; i++) {
+          const p = pxList[i];
+          if (elap < p.delay) {
+            ctx.globalAlpha = 0.95; ctx.fillStyle = p.col;
+            ctx.fillRect(p.x, p.y, p.s, p.s);
+            alive++; continue;
+          }
+          p.age += dt;
+          const u = p.age / p.life;
+          if (u >= 1) continue;
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          p.vx *= Math.exp(-1.6 * dt); p.vy *= Math.exp(-1.2 * dt);
+          const sz = p.s * (1 - u * 0.55);
+          ctx.globalAlpha = Math.max(0, 1 - u * u);
+          ctx.fillStyle = p.col;
+          ctx.fillRect(p.x, p.y, sz, sz);
+          alive++;
+        }
+        bd.style.opacity = Math.max(0, 1 - elap / 0.42).toFixed(3);
+        if (alive > 0 && elap < 1.1) requestAnimationFrame(anim);
+        else { cv.remove(); onDone(); }
+      };
+      requestAnimationFrame(anim);
+    }
+
     const close = (fromPop = false) => {
       if (closing || closed) return;
       closing = true;
@@ -261,11 +341,10 @@
         histPushed = false;
         try { if (history.state && history.state.festPop) history.back(); } catch {}
       }
-      if (RM) {
-        closed = true; cancelAnimationFrame(rafId);
-        if (themeMO) themeMO.disconnect();
-        bd.remove();
-      }
+      closed = true; cancelAnimationFrame(rafId);
+      const cleanup = () => { if (themeMO) themeMO.disconnect(); bd.remove(); };
+      if (RM) cleanup();
+      else runPixelDisintegrate(cleanup);
     };
 
     const tick = (now) => {
@@ -275,7 +354,7 @@
 
       const tgtY = closing ? 32 : 0;
       const tgtSc = closing ? 0.88 : 1;
-      const kC = closing ? 260 : 210, dC = closing ? 24 : 15.5;
+      const kC = closing ? 260 : 220, dC = closing ? 24 : 12.6;
       const tgtAmp = (paused || RM) ? 0 : 3.4;
 
       let rem = fdt;
