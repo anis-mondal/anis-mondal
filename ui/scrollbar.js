@@ -10,10 +10,11 @@
   st.textContent =
     'html.m3-sb-on,html.m3-sb-on body,#gs-sc.m3-sb-host{scrollbar-width:none;-ms-overflow-style:none}' +
     'html.m3-sb-on::-webkit-scrollbar,html.m3-sb-on body::-webkit-scrollbar,#gs-sc.m3-sb-host::-webkit-scrollbar{display:none;width:0;height:0}' +
-    '.m3-sb-rail{position:fixed;top:0;right:2px;width:30px;height:100%;z-index:80;pointer-events:none;opacity:0;transition:opacity .24s ease;contain:layout style}' +
+    '.m3-sb-rail{position:fixed;top:0;right:2px;width:30px;height:100%;z-index:80;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .24s ease,visibility 0s linear .24s;contain:layout style}' +
     '.m3-sb-rail.sheet{z-index:120}' +
-    '.m3-sb-rail.vis{opacity:1}' +
-    '.m3-sb-thumb{position:absolute;right:3px;top:0;width:5.5px;border-radius:999px;background:var(--pri,#78527c);opacity:.30;pointer-events:auto;touch-action:none;cursor:grab;will-change:transform,width;transition:opacity .2s ease}' +
+    '.m3-sb-rail.vis{opacity:1;visibility:visible;transition:opacity .24s ease,visibility 0s}' +
+    '.m3-sb-thumb{position:absolute;right:3px;top:0;width:5.5px;border-radius:999px;background:var(--pri,#78527c);opacity:.30;pointer-events:none;touch-action:none;cursor:grab;will-change:transform,width;transition:opacity .2s ease}' +
+    '.m3-sb-rail.vis .m3-sb-thumb{pointer-events:auto}' +
     '.m3-sb-thumb::before{content:"";position:absolute;inset:-14px -8px -14px -26px;touch-action:none}' +
     '.m3-sb-rail.hov .m3-sb-thumb{opacity:.42}' +
     '.m3-sb-rail.drag .m3-sb-thumb{cursor:grabbing;opacity:.50}';
@@ -30,6 +31,7 @@
     const rail = document.createElement('div');
     rail.className = isWin ? 'm3-sb-rail' : 'm3-sb-rail sheet';
     rail.setAttribute('aria-hidden', 'true');
+    if (!isWin) rail.style.display = 'none';
     const thumb = document.createElement('div');
     thumb.className = 'm3-sb-thumb';
     rail.appendChild(thumb);
@@ -37,22 +39,32 @@
 
     const padT = isWin ? 10 : 8, padB = isWin ? 10 : 8;
     let maxS = 0, travel = 1, th = 44, visible = false, lastMeasure = 0;
-    let w = 5.5, vw = 0, tw = 5.5, wRaf = 0, wLt = 0, hideTm = 0;
+    let w = 5.5, vw = 0, tw = 5.5, wRaf = 0, wLt = 0, hideTm = 0, openTm = 0;
     let dragging = false, pid = -1, startY = 0, startScroll = 0;
 
-    function isHostActive() {
-      if (isWin) return true;
+    function isSheetOpen() {
       const sh = document.getElementById('gs-sh');
       return !!(sh && sh.classList.contains('on'));
+    }
+    function isHostActive() {
+      return isWin ? !isSheetOpen() : isSheetOpen();
+    }
+
+    function hideNow() {
+      clearTimeout(hideTm);
+      dragging = false; pid = -1; visible = false;
+      rail.classList.remove('vis', 'drag', 'hov');
+      if (!isWin) rail.style.display = 'none';
     }
 
     function measure() {
       lastMeasure = performance.now();
       if (!isHostActive()) {
         maxS = 0;
-        if (visible) { visible = false; rail.classList.remove('vis'); }
+        hideNow();
         return;
       }
+      if (!isWin) rail.style.display = '';
       let top = 0, right = 2, viewH = 0, scrollH = 0;
       if (isWin) {
         const doc = document.documentElement;
@@ -65,7 +77,7 @@
       }
       maxS = Math.max(0, scrollH - viewH);
       if (maxS <= 6 || viewH < 60) {
-        if (visible) { visible = false; rail.classList.remove('vis'); }
+        visible = false; rail.classList.remove('vis');
         return;
       }
       rail.style.top = `${top.toFixed(1)}px`;
@@ -77,7 +89,6 @@
       thumb.style.height = `${th.toFixed(1)}px`;
       updateThumbOnly(false);
     }
-
     function updateThumbOnly(show) {
       if (maxS <= 6 || !isHostActive()) return;
       const stPos = isWin ? window.scrollY : target.scrollTop;
@@ -105,6 +116,7 @@
     }
 
     thumb.addEventListener('pointerdown', (e) => {
+      if (!isHostActive()) return;
       e.preventDefault(); e.stopPropagation();
       measure();
       dragging = true; pid = e.pointerId; startY = e.clientY;
@@ -137,6 +149,7 @@
     thumb.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !dragging) { rail.classList.remove('hov'); setW(5.5); } });
 
     (isWin ? window : target).addEventListener('scroll', () => {
+      if (!isHostActive()) return;
       if (maxS <= 6 || performance.now() - lastMeasure > 2500) measure();
       updateThumbOnly(true);
     }, { passive: true });
@@ -145,17 +158,17 @@
     if (isWin && window.visualViewport) window.visualViewport.addEventListener('resize', measure, { passive: true });
 
     if (typeof ResizeObserver !== 'undefined') {
-      const ro = new ResizeObserver(() => { if (!dragging) measure(); });
+      const ro = new ResizeObserver(() => { if (!dragging && isHostActive()) measure(); });
       ro.observe(isWin ? document.body : target);
     }
-    if (!isWin) {
-      const sh = document.getElementById('gs-sh');
-      if (sh && typeof MutationObserver !== 'undefined') {
-        new MutationObserver(() => {
-          if (sh.classList.contains('on')) setTimeout(measure, 380);
-          else { visible = false; rail.classList.remove('vis'); }
-        }).observe(sh, { attributes: true, attributeFilter: ['class'] });
-      }
+
+    const sh = document.getElementById('gs-sh');
+    if (sh && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(() => {
+        clearTimeout(openTm);
+        if (isHostActive()) openTm = setTimeout(measure, isWin ? 80 : 380);
+        else hideNow();
+      }).observe(sh, { attributes: true, attributeFilter: ['class'] });
     }
     measure();
   }
