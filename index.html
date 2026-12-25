@@ -754,7 +754,7 @@ h1, h2, h3, .brand-link {
       position: relative; width: 100%; aspect-ratio: 9 / 14;
       background: #1b1720; padding: 8px; border-radius: 32px;
       box-shadow: 0 10px 20px rgba(0, 0, 0, 0.22);
-      transition: box-shadow 0.5s, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: none; contain: layout paint style; transform: translateZ(0);
     }
     .car-slide.is-active .mock-frame { box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28); }
     .mock-screen {
@@ -1130,7 +1130,10 @@ transform-origin: center center;
     }
   </style>
   <style id="repo-spring-carousel-css">
+    .showcase-car.spring-live { contain: layout style; }
     .showcase-car.spring-live .car-stage {
+      perspective: 1100px;
+      contain: layout style;
       touch-action: pan-y;
       cursor: grab;
       user-select: none;
@@ -5495,10 +5498,12 @@ transform-origin: center center;
       const perspPart = usePerspective ? `perspective(${perspVal}px) ` : '';
       const ryPart = Math.abs(pose.ry) > 0.01 ? ` rotateY(${pose.ry.toFixed(2)}deg)` : '';
       const rzPart = Math.abs(pose.rz) > 0.01 ? ` rotate(${pose.rz.toFixed(2)}deg)` : '';
-      s.style.transform = `${baseSlidePrefix}${perspPart}translate3d(${pose.tx.toFixed(2)}px, ${pose.ty.toFixed(2)}px, ${pose.tz.toFixed(2)}px)${ryPart}${rzPart} scale(${pose.sc.toFixed(4)})`;
+      s.style.transform = `${baseSlidePrefix}translate3d(${pose.tx.toFixed(2)}px, ${pose.ty.toFixed(2)}px, ${pose.tz.toFixed(2)}px)${ryPart}${rzPart} scale3d(${pose.sc.toFixed(4)}, ${pose.sc.toFixed(4)}, 1)`;
       s.style.opacity = Math.max(0, Math.min(1, pose.op)).toFixed(3);
-      s.style.zIndex = String(Math.max(1, Math.round(30 - absRel * 8)));
-      s.style.pointerEvents = (absRel < 0.42 && !dragging) ? 'auto' : 'none';
+      const nextZ = String(Math.max(1, Math.round(30 - absRel * 8)));
+      if (st.lz !== nextZ) { st.lz = nextZ; s.style.zIndex = nextZ; }
+      const nextPE = (absRel < 0.42 && !dragging) ? 'auto' : 'none';
+      if (st.lpe !== nextPE) { st.lpe = nextPE; s.style.pointerEvents = nextPE; }
     }
 
     if (bgEl) {
