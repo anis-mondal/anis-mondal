@@ -252,217 +252,77 @@
     }
 
     function runPixelDisintegrate(onDone) {
-      const rect = card.getBoundingClientRect();
-
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d", { alpha: true });
-
-      if (!ctx) {
-        onDone();
-        return;
-      }
-
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      canvas.style.cssText = `
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        pointer-events: none;
-        z-index: 999999;
-      `;
-
-      canvas.width = Math.ceil(innerWidth * dpr);
-      canvas.height = Math.ceil(innerHeight * dpr);
-
-      document.body.appendChild(canvas);
-      ctx.scale(dpr, dpr);
-
-      const random = (min, max) =>
-        min + Math.random() * (max - min);
-
-      const palette = [];
-
-      const addColor = (color) => {
-        if (!color || color === "transparent") return;
-        if (!palette.includes(color)) palette.push(color);
-      };
-
-      addColor(getComputedStyle(card).backgroundColor);
-      addColor(getComputedStyle(card).color);
-
-      card.querySelectorAll("*").forEach((el) => {
-        const style = getComputedStyle(el);
-        addColor(style.color);
-        addColor(style.backgroundColor);
-        addColor(style.borderColor);
-      });
-
-      if (!palette.length) {
-        palette.push("#d9c9f5", "#c6b5f5", "#eee5ff");
-      }
-
-      const particles = [];
-
-      // Fine particles with a slightly reduced count.
-      const step = 4.0;
-
-      for (let y = 0; y < rect.height; y += step) {
-        for (let x = 0; x < rect.width; x += step) {
-          const px = rect.left + x + random(-0.9, 0.9);
-          const py = rect.top + y + random(-0.9, 0.9);
-
-          particles.push({
-            x: px,
-            y: py,
-
-            // Mostly downward movement.
-            fallSpeed: random(75, 155),
-
-            // Gentle sideways airflow.
-            sway: random(10, 34),
-            swaySpeed: random(2.0, 5.0),
-            phase: random(0, Math.PI * 2),
-
-            // Slight individual curved movement.
-            curve: random(-0.65, 0.65),
-            curveAmount: random(8, 25),
-
-            driftX: random(-15, 15),
-            delay: random(0, 0.18),
-
-            size: random(1.65, 2.55),
-
-            rotation: random(0, Math.PI * 2),
-            spin: random(-5.0, 5.0),
-
-            color: palette[
-              Math.floor(Math.random() * palette.length)
-            ],
-
-            opacity: random(0.82, 1)
-          });
-        }
-      }
-
-      // Randomize the particle sequence.
-      for (let i = particles.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [particles[i], particles[j]] = [particles[j], particles[i]];
-      }
-
-      const duration = 1.9;
+      const duration = 520;
       const startTime = performance.now();
+
+      // Preserve the popup's original transform.
+      const originalTransform = card.style.transform;
+      const originalOpacity = card.style.opacity;
+      const originalTransition = card.style.transition;
+      const originalWillChange = card.style.willChange;
+
+      card.style.transformOrigin = "50% 50%";
+      card.style.willChange = "transform, opacity";
+      card.style.transition = "none";
 
       const easeOut = (t) =>
         1 - Math.pow(1 - t, 3);
 
-      const smoothStep = (t) =>
-        t * t * (3 - 2 * t);
+      // Soft spring-like settling motion.
+      const spring = (t) => {
+        const damping = Math.exp(-7.5 * t);
+        return 1 - damping * Math.cos(10 * t);
+      };
 
-      function draw(now) {
-        const elapsed = (now - startTime) / 1000;
+      function animate(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
 
-        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        const progress = easeOut(t);
+        const springProgress = spring(t);
 
-        let unfinished = false;
+        // Subtle backward retreat with a gentle spring feel.
+        const scale = 1 - 0.10 * progress;
+        const translateY = 12 * progress;
+        const translateZ = -18 * progress;
+        const rotateX = -3.5 * progress;
+        const rotateZ = 0.8 * Math.sin(t * Math.PI) * (1 - progress);
 
-        for (const p of particles) {
-          const localTime = elapsed - p.delay;
+        // Smooth opacity fade.
+        const opacity = Math.pow(1 - progress, 1.25);
 
-          if (localTime <= 0) {
-            unfinished = true;
-            continue;
-          }
+        // A small spring response at the beginning.
+        const springScale = 1 + 0.012 * Math.sin(t * Math.PI) *
+                           Math.exp(-5 * t);
 
-          const t = Math.min(1, localTime / duration);
+        card.style.transform = `
+          perspective(900px)
+          translate3d(0, ${translateY}px, ${translateZ}px)
+          rotateX(${rotateX}deg)
+          rotateZ(${rotateZ}deg)
+          scale(${scale * springScale})
+        `;
 
-          if (t >= 1) continue;
+        card.style.opacity = String(opacity);
 
-          unfinished = true;
-
-          const progress = easeOut(t);
-          const morph = smoothStep(Math.min(1, t * 1.55));
-
-          // Downward fall with gentle acceleration.
-          const fall = p.fallSpeed * localTime +
-                      24 * localTime * localTime;
-
-          // Soft floating movement from side to side.
-          const sway =
-            Math.sin(localTime * p.swaySpeed + p.phase) *
-            p.sway *
-            progress;
-
-          // A subtle curved trajectory.
-          const curve =
-            Math.sin(t * Math.PI * 1.25 + p.phase) *
-            p.curveAmount *
-            progress;
-
-          const x =
-            p.x +
-            sway +
-            curve * p.curve +
-            p.driftX * progress;
-
-          const y =
-            p.y +
-            fall;
-
-          // Particles gradually become smaller and transparent.
-          const size = p.size * (1 - progress * 0.76);
-          const alpha = p.opacity * Math.pow(1 - t, 1.6);
-
-          if (size <= 0.12 || alpha <= 0.008) continue;
-
-          ctx.save();
-          ctx.translate(x, y);
-          ctx.rotate(p.rotation + p.spin * localTime);
-          ctx.globalAlpha = alpha;
-          ctx.fillStyle = p.color;
-
-          // Square particles smoothly turn into round dust.
-          const radius = (size / 2) * morph;
-
-          ctx.beginPath();
-
-          if (morph < 0.98) {
-            ctx.roundRect(
-              -size / 2,
-              -size / 2,
-              size,
-              size,
-              Math.max(0.1, radius)
-            );
-          } else {
-            ctx.arc(0, 0, size / 2, 0, Math.PI * 2);
-          }
-
-          ctx.fill();
-          ctx.restore();
-        }
-
-        // Fade the background smoothly.
-        const backdropProgress = Math.min(1, elapsed / 1.15);
-
+        // Fade the backdrop slightly faster.
         bd.style.opacity = String(
-          1 - easeOut(backdropProgress)
+          1 - easeOut(Math.min(1, t * 1.3))
         );
 
-        if (unfinished && elapsed < duration + 0.25) {
-          requestAnimationFrame(draw);
+        if (t < 1) {
+          requestAnimationFrame(animate);
         } else {
-          canvas.remove();
+          card.style.transform = originalTransform;
+          card.style.opacity = originalOpacity;
+          card.style.transition = originalTransition;
+          card.style.willChange = originalWillChange;
+
           onDone();
         }
       }
 
-      // Hide the original card before the particles begin falling.
-      card.style.visibility = "hidden";
-
-      requestAnimationFrame(draw);
+      requestAnimationFrame(animate);
     }
 
     const close = (fromPop = false) => {
