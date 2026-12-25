@@ -811,7 +811,7 @@ h1, h2, h3, .brand-link {
     .car-pp.is-paused .i-play { display: block; }
 
     .car-dots { position: relative; display: flex; align-items: center; }
-    .car-dot { border: 0; background: none; padding: 10px 0; width: 18px; display: grid; place-items: center; cursor: pointer; position: relative; z-index: 1; overflow: visible; transition: width 0.42s cubic-bezier(0.34, 1.38, 0.64, 1); }
+    .car-dot { border: 0; background: none; padding: 10px 0; width: 18px; display: grid; place-items: center; cursor: pointer; position: relative; z-index: 1; overflow: visible; transition: width 0.42s cubic-bezier(0.22, 1.06, 0.36, 1); }
     .car-dot[aria-current="true"] { width: 52px; }
     .car-dot i {
       display: block; width: 10px; height: 10px; border-radius: 999px;
@@ -2645,7 +2645,7 @@ transform-origin: center center;
           const cw = Math.max(14, w);
           const left = cx - cw / 2;
           const ratio = (cw - WORM_W) / WORM_W;
-          const sy = Math.max(0.88, Math.min(1.16, 1 - ratio * 0.28));
+          const sy = Math.max(0.94, Math.min(1.06, 1 - ratio * 0.16));
           wormEl.style.width = `${cw.toFixed(2)}px`;
           wormEl.style.transform = `translate3d(${left.toFixed(2)}px, -50%, 0) scaleY(${sy.toFixed(3)})`;
         }
@@ -2664,9 +2664,9 @@ transform-origin: center center;
             while (rem > 0) {
               const dt = Math.min(0.004, rem);
               rem -= dt;
-              wormVCx += ((wormTgtCx - wormCx) * 210 - wormVCx * 16.5) * dt;
+              wormVCx += ((wormTgtCx - wormCx) * 200 - wormVCx * 22.8) * dt;
               wormCx += wormVCx * dt;
-              wormVW += ((WORM_W - wormW) * 185 - wormVW * 10.2) * dt;
+              wormVW += ((WORM_W - wormW) * 190 - wormVW * 18.4) * dt;
               wormW += wormVW * dt;
             }
             const wormDone = Math.abs(wormTgtCx - wormCx) < 0.06 && Math.abs(wormVCx) < 0.5 &&
@@ -2685,7 +2685,7 @@ transform-origin: center center;
               while (dRem > 0) {
                 const dt = Math.min(0.004, dRem);
                 dRem -= dt;
-                st.v += ((10 - st.w) * 185 - st.v * 12.4) * dt;
+                st.v += ((10 - st.w) * 190 - st.v * 20.4) * dt;
                 st.w += st.v * dt;
               }
               const settled = Math.abs(10 - st.w) < 0.05 && Math.abs(st.v) < 0.4;
@@ -2736,15 +2736,15 @@ transform-origin: center center;
           }
 
           // Compressive impulse on active pill: shortens slightly (~28px) then springs past 44px (~48.5px) -> 44px
-          wormVW = -360;
+          wormVW = -210;
 
           // Leaving dot starts as a short pill (22px) and bounces down into a crisp round circle (10px)
           if (oldIdx >= 0 && oldIdx !== targetIdx) {
             const prevDotI = dots[oldIdx]?.querySelector('i');
             if (prevDotI) {
               prevDotI.style.willChange = 'width, transform';
-              dotSprings.set(prevDotI, { w: 22, v: -15 });
-              prevDotI.style.width = '22.00px';
+              dotSprings.set(prevDotI, { w: 18, v: -8 });
+              prevDotI.style.width = '18.00px';
             }
           }
 
