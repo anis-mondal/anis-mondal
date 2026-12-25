@@ -305,7 +305,7 @@
 
       const particles = [];
 
-      // Slightly fewer, finer particles.
+      // Fine particles with a slightly reduced count.
       const step = 4.0;
 
       for (let y = 0; y < rect.height; y += step) {
@@ -313,40 +313,29 @@
           const px = rect.left + x + random(-0.9, 0.9);
           const py = rect.top + y + random(-0.9, 0.9);
 
-          const dx = px - (rect.left + rect.width / 2);
-          const dy = py - (rect.top + rect.height / 2);
-
-          const baseAngle = Math.atan2(dy, dx);
-
-          // Every particle follows its own curved path.
-          const turnDirection = Math.random() < 0.5 ? -1 : 1;
-
           particles.push({
             x: px,
             y: py,
 
-            angle: baseAngle + random(-0.32, 0.32),
+            // Mostly downward movement.
+            fallSpeed: random(75, 155),
 
-            speed: random(75, 155),
-
-            // Different spiral directions and strengths.
-            turn: turnDirection * random(0.35, 1.45),
-            orbit: random(5, 23),
-
-            // Organic, gentle movement variations.
-            wave: random(5, 19),
-            waveSpeed: random(2.0, 5.5),
+            // Gentle sideways airflow.
+            sway: random(10, 34),
+            swaySpeed: random(2.0, 5.0),
             phase: random(0, Math.PI * 2),
 
-            driftX: random(-22, 22),
-            driftY: random(-28, 18),
+            // Slight individual curved movement.
+            curve: random(-0.65, 0.65),
+            curveAmount: random(8, 25),
 
-            delay: random(0, 0.20),
+            driftX: random(-15, 15),
+            delay: random(0, 0.18),
 
             size: random(1.65, 2.55),
 
             rotation: random(0, Math.PI * 2),
-            spin: random(-5.5, 5.5),
+            spin: random(-5.0, 5.0),
 
             color: palette[
               Math.floor(Math.random() * palette.length)
@@ -357,13 +346,13 @@
         }
       }
 
-      // Break the regular grid pattern.
+      // Randomize the particle sequence.
       for (let i = particles.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [particles[i], particles[j]] = [particles[j], particles[i]];
       }
 
-      const duration = 1.8;
+      const duration = 1.9;
       const startTime = performance.now();
 
       const easeOut = (t) =>
@@ -394,43 +383,37 @@
           unfinished = true;
 
           const progress = easeOut(t);
-          const morph = smoothStep(Math.min(1, t * 1.5));
+          const morph = smoothStep(Math.min(1, t * 1.55));
 
-          // Each particle gently changes its direction while moving.
-          const curve =
-            p.turn * (0.25 + progress * 1.25);
+          // Downward fall with gentle acceleration.
+          const fall = p.fallSpeed * localTime +
+                      24 * localTime * localTime;
 
-          const wave =
-            Math.sin(localTime * p.waveSpeed + p.phase) *
-            p.wave *
+          // Soft floating movement from side to side.
+          const sway =
+            Math.sin(localTime * p.swaySpeed + p.phase) *
+            p.sway *
             progress;
 
-          const angle = p.angle + curve;
-
-          const travel = p.speed * progress;
-
-          // A little sideways movement creates a soft spiral effect.
-          const tangentX = -Math.sin(angle) * p.orbit * progress;
-          const tangentY = Math.cos(angle) * p.orbit * progress;
+          // A subtle curved trajectory.
+          const curve =
+            Math.sin(t * Math.PI * 1.25 + p.phase) *
+            p.curveAmount *
+            progress;
 
           const x =
             p.x +
-            Math.cos(angle) * travel +
-            tangentX +
-            p.driftX * progress +
-            wave;
+            sway +
+            curve * p.curve +
+            p.driftX * progress;
 
           const y =
             p.y +
-            Math.sin(angle) * travel +
-            tangentY +
-            p.driftY * progress +
-            Math.cos(localTime * p.waveSpeed + p.phase) *
-              p.wave * 0.55 * progress;
+            fall;
 
-          // Gradually shrink and fade each particle.
-          const size = p.size * (1 - progress * 0.72);
-          const alpha = p.opacity * Math.pow(1 - t, 1.55);
+          // Particles gradually become smaller and transparent.
+          const size = p.size * (1 - progress * 0.76);
+          const alpha = p.opacity * Math.pow(1 - t, 1.6);
 
           if (size <= 0.12 || alpha <= 0.008) continue;
 
@@ -440,7 +423,7 @@
           ctx.globalAlpha = alpha;
           ctx.fillStyle = p.color;
 
-          // Square-to-circle transformation.
+          // Square particles smoothly turn into round dust.
           const radius = (size / 2) * morph;
 
           ctx.beginPath();
@@ -461,8 +444,9 @@
           ctx.restore();
         }
 
-        // Smooth backdrop fade.
-        const backdropProgress = Math.min(1, elapsed / 1.05);
+        // Fade the background smoothly.
+        const backdropProgress = Math.min(1, elapsed / 1.15);
+
         bd.style.opacity = String(
           1 - easeOut(backdropProgress)
         );
@@ -475,7 +459,7 @@
         }
       }
 
-      // Prevent the original card from appearing as a solid box.
+      // Hide the original card before the particles begin falling.
       card.style.visibility = "hidden";
 
       requestAnimationFrame(draw);
