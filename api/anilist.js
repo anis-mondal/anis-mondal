@@ -56,7 +56,7 @@ module.exports = async (req, res) => {
     const genres = (anime.genres || [])
       .filter((g) => g && g.genre && Number(g.count || 0) > 0)
       .sort((a, b) => Number(b.count) - Number(a.count))
-      .slice(0, 8)
+      .slice(0, 20)
       .map((g) => ({
         name: String(g.genre),
         count: Number(g.count || 0),

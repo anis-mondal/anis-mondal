@@ -1,7 +1,7 @@
 (() => {
   const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const vibe = (p) => { if (!RM && navigator.vibrate) try { navigator.vibrate(p); } catch (_) {} };
-  const CACHE_KEY = 'al-qp-cache-v2';
+  const CACHE_KEY = 'al-qp-cache-v3';
   const CACHE_TTL = 15 * 60 * 1000;
 
   let open = false, statsCache = null, fetchP = null, lockedH = 134, userSlug = '8395618';
@@ -23,7 +23,12 @@
       { bg: '#2f6150', fg: '#e1faf1' },
       { bg: '#554778', fg: '#efeaff' },
       { bg: '#663f5b', fg: '#fde8f7' },
-      { bg: '#6f4239', fg: '#ffebe6' }
+      { bg: '#6f4239', fg: '#ffebe6' },
+      { bg: '#2f5d6b', fg: '#e1f6fc' },
+      { bg: '#2c615f', fg: '#e0faf8' },
+      { bg: '#6e452f', fg: '#ffede3' },
+      { bg: '#5d5f2b', fg: '#f9fad9' },
+      { bg: '#474e7a', fg: '#eaefff' }
     ],
     light: [
       { bg: '#cde2ff', fg: '#12335c' },
@@ -33,7 +38,12 @@
       { bg: '#c4efe2', fg: '#0f4134' },
       { bg: '#e3d9ff', fg: '#312159' },
       { bg: '#f7d6ef', fg: '#511c45' },
-      { bg: '#ffd9d0', fg: '#5c2115' }
+      { bg: '#ffd9d0', fg: '#5c2115' },
+      { bg: '#c5ecf7', fg: '#103c4a' },
+      { bg: '#c2f0ed', fg: '#0d403d' },
+      { bg: '#f9dccb', fg: '#572a13' },
+      { bg: '#ecefc2', fg: '#3f4210' },
+      { bg: '#d8ddff', fg: '#20285c' }
     ]
   };
 
@@ -50,7 +60,7 @@
       '.al-qp-wrap{display:none;width:100%;margin-top:12px}' +
       '.al-qp-wrap.on{display:block;animation:alFadeIn .26s cubic-bezier(.22,1,.36,1)}' +
       '@keyframes alFadeIn{from{opacity:0;transform:translate3d(0,6px,0) scale(.98)}to{opacity:1;transform:none}}' +
-      '.al-box{display:flex;flex-direction:column;justify-content:space-between;width:100%;overflow:hidden;box-sizing:border-box}' +
+      '.al-box{--al-r:10px;display:flex;flex-direction:column;width:100%;overflow:hidden;box-sizing:border-box}' +
       '.al-stat-block{display:flex;flex-direction:column;gap:5px;flex:none}' +
       '.al-seg-bar{display:flex;align-items:center;gap:4px;width:100%;height:10px}' +
       '.al-seg-pill{height:100%;border-radius:999px;min-width:8px;transform-origin:left center;transition:transform .48s cubic-bezier(.22,1,.36,1)}' +
@@ -58,9 +68,11 @@
       '.al-leg-it{display:inline-flex;align-items:center;gap:4px;min-width:0;white-space:nowrap}' +
       '.al-dot{width:7px;height:7px;border-radius:50%;flex:none}' +
       '.al-leg-num{color:var(--ink);font-weight:780}' +
-      '.al-genres{display:flex;flex-direction:column;gap:5px;margin-top:8px;flex:1;justify-content:center;min-height:0}' +
-      '.al-g-row{position:relative;height:20px;border-radius:999px;background:color-mix(in srgb,var(--ink,rgba(128,128,128,.5)) 8%,transparent);overflow:hidden;display:flex;align-items:center}' +
-      '.al-g-fill{height:100%;border-radius:999px;display:flex;align-items:center;justify-content:space-between;padding:0 9px;box-sizing:border-box;min-width:74px;white-space:nowrap;overflow:hidden;transition:width .52s cubic-bezier(.22,1,.36,1)}' +
+      '.al-genres-wrap{position:relative;flex:1;min-height:0;margin-top:8px;border-radius:var(--al-r);overflow:hidden;-webkit-clip-path:inset(0 round var(--al-r));clip-path:inset(0 round var(--al-r))}' +
+      '.al-genres{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:y proximity;display:flex;flex-direction:column;gap:5px;justify-content:flex-start;border-radius:var(--al-r);scrollbar-width:none;-ms-overflow-style:none;touch-action:pan-y}' +
+      '.al-genres::-webkit-scrollbar{display:none}' +
+      '.al-g-row{position:relative;flex:none;height:20px;border-radius:var(--al-r);background:color-mix(in srgb,var(--ink,rgba(128,128,128,.5)) 8%,transparent);overflow:hidden;display:flex;align-items:center;scroll-snap-align:start}' +
+      '.al-g-fill{height:100%;border-radius:var(--al-r);display:flex;align-items:center;justify-content:space-between;padding:0 9px;box-sizing:border-box;min-width:74px;white-space:nowrap;overflow:hidden;transition:width .52s cubic-bezier(.22,1,.36,1)}' +
       '.al-g-name{font-size:.70rem;font-weight:760;overflow:hidden;text-overflow:ellipsis;margin-right:6px}' +
       '.al-g-cnt{font-size:.68rem;font-weight:820;font-variant-numeric:tabular-nums;opacity:.92;flex:none}' +
       '.al-skel{display:flex;flex-direction:column;gap:8px;width:100%}' +
@@ -129,7 +141,10 @@
         .then((d) => {
           if (d && d.ok) {
             statsCache = d;
-            if (d && d.siteUrl && cardEl) { const a = cardEl.querySelector('a[href*="anilist.co"], a[href*="/api/anilist"]'); if (a) a.href = d.siteUrl; }
+            if (d.siteUrl && cardEl) {
+              const a = cardEl.querySelector('a[href*="anilist.co"], a[href*="/api/anilist"]');
+              if (a) a.href = d.siteUrl;
+            }
             try { localStorage.setItem(CACHE_KEY + ':' + userSlug.toLowerCase(), JSON.stringify({ ts: Date.now(), data: d })); } catch (_) {}
           }
           return d && d.ok ? d : statsCache;
@@ -167,13 +182,10 @@
     })).sort((a, b) => (b.val - a.val) || (a.ord - b.ord));
     const sumSt = activeStatuses.reduce((acc, s) => acc + s.val, 0) || 1;
 
-    const remH = Math.max(44, lockedH - 38);
-    const maxGenres = Math.max(2, Math.min(5, Math.floor((remH + 5) / 25)));
     const genres = (data.genres || [])
       .slice()
-      .sort((a, b) => (Number(b.count || 0) - Number(a.count || 0)) || (Number(b.score || 0) - Number(a.score || 0)))
-      .slice(0, maxGenres);
-    const topCnt = genres.length ? Math.max(1, genres[0].count) : 1;
+      .sort((a, b) => (Number(b.count || 0) - Number(a.count || 0)) || (Number(b.score || 0) - Number(a.score || 0)));
+    const topCnt = genres.length ? Math.max(1, Number(genres[0].count || 1)) : 1;
     const gPal = GENRE_COLORS[mode];
 
     const compactLeg = (container.clientWidth || 300) < 310;
@@ -202,7 +214,7 @@
     const genresHtml = genres
       .map((g, i) => {
         const col = gPal[i % gPal.length];
-        const pct = Math.max(26, Math.min(100, Math.round((g.count / topCnt) * 100)));
+        const pct = Math.max(26, Math.min(100, Math.round((Number(g.count || 0) / topCnt) * 100)));
         const initW = (animate && !RM) ? '22%' : (pct + '%');
         return (
           `<div class="al-g-row">` +
@@ -220,7 +232,7 @@
         `<div class="al-seg-bar">${segsHtml}</div>` +
         `<div class="al-leg">${legHtml}</div>` +
       `</div>` +
-      `<div class="al-genres">${genresHtml}</div>`;
+      `<div class="al-genres-wrap"><div class="al-genres">${genresHtml}</div></div>`;
     container.appendChild(box);
 
     if (animate && !RM) {
