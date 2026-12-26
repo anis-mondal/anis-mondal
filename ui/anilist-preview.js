@@ -10,7 +10,7 @@
   const STATUS_META = [
     { key: 'completed', label: 'Completed', dark: '#a6e3a1', light: '#2f8a4b' },
     { key: 'planning',  label: 'Planning',  dark: '#a5c8ff', light: '#356ac3' },
-    { key: 'watching',  label: 'Watching',  dark: '#88e2cf', light: '#168572' },
+    { key: 'watching',  label: 'Watching',  dark: '#88e2cf', light: '#8a4fd0' },
     { key: 'dropped',   label: 'Dropped',   dark: '#f2a29b', light: '#c94c44' }
   ];
 
@@ -68,8 +68,9 @@
       '.al-leg-it{display:inline-flex;align-items:center;gap:4px;min-width:0;white-space:nowrap}' +
       '.al-dot{width:7px;height:7px;border-radius:50%;flex:none}' +
       '.al-leg-num{color:var(--ink);font-weight:780}' +
-      '.al-genres-wrap{position:relative;flex:1;min-height:0;margin-top:8px;border-radius:var(--al-r);overflow:hidden;-webkit-clip-path:inset(0 round var(--al-r));clip-path:inset(0 round var(--al-r))}' +
-      '.al-genres{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:y proximity;display:flex;flex-direction:column;gap:5px;justify-content:flex-start;border-radius:var(--al-r);scrollbar-width:none;-ms-overflow-style:none;touch-action:pan-y}' +
+      '.al-genres-wrap{position:relative;flex:1;min-height:0;margin-top:8px;padding:5px;box-sizing:border-box;border-radius:calc(var(--al-r) + 5px);background:color-mix(in srgb,var(--ink,#2b1f2d) 6.5%,transparent);overflow:hidden}' +
+      '[data-theme="dark"] .al-genres-wrap{background:color-mix(in srgb,#ffffff 6.5%,transparent)}' +
+      '.al-genres{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:y proximity;display:flex;flex-direction:column;gap:5px;justify-content:flex-start;border-radius:var(--al-r);-webkit-clip-path:inset(0 round var(--al-r));clip-path:inset(0 round var(--al-r));scrollbar-width:none;-ms-overflow-style:none;touch-action:pan-y}' +
       '.al-genres::-webkit-scrollbar{display:none}' +
       '.al-g-row{position:relative;flex:none;height:20px;border-radius:var(--al-r);background:color-mix(in srgb,var(--ink,rgba(128,128,128,.5)) 8%,transparent);overflow:hidden;display:flex;align-items:center;scroll-snap-align:start}' +
       '.al-g-fill{height:100%;border-radius:var(--al-r);display:flex;align-items:center;justify-content:space-between;padding:0 9px;box-sizing:border-box;min-width:74px;white-space:nowrap;overflow:hidden;transition:width .52s cubic-bezier(.22,1,.36,1)}' +
