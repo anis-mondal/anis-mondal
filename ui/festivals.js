@@ -572,33 +572,45 @@
 
   const FEST_SCOPE = {
     newyear: 'global', valentines: 'global', earthday: 'global', birthday: 'global', halloween: 'global', christmas: 'global',
-    'saraswati-puja': 'wb', pohelaboishakh: 'wb', durgapuja: 'wb',
-    sankranti: 'in', republicday: 'in', shivaratri: 'in', holi: 'in', 'eid-fitr': 'in', 'eid-adha': 'in',
-    independenceday: 'in', rakhi: 'in', janmashtami: 'in', ganesh: 'in', diwali: 'in'
+    'saraswati-puja': 'in', pohelaboishakh: 'in', durgapuja: 'in',
+    sankranti: 'in', republicday: 'in', shivaratri: 'in', holi: 'in',
+    independenceday: 'in', rakhi: 'in', janmashtami: 'in', ganesh: 'in', diwali: 'in',
+    'eid-fitr': 'islamic', 'eid-adha': 'islamic'
   };
+  const ISLAMIC_COUNTRIES = new Set([
+    'IN','ID','PK','BD','MY','BN','MV','AF','SG',
+    'SA','AE','QA','KW','BH','OM','YE','IQ','IR','JO','LB','SY','PS','TR',
+    'EG','MA','DZ','TN','LY','SD','SO','DJ','MR','KM',
+    'NG','SN','ML','NE','TD','GM','GN','SL','BF','ET','TZ',
+    'UZ','KZ','AZ','TJ','KG','TM','BA','AL','XK'
+  ]);
   async function allowFestivalByRegion(id) {
     const scope = FEST_SCOPE[id];
     if (!scope || scope === 'global') return true;
     try {
       let geo = null;
       try { const raw = sessionStorage.getItem('anis-fest-geo'); if (raw) geo = JSON.parse(raw); } catch (_) {}
-      if (!geo) {
+      if (!geo || !geo.country) {
         if (!window.__festGeoP) {
-          window.__festGeoP = fetch('/api/geo', { cache: 'no-store' })
-            .then((r) => (r.ok ? r.json() : { country: '', region: '' }))
-            .catch(() => ({ country: '', region: '' }));
+          const timeoutP = new Promise((res) => setTimeout(() => res({ country: '' }), 3500));
+          const reqP = fetch('/api/geo', { cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : { country: '' }))
+            .catch(() => ({ country: '' }));
+          window.__festGeoP = Promise.race([reqP, timeoutP]);
         }
         geo = await window.__festGeoP;
         if (geo && geo.country) {
           try { sessionStorage.setItem('anis-fest-geo', JSON.stringify(geo)); } catch (_) {}
         }
       }
-      const c = String((geo && geo.country) || '').toUpperCase();
-      const rg = String((geo && geo.region) || '').toUpperCase();
-      if (scope === 'wb') return c === 'IN' && (rg === 'WB' || /WEST\s*BENGAL/.test(rg));
+      const c = String((geo && geo.country) || '').trim().toUpperCase();
+      if (!c) return true;
       if (scope === 'in') return c === 'IN';
-      return false;
-    } catch (_) { return false; }
+      if (scope === 'islamic') return ISLAMIC_COUNTRIES.has(c);
+      return true;
+    } catch (_) {
+      return true;
+    }
   }
   const deferStart = () => {
     if (!currentFestId || !isEnabled()) return;
