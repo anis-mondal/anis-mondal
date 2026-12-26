@@ -18,7 +18,7 @@
     '#upi-copy,#support .upi-actions .btn{touch-action:manipulation;position:relative;z-index:3}' +
     '#settings-dlg,#settings-dlg[open]{animation:none!important;transform-origin:50% 50%}' +
     '.m3-spring-run{animation:none!important;transition:none!important;will-change:transform,opacity!important}' +
-    '.m3-spring-closing{display:block!important;visibility:visible!important;pointer-events:none!important}' +
+    '.m3-spring-closing{visibility:visible!important;pointer-events:none!important}' +
     '.m3-typo-hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;padding:13px 16px;border:0;border-radius:20px;background:var(--surf-hi,var(--surf-c,rgba(128,128,128,.12)));color:var(--ink,#f3edf7);text-align:left;cursor:pointer;font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s ease,border-radius .24s ease,transform .18s cubic-bezier(.22,1,.36,1)}' +
     '.m3-typo-hdr:active{transform:scale(.98);border-radius:16px}' +
     '.m3-typo-txt{display:flex;flex-direction:column;gap:2px;min-width:0}' +
@@ -305,8 +305,8 @@
   }
 
   function initMenuOriginSpring() {
-    if (window._m3MenuSprV3) return;
-    window._m3MenuSprV3 = true;
+    if (window._m3MenuSprV4) return;
+    window._m3MenuSprV4 = true;
 
     const findMenus = () => {
       const set = new Set();
@@ -336,23 +336,52 @@
         document.querySelector('header, .topbar');
     };
 
+    const freezeKeys = ['position','top','left','right','bottom','width','height','margin','padding','background-color','border-radius','box-shadow','display','flex-direction','gap','z-index','box-sizing'];
+    const snapOpenBox = (el) => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return null;
+      const cs = getComputedStyle(el);
+      const sn = {};
+      freezeKeys.forEach((k) => { sn[k] = cs.getPropertyValue(k); });
+      sn.width = r.width.toFixed(2) + 'px';
+      sn.height = r.height.toFixed(2) + 'px';
+      if (!sn.display || sn.display === 'none') sn.display = 'flex';
+      return sn;
+    };
+    const clearFreeze = (el) => { freezeKeys.forEach((k) => el.style.removeProperty(k)); };
+    const applyFreeze = (el, sn) => {
+      freezeKeys.forEach((k) => { if (sn[k]) el.style.setProperty(k, sn[k], 'important'); });
+    };
+
     const states = new WeakMap();
     const scan = () => {
       const menus = findMenus();
       for (let i = 0; i < menus.length; i++) {
         const el = menus[i];
         let st = states.get(el);
-        if (!st) { st = { open: isVisMenu(el), stop: () => {} }; states.set(el, st); continue; }
+        if (!st) { st = { open: isVisMenu(el), stop: () => {}, snap: null }; states.set(el, st); continue; }
         const nowOpen = isVisMenu(el);
         if (nowOpen && !st.open) {
           st.open = true;
           st.stop();
+          clearFreeze(el);
+          el.style.transform = 'none';
+          st.snap = snapOpenBox(el);
           st.stop = springFromAnchor(el, getMenuAnchor(el), () => isVisMenu(el), 230, 22.5);
+          setTimeout(() => {
+            if (st.open && isVisMenu(el) && !el.classList.contains('m3-spring-run')) st.snap = snapOpenBox(el) || st.snap;
+          }, 620);
         } else if (!nowOpen && st.open) {
           st.open = false;
           st.stop();
-          el.classList.add('m3-spring-closing');
-          st.stop = springCloseSink(el, () => { el.classList.remove('m3-spring-closing'); });
+          if (st.snap) {
+            el.classList.add('m3-spring-closing');
+            applyFreeze(el, st.snap);
+            st.stop = springCloseSink(el, () => {
+              el.classList.remove('m3-spring-closing');
+              clearFreeze(el);
+            });
+          }
         }
       }
     };

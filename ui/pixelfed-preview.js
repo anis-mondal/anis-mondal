@@ -1,13 +1,11 @@
 (() => {
   const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const vibe = (p) => { if (!RM && navigator.vibrate) try { navigator.vibrate(p); } catch (_) {} };
-  const CACHE_KEY = 'pf-qp-cache-v1';
+  const CACHE_KEY = 'pf-qp-cache-v2';
   const CACHE_TTL = 15 * 60 * 1000;
 
   let open = false, photosCache = null, fetchP = null, lockedH = 134;
   let cardEl = null, hiddenNodes = [], btnEl = null, wrapEl = null;
-
-  const DL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.2c.66 0 1.2.54 1.2 1.2v7.7l2.55-2.55a1.2 1.2 0 1 1 1.7 1.7l-4.6 4.6a1.2 1.2 0 0 1-1.7 0l-4.6-4.6a1.2 1.2 0 1 1 1.7-1.7l2.55 2.55V5.4c0-.66.54-1.2 1.2-1.2ZM5.5 18.4c0-.66.54-1.2 1.2-1.2h10.6a1.2 1.2 0 1 1 0 2.4H6.7a1.2 1.2 0 0 1-1.2-1.2Z"/></svg>';
 
   function injectStyles() {
     if (document.getElementById('pf-qp-css')) return;
@@ -26,10 +24,6 @@
       '.pf-m3-car.drag{cursor:grabbing}' +
       '.pf-m3-item{position:absolute;top:0;left:0;height:100%;border-radius:22px;overflow:hidden;background:var(--surf-hi,rgba(128,128,128,.16));will-change:transform,width;cursor:pointer}' +
       '.pf-m3-item img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}' +
-      '.pf-m3-dl{position:absolute;top:8px;right:8px;z-index:3;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.30);background:rgba(16,14,20,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#ffffff;display:grid;place-items:center;padding:0;cursor:pointer;text-decoration:none;opacity:0;pointer-events:none;transform:scale(.82);transition:opacity .2s ease,transform .22s cubic-bezier(.34,1.5,.64,1),border-radius .2s ease;-webkit-tap-highlight-color:transparent}' +
-      '.pf-m3-dl.vis{opacity:1;pointer-events:auto;transform:scale(1)}' +
-      '.pf-m3-dl:active{transform:scale(.86);border-radius:11px}' +
-      '.pf-m3-dl svg{width:16px;height:16px;fill:currentColor;pointer-events:none}' +
       '.pf-m3-badge{position:absolute;left:8px;bottom:8px;padding:3px 8px;border-radius:999px;background:rgba(15,12,18,.52);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font-size:.68rem;font-weight:720;pointer-events:none;transition:opacity .2s ease}' +
       '.pf-m3-skel{position:relative;width:100%;display:flex;gap:8px}' +
       '.pf-m3-skel span{height:100%;border-radius:22px;background:linear-gradient(90deg,rgba(128,128,128,.14) 25%,rgba(128,128,128,.24) 50%,rgba(128,128,128,.14) 75%);background-size:200% 100%;animation:pfShm 1.2s ease infinite}' +
@@ -75,53 +69,73 @@
     if (fg) btnEl.style.setProperty('--pf-btn-fg', fg);
   }
 
-  function preloadThumbs(list) {
-    if (!Array.isArray(list)) return;
-    list.forEach((p) => {
-      const src = p && (p.thumb || p.img);
-      if (!src) return;
+  const preloadedUrls = new Set();
+  function preloadOne(src, high) {
+    return new Promise((resolve) => {
+      if (!src || preloadedUrls.has(src)) { resolve(); return; }
+      preloadedUrls.add(src);
       const im = new Image();
       im.decoding = 'async';
-      try { im.fetchPriority = 'low'; } catch (_) {}
+      try { im.fetchPriority = high ? 'high' : 'low'; } catch (_) {}
+      im.onload = im.onerror = () => resolve();
       im.src = src;
     });
   }
+  function preloadOrdered(list) {
+    if (!Array.isArray(list) || !list.length) return;
+    const firstBatch = list.slice(0, 3).map((p) => preloadOne(p && (p.thumb || p.img), true));
+    Promise.all(firstBatch).then(() => {
+      const rest = list.slice(3);
+      let idx = 0;
+      const next = () => {
+        if (idx >= rest.length) return;
+        const item = rest[idx++];
+        preloadOne(item && (item.thumb || item.img), false).then(() => setTimeout(next, 60));
+      };
+      next();
+    });
+  }
 
-  function readCachedPhotos() {
+  function readCached(allowStale) {
     try {
       const raw = localStorage.getItem(CACHE_KEY);
       if (!raw) return null;
       const obj = JSON.parse(raw);
-      if (obj && Array.isArray(obj.photos) && obj.photos.length && (Date.now() - obj.ts) < CACHE_TTL) {
-        return obj.photos;
+      if (obj && Array.isArray(obj.photos) && obj.photos.length) {
+        if (allowStale || (Date.now() - obj.ts) < CACHE_TTL) return obj;
       }
     } catch (_) {}
     return null;
   }
 
-  function loadPhotos() {
-    if (photosCache) return Promise.resolve(photosCache);
-    const cached = readCachedPhotos();
-    if (cached) {
-      photosCache = cached;
-      preloadThumbs(cached);
-      return Promise.resolve(cached);
-    }
+  function fetchFresh() {
     if (!fetchP) {
       fetchP = fetch('/api/pixelfed')
         .then((r) => (r.ok ? r.json() : { photos: [] }))
         .then((d) => {
-          const list = Array.isArray(d && d.photos) ? d.photos.slice(0, 5) : [];
+          const list = Array.isArray(d && d.photos) ? d.photos.slice(0, 10) : [];
           if (list.length) {
             photosCache = list;
             try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), photos: list })); } catch (_) {}
-            preloadThumbs(list);
+            preloadOrdered(list);
           }
           return list;
         })
-        .catch(() => []);
+        .catch(() => photosCache || []);
     }
     return fetchP;
+  }
+
+  function loadPhotos() {
+    if (photosCache) return Promise.resolve(photosCache);
+    const cached = readCached(true);
+    if (cached) {
+      photosCache = cached.photos.slice(0, 10);
+      preloadOrdered(photosCache);
+      if ((Date.now() - cached.ts) >= CACHE_TTL) fetchFresh();
+      return Promise.resolve(photosCache);
+    }
+    return fetchFresh();
   }
   function renderCarousel(container, photos) {
     container.innerHTML = '';
@@ -137,17 +151,13 @@
     const els = photos.map((p, idx) => {
       const it = document.createElement('div');
       it.className = 'pf-m3-item';
-      const fullUrl = p.img || p.thumb || '';
-      const dlHref = `/api/pixelfed?dl=${encodeURIComponent(fullUrl)}&name=anis-pixelfed-${idx + 1}`;
+      const pri = idx < 3 ? 'high' : 'low';
+      const loadMode = idx < 3 ? 'eager' : 'lazy';
       it.innerHTML =
-        `<img src="${p.thumb || p.img}" alt="${(p.alt || 'Pixelfed photo').replace(/"/g, '&quot;')}" loading="eager" decoding="async">` +
-        `<a class="pf-m3-dl" href="${dlHref}" download="anis-pixelfed-${idx + 1}.jpg" aria-label="Download photo">${DL_SVG}</a>` +
+        `<img src="${p.thumb || p.img}" alt="${(p.alt || 'Pixelfed photo').replace(/"/g, '&quot;')}" loading="${loadMode}" fetchpriority="${pri}" decoding="async">` +
         (p.likes > 0 ? `<span class="pf-m3-badge">&#9829; ${p.likes}</span>` : '');
       car.appendChild(it);
-      const dlBtn = it.querySelector('.pf-m3-dl');
-      dlBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); vibe(8); }, { passive: true });
-      dlBtn.addEventListener('click', (e) => { e.stopPropagation(); });
-      return { el: it, dlBtn, badge: it.querySelector('.pf-m3-badge'), idx, url: p.url };
+      return { el: it, badge: it.querySelector('.pf-m3-badge'), idx, url: p.url };
     });
     container.appendChild(car);
 
@@ -205,7 +215,6 @@
         els[i].el.style.borderRadius = r.toFixed(1) + 'px';
         els[i].el.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
         const isHero = i === activeIdx && Math.abs(pos - activeIdx) < 0.32 && w > 110;
-        els[i].dlBtn.classList.toggle('vis', isHero);
         if (els[i].badge) els[i].badge.style.opacity = isHero ? '1' : '0';
       }
     };
@@ -240,7 +249,7 @@
     };
 
     car.addEventListener('pointerdown', (e) => {
-      if (N <= 1 || e.target.closest('.pf-m3-dl')) return;
+      if (N <= 1) return;
       dragging = true; pid = e.pointerId; sx = e.clientX; sy = e.clientY;
       startPos = pos; dragPos = pos; lastX = e.clientX; lastMoveT = performance.now();
       vxSmooth = 0; moved = false; lockedHDir = false; vel = 0;
@@ -282,8 +291,7 @@
     car.addEventListener('pointercancel', endDrag, { passive: true });
 
     els.forEach((it) => {
-      it.el.addEventListener('click', (e) => {
-        if (e.target.closest('.pf-m3-dl')) return;
+      it.el.addEventListener('click', () => {
         if (moved) { moved = false; return; }
         if (Math.round(pos) !== it.idx) { vibe(6); snapTo(it.idx); }
         else if (it.url) window.open(it.url, '_blank', 'noopener,noreferrer');
@@ -360,12 +368,7 @@
       setPreviewOpen(!open, hdrRow);
     });
 
-    const warm = () => {
-      if ('requestIdleCallback' in window) requestIdleCallback(() => loadPhotos(), { timeout: 2500 });
-      else setTimeout(() => loadPhotos(), 600);
-    };
-    if (document.readyState === 'complete') warm();
-    else window.addEventListener('load', warm, { once: true });
+    setTimeout(() => loadPhotos(), 180);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });

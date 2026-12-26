@@ -1,4 +1,4 @@
-const CACHE = 'anis-portfolio-v14';
+const CACHE = 'anis-portfolio-v15';
 const CORE = [
   '/',
   '/index.html',
@@ -8,7 +8,8 @@ const CORE = [
   '/ui/scrollbar.js',
   '/ui/upi-qr.js',
   '/ui/extras.js',
-  '/ui/pixelfed-preview.js'
+  '/ui/pixelfed-preview.js',
+  '/ui/anilist-preview.js'
 ];
 
 self.addEventListener('install', (e) => {
@@ -33,7 +34,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname === '/api/geo' || (url.pathname === '/api/pixelfed' && url.searchParams.has('dl'))) return;
+  if (url.pathname === '/api/geo') return;
   if (req.mode === 'navigate' || url.pathname.startsWith('/api/')) {
     e.respondWith(
       fetch(req)
