@@ -17,6 +17,10 @@
     '.m3-toast svg{width:17px;height:17px;fill:currentColor;flex:none}' +
     '#upi-copy,#support .upi-actions .btn{touch-action:manipulation;position:relative;z-index:3}' +
     '#settings-dlg,#settings-dlg[open]{animation:none!important;transform-origin:50% 50%}' +
+    '#settings-dlg::backdrop{background:rgba(12,10,16,.44)!important;-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important;opacity:0;animation:none!important;transition:opacity .32s cubic-bezier(.22,1,.36,1)!important}' +
+    ':root:not([data-theme="dark"]) #settings-dlg::backdrop{background:rgba(24,18,30,.22)!important}' +
+    '#settings-dlg.m3-bd-on::backdrop{opacity:1}' +
+    '#settings-dlg.m3-bd-out::backdrop{opacity:0;transition:opacity .22s ease-out!important}' +
     '.m3-spring-run{animation:none!important;transition:none!important;will-change:transform,opacity!important}' +
     '.m3-spring-closing{visibility:visible!important;pointer-events:none!important}' +
     '.m3-typo-hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;padding:13px 16px;border:0;border-radius:20px;background:var(--surf-hi,var(--surf-c,rgba(128,128,128,.12)));color:var(--ink,#f3edf7);text-align:left;cursor:pointer;font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s ease,border-radius .24s ease,transform .18s cubic-bezier(.22,1,.36,1)}' +
@@ -410,6 +414,8 @@
       if (RM) { stopDlgSpring(); origClose(rv); return; }
       if (dlgClosing) return;
       dlgClosing = true;
+      dlg.classList.remove('m3-bd-on');
+      dlg.classList.add('m3-bd-out');
       stopDlgSpring();
       stopDlgSpring = springCloseSink(dlg, () => {
         dlgClosing = false;
@@ -435,10 +441,13 @@
         const nowOpen = !!dlg.open;
         if (nowOpen && !wasOpen) {
           dlgClosing = false;
+          dlg.classList.remove('m3-bd-on', 'm3-bd-out');
+          if (RM) dlg.classList.add('m3-bd-on');
+          else requestAnimationFrame(() => { if (dlg.open && !dlgClosing) dlg.classList.add('m3-bd-on'); });
           stopDlgSpring();
           stopDlgSpring = springFromAnchor(dlg, findSettingsBtn(), () => !!dlg.open && !dlgClosing, 215, 22.0);
         }
-        if (!nowOpen && wasOpen) { dlgClosing = false; stopDlgSpring(); }
+        if (!nowOpen && wasOpen) { dlgClosing = false; dlg.classList.remove('m3-bd-on', 'm3-bd-out'); stopDlgSpring(); }
         wasOpen = nowOpen;
       }).observe(dlg, { attributes: true, attributeFilter: ['open'] });
     }
