@@ -269,11 +269,21 @@
     return cleanup;
   }
 
-  function springCloseSink(el, onDone) {
+  function springToAnchor(el, anchorEl, onDone, k = 225, d = 23.0) {
     if (RM || !el) { if (onDone) onDone(); return () => {}; }
     let raf = 0, done = false;
     el.classList.add('m3-spring-run');
-    let p = 0, v = -1.65, lt = performance.now();
+    el.style.transform = 'none';
+    const er = el.getBoundingClientRect();
+    let ax = window.innerWidth * 0.5, ay = 64;
+    if (anchorEl && anchorEl.isConnected) {
+      const ar = anchorEl.getBoundingClientRect();
+      if (ar.width && ar.height) { ax = ar.left + ar.width * 0.5; ay = ar.bottom + 4; }
+    }
+    const dx0 = er.width ? (ax - (er.left + er.width * 0.5)) : 0;
+    const dy0 = er.height ? (ay - (er.top + er.height * 0.5)) : -90;
+
+    let p = 1, v = 0, lt = performance.now();
     const finish = () => {
       if (done) return;
       done = true;
@@ -282,22 +292,24 @@
       el.classList.remove('m3-spring-run', 'm3-spring-closing');
       if (onDone) onDone();
     };
+    const paint = (val) => {
+      const clamped = Math.max(0, val);
+      const x = dx0 * (1 - clamped), y = dy0 * (1 - clamped);
+      const sc = Math.max(0.16, 0.20 + 0.80 * clamped);
+      const op = Math.max(0, Math.min(1, clamped * 1.85));
+      el.style.opacity = op.toFixed(3);
+      el.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${sc.toFixed(4)})`;
+    };
+    paint(1);
     const step = (now) => {
       const fdt = Math.min(0.032, Math.max(0.002, (now - lt) / 1000)); lt = now;
       let rem = fdt;
       while (rem > 0) {
         const dt = Math.min(0.004, rem); rem -= dt;
-        v += ((1 - p) * 255 - v * 18.0) * dt; p += v * dt;
+        v += ((0 - p) * k - v * d) * dt; p += v * dt;
       }
-      const prog = Math.max(0, Math.min(1.15, p));
-      const sc = Math.max(0.76, 1 - 0.14 * prog);
-      const tz = -30 * prog;
-      const ty = 10 * prog;
-      const rx = -3.2 * prog;
-      const op = Math.max(0, Math.pow(Math.max(0, 1 - prog * 0.96), 1.15));
-      el.style.opacity = op.toFixed(3);
-      el.style.transform = `perspective(900px) translate3d(0,${ty.toFixed(2)}px,${tz.toFixed(2)}px) rotateX(${rx.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
-      if (p >= 0.94 || op <= 0.025) finish();
+      paint(p);
+      if (p <= 0.035) finish();
       else raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
@@ -309,8 +321,8 @@
   }
 
   function initMenuOriginSpring() {
-    if (window._m3MenuSprV4) return;
-    window._m3MenuSprV4 = true;
+    if (window._m3MenuSprV5) return;
+    window._m3MenuSprV5 = true;
 
     const findMenus = () => {
       const set = new Set();
@@ -357,13 +369,14 @@
       freezeKeys.forEach((k) => { if (sn[k]) el.style.setProperty(k, sn[k], 'important'); });
     };
 
+    let activeMenu = null, activeMenuSt = null, ignoreNextPop = false;
     const states = new WeakMap();
     const scan = () => {
       const menus = findMenus();
       for (let i = 0; i < menus.length; i++) {
         const el = menus[i];
         let st = states.get(el);
-        if (!st) { st = { open: isVisMenu(el), stop: () => {}, snap: null }; states.set(el, st); continue; }
+        if (!st) { st = { open: isVisMenu(el), stop: () => {}, snap: null, anchor: null }; states.set(el, st); continue; }
         const nowOpen = isVisMenu(el);
         if (nowOpen && !st.open) {
           st.open = true;
@@ -371,24 +384,43 @@
           clearFreeze(el);
           el.style.transform = 'none';
           st.snap = snapOpenBox(el);
-          st.stop = springFromAnchor(el, getMenuAnchor(el), () => isVisMenu(el), 230, 22.5);
+          st.anchor = getMenuAnchor(el);
+          activeMenu = el; activeMenuSt = st;
+          try {
+            if (!(history.state && history.state.m3MenuOpen)) history.pushState({ m3MenuOpen: 1 }, '');
+          } catch (_) {}
+          st.stop = springFromAnchor(el, st.anchor, () => isVisMenu(el), 230, 22.5);
           setTimeout(() => {
             if (st.open && isVisMenu(el) && !el.classList.contains('m3-spring-run')) st.snap = snapOpenBox(el) || st.snap;
           }, 620);
         } else if (!nowOpen && st.open) {
           st.open = false;
           st.stop();
+          if (activeMenu === el) { activeMenu = null; activeMenuSt = null; }
+          if (history.state && history.state.m3MenuOpen) {
+            ignoreNextPop = true;
+            try { history.back(); } catch (_) { ignoreNextPop = false; }
+          }
           if (st.snap) {
+            const closeAnchor = (st.anchor && st.anchor.isConnected) ? st.anchor : getMenuAnchor(el);
             el.classList.add('m3-spring-closing');
             applyFreeze(el, st.snap);
-            st.stop = springCloseSink(el, () => {
+            st.stop = springToAnchor(el, closeAnchor, () => {
               el.classList.remove('m3-spring-closing');
               clearFreeze(el);
-            });
+            }, 240, 23.5);
           }
         }
       }
     };
+
+    window.addEventListener('popstate', () => {
+      if (ignoreNextPop) { ignoreNextPop = false; return; }
+      if (activeMenu && activeMenuSt && activeMenuSt.open && isVisMenu(activeMenu)) {
+        const btn = (activeMenuSt.anchor && activeMenuSt.anchor.isConnected) ? activeMenuSt.anchor : getMenuAnchor(activeMenu);
+        if (btn && typeof btn.click === 'function') btn.click();
+      }
+    });
 
     document.addEventListener('click', (e) => {
       const b = e.target && e.target.closest ? e.target.closest('button, [role="button"], a[href^="#"]') : null;
@@ -407,7 +439,14 @@
     const dlg = document.getElementById('settings-dlg');
     if (!dlg) return;
 
-    let stopDlgSpring = () => {}, dlgClosing = false;
+    let stopDlgSpring = () => {}, dlgClosing = false, dlgAnchor = null;
+    const findSettingsBtn = () => {
+      if (lastTapBtn && lastTapBtn.isConnected && (performance.now() - lastTapAt) < 450 && !dlg.contains(lastTapBtn)) {
+        return lastTapBtn;
+      }
+      return document.querySelector('#settings-btn, #btn-settings, [aria-controls="settings-dlg"], header button[aria-label*="setting" i], header button[aria-label*="style" i], header button[aria-label*="typo" i], .topbar button') ||
+        document.querySelector('header, .topbar');
+    };
     const origClose = dlg.close.bind(dlg);
     dlg.close = (rv) => {
       if (!dlg.open) { origClose(rv); return; }
@@ -417,10 +456,11 @@
       dlg.classList.remove('m3-bd-on');
       dlg.classList.add('m3-bd-out');
       stopDlgSpring();
-      stopDlgSpring = springCloseSink(dlg, () => {
+      const targetAnchor = (dlgAnchor && dlgAnchor.isConnected) ? dlgAnchor : findSettingsBtn();
+      stopDlgSpring = springToAnchor(dlg, targetAnchor, () => {
         dlgClosing = false;
         if (dlg.open) origClose(rv);
-      });
+      }, 225, 23.0);
     };
     dlg.addEventListener('cancel', (e) => {
       if (RM || !dlg.open) return;
@@ -428,24 +468,18 @@
       dlg.close();
     });
 
-    const findSettingsBtn = () => {
-      if (lastTapBtn && lastTapBtn.isConnected && (performance.now() - lastTapAt) < 450 && !dlg.contains(lastTapBtn)) {
-        return lastTapBtn;
-      }
-      return document.querySelector('#settings-btn, #btn-settings, [aria-controls="settings-dlg"], header button[aria-label*="setting" i], header button[aria-label*="style" i], header button[aria-label*="typo" i], .topbar button') ||
-        document.querySelector('header, .topbar');
-    };
     let wasOpen = !!dlg.open;
     if (typeof MutationObserver !== 'undefined') {
       new MutationObserver(() => {
         const nowOpen = !!dlg.open;
         if (nowOpen && !wasOpen) {
           dlgClosing = false;
+          dlgAnchor = findSettingsBtn();
           dlg.classList.remove('m3-bd-on', 'm3-bd-out');
           if (RM) dlg.classList.add('m3-bd-on');
           else requestAnimationFrame(() => { if (dlg.open && !dlgClosing) dlg.classList.add('m3-bd-on'); });
           stopDlgSpring();
-          stopDlgSpring = springFromAnchor(dlg, findSettingsBtn(), () => !!dlg.open && !dlgClosing, 215, 22.0);
+          stopDlgSpring = springFromAnchor(dlg, dlgAnchor, () => !!dlg.open && !dlgClosing, 215, 22.0);
         }
         if (!nowOpen && wasOpen) { dlgClosing = false; dlg.classList.remove('m3-bd-on', 'm3-bd-out'); stopDlgSpring(); }
         wasOpen = nowOpen;
