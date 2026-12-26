@@ -1,7 +1,7 @@
 (() => {
   const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const vibe = (p) => { if (!RM && navigator.vibrate) try { navigator.vibrate(p); } catch (_) {} };
-  const CACHE_KEY = 'al-qp-cache-v4';
+  const CACHE_KEY = 'al-qp-cache-v5';
   const CACHE_TTL = 15 * 60 * 1000;
 
   let open = false, statsCache = null, fetchP = null, lockedH = 134, userSlug = '8395618';
@@ -141,6 +141,14 @@
     return null;
   }
 
+  function syncProfileLink(d) {
+    if (!d || !cardEl) return;
+    const href = d.user ? ('https://anilist.co/user/' + encodeURIComponent(d.user) + '/') : d.siteUrl;
+    if (!href) return;
+    const a = cardEl.querySelector('a[href*="anilist.co"], a[href*="/api/anilist"]');
+    if (a) a.href = href;
+  }
+
   function fetchFresh() {
     if (!fetchP) {
       fetchP = fetch('/api/anilist')
@@ -148,10 +156,7 @@
         .then((d) => {
           if (d && d.ok) {
             statsCache = d;
-            if (d.siteUrl && cardEl) {
-              const a = cardEl.querySelector('a[href*="anilist.co"], a[href*="/api/anilist"]');
-              if (a) a.href = d.siteUrl;
-            }
+            syncProfileLink(d);
             try { localStorage.setItem(CACHE_KEY + ':' + userSlug.toLowerCase(), JSON.stringify({ ts: Date.now(), data: d })); } catch (_) {}
           }
           return d && d.ok ? d : statsCache;
@@ -166,6 +171,7 @@
     const cached = readCached(true);
     if (cached) {
       statsCache = cached.data;
+      syncProfileLink(statsCache);
       if ((Date.now() - cached.ts) >= CACHE_TTL) fetchFresh();
       return Promise.resolve(statsCache);
     }

@@ -37,7 +37,7 @@ module.exports = async (req, res) => {
     const u = json && json.data && json.data.User;
 
     if (isGo) {
-      const dest = (u && u.siteUrl) || `https://anilist.co/user/${userId}/`;
+      const dest = (u && u.name) ? `https://anilist.co/user/${encodeURIComponent(u.name)}/` : ((u && u.siteUrl) || `https://anilist.co/user/${userId}/`);
       res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=3600');
       res.writeHead(302, { Location: dest });
       return res.end();
@@ -67,7 +67,7 @@ module.exports = async (req, res) => {
       ok: true,
       id: u.id || userId,
       user: u.name || '',
-      siteUrl: u.siteUrl || `https://anilist.co/user/${userId}/`,
+      siteUrl: (u && u.name) ? `https://anilist.co/user/${encodeURIComponent(u.name)}/` : (u.siteUrl || `https://anilist.co/user/${userId}/`),
       total: Number(anime.count || 0),
       meanScore: Number(anime.meanScore || 0),
       statuses: {
