@@ -1,10 +1,10 @@
 (() => {
   const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const vibe = (p) => { if (!RM && navigator.vibrate) try { navigator.vibrate(p); } catch (_) {} };
-  const CACHE_KEY = 'al-qp-cache-v1';
+  const CACHE_KEY = 'al-qp-cache-v2';
   const CACHE_TTL = 15 * 60 * 1000;
 
-  let open = false, statsCache = null, fetchP = null, lockedH = 134, userSlug = 'lee200';
+  let open = false, statsCache = null, fetchP = null, lockedH = 134, userSlug = '8395618';
   let cardEl = null, hiddenNodes = [], btnEl = null, wrapEl = null;
 
   const STATUS_META = [
@@ -71,7 +71,7 @@
     document.head.appendChild(st);
   }
   function findAniListCard() {
-    const link = document.querySelector('a[href*="anilist.co"]');
+    const link = document.querySelector('a[href*="anilist.co"], a[href*="/api/anilist"]');
     if (link) {
       const m = (link.getAttribute('href') || '').match(/anilist\.co\/user\/([a-zA-Z0-9_-]+)/i);
       if (m && m[1]) userSlug = m[1];
@@ -90,7 +90,7 @@
   function syncCardThemeColors() {
     if (!cardEl || !btnEl) return;
     const ico = cardEl.querySelector('.m3-ico, .social-ico, .card-ico, [class*="ico"]');
-    const visit = cardEl.querySelector('a[href*="anilist.co"]');
+    const visit = cardEl.querySelector('a[href*="anilist.co"], a[href*="/api/anilist"]');
     let bg = '', fg = '';
     if (ico) {
       const cs = getComputedStyle(ico);
@@ -124,11 +124,12 @@
 
   function fetchFresh() {
     if (!fetchP) {
-      fetchP = fetch('/api/anilist?user=' + encodeURIComponent(userSlug))
+      fetchP = fetch('/api/anilist')
         .then((r) => (r.ok ? r.json() : { ok: false }))
         .then((d) => {
           if (d && d.ok) {
             statsCache = d;
+            if (d && d.siteUrl && cardEl) { const a = cardEl.querySelector('a[href*="anilist.co"], a[href*="/api/anilist"]'); if (a) a.href = d.siteUrl; }
             try { localStorage.setItem(CACHE_KEY + ':' + userSlug.toLowerCase(), JSON.stringify({ ts: Date.now(), data: d })); } catch (_) {}
           }
           return d && d.ok ? d : statsCache;
@@ -151,7 +152,7 @@
   function renderPreview(container, data, animate = true) {
     container.innerHTML = '';
     if (!data || !data.ok) {
-      container.innerHTML = `<div class="al-qp-msg" style="height:${lockedH}px"><span>Could not load AniList stats. <a href="https://anilist.co/user/${encodeURIComponent(userSlug)}" target="_blank" rel="noopener">Open AniList &rarr;</a></span></div>`;
+      container.innerHTML = `<div class="al-qp-msg" style="height:${lockedH}px"><span>Could not load AniList stats. <a href="/api/anilist?go=1" target="_blank" rel="noopener">Open AniList &rarr;</a></span></div>`;
       return;
     }
 

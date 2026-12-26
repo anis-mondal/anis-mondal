@@ -33,7 +33,7 @@
     document.head.appendChild(st);
   }
   function findPixelfedCard() {
-    const link = document.querySelector('a[href*="pixelfed.social"]');
+    const link = document.querySelector('a[href*="pixelfed.social"], a[href*="/api/pixelfed"]');
     if (link) {
       const card = link.closest('.card, .social-card, .hobby-card, article, li, [class*="card"]') || link.parentElement;
       if (card) return card;
@@ -50,7 +50,7 @@
   function syncCardThemeColors() {
     if (!cardEl || !btnEl) return;
     const ico = cardEl.querySelector('.m3-ico, .social-ico, .card-ico, [class*="ico"]');
-    const visit = cardEl.querySelector('a[href*="pixelfed.social"]');
+    const visit = cardEl.querySelector('a[href*="pixelfed.social"], a[href*="/api/pixelfed"]');
     let bg = '', fg = '';
     if (ico) {
       const cs = getComputedStyle(ico);
@@ -113,6 +113,7 @@
       fetchP = fetch('/api/pixelfed')
         .then((r) => (r.ok ? r.json() : { photos: [] }))
         .then((d) => {
+          if (d && d.profileUrl && cardEl) { const a = cardEl.querySelector('a[href*="pixelfed.social"], a[href*="/api/pixelfed"]'); if (a) a.href = d.profileUrl; }
           const list = Array.isArray(d && d.photos) ? d.photos.slice(0, 10) : [];
           if (list.length) {
             photosCache = list;
@@ -140,7 +141,7 @@
   function renderCarousel(container, photos) {
     container.innerHTML = '';
     if (!photos.length) {
-      container.innerHTML = `<div class="pf-qp-msg" style="height:${lockedH}px"><span>Could not load photos. <a href="https://pixelfed.social/anismondal" target="_blank" rel="noopener">Open Pixelfed &rarr;</a></span></div>`;
+      container.innerHTML = `<div class="pf-qp-msg" style="height:${lockedH}px"><span>Could not load photos. <a href="/api/pixelfed?go=1" target="_blank" rel="noopener">Open Pixelfed &rarr;</a></span></div>`;
       return;
     }
 

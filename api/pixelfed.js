@@ -1,31 +1,42 @@
 module.exports = async (req, res) => {
-  res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=3600');
-  const acct = 'anismondal';
+  const ACCOUNT_ID = '1022790782139052103';
+  const FALLBACK_ACCT = 'anismondal';
+  const isGo = !!(req.query && req.query.go);
   const hdrs = { 'User-Agent': 'AnisMondalPortfolio/1.0 (+https://anis-mondal.vercel.app)', 'Accept': 'application/json' };
+
+  let accId = ACCOUNT_ID && /^\d+$/.test(ACCOUNT_ID) ? ACCOUNT_ID : null;
+  let profileUrl = `https://pixelfed.social/${FALLBACK_ACCT}`;
+  let username = FALLBACK_ACCT;
+
+  try {
+    if (accId) {
+      const accRes = await fetch(`https://pixelfed.social/api/v1/accounts/${accId}`, { headers: hdrs });
+      if (accRes.ok) {
+        const d = await accRes.json();
+        if (d && d.url) profileUrl = d.url;
+        if (d && d.username) username = d.username;
+      }
+    } else {
+      const look = await fetch(`https://pixelfed.social/api/v1/accounts/lookup?acct=${FALLBACK_ACCT}`, { headers: hdrs });
+      if (look.ok) {
+        const d = await look.json();
+        if (d && d.id) accId = String(d.id);
+        if (d && d.url) profileUrl = d.url;
+        if (d && d.username) username = d.username;
+      }
+    }
+  } catch (_) {}
+
+  if (isGo) {
+    res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=3600');
+    res.writeHead(302, { Location: profileUrl });
+    return res.end();
+  }
+
+  res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=3600');
   const photos = [];
 
   try {
-    let accId = null;
-    const lookUrls = [
-      `https://pixelfed.social/api/v1/accounts/lookup?acct=${acct}`,
-      `https://pixelfed.social/api/pixelfed/v1/accounts/lookup?username=${acct}`
-    ];
-    for (const lu of lookUrls) {
-      if (accId) break;
-      const r = await fetch(lu, { headers: hdrs });
-      if (r.ok) {
-        const d = await r.json();
-        if (d && d.id) accId = d.id;
-      }
-    }
-    if (!accId) {
-      const srch = await fetch(`https://pixelfed.social/api/v1/accounts/search?q=${acct}&limit=5`, { headers: hdrs });
-      if (srch.ok) {
-        const list = await srch.json();
-        const hit = Array.isArray(list) && list.find((a) => String(a.username || '').toLowerCase() === acct);
-        if (hit && hit.id) accId = hit.id;
-      }
-    }
     if (accId) {
       let posts = null;
       const stUrls = [
@@ -53,7 +64,7 @@ module.exports = async (req, res) => {
             return {
               img: att.url || att.preview_url,
               thumb: att.preview_url || att.url,
-              url: p.url || `https://pixelfed.social/${acct}`,
+              url: p.url || profileUrl,
               alt: String(att.description || '').slice(0, 120) || 'Pixelfed photo',
               likes, score, idx
             };
@@ -68,7 +79,7 @@ module.exports = async (req, res) => {
 
   if (!photos.length) {
     try {
-      const atom = await fetch(`https://pixelfed.social/users/${acct}.atom`, {
+      const atom = await fetch(`https://pixelfed.social/users/${username}.atom`, {
         headers: { 'User-Agent': hdrs['User-Agent'], 'Accept': 'application/atom+xml, application/xml, text/xml' }
       });
       if (atom.ok) {
@@ -84,7 +95,7 @@ module.exports = async (req, res) => {
             const img = encM[1].replace(/&amp;/g, '&');
             photos.push({
               img, thumb: img,
-              url: (linkM && linkM[1]) ? linkM[1].replace(/&amp;/g, '&') : `https://pixelfed.social/${acct}`,
+              url: (linkM && linkM[1]) ? linkM[1].replace(/&amp;/g, '&') : profileUrl,
               alt: 'Pixelfed photo',
               likes: 0
             });
@@ -94,5 +105,5 @@ module.exports = async (req, res) => {
     } catch (_) {}
   }
 
-  return res.status(200).json({ ok: photos.length > 0, photos });
+  return res.status(200).json({ ok: photos.length > 0, accountId: accId || '', username, profileUrl, photos });
 };
