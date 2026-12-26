@@ -1788,7 +1788,6 @@ transform-origin: center center;
 
       function syncSpringTarget(el) {
         const st = getSpring(el);
-        const expanded = el.getAttribute('aria-expanded') === 'true';
         if (st.isCard) {
           st.targetSx = st.pressed ? 0.968 : 1;
           st.targetSy = st.pressed ? 0.962 : 1;
@@ -1796,9 +1795,6 @@ transform-origin: center center;
           st.targetR = st.isRev ? (st.pillR || 28) : (st.isCircle ? 11 : 10);
           st.targetSx = st.isCircle ? 0.91 : 0.962;
           st.targetSy = st.isCircle ? 0.91 : 0.928;
-        } else if (expanded) {
-          st.targetR = 14;
-          st.targetSx = 1; st.targetSy = 1;
         } else if (st.hovered) {
           st.targetR = st.isRev ? 22 : (st.isCircle ? 16 : 18);
           st.targetSx = 1.015; st.targetSy = 1.015;
