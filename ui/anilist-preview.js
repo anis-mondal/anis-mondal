@@ -158,16 +158,20 @@
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     const mode = isDark ? 'dark' : 'light';
     const st = data.statuses || {};
-    const activeStatuses = STATUS_META.map((m) => ({
+    const activeStatuses = STATUS_META.map((m, i) => ({
       ...m,
       color: m[mode],
-      val: Number(st[m.key] || 0)
-    }));
+      val: Number(st[m.key] || 0),
+      ord: i
+    })).sort((a, b) => (b.val - a.val) || (a.ord - b.ord));
     const sumSt = activeStatuses.reduce((acc, s) => acc + s.val, 0) || 1;
 
     const remH = Math.max(44, lockedH - 38);
     const maxGenres = Math.max(2, Math.min(5, Math.floor((remH + 5) / 25)));
-    const genres = (data.genres || []).slice(0, maxGenres);
+    const genres = (data.genres || [])
+      .slice()
+      .sort((a, b) => (Number(b.count || 0) - Number(a.count || 0)) || (Number(b.score || 0) - Number(a.score || 0)))
+      .slice(0, maxGenres);
     const topCnt = genres.length ? Math.max(1, genres[0].count) : 1;
     const gPal = GENRE_COLORS[mode];
 
