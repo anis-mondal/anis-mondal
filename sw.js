@@ -1,4 +1,4 @@
-const CACHE = 'anis-portfolio-v11';
+const CACHE = 'anis-portfolio-v12';
 const CORE = [
   '/',
   '/index.html',
@@ -7,7 +7,8 @@ const CORE = [
   '/ui/festival-popup.js',
   '/ui/scrollbar.js',
   '/ui/upi-qr.js',
-  '/ui/extras.js'
+  '/ui/extras.js',
+  '/ui/pixelfed-preview.js'
 ];
 
 self.addEventListener('install', (e) => {

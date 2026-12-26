@@ -209,41 +209,98 @@
     wrap.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { prT = 0; wake(); } }, { passive: true });
     paint();
   }
+  function springFromAnchor(el, anchorEl, isOpenFn, k, d) {
+    if (RM || !el) return () => {};
+    let raf = 0;
+    const prevTr = el.style.transition;
+    el.style.transition = 'none';
+    el.style.transform = 'none';
+    const er = el.getBoundingClientRect();
+    let ax = window.innerWidth * 0.5, ay = 64;
+    if (anchorEl) {
+      const ar = anchorEl.getBoundingClientRect();
+      if (ar.width && ar.height) { ax = ar.left + ar.width * 0.5; ay = ar.bottom + 8; }
+    }
+    const dx0 = er.width ? (ax - (er.left + er.width * 0.5)) : 0;
+    const dy0 = er.height ? (ay - (er.top + er.height * 0.5)) : -80;
+
+    let p = 0, v = 0, lt = performance.now();
+    const paint = (val) => {
+      const x = dx0 * (1 - val), y = dy0 * (1 - val);
+      const sc = Math.max(0.2, 0.24 + 0.76 * val);
+      el.style.opacity = Math.max(0, Math.min(1, val * 2.2)).toFixed(3);
+      el.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${sc.toFixed(4)})`;
+    };
+    paint(0);
+    const step = (now) => {
+      if (!isOpenFn()) { el.style.transform = ''; el.style.opacity = ''; el.style.transition = prevTr; raf = 0; return; }
+      const fdt = Math.min(0.036, Math.max(0.002, (now - lt) / 1000)); lt = now;
+      let rem = fdt;
+      while (rem > 0) {
+        const dt = Math.min(0.004, rem); rem -= dt;
+        v += ((1 - p) * k - v * d) * dt; p += v * dt;
+      }
+      paint(p);
+      if (Math.abs(1 - p) < 0.002 && Math.abs(v) < 0.015) {
+        el.style.transform = ''; el.style.opacity = ''; el.style.transition = prevTr; raf = 0;
+      } else raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => { cancelAnimationFrame(raf); el.style.transform = ''; el.style.opacity = ''; el.style.transition = prevTr; };
+  }
+
+  function initMenuOriginSpring() {
+    const nav = document.getElementById('main-nav');
+    if (!nav || nav._m3MenuSpr) return;
+    nav._m3MenuSpr = true;
+
+    const findMenuBtn = () =>
+      document.querySelector('#menu-btn, #nav-toggle, .menu-btn, header button[aria-controls="main-nav"], header button[aria-expanded]') ||
+      [...document.querySelectorAll('header button')].pop() ||
+      document.querySelector('header');
+
+    const isNavOpen = () => {
+      if (window.innerWidth > 1040) return false;
+      const cs = getComputedStyle(nav);
+      return nav.classList.contains('open') || nav.classList.contains('on') || nav.classList.contains('show') ||
+        (cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.1 && nav.getBoundingClientRect().height > 40);
+    };
+
+    let wasOpen = false, stop = () => {};
+    const check = () => {
+      const nowOpen = isNavOpen();
+      if (nowOpen && !wasOpen) {
+        stop();
+        stop = springFromAnchor(nav, findMenuBtn(), isNavOpen, 250, 17.5);
+      } else if (!nowOpen && wasOpen) {
+        stop();
+      }
+      wasOpen = nowOpen;
+    };
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(() => requestAnimationFrame(check)).observe(nav, { attributes: true, attributeFilter: ['class', 'style', 'aria-hidden', 'data-open'] });
+      const hdr = document.querySelector('header');
+      if (hdr) new MutationObserver(() => requestAnimationFrame(check)).observe(hdr, { attributes: true, subtree: true, attributeFilter: ['aria-expanded', 'class'] });
+    }
+  }
+
   function initSettingsEnhancements() {
     const dlg = document.getElementById('settings-dlg');
     if (!dlg) return;
 
-    let openRaf = 0;
-    const playOpenSpring = () => {
-      if (RM) return;
-      cancelAnimationFrame(openRaf);
-      let sc = 0.82, vsc = 1.6, y = 32, vy = 0, op = 0, lt = performance.now();
-      dlg.style.transform = `translate3d(0,${y}px,0) scale(${sc})`;
-      dlg.style.opacity = '0';
-      const step = (now) => {
-        if (!dlg.open) { dlg.style.transform = ''; dlg.style.opacity = ''; openRaf = 0; return; }
-        const fdt = Math.min(0.036, Math.max(0.002, (now - lt) / 1000)); lt = now;
-        let rem = fdt;
-        while (rem > 0) {
-          const dt = Math.min(0.004, rem); rem -= dt;
-          vsc += ((1 - sc) * 240 - vsc * 16.5) * dt; sc += vsc * dt;
-          vy += ((0 - y) * 240 - vy * 16.5) * dt; y += vy * dt;
-        }
-        op = Math.min(1, op + fdt * 5.2);
-        dlg.style.opacity = op.toFixed(3);
-        dlg.style.transform = `translate3d(0,${y.toFixed(2)}px,0) scale(${Math.max(0.5, sc).toFixed(4)})`;
-        if (op >= 1 && Math.abs(1 - sc) < 0.002 && Math.abs(vsc) < 0.015 && Math.abs(y) < 0.15 && Math.abs(vy) < 0.5) {
-          dlg.style.transform = ''; dlg.style.opacity = ''; openRaf = 0;
-        } else openRaf = requestAnimationFrame(step);
-      };
-      openRaf = requestAnimationFrame(step);
-    };
+    let stopDlgSpring = () => {};
+    const findSettingsBtn = () =>
+      document.querySelector('#settings-btn, #btn-settings, [aria-controls="settings-dlg"], header button[aria-label*="setting" i], header button[aria-label*="style" i], header button[aria-label*="typo" i], header button[title*="setting" i]') ||
+      document.querySelector('header .topbar, header');
     let wasOpen = !!dlg.open;
     if (typeof MutationObserver !== 'undefined') {
       new MutationObserver(() => {
         const nowOpen = !!dlg.open;
-        if (nowOpen && !wasOpen) playOpenSpring();
-        if (!nowOpen && wasOpen) { cancelAnimationFrame(openRaf); dlg.style.transform = ''; dlg.style.opacity = ''; }
+        if (nowOpen && !wasOpen) {
+          stopDlgSpring();
+          stopDlgSpring = springFromAnchor(dlg, findSettingsBtn(), () => !!dlg.open, 230, 17);
+        }
+        if (!nowOpen && wasOpen) stopDlgSpring();
         wasOpen = nowOpen;
       }).observe(dlg, { attributes: true, attributeFilter: ['open'] });
     }
@@ -435,7 +492,7 @@
     }, { once: true });
   }
 
-  const init = () => { initJumpTop(); initSettingsEnhancements(); initReliableUpiCopy(); registerSW(); };
+  const init = () => { initJumpTop(); initSettingsEnhancements(); initMenuOriginSpring(); initReliableUpiCopy(); registerSW(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();
 })();
