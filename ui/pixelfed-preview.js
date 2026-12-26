@@ -20,7 +20,7 @@
       '.pf-qp-wrap{display:none;width:100%;margin-top:12px}' +
       '.pf-qp-wrap.on{display:block;animation:pfFadeIn .26s cubic-bezier(.22,1,.36,1)}' +
       '@keyframes pfFadeIn{from{opacity:0;transform:translate3d(0,6px,0) scale(.98)}to{opacity:1;transform:none}}' +
-      '.pf-m3-car{position:relative;width:100%;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}' +
+      '.pf-m3-car{position:relative;width:100%;border-radius:var(--pf-r,22px);overflow:hidden;-webkit-clip-path:inset(0 round var(--pf-r,22px));clip-path:inset(0 round var(--pf-r,22px));isolation:isolate;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}' +
       '.pf-m3-car.drag{cursor:grabbing}' +
       '.pf-m3-item{position:absolute;top:0;left:0;height:100%;border-radius:22px;overflow:hidden;background:var(--surf-hi,rgba(128,128,128,.16));will-change:transform,width;cursor:pointer}' +
       '.pf-m3-item img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}' +
@@ -208,12 +208,14 @@
         slots = L0.map(([x0, w0], i) => [x0 + (L1[i][0] - x0) * t, w0 + (L1[i][1] - w0) * t]);
       }
 
+      const minW = slots.reduce((m, s) => Math.min(m, s[1]), 999);
+      const R = Math.max(16, Math.min(22, Math.floor(minW * 0.5)));
+      car.style.setProperty('--pf-r', R + 'px');
       const activeIdx = Math.max(0, Math.min(N - 1, Math.round(pos)));
       for (let i = 0; i < N; i++) {
         const x = slots[i][0], w = slots[i][1];
-        const r = Math.max(16, Math.min(24, w * 0.24));
         els[i].el.style.width = w.toFixed(2) + 'px';
-        els[i].el.style.borderRadius = r.toFixed(1) + 'px';
+        els[i].el.style.borderRadius = R + 'px';
         els[i].el.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
         const isHero = i === activeIdx && Math.abs(pos - activeIdx) < 0.32 && w > 110;
         if (els[i].badge) els[i].badge.style.opacity = isHero ? '1' : '0';
