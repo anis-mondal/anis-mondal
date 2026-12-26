@@ -47,7 +47,7 @@ module.exports = async (req, res) => {
     const anime = u && u.statistics && u.statistics.anime;
     if (!anime) return res.status(200).json({ ok: false, id: userId });
 
-    const stMap = { COMPLETED: 0, PLANNING: 0, CURRENT: 0, DROPPED: 0 };
+    const stMap = { COMPLETED: 0, PLANNING: 0, CURRENT: 0, DROPPED: 0, PAUSED: 0, REPEATING: 0 };
     (anime.statuses || []).forEach((s) => {
       if (s && s.status && Object.prototype.hasOwnProperty.call(stMap, s.status)) {
         stMap[s.status] = Number(s.count || 0);
@@ -74,7 +74,9 @@ module.exports = async (req, res) => {
         completed: stMap.COMPLETED,
         planning: stMap.PLANNING,
         watching: stMap.CURRENT,
-        dropped: stMap.DROPPED
+        dropped: stMap.DROPPED,
+        paused: stMap.PAUSED,
+        rewatching: stMap.REPEATING
       },
       genres
     });

@@ -1,52 +1,57 @@
 (() => {
   const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const vibe = (p) => { if (!RM && navigator.vibrate) try { navigator.vibrate(p); } catch (_) {} };
-  const CACHE_KEY = 'al-qp-cache-v3';
+  const CACHE_KEY = 'al-qp-cache-v4';
   const CACHE_TTL = 15 * 60 * 1000;
 
   let open = false, statsCache = null, fetchP = null, lockedH = 134, userSlug = '8395618';
   let cardEl = null, hiddenNodes = [], btnEl = null, wrapEl = null;
 
   const STATUS_META = [
-    { key: 'completed', label: 'Completed', dark: '#a6e3a1', light: '#2f8a4b' },
-    { key: 'planning',  label: 'Planning',  dark: '#a5c8ff', light: '#356ac3' },
-    { key: 'watching',  label: 'Watching',  dark: '#88e2cf', light: '#8a4fd0' },
-    { key: 'dropped',   label: 'Dropped',   dark: '#f2a29b', light: '#c94c44' }
+    { key: 'completed',  label: 'Completed',  short: 'Done',    dark: '#a6e3a1', light: '#2e8b47' },
+    { key: 'planning',   label: 'Planning',   short: 'Plan',    dark: '#9cc2ff', light: '#3268c8' },
+    { key: 'watching',   label: 'Watching',   short: 'Watch',   dark: '#64dfd6', light: '#008f9f' },
+    { key: 'dropped',    label: 'Dropped',    short: 'Drop',    dark: '#f28fa3', light: '#cf3c56' },
+    { key: 'paused',     label: 'Paused',     short: 'Pause',   dark: '#f4d86b', light: '#b38600' },
+    { key: 'rewatching', label: 'Rewatching', short: 'Rewatch', dark: '#ffa05c', light: '#dc6214' }
   ];
 
-  const GENRE_COLORS = {
-    dark: [
-      { bg: '#3e5e84', fg: '#e5f1ff' },
-      { bg: '#6e3f52', fg: '#ffe7ef' },
-      { bg: '#6c5824', fg: '#fff3d4' },
-      { bg: '#355f3d', fg: '#e4fae8' },
-      { bg: '#2f6150', fg: '#e1faf1' },
-      { bg: '#554778', fg: '#efeaff' },
-      { bg: '#663f5b', fg: '#fde8f7' },
-      { bg: '#6f4239', fg: '#ffebe6' },
-      { bg: '#2f5d6b', fg: '#e1f6fc' },
-      { bg: '#2c615f', fg: '#e0faf8' },
-      { bg: '#6e452f', fg: '#ffede3' },
-      { bg: '#5d5f2b', fg: '#f9fad9' },
-      { bg: '#474e7a', fg: '#eaefff' }
-    ],
-    light: [
-      { bg: '#cde2ff', fg: '#12335c' },
-      { bg: '#ffd6e4', fg: '#591a31' },
-      { bg: '#fae5ad', fg: '#4b3808' },
-      { bg: '#caefd1', fg: '#144220' },
-      { bg: '#c4efe2', fg: '#0f4134' },
-      { bg: '#e3d9ff', fg: '#312159' },
-      { bg: '#f7d6ef', fg: '#511c45' },
-      { bg: '#ffd9d0', fg: '#5c2115' },
-      { bg: '#c5ecf7', fg: '#103c4a' },
-      { bg: '#c2f0ed', fg: '#0d403d' },
-      { bg: '#f9dccb', fg: '#572a13' },
-      { bg: '#ecefc2', fg: '#3f4210' },
-      { bg: '#d8ddff', fg: '#20285c' }
-    ]
+  const GENRE_COLOR_MAP = {
+    'drama':         { dark: ['#3e5e84', '#e5f1ff'], light: ['#cde2ff', '#12335c'] },
+    'romance':       { dark: ['#6e3f52', '#ffe7ef'], light: ['#ffd6e4', '#591a31'] },
+    'comedy':        { dark: ['#6c5824', '#fff3d4'], light: ['#fae5ad', '#4b3808'] },
+    'slice of life': { dark: ['#355f3d', '#e4fae8'], light: ['#caefd1', '#144220'] },
+    'adventure':     { dark: ['#2f6150', '#e1faf1'], light: ['#c4efe2', '#0f4134'] },
+    'fantasy':       { dark: ['#554778', '#efeaff'], light: ['#e3d9ff', '#312159'] },
+    'supernatural':  { dark: ['#663f5b', '#fde8f7'], light: ['#f7d6ef', '#511c45'] },
+    'action':        { dark: ['#753e38', '#ffebe8'], light: ['#ffd8d2', '#5e1e17'] },
+    'sci-fi':        { dark: ['#2c5d6e', '#e0f6ff'], light: ['#c4ebf8', '#0e3b4a'] },
+    'mystery':       { dark: ['#2b615e', '#dffaf8'], light: ['#c1f0ed', '#0c3f3c'] },
+    'ecchi':         { dark: ['#72472d', '#ffede0'], light: ['#fadbc6', '#572b12'] },
+    'sports':        { dark: ['#596127', '#f7fad9'], light: ['#e8efc0', '#3a420e'] },
+    'psychological': { dark: ['#454f7d', '#eaefff'], light: ['#d6dcff', '#1e2759'] },
+    'horror':        { dark: ['#692f3a', '#ffe6eb'], light: ['#f7cad3', '#571220'] },
+    'thriller':      { dark: ['#5c3c6b', '#f4e6ff'], light: ['#ebd4f7', '#441c57'] },
+    'mecha':         { dark: ['#465b69', '#e6f2fa'], light: ['#d0e2ed', '#1e3442'] },
+    'music':         { dark: ['#6e3b67', '#ffe6fb'], light: ['#f7cff2', '#52164a'] },
+    'mahou shoujo':  { dark: ['#734461', '#ffe8f5'], light: ['#fcd4ec', '#591d42'] },
+    'hentai':        { dark: ['#6b3d4a', '#ffe6ed'], light: ['#f5ced9', '#521828'] }
   };
 
+  function genreColorFor(name, mode) {
+    const key = String(name || '').trim().toLowerCase();
+    const hit = GENRE_COLOR_MAP[key];
+    if (hit && hit[mode]) return { bg: hit[mode][0], fg: hit[mode][1] };
+    let h = 2166136261;
+    for (let i = 0; i < key.length; i++) {
+      h ^= key.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    const hue = Math.abs(h) % 360;
+    return mode === 'dark'
+      ? { bg: `hsl(${hue},36%,34%)`, fg: `hsl(${hue},85%,94%)` }
+      : { bg: `hsl(${hue},72%,86%)`, fg: `hsl(${hue},58%,20%)` };
+  }
   function injectStyles() {
     if (document.getElementById('al-qp-css')) return;
     const st = document.createElement('style');
@@ -64,8 +69,9 @@
       '.al-stat-block{display:flex;flex-direction:column;gap:5px;flex:none}' +
       '.al-seg-bar{display:flex;align-items:center;gap:4px;width:100%;height:10px}' +
       '.al-seg-pill{height:100%;border-radius:999px;min-width:8px;transform-origin:left center;transition:transform .48s cubic-bezier(.22,1,.36,1)}' +
-      '.al-leg{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;overflow:hidden;font-size:.67rem;font-weight:680;line-height:1.1;color:var(--ink-muted);font-variant-numeric:tabular-nums}' +
-      '.al-leg-it{display:inline-flex;align-items:center;gap:4px;min-width:0;white-space:nowrap}' +
+      '.al-leg{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;font-size:.66rem;font-weight:680;line-height:1.15;color:var(--ink-muted);font-variant-numeric:tabular-nums}' +
+      '.al-leg::-webkit-scrollbar{display:none}' +
+      '.al-leg-it{display:inline-flex;align-items:center;gap:3.5px;flex:none;white-space:nowrap}' +
       '.al-dot{width:7px;height:7px;border-radius:50%;flex:none}' +
       '.al-leg-num{color:var(--ink);font-weight:780}' +
       '.al-genres-wrap{position:relative;flex:1;min-height:0;margin-top:8px;padding:5px;box-sizing:border-box;border-radius:calc(var(--al-r) + 5px);background:color-mix(in srgb,var(--ink,#2b1f2d) 6.5%,transparent);overflow:hidden}' +
@@ -175,29 +181,27 @@
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     const mode = isDark ? 'dark' : 'light';
     const st = data.statuses || {};
-    const activeStatuses = STATUS_META.map((m, i) => ({
-      ...m,
-      color: m[mode],
-      val: Number(st[m.key] || 0),
-      ord: i
-    })).sort((a, b) => (b.val - a.val) || (a.ord - b.ord));
+    const activeStatuses = STATUS_META
+      .map((m, i) => ({
+        ...m,
+        color: m[mode],
+        val: Number(st[m.key] || 0),
+        ord: i
+      }))
+      .filter((s) => s.val > 0)
+      .sort((a, b) => (b.val - a.val) || (a.ord - b.ord));
     const sumSt = activeStatuses.reduce((acc, s) => acc + s.val, 0) || 1;
 
     const genres = (data.genres || [])
       .slice()
       .sort((a, b) => (Number(b.count || 0) - Number(a.count || 0)) || (Number(b.score || 0) - Number(a.score || 0)));
     const topCnt = genres.length ? Math.max(1, Number(genres[0].count || 1)) : 1;
-    const gPal = GENRE_COLORS[mode];
-
-    const compactLeg = (container.clientWidth || 300) < 310;
-    const shortLbl = { completed: 'Done', planning: 'Plan', watching: 'Watch', dropped: 'Drop' };
 
     const box = document.createElement('div');
     box.className = 'al-box';
     box.style.height = lockedH + 'px';
 
     const segsHtml = activeStatuses
-      .filter((s) => s.val > 0)
       .map((s) => {
         const flexVal = Math.max(0.03, s.val / sumSt);
         const initTf = (animate && !RM) ? 'transform:scaleX(0.01)' : '';
@@ -206,15 +210,18 @@
       .join('');
 
     const legHtml = activeStatuses
-      .map((s) => {
-        const lbl = compactLeg ? shortLbl[s.key] : s.label;
-        return `<span class="al-leg-it"><span class="al-dot" style="background:${s.color}"></span><span>${lbl}</span><span class="al-leg-num">${s.val}</span></span>`;
-      })
+      .map((s) =>
+        `<span class="al-leg-it" title="${s.label}: ${s.val}">` +
+          `<span class="al-dot" style="background:${s.color}"></span>` +
+          `<span>${s.short}</span>` +
+          `<span class="al-leg-num">${s.val}</span>` +
+        `</span>`
+      )
       .join('');
 
     const genresHtml = genres
-      .map((g, i) => {
-        const col = gPal[i % gPal.length];
+      .map((g) => {
+        const col = genreColorFor(g.name, mode);
         const pct = Math.max(26, Math.min(100, Math.round((Number(g.count || 0) / topCnt) * 100)));
         const initW = (animate && !RM) ? '22%' : (pct + '%');
         return (
