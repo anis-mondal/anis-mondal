@@ -1,4 +1,4 @@
-const CACHE = 'anis-portfolio-v13';
+const CACHE = 'anis-portfolio-v14';
 const CORE = [
   '/',
   '/index.html',
@@ -33,7 +33,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname === '/api/geo') return;
+  if (url.pathname === '/api/geo' || (url.pathname === '/api/pixelfed' && url.searchParams.has('dl'))) return;
   if (req.mode === 'navigate' || url.pathname.startsWith('/api/')) {
     e.respondWith(
       fetch(req)

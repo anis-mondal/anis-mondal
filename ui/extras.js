@@ -18,6 +18,7 @@
     '#upi-copy,#support .upi-actions .btn{touch-action:manipulation;position:relative;z-index:3}' +
     '#settings-dlg,#settings-dlg[open]{animation:none!important;transform-origin:50% 50%}' +
     '.m3-spring-run{animation:none!important;transition:none!important;will-change:transform,opacity!important}' +
+    '.m3-spring-closing{display:block!important;visibility:visible!important;pointer-events:none!important}' +
     '.m3-typo-hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;padding:13px 16px;border:0;border-radius:20px;background:var(--surf-hi,var(--surf-c,rgba(128,128,128,.12)));color:var(--ink,#f3edf7);text-align:left;cursor:pointer;font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s ease,border-radius .24s ease,transform .18s cubic-bezier(.22,1,.36,1)}' +
     '.m3-typo-hdr:active{transform:scale(.98);border-radius:16px}' +
     '.m3-typo-txt{display:flex;flex-direction:column;gap:2px;min-width:0}' +
@@ -221,6 +222,7 @@
   function springFromAnchor(el, anchorEl, isOpenFn, k, d) {
     if (RM || !el) return () => {};
     let raf = 0;
+    el.classList.remove('m3-spring-closing');
     el.classList.add('m3-spring-run');
     el.style.transform = 'none';
     el.style.opacity = '1';
@@ -228,28 +230,22 @@
     let ax = window.innerWidth * 0.5, ay = 64;
     if (anchorEl && anchorEl.isConnected) {
       const ar = anchorEl.getBoundingClientRect();
-      if (ar.width && ar.height) {
-        ax = ar.left + ar.width * 0.5;
-        ay = ar.bottom + 4;
-      }
+      if (ar.width && ar.height) { ax = ar.left + ar.width * 0.5; ay = ar.bottom + 4; }
     }
     const dx0 = er.width ? (ax - (er.left + er.width * 0.5)) : 0;
     const dy0 = er.height ? (ay - (er.top + er.height * 0.5)) : -90;
 
     let p = 0, v = 0, lt = performance.now();
     const paint = (val) => {
-      const x = dx0 * (1 - val);
-      const y = dy0 * (1 - val);
-      const sc = Math.max(0.16, 0.18 + 0.82 * val);
-      const op = Math.max(0, Math.min(1, val * 2.5));
+      const x = dx0 * (1 - val), y = dy0 * (1 - val);
+      const sc = Math.max(0.16, 0.20 + 0.80 * val);
+      const op = Math.max(0, Math.min(1, val * 2.4));
       el.style.opacity = op.toFixed(3);
       el.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${sc.toFixed(4)})`;
     };
     const cleanup = () => {
-      cancelAnimationFrame(raf);
-      raf = 0;
-      el.style.transform = '';
-      el.style.opacity = '';
+      cancelAnimationFrame(raf); raf = 0;
+      el.style.transform = ''; el.style.opacity = '';
       el.classList.remove('m3-spring-run');
     };
     paint(0);
@@ -259,33 +255,65 @@
       let rem = fdt;
       while (rem > 0) {
         const dt = Math.min(0.004, rem); rem -= dt;
-        v += ((1 - p) * k - v * d) * dt;
-        p += v * dt;
+        v += ((1 - p) * k - v * d) * dt; p += v * dt;
       }
       paint(p);
-      if (Math.abs(1 - p) < 0.0015 && Math.abs(v) < 0.01) {
-        cleanup();
-      } else {
-        raf = requestAnimationFrame(step);
-      }
+      if (Math.abs(1 - p) < 0.0012 && Math.abs(v) < 0.008) cleanup();
+      else raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
     return cleanup;
   }
 
+  function springCloseSink(el, onDone) {
+    if (RM || !el) { if (onDone) onDone(); return () => {}; }
+    let raf = 0, done = false;
+    el.classList.add('m3-spring-run');
+    let p = 0, v = -1.65, lt = performance.now();
+    const finish = () => {
+      if (done) return;
+      done = true;
+      cancelAnimationFrame(raf); raf = 0;
+      el.style.transform = ''; el.style.opacity = '';
+      el.classList.remove('m3-spring-run', 'm3-spring-closing');
+      if (onDone) onDone();
+    };
+    const step = (now) => {
+      const fdt = Math.min(0.032, Math.max(0.002, (now - lt) / 1000)); lt = now;
+      let rem = fdt;
+      while (rem > 0) {
+        const dt = Math.min(0.004, rem); rem -= dt;
+        v += ((1 - p) * 255 - v * 18.0) * dt; p += v * dt;
+      }
+      const prog = Math.max(0, Math.min(1.15, p));
+      const sc = Math.max(0.76, 1 - 0.14 * prog);
+      const tz = -30 * prog;
+      const ty = 10 * prog;
+      const rx = -3.2 * prog;
+      const op = Math.max(0, Math.pow(Math.max(0, 1 - prog * 0.96), 1.15));
+      el.style.opacity = op.toFixed(3);
+      el.style.transform = `perspective(900px) translate3d(0,${ty.toFixed(2)}px,${tz.toFixed(2)}px) rotateX(${rx.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+      if (p >= 0.94 || op <= 0.025) finish();
+      else raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => {
+      done = true; cancelAnimationFrame(raf); raf = 0;
+      el.style.transform = ''; el.style.opacity = '';
+      el.classList.remove('m3-spring-run', 'm3-spring-closing');
+    };
+  }
+
   function initMenuOriginSpring() {
-    if (window._m3MenuSprV2) return;
-    window._m3MenuSprV2 = true;
+    if (window._m3MenuSprV3) return;
+    window._m3MenuSprV3 = true;
 
     const findMenus = () => {
       const set = new Set();
       document.querySelectorAll('#main-nav, #mob-nav, #mobile-nav, #nav-drawer, #nav-menu, .mob-nav, .mobile-nav, .mobile-menu, .nav-panel, nav').forEach((n) => set.add(n));
       document.querySelectorAll('a[href="#support"]').forEach((a) => {
         for (let p = a.parentElement; p && p !== document.body; p = p.parentElement) {
-          if (p.querySelector('a[href="#hobbies"]') && p.querySelector('a[href="#socials"]')) {
-            set.add(p);
-            break;
-          }
+          if (p.querySelector('a[href="#hobbies"]') && p.querySelector('a[href="#socials"]')) { set.add(p); break; }
         }
       });
       return [...set];
@@ -293,6 +321,7 @@
 
     const isVisMenu = (el) => {
       if (!el || !el.isConnected || window.innerWidth > 1040) return false;
+      if (el.classList.contains('m3-spring-closing')) return false;
       if (el.classList.contains('open') || el.classList.contains('on') || el.classList.contains('show') || el.classList.contains('is-open') || el.getAttribute('data-open') === 'true') return true;
       const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden' || cs.pointerEvents === 'none') return false;
@@ -301,9 +330,7 @@
     };
 
     const getMenuAnchor = (menuEl) => {
-      if (lastTapBtn && lastTapBtn.isConnected && (performance.now() - lastTapAt) < 450 && !menuEl.contains(lastTapBtn)) {
-        return lastTapBtn;
-      }
+      if (lastTapBtn && lastTapBtn.isConnected && (performance.now() - lastTapAt) < 450 && !menuEl.contains(lastTapBtn)) return lastTapBtn;
       return document.querySelector('#menu-btn, #nav-toggle, .menu-btn, [aria-controls="main-nav"], [aria-expanded="true"]') ||
         [...document.querySelectorAll('header button, .topbar button')].pop() ||
         document.querySelector('header, .topbar');
@@ -320,18 +347,20 @@
         if (nowOpen && !st.open) {
           st.open = true;
           st.stop();
-          st.stop = springFromAnchor(el, getMenuAnchor(el), () => isVisMenu(el), 270, 23.0);
+          st.stop = springFromAnchor(el, getMenuAnchor(el), () => isVisMenu(el), 230, 22.5);
         } else if (!nowOpen && st.open) {
           st.open = false;
           st.stop();
+          el.classList.add('m3-spring-closing');
+          st.stop = springCloseSink(el, () => { el.classList.remove('m3-spring-closing'); });
         }
       }
     };
 
     document.addEventListener('click', (e) => {
-      const b = e.target && e.target.closest ? e.target.closest('button, [role="button"]') : null;
+      const b = e.target && e.target.closest ? e.target.closest('button, [role="button"], a[href^="#"]') : null;
       if (!b) return;
-      requestAnimationFrame(() => { scan(); setTimeout(scan, 40); });
+      requestAnimationFrame(() => { scan(); setTimeout(scan, 35); });
     }, { passive: true });
     if (typeof MutationObserver !== 'undefined') {
       new MutationObserver(() => requestAnimationFrame(scan)).observe(document.body, {
@@ -345,7 +374,25 @@
     const dlg = document.getElementById('settings-dlg');
     if (!dlg) return;
 
-    let stopDlgSpring = () => {};
+    let stopDlgSpring = () => {}, dlgClosing = false;
+    const origClose = dlg.close.bind(dlg);
+    dlg.close = (rv) => {
+      if (!dlg.open) { origClose(rv); return; }
+      if (RM) { stopDlgSpring(); origClose(rv); return; }
+      if (dlgClosing) return;
+      dlgClosing = true;
+      stopDlgSpring();
+      stopDlgSpring = springCloseSink(dlg, () => {
+        dlgClosing = false;
+        if (dlg.open) origClose(rv);
+      });
+    };
+    dlg.addEventListener('cancel', (e) => {
+      if (RM || !dlg.open) return;
+      e.preventDefault();
+      dlg.close();
+    });
+
     const findSettingsBtn = () => {
       if (lastTapBtn && lastTapBtn.isConnected && (performance.now() - lastTapAt) < 450 && !dlg.contains(lastTapBtn)) {
         return lastTapBtn;
@@ -358,10 +405,11 @@
       new MutationObserver(() => {
         const nowOpen = !!dlg.open;
         if (nowOpen && !wasOpen) {
+          dlgClosing = false;
           stopDlgSpring();
-          stopDlgSpring = springFromAnchor(dlg, findSettingsBtn(), () => !!dlg.open, 260, 22.5);
+          stopDlgSpring = springFromAnchor(dlg, findSettingsBtn(), () => !!dlg.open && !dlgClosing, 215, 22.0);
         }
-        if (!nowOpen && wasOpen) stopDlgSpring();
+        if (!nowOpen && wasOpen) { dlgClosing = false; stopDlgSpring(); }
         wasOpen = nowOpen;
       }).observe(dlg, { attributes: true, attributeFilter: ['open'] });
     }
