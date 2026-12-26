@@ -570,11 +570,46 @@
   }
   window.__burstConfetti = burstConfetti;
 
+  const FEST_SCOPE = {
+    newyear: 'global', valentines: 'global', earthday: 'global', birthday: 'global', halloween: 'global', christmas: 'global',
+    'saraswati-puja': 'wb', pohelaboishakh: 'wb', durgapuja: 'wb',
+    sankranti: 'in', republicday: 'in', shivaratri: 'in', holi: 'in', 'eid-fitr': 'in', 'eid-adha': 'in',
+    independenceday: 'in', rakhi: 'in', janmashtami: 'in', ganesh: 'in', diwali: 'in'
+  };
+  async function allowFestivalByRegion(id) {
+    const scope = FEST_SCOPE[id];
+    if (!scope || scope === 'global') return true;
+    try {
+      let geo = null;
+      try { const raw = sessionStorage.getItem('anis-fest-geo'); if (raw) geo = JSON.parse(raw); } catch (_) {}
+      if (!geo) {
+        if (!window.__festGeoP) {
+          window.__festGeoP = fetch('/api/geo', { cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : { country: '', region: '' }))
+            .catch(() => ({ country: '', region: '' }));
+        }
+        geo = await window.__festGeoP;
+        if (geo && geo.country) {
+          try { sessionStorage.setItem('anis-fest-geo', JSON.stringify(geo)); } catch (_) {}
+        }
+      }
+      const c = String((geo && geo.country) || '').toUpperCase();
+      const rg = String((geo && geo.region) || '').toUpperCase();
+      if (scope === 'wb') return c === 'IN' && (rg === 'WB' || /WEST\s*BENGAL/.test(rg));
+      if (scope === 'in') return c === 'IN';
+      return false;
+    } catch (_) { return false; }
+  }
   const deferStart = () => {
     if (!currentFestId || !isEnabled()) return;
-    const run = () => startFestival(currentFestId);
-    if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1400 });
-    else setTimeout(run, 380);
+    const launch = () => {
+      if (!isEnabled()) return;
+      if ('requestIdleCallback' in window) requestIdleCallback(() => startFestival(currentFestId), { timeout: 1400 });
+      else setTimeout(() => startFestival(currentFestId), 380);
+    };
+    const qFest = new URLSearchParams(location.search).get('fest');
+    if (qFest) { launch(); return; }
+    allowFestivalByRegion(currentFestId).then((ok) => { if (ok) launch(); });
   };
   const init = () => {
     injectToggle(); bindSecretAvatarTap(); bindUpiConfetti();

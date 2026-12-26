@@ -434,9 +434,43 @@
 
   window.__showFestivalPopup = (id) => showFestivalPopup(id, getTodayIST().iso, true);
 
+  const FEST_SCOPE = {
+    newyear: 'global', valentines: 'global', earthday: 'global', birthday: 'global', halloween: 'global', christmas: 'global',
+    'saraswati-puja': 'wb', pohelaboishakh: 'wb', durgapuja: 'wb',
+    sankranti: 'in', republicday: 'in', shivaratri: 'in', holi: 'in', 'eid-fitr': 'in', 'eid-adha': 'in',
+    independenceday: 'in', rakhi: 'in', janmashtami: 'in', ganesh: 'in', diwali: 'in'
+  };
+  async function allowFestivalByRegion(id) {
+    const scope = FEST_SCOPE[id];
+    if (!scope || scope === 'global') return true;
+    try {
+      let geo = null;
+      try { const raw = sessionStorage.getItem('anis-fest-geo'); if (raw) geo = JSON.parse(raw); } catch (_) {}
+      if (!geo) {
+        if (!window.__festGeoP) {
+          window.__festGeoP = fetch('/api/geo', { cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : { country: '', region: '' }))
+            .catch(() => ({ country: '', region: '' }));
+        }
+        geo = await window.__festGeoP;
+        if (geo && geo.country) {
+          try { sessionStorage.setItem('anis-fest-geo', JSON.stringify(geo)); } catch (_) {}
+        }
+      }
+      const c = String((geo && geo.country) || '').toUpperCase();
+      const rg = String((geo && geo.region) || '').toUpperCase();
+      if (scope === 'wb') return c === 'IN' && (rg === 'WB' || /WEST\s*BENGAL/.test(rg));
+      if (scope === 'in') return c === 'IN';
+      return false;
+    } catch (_) { return false; }
+  }
   const boot = () => {
     const det = detectPopupFestival();
-    if (det) setTimeout(() => showFestivalPopup(det.id, det.date, det.forced), 550);
+    if (!det) return;
+    if (det.forced) { setTimeout(() => showFestivalPopup(det.id, det.date, true), 550); return; }
+    allowFestivalByRegion(det.id).then((ok) => {
+      if (ok) setTimeout(() => showFestivalPopup(det.id, det.date, false), 550);
+    });
   };
   const idleBoot = () => {
     if ('requestIdleCallback' in window) requestIdleCallback(boot, { timeout: 1600 });
