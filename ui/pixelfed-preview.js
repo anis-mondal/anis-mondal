@@ -1,10 +1,17 @@
 (() => {
   const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const vibe = (p) => { if (!RM && navigator.vibrate) try { navigator.vibrate(p); } catch (_) {} };
-  const KEY = 'dev-pixelfed-preview';
+  const PREF_KEY = 'dev-pixelfed-preview';
+  const DEV_STATE_KEY = 'dev-pixelfed-devon';
 
-  let enabled = false;
-  try { enabled = localStorage.getItem(KEY) === '1'; } catch (_) {}
+  let devOn = false;
+  try { devOn = sessionStorage.getItem(DEV_STATE_KEY) === '1'; } catch (_) {}
+  let userPref = true;
+  try {
+    const saved = localStorage.getItem(PREF_KEY);
+    if (saved === '0') userPref = false;
+  } catch (_) {}
+
   let open = false, photosCache = null, fetchP = null;
   let cardEl = null, hiddenNodes = [], btnEl = null, wrapEl = null;
 
@@ -13,13 +20,14 @@
     const st = document.createElement('style');
     st.id = 'pf-qp-css';
     st.textContent =
-      '.pf-qp-hdr{display:flex!important;align-items:center;justify-content:space-between;gap:10px;width:100%}' +
-      '.pf-qp-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px 6px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--pri,#78527c) 28%,transparent);background:var(--pri-c,#f5c5f7);color:var(--on-pri-c,#2f1135);font:inherit;font-size:.76rem;font-weight:760;line-height:1;cursor:pointer;flex:none;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .2s cubic-bezier(.34,1.5,.64,1),border-radius .22s ease,background .2s ease}' +
+      '.pf-qp-hdr{display:flex!important;align-items:center!important;gap:10px;width:100%}' +
+      '.pf-qp-btn{margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:7px 12px 7px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--pri,#78527c) 28%,transparent);background:var(--pri-c,#f5c5f7);color:var(--on-pri-c,#2f1135);font:inherit;font-size:.76rem;font-weight:760;line-height:1;cursor:pointer;flex:none;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .2s cubic-bezier(.34,1.5,.64,1),border-radius .22s ease,background .2s ease}' +
       '.pf-qp-btn:active{transform:scale(.93);border-radius:14px}' +
       '.pf-qp-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .34s cubic-bezier(.34,1.56,.64,1)}' +
       '.pf-qp-btn[aria-expanded="true"] svg{transform:rotate(180deg)}' +
-      '.pf-qp-wrap{display:none;width:100%;margin-top:12px}' +
-      '.pf-qp-wrap.on{display:block}' +
+      '.pf-qp-wrap{display:none;width:100%;margin-top:14px}' +
+      '.pf-qp-wrap.on{display:block;animation:pfFadeIn .28s cubic-bezier(.22,1,.36,1)}' +
+      '@keyframes pfFadeIn{from{opacity:0;transform:translate3d(0,8px,0) scale(.97)}to{opacity:1;transform:none}}' +
       '.pf-m3-car{position:relative;width:100%;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}' +
       '.pf-m3-car.drag{cursor:grabbing}' +
       '.pf-m3-item{position:absolute;top:0;left:0;height:100%;border-radius:26px;overflow:hidden;background:var(--surf-hi,rgba(128,128,128,.16));box-shadow:0 8px 22px rgba(0,0,0,.18);will-change:transform,width;cursor:pointer}' +
@@ -36,13 +44,13 @@
   function findPixelfedCard() {
     const link = document.querySelector('a[href*="pixelfed.social"]');
     if (link) {
-      const card = link.closest('.card, .hobby-card, article, li, [class*="card"]') || link.parentElement;
+      const card = link.closest('.card, .social-card, .hobby-card, article, li, [class*="card"]') || link.parentElement;
       if (card) return card;
     }
     const heads = document.querySelectorAll('h2, h3, h4');
     for (let i = 0; i < heads.length; i++) {
       if (/pixelfed/i.test(heads[i].textContent || '')) {
-        return heads[i].closest('.card, .hobby-card, article, li, div');
+        return heads[i].closest('.card, .social-card, .hobby-card, article, li, div');
       }
     }
     return null;
@@ -122,7 +130,7 @@
       let rem = fdt;
       while (rem > 0) {
         const dt = Math.min(0.004, rem); rem -= dt;
-        vel += ((target - pos) * 220 - vel * 19.5) * dt;
+        vel += ((target - pos) * 240 - vel * 21.5) * dt;
         pos += vel * dt;
       }
       layout();
@@ -246,15 +254,48 @@
     hiddenNodes = [];
   }
 
-  window.__setDevPixelfedPreview = (on) => {
-    enabled = !!on;
-    try { localStorage.setItem(KEY, enabled ? '1' : '0'); } catch (_) {}
-    if (enabled) mount();
+  function syncVisibility() {
+    if (devOn && userPref) mount();
     else unmount();
-  };
-  window.__getDevPixelfedPreview = () => enabled;
+  }
 
-  const boot = () => { if (enabled) mount(); };
+  window.__syncDevModePixelfed = (isDev) => {
+    devOn = !!isDev;
+    try { sessionStorage.setItem(DEV_STATE_KEY, devOn ? '1' : '0'); } catch (_) {}
+    syncVisibility();
+  };
+  window.__setDevPixelfedPreview = (on) => {
+    userPref = !!on;
+    try { localStorage.setItem(PREF_KEY, userPref ? '1' : '0'); } catch (_) {}
+    syncVisibility();
+  };
+  window.__getDevPixelfedPreview = () => userPref;
+
+  function watchDevModeToast() {
+    const check = () => {
+      if (document.querySelector('[data-dev-pf], [data-dev-qr], [data-dev-fest]')) {
+        if (!devOn) window.__syncDevModePixelfed(true);
+      }
+    };
+    const scanNode = (node) => {
+      if (!node || node.nodeType !== 1) return;
+      const t = (node.textContent || '').trim();
+      if (/^Developer Mode ON$/i.test(t)) window.__syncDevModePixelfed(true);
+      else if (/^Developer Mode OFF$/i.test(t)) window.__syncDevModePixelfed(false);
+    };
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver((muts) => {
+        for (let i = 0; i < muts.length; i++) muts[i].addedNodes.forEach(scanNode);
+        check();
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+    check();
+  }
+
+  const boot = () => {
+    watchDevModeToast();
+    syncVisibility();
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();
 })();

@@ -16,7 +16,8 @@
     '@media(max-width:900px){.m3-top-btn{bottom:calc(10px + env(safe-area-inset-bottom,0px))}.m3-toast.above-top{bottom:calc(72px + env(safe-area-inset-bottom,0px))}}' +
     '.m3-toast svg{width:17px;height:17px;fill:currentColor;flex:none}' +
     '#upi-copy,#support .upi-actions .btn{touch-action:manipulation;position:relative;z-index:3}' +
-    '#settings-dlg{transform-origin:50% 50%}' +
+    '#settings-dlg,#settings-dlg[open]{animation:none!important;transform-origin:50% 50%}' +
+    '.m3-spring-run{animation:none!important;transition:none!important;will-change:transform,opacity!important}' +
     '.m3-typo-hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;padding:13px 16px;border:0;border-radius:20px;background:var(--surf-hi,var(--surf-c,rgba(128,128,128,.12)));color:var(--ink,#f3edf7);text-align:left;cursor:pointer;font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s ease,border-radius .24s ease,transform .18s cubic-bezier(.22,1,.36,1)}' +
     '.m3-typo-hdr:active{transform:scale(.98);border-radius:16px}' +
     '.m3-typo-txt{display:flex;flex-direction:column;gap:2px;min-width:0}' +
@@ -209,79 +210,135 @@
     wrap.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { prT = 0; wake(); } }, { passive: true });
     paint();
   }
+  let lastTapBtn = null, lastTapAt = 0;
+  const trackTap = (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('button, [role="button"]') : null;
+    if (b) { lastTapBtn = b; lastTapAt = performance.now(); }
+  };
+  document.addEventListener('pointerdown', trackTap, { capture: true, passive: true });
+  document.addEventListener('click', trackTap, { capture: true, passive: true });
+
   function springFromAnchor(el, anchorEl, isOpenFn, k, d) {
     if (RM || !el) return () => {};
     let raf = 0;
-    const prevTr = el.style.transition;
-    el.style.transition = 'none';
+    el.classList.add('m3-spring-run');
     el.style.transform = 'none';
+    el.style.opacity = '1';
     const er = el.getBoundingClientRect();
     let ax = window.innerWidth * 0.5, ay = 64;
-    if (anchorEl) {
+    if (anchorEl && anchorEl.isConnected) {
       const ar = anchorEl.getBoundingClientRect();
-      if (ar.width && ar.height) { ax = ar.left + ar.width * 0.5; ay = ar.bottom + 8; }
+      if (ar.width && ar.height) {
+        ax = ar.left + ar.width * 0.5;
+        ay = ar.bottom + 4;
+      }
     }
     const dx0 = er.width ? (ax - (er.left + er.width * 0.5)) : 0;
-    const dy0 = er.height ? (ay - (er.top + er.height * 0.5)) : -80;
+    const dy0 = er.height ? (ay - (er.top + er.height * 0.5)) : -90;
 
     let p = 0, v = 0, lt = performance.now();
     const paint = (val) => {
-      const x = dx0 * (1 - val), y = dy0 * (1 - val);
-      const sc = Math.max(0.2, 0.24 + 0.76 * val);
-      el.style.opacity = Math.max(0, Math.min(1, val * 2.2)).toFixed(3);
+      const x = dx0 * (1 - val);
+      const y = dy0 * (1 - val);
+      const sc = Math.max(0.16, 0.18 + 0.82 * val);
+      const op = Math.max(0, Math.min(1, val * 2.5));
+      el.style.opacity = op.toFixed(3);
       el.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${sc.toFixed(4)})`;
+    };
+    const cleanup = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      el.style.transform = '';
+      el.style.opacity = '';
+      el.classList.remove('m3-spring-run');
     };
     paint(0);
     const step = (now) => {
-      if (!isOpenFn()) { el.style.transform = ''; el.style.opacity = ''; el.style.transition = prevTr; raf = 0; return; }
-      const fdt = Math.min(0.036, Math.max(0.002, (now - lt) / 1000)); lt = now;
+      if (!isOpenFn()) { cleanup(); return; }
+      const fdt = Math.min(0.032, Math.max(0.002, (now - lt) / 1000)); lt = now;
       let rem = fdt;
       while (rem > 0) {
         const dt = Math.min(0.004, rem); rem -= dt;
-        v += ((1 - p) * k - v * d) * dt; p += v * dt;
+        v += ((1 - p) * k - v * d) * dt;
+        p += v * dt;
       }
       paint(p);
-      if (Math.abs(1 - p) < 0.002 && Math.abs(v) < 0.015) {
-        el.style.transform = ''; el.style.opacity = ''; el.style.transition = prevTr; raf = 0;
-      } else raf = requestAnimationFrame(step);
+      if (Math.abs(1 - p) < 0.0015 && Math.abs(v) < 0.01) {
+        cleanup();
+      } else {
+        raf = requestAnimationFrame(step);
+      }
     };
     raf = requestAnimationFrame(step);
-    return () => { cancelAnimationFrame(raf); el.style.transform = ''; el.style.opacity = ''; el.style.transition = prevTr; };
+    return cleanup;
   }
 
   function initMenuOriginSpring() {
-    const nav = document.getElementById('main-nav');
-    if (!nav || nav._m3MenuSpr) return;
-    nav._m3MenuSpr = true;
+    if (window._m3MenuSprV2) return;
+    window._m3MenuSprV2 = true;
 
-    const findMenuBtn = () =>
-      document.querySelector('#menu-btn, #nav-toggle, .menu-btn, header button[aria-controls="main-nav"], header button[aria-expanded]') ||
-      [...document.querySelectorAll('header button')].pop() ||
-      document.querySelector('header');
-
-    const isNavOpen = () => {
-      if (window.innerWidth > 1040) return false;
-      const cs = getComputedStyle(nav);
-      return nav.classList.contains('open') || nav.classList.contains('on') || nav.classList.contains('show') ||
-        (cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.1 && nav.getBoundingClientRect().height > 40);
+    const findMenus = () => {
+      const set = new Set();
+      document.querySelectorAll('#main-nav, #mob-nav, #mobile-nav, #nav-drawer, #nav-menu, .mob-nav, .mobile-nav, .mobile-menu, .nav-panel, nav').forEach((n) => set.add(n));
+      document.querySelectorAll('a[href="#support"]').forEach((a) => {
+        for (let p = a.parentElement; p && p !== document.body; p = p.parentElement) {
+          if (p.querySelector('a[href="#hobbies"]') && p.querySelector('a[href="#socials"]')) {
+            set.add(p);
+            break;
+          }
+        }
+      });
+      return [...set];
     };
 
-    let wasOpen = false, stop = () => {};
-    const check = () => {
-      const nowOpen = isNavOpen();
-      if (nowOpen && !wasOpen) {
-        stop();
-        stop = springFromAnchor(nav, findMenuBtn(), isNavOpen, 250, 17.5);
-      } else if (!nowOpen && wasOpen) {
-        stop();
+    const isVisMenu = (el) => {
+      if (!el || !el.isConnected || window.innerWidth > 1040) return false;
+      if (el.classList.contains('open') || el.classList.contains('on') || el.classList.contains('show') || el.classList.contains('is-open') || el.getAttribute('data-open') === 'true') return true;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.pointerEvents === 'none') return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 120 && r.height > 80;
+    };
+
+    const getMenuAnchor = (menuEl) => {
+      if (lastTapBtn && lastTapBtn.isConnected && (performance.now() - lastTapAt) < 450 && !menuEl.contains(lastTapBtn)) {
+        return lastTapBtn;
       }
-      wasOpen = nowOpen;
+      return document.querySelector('#menu-btn, #nav-toggle, .menu-btn, [aria-controls="main-nav"], [aria-expanded="true"]') ||
+        [...document.querySelectorAll('header button, .topbar button')].pop() ||
+        document.querySelector('header, .topbar');
     };
+
+    const states = new WeakMap();
+    const scan = () => {
+      const menus = findMenus();
+      for (let i = 0; i < menus.length; i++) {
+        const el = menus[i];
+        let st = states.get(el);
+        if (!st) { st = { open: isVisMenu(el), stop: () => {} }; states.set(el, st); continue; }
+        const nowOpen = isVisMenu(el);
+        if (nowOpen && !st.open) {
+          st.open = true;
+          st.stop();
+          st.stop = springFromAnchor(el, getMenuAnchor(el), () => isVisMenu(el), 270, 23.0);
+        } else if (!nowOpen && st.open) {
+          st.open = false;
+          st.stop();
+        }
+      }
+    };
+
+    document.addEventListener('click', (e) => {
+      const b = e.target && e.target.closest ? e.target.closest('button, [role="button"]') : null;
+      if (!b) return;
+      requestAnimationFrame(() => { scan(); setTimeout(scan, 40); });
+    }, { passive: true });
     if (typeof MutationObserver !== 'undefined') {
-      new MutationObserver(() => requestAnimationFrame(check)).observe(nav, { attributes: true, attributeFilter: ['class', 'style', 'aria-hidden', 'data-open'] });
-      const hdr = document.querySelector('header');
-      if (hdr) new MutationObserver(() => requestAnimationFrame(check)).observe(hdr, { attributes: true, subtree: true, attributeFilter: ['aria-expanded', 'class'] });
+      new MutationObserver(() => requestAnimationFrame(scan)).observe(document.body, {
+        attributes: true, subtree: true, attributeFilter: ['class', 'style', 'open', 'aria-expanded', 'aria-hidden', 'data-open']
+      });
     }
+    scan();
   }
 
   function initSettingsEnhancements() {
@@ -289,16 +346,20 @@
     if (!dlg) return;
 
     let stopDlgSpring = () => {};
-    const findSettingsBtn = () =>
-      document.querySelector('#settings-btn, #btn-settings, [aria-controls="settings-dlg"], header button[aria-label*="setting" i], header button[aria-label*="style" i], header button[aria-label*="typo" i], header button[title*="setting" i]') ||
-      document.querySelector('header .topbar, header');
+    const findSettingsBtn = () => {
+      if (lastTapBtn && lastTapBtn.isConnected && (performance.now() - lastTapAt) < 450 && !dlg.contains(lastTapBtn)) {
+        return lastTapBtn;
+      }
+      return document.querySelector('#settings-btn, #btn-settings, [aria-controls="settings-dlg"], header button[aria-label*="setting" i], header button[aria-label*="style" i], header button[aria-label*="typo" i], .topbar button') ||
+        document.querySelector('header, .topbar');
+    };
     let wasOpen = !!dlg.open;
     if (typeof MutationObserver !== 'undefined') {
       new MutationObserver(() => {
         const nowOpen = !!dlg.open;
         if (nowOpen && !wasOpen) {
           stopDlgSpring();
-          stopDlgSpring = springFromAnchor(dlg, findSettingsBtn(), () => !!dlg.open, 230, 17);
+          stopDlgSpring = springFromAnchor(dlg, findSettingsBtn(), () => !!dlg.open, 260, 22.5);
         }
         if (!nowOpen && wasOpen) stopDlgSpring();
         wasOpen = nowOpen;
