@@ -1,4 +1,4 @@
-const CACHE = 'anis-portfolio-v17';
+const CACHE = 'anis-portfolio-v18';
 const CORE = [
   '/',
   '/index.html',
@@ -9,7 +9,8 @@ const CORE = [
   '/ui/upi-qr.js',
   '/ui/extras.js',
   '/ui/pixelfed-preview.js',
-  '/ui/anilist-preview.js'
+  '/ui/anilist-preview.js',
+  '/ui/gh-id.js'
 ];
 
 self.addEventListener('install', (e) => {

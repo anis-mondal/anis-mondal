@@ -1,5 +1,7 @@
 export default async function handler(req, res) {
-  const USER = 'anis-mondal';
+  const USER_ID = 285584881;
+  const FALLBACK_USER = 'anis-mondal';
+  let USER = FALLBACK_USER;
   const TOKEN = (process.env.GITHUB_TOKEN || '').trim();
   const ghHeaders = {
     'User-Agent': 'anis-mondal-portfolio',
@@ -14,9 +16,23 @@ export default async function handler(req, res) {
     return r.json();
   };
 
+  const resolveUser = () => getJson(`https://api.github.com/user/${USER_ID}`).catch(() => getJson(`https://api.github.com/users/${FALLBACK_USER}`));
+  if (req.query && (req.query.go || req.query.profile)) {
+    let u = null;
+    try { u = await resolveUser(); } catch (_) {}
+    const login = (u && u.login) || FALLBACK_USER;
+    const htmlUrl = (u && u.html_url) || `https://github.com/${login}`;
+    res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=3600');
+    if (req.query.go) {
+      res.writeHead(302, { Location: htmlUrl });
+      return res.end();
+    }
+    return res.status(200).json({ ok: true, id: (u && u.id) || USER_ID, login, html_url: htmlUrl });
+  }
   try {
-    const [user, rawRepos, prData, issueData] = await Promise.all([
-      getJson(`https://api.github.com/users/${USER}`),
+    const user = await resolveUser();
+    USER = (user && user.login) ? user.login : FALLBACK_USER;
+    const [rawRepos, prData, issueData] = await Promise.all([
       getJson(`https://api.github.com/users/${USER}/repos?type=public&sort=updated&per_page=100`),
       getJson(`https://api.github.com/search/issues?per_page=1&q=${encodeURIComponent(`author:${USER} is:pr is:public`)}`).catch(() => ({ total_count: 0 })),
       getJson(`https://api.github.com/search/issues?per_page=1&q=${encodeURIComponent(`author:${USER} is:issue -is:pr is:public`)}`).catch(() => ({ total_count: 0 }))
