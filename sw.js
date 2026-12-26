@@ -1,10 +1,11 @@
-const CACHE = 'anis-portfolio-v28';
+const CACHE = 'anis-portfolio-v29';
 const CORE = [
   '/',
   '/index.html',
   '/site.webmanifest',
   '/ui/festivals.js',
   '/ui/festival-popup.js',
+  '/ui/regional-festivals.js',
   '/ui/scrollbar.js',
   '/ui/upi-qr.js',
   '/ui/extras.js',
