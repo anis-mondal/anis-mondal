@@ -948,18 +948,17 @@ h1, h2, h3, .brand-link {
     }
     .swatch-btn.is-active { border-color: var(--ink); border-radius: 13px; transform: scale(1.08); }
 
-    /* Coupled Spring-Chain Scroll Reveal (Low Bounce, Smooth Catch-Up) */
+    /* GPU Compositor WAAPI Spring Scroll Reveal (Buttery 60/90/120fps) */
     html.has-js .fx-reveal {
       opacity: 0;
-      transform: translate3d(0, 46px, 0) scale(0.965);
-      transition: none !important;
+      transform: translate3d(0, 38px, 0) scale(0.97);
       will-change: transform, opacity;
     }
     html.has-js .fx-reveal.fx-card {
-      transform: translate3d(0, 62px, 0) scale(0.945);
+      transform: translate3d(0, 48px, 0) scale(0.955);
     }
     html.has-js .fx-reveal.fx-pill {
-      transform: translate3d(0, 38px, 0) scale(0.90);
+      transform: translate3d(0, 30px, 0) scale(0.92);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -2893,7 +2892,7 @@ transform-origin: center center;
         requestAnimationFrame(() => requestAnimationFrame(() => car.classList.add('is-ready')));
       }
 
-      /* 8. Coupled Spring-Chain Scroll Reveal & Elastic Card Binding */
+      /* 8. GPU Compositor WAAPI Spring-Physics Scroll Reveal (Buttery 120fps) */
       function initScrollReveal(scope = document) {
         const cardSel = '.hub-card, .step-card, .soc-card, .support-banner';
         const pillSel = '.hobby-pill';
@@ -2911,10 +2910,40 @@ transform-origin: center center;
         }
 
         const kindOf = (el) => el.matches(pillSel) ? 'pill' : (el.matches(cardSel) ? 'card' : 'head');
-        const PROFILES = {
-          head: { y0: 44, sc0: 0.965, k: 135, d: 20.2, thresh: 0.28 },
-          card: { y0: 62, sc0: 0.945, k: 130, d: 19.6, thresh: 0.36 },
-          pill: { y0: 38, sc0: 0.90,  k: 165, d: 21.8, thresh: 0.24 }
+
+        function buildSpringFrames(y0, sc0, k, d, steps = 28) {
+          let p = 0, v = 0, t = 0;
+          const dt = 0.002, hist = [[0, 0]];
+          for (let i = 0; i < 1500; i++) {
+            t += dt;
+            v += ((1 - p) * k - v * d) * dt;
+            p += v * dt;
+            hist.push([t, p]);
+            if (t > 0.25 && Math.abs(1 - p) < 0.0015 && Math.abs(v) < 0.012) break;
+          }
+          const dur = Math.round(t * 1000);
+          const frames = [];
+          for (let i = 0; i <= steps; i++) {
+            const u = i / steps;
+            const idx = Math.min(hist.length - 1, Math.round((u * t) / dt));
+            const val = i === steps ? 1 : hist[idx][1];
+            const y = y0 * (1 - val);
+            const sc = sc0 + (1 - sc0) * val;
+            const opU = Math.min(1, u / 0.44);
+            const op = opU * opU * (3 - 2 * opU);
+            frames.push({
+              offset: u,
+              opacity: Number(op.toFixed(3)),
+              transform: `translate3d(0,${y.toFixed(2)}px,0) scale3d(${sc.toFixed(4)},${sc.toFixed(4)},1)`
+            });
+          }
+          return { dur, frames };
+        }
+
+        const SPRINGS = {
+          head: buildSpringFrames(38, 0.97,  145, 20.8),
+          card: buildSpringFrames(48, 0.955, 135, 19.6),
+          pill: buildSpringFrames(30, 0.92,  185, 22.4)
         };
 
         els.forEach(el => {
@@ -2925,63 +2954,30 @@ transform-origin: center center;
           else if (kind === 'pill') el.classList.add('fx-pill');
         });
 
-        const active = [];
-        let rvRaf = 0, rvLast = 0;
+        const animateEl = (el, delayMs) => {
+          if (el.dataset.rvDone) return;
+          el.dataset.rvDone = '1';
+          const kind = el.dataset.rvKind || 'head';
+          const sp = SPRINGS[kind];
 
-        const paintReveal = (it) => {
-          const { el, cfg, p, op } = it;
-          const y = cfg.y0 * (1 - p);
-          const sc = Math.max(0.84, cfg.sc0 + (1 - cfg.sc0) * p);
-          el.style.opacity = op.toFixed(3);
-          el.style.transform = `translate3d(0,${y.toFixed(2)}px,0) scale3d(${sc.toFixed(4)},${sc.toFixed(4)},1)`;
-        };
-
-        const stepReveal = (now) => {
-          const fdt = Math.min(0.036, Math.max(0.002, (now - rvLast) / 1000));
-          rvLast = now;
-
-          for (let i = 0; i < active.length; i++) {
-            const it = active[i];
-            if (it.done) continue;
-            if (!it.released) {
-              const prev = it.prev;
-              if (!prev || prev.done || prev.p >= it.cfg.thresh || (now - it.queuedAt) > 220) {
-                it.released = true;
-              } else {
-                continue;
-              }
-            }
-
-            const prevP = (it.prev && !it.prev.done) ? it.prev.p : 1;
-            const target = it.prev ? Math.min(1, prevP * 1.14) : 1;
-            it.op = Math.min(1, it.op + fdt / 0.28);
-
-            let rem = fdt;
-            while (rem > 0) {
-              const dt = Math.min(0.004, rem);
-              rem -= dt;
-              it.v += ((target - it.p) * it.cfg.k - it.v * it.cfg.d) * dt;
-              it.p += it.v * dt;
-            }
-
-            if (target >= 0.999 && it.op >= 1 && Math.abs(1 - it.p) < 0.0025 && Math.abs(it.v) < 0.015) {
-              it.done = true;
-              it.p = 1;
-              it.el.classList.remove('fx-reveal', 'fx-card', 'fx-pill');
-              it.el.style.opacity = '';
-              it.el.style.transform = '';
-              it.el.style.willChange = '';
-            } else {
-              paintReveal(it);
-            }
+          if (typeof el.animate !== 'function') {
+            el.classList.remove('fx-reveal', 'fx-card', 'fx-pill');
+            return;
           }
 
-          for (let i = active.length - 1; i >= 0; i--) {
-            if (active[i].done) active.splice(i, 1);
-          }
-
-          if (active.length) rvRaf = requestAnimationFrame(stepReveal);
-          else rvRaf = 0;
+          const anim = el.animate(sp.frames, {
+            duration: sp.dur,
+            delay: delayMs,
+            easing: 'linear',
+            fill: 'both'
+          });
+          const finish = () => {
+            el.classList.remove('fx-reveal', 'fx-card', 'fx-pill');
+            el.style.willChange = '';
+            try { anim.cancel(); } catch (_) {}
+          };
+          anim.onfinish = finish;
+          anim.oncancel = () => { el.classList.remove('fx-reveal', 'fx-card', 'fx-pill'); el.style.willChange = ''; };
         };
 
         const launchBatch = (batch) => {
@@ -2990,27 +2986,11 @@ transform-origin: center center;
             const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
             return (Math.abs(ra.top - rb.top) > 18) ? (ra.top - rb.top) : (ra.left - rb.left);
           });
-          const now = performance.now();
-          let chainPrev = active.length ? active[active.length - 1] : null;
-          batch.forEach((el) => {
-            if (el.dataset.rvDone) return;
-            el.dataset.rvDone = '1';
+          batch.forEach((el, idx) => {
             const kind = el.dataset.rvKind || 'head';
-            const cfg = PROFILES[kind];
-            const node = {
-              el, cfg, prev: chainPrev,
-              p: 0, v: 0, op: 0,
-              released: !chainPrev,
-              queuedAt: now,
-              done: false
-            };
-            active.push(node);
-            chainPrev = node;
+            const gap = kind === 'pill' ? 45 : 78;
+            animateEl(el, Math.min(idx * gap, 240));
           });
-          if (!rvRaf && active.length) {
-            rvLast = performance.now();
-            rvRaf = requestAnimationFrame(stepReveal);
-          }
         };
 
         const io = new IntersectionObserver((entries) => {
@@ -3021,12 +3001,12 @@ transform-origin: center center;
             entering.push(en.target);
           });
           if (entering.length) launchBatch(entering);
-        }, { rootMargin: '0px 0px -14% 0px', threshold: 0.12 });
+        }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
 
         els.forEach(el => io.observe(el));
 
         requestAnimationFrame(() => {
-          const cutY = window.innerHeight * 0.86;
+          const cutY = window.innerHeight * 0.88;
           const visible = els.filter(el => !el.dataset.rvDone && el.getBoundingClientRect().top < cutY);
           visible.forEach(el => io.unobserve(el));
           if (visible.length) launchBatch(visible);
