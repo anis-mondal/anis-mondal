@@ -948,16 +948,18 @@ h1, h2, h3, .brand-link {
     }
     .swatch-btn.is-active { border-color: var(--ink); border-radius: 13px; transform: scale(1.08); }
 
-    /* Spring-Physics Scroll Reveal */
-    html.has-js .fx-reveal { opacity: 0; transform: translate3d(0, 26px, 0);}
-    html.has-js .fx-reveal.is-in {
-      opacity: 1; transform: none;
-      transition: opacity 0.5s cubic-bezier(0.2, 0, 0, 1), transform 0.62s cubic-bezier(0.34, 1.32, 0.42, 1);
+    /* Real Sub-Stepped Spring-Physics Scroll Reveal */
+    html.has-js .fx-reveal {
+      opacity: 0;
+      transform: translate3d(0, 36px, 0) scale(0.96);
+      transition: none !important;
+      will-change: transform, opacity;
     }
-    html.has-js .fx-reveal.fx-pop { transform: translate3d(0, 34px, 0) scale(0.94); }
-    html.has-js .fx-reveal.fx-pop.is-in {
-      opacity: 1; transform: none;
-      transition: opacity 0.45s cubic-bezier(0.2, 0, 0, 1), transform 0.7s cubic-bezier(0.34, 1.4, 0.42, 1);
+    html.has-js .fx-reveal.fx-card {
+      transform: perspective(900px) translate3d(0, 48px, 0) rotateX(4deg) scale(0.915);
+    }
+    html.has-js .fx-reveal.fx-pill {
+      transform: translate3d(0, 32px, 0) scale(0.84);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -2891,54 +2893,138 @@ transform-origin: center center;
         requestAnimationFrame(() => requestAnimationFrame(() => car.classList.add('is-ready')));
       }
 
-      /* 8. Spring-Physics Scroll Reveal */
+      /* 8. Real 60/120fps Sub-Stepped Spring-Physics Scroll Reveal */
       function initScrollReveal(scope = document) {
-        const popSel = '.step-card, .hub-card, .hobby-pill';
-        const liftSel = '.sec-head, .support-banner';
-        const els = [...scope.querySelectorAll(`${popSel}, ${liftSel}`)]
+        const cardSel = '.hub-card, .step-card, .soc-card, .support-banner';
+        const pillSel = '.hobby-pill';
+        const headSel = '.sec-head';
+        const els = [...scope.querySelectorAll(`${headSel}, ${cardSel}, ${pillSel}`)]
           .filter(el => !el.closest('.showcase-car') && !el.closest('header') && !el.closest('.float-dock') && !el.dataset.rvDone);
-
-        els.forEach(el => {
-          el.classList.add('fx-reveal');
-          if (el.matches(popSel)) el.classList.add('fx-pop');
-          const sibs = el.parentElement ? [...el.parentElement.children].filter(x => x.classList.contains('fx-reveal')) : [];
-          const idx = sibs.indexOf(el);
-          if (idx > 0) el.style.transitionDelay = `${Math.min(idx * 60, 300)}ms`;
-        });
-
-        const revealEl = (el) => {
-          if (el.dataset.rvDone) return;
-          el.dataset.rvDone = '1';
-          el.classList.add('is-in');
-          const delayMs = parseFloat(el.style.transitionDelay) || 0;
-          setTimeout(() => {
-            el.classList.remove('fx-reveal', 'fx-pop', 'is-in');
-            el.style.transitionDelay = '';
-          }, delayMs + 760);
-        };
+        if (!els.length) return;
 
         if (reduceMotion || !('IntersectionObserver' in window)) {
           els.forEach(el => {
             el.dataset.rvDone = '1';
-            el.classList.remove('fx-reveal', 'fx-pop', 'is-in');
-            el.style.transitionDelay = '';
+            el.classList.remove('fx-reveal', 'fx-card', 'fx-pill');
           });
           return;
         }
 
-        const io = new IntersectionObserver(entries => {
+        const kindOf = (el) => el.matches(pillSel) ? 'pill' : (el.matches(cardSel) ? 'card' : 'head');
+        const PROFILES = {
+          head: { y0: 34, sc0: 0.965, rx0: 0,   k: 155, d: 16.5, v0: 0.5 },
+          card: { y0: 48, sc0: 0.915, rx0: 4.0, k: 175, d: 15.6, v0: 0.8 },
+          pill: { y0: 32, sc0: 0.84,  rx0: 0,   k: 235, d: 16.4, v0: 1.1 }
+        };
+
+        els.forEach(el => {
+          const kind = kindOf(el);
+          el.dataset.rvKind = kind;
+          el.classList.add('fx-reveal');
+          if (kind === 'card') el.classList.add('fx-card');
+          else if (kind === 'pill') el.classList.add('fx-pill');
+        });
+
+        let lastSY = window.scrollY, lastST = performance.now(), scrollSpd = 0;
+        window.addEventListener('scroll', () => {
+          const now = performance.now(), sy = window.scrollY;
+          const dt = Math.max(8, now - lastST) / 1000;
+          scrollSpd = scrollSpd * 0.4 + Math.min(2200, Math.abs(sy - lastSY) / dt) * 0.6;
+          lastSY = sy; lastST = now;
+        }, { passive: true });
+
+        const active = [];
+        let rvRaf = 0, rvLast = 0;
+
+        const paintItem = (it) => {
+          const { el, cfg, p, op } = it;
+          const y = cfg.y0 * (1 - p);
+          const sc = Math.max(0.75, cfg.sc0 + (1 - cfg.sc0) * p);
+          el.style.opacity = op.toFixed(3);
+          if (cfg.rx0 > 0) {
+            const rx = cfg.rx0 * (1 - p);
+            el.style.transform = `perspective(900px) translate3d(0,${y.toFixed(2)}px,0) rotateX(${rx.toFixed(2)}deg) scale3d(${sc.toFixed(4)},${sc.toFixed(4)},1)`;
+          } else {
+            el.style.transform = `translate3d(0,${y.toFixed(2)}px,0) scale3d(${sc.toFixed(4)},${sc.toFixed(4)},1)`;
+          }
+        };
+
+        const stepReveal = (now) => {
+          const fdt = Math.min(0.036, Math.max(0.002, (now - rvLast) / 1000));
+          rvLast = now;
+
+          for (let i = active.length - 1; i >= 0; i--) {
+            const it = active[i];
+            if (now < it.startAt) continue;
+
+            it.op = Math.min(1, it.op + fdt / 0.24);
+            let rem = fdt;
+            while (rem > 0) {
+              const dt = Math.min(0.004, rem);
+              rem -= dt;
+              it.v += ((1 - it.p) * it.cfg.k - it.v * it.cfg.d) * dt;
+              it.p += it.v * dt;
+            }
+
+            const done = it.op >= 1 && Math.abs(1 - it.p) < 0.002 && Math.abs(it.v) < 0.015;
+            if (done) {
+              it.el.classList.remove('fx-reveal', 'fx-card', 'fx-pill');
+              it.el.style.opacity = '';
+              it.el.style.transform = '';
+              it.el.style.willChange = '';
+              active.splice(i, 1);
+            } else {
+              paintItem(it);
+            }
+          }
+
+          if (active.length) rvRaf = requestAnimationFrame(stepReveal);
+          else rvRaf = 0;
+        };
+
+        const launchBatch = (batch) => {
+          if (!batch.length) return;
+          batch.sort((a, b) => {
+            const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+            return (Math.abs(ra.top - rb.top) > 18) ? (ra.top - rb.top) : (ra.left - rb.left);
+          });
+          const now = performance.now();
+          const boost = Math.min(1.5, scrollSpd / 1000);
+          batch.forEach((el, idx) => {
+            if (el.dataset.rvDone) return;
+            el.dataset.rvDone = '1';
+            const kind = el.dataset.rvKind || 'head';
+            const cfg = PROFILES[kind];
+            const gap = kind === 'pill' ? 42 : 68;
+            active.push({
+              el, cfg,
+              p: 0, v: cfg.v0 + boost * 0.7, op: 0,
+              startAt: now + Math.min(idx * gap, 260)
+            });
+          });
+          if (!rvRaf && active.length) {
+            rvLast = performance.now();
+            rvRaf = requestAnimationFrame(stepReveal);
+          }
+        };
+
+        const io = new IntersectionObserver((entries) => {
+          const entering = [];
           entries.forEach(en => {
             if (!en.isIntersecting) return;
-            revealEl(en.target);
             io.unobserve(en.target);
+            entering.push(en.target);
           });
-        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+          if (entering.length) launchBatch(entering);
+        }, { rootMargin: '0px 0px -2% 0px', threshold: 0.04 });
 
         els.forEach(el => io.observe(el));
+
         requestAnimationFrame(() => {
-          const thresholdY = innerHeight * 0.92;
-          const visible = els.filter(el => el.getBoundingClientRect().top < thresholdY);
-          visible.forEach(el => { revealEl(el); io.unobserve(el); });
+          const cutY = window.innerHeight * 0.96;
+          const visible = els.filter(el => !el.dataset.rvDone && el.getBoundingClientRect().top < cutY);
+          visible.forEach(el => io.unobserve(el));
+          if (visible.length) launchBatch(visible);
         });
       }
       initScrollReveal();
