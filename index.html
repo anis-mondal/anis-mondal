@@ -948,18 +948,18 @@ h1, h2, h3, .brand-link {
     }
     .swatch-btn.is-active { border-color: var(--ink); border-radius: 13px; transform: scale(1.08); }
 
-    /* Real Sub-Stepped Spring-Physics Scroll Reveal */
+    /* Coupled Spring-Chain Scroll Reveal (Low Bounce, Smooth Catch-Up) */
     html.has-js .fx-reveal {
       opacity: 0;
-      transform: translate3d(0, 36px, 0) scale(0.96);
+      transform: translate3d(0, 46px, 0) scale(0.965);
       transition: none !important;
       will-change: transform, opacity;
     }
     html.has-js .fx-reveal.fx-card {
-      transform: perspective(900px) translate3d(0, 48px, 0) rotateX(4deg) scale(0.915);
+      transform: translate3d(0, 62px, 0) scale(0.945);
     }
     html.has-js .fx-reveal.fx-pill {
-      transform: translate3d(0, 32px, 0) scale(0.84);
+      transform: translate3d(0, 38px, 0) scale(0.90);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -2893,7 +2893,7 @@ transform-origin: center center;
         requestAnimationFrame(() => requestAnimationFrame(() => car.classList.add('is-ready')));
       }
 
-      /* 8. Real 60/120fps Sub-Stepped Spring-Physics Scroll Reveal */
+      /* 8. Coupled Spring-Chain Scroll Reveal & Elastic Card Binding */
       function initScrollReveal(scope = document) {
         const cardSel = '.hub-card, .step-card, .soc-card, .support-banner';
         const pillSel = '.hobby-pill';
@@ -2912,9 +2912,9 @@ transform-origin: center center;
 
         const kindOf = (el) => el.matches(pillSel) ? 'pill' : (el.matches(cardSel) ? 'card' : 'head');
         const PROFILES = {
-          head: { y0: 34, sc0: 0.965, rx0: 0,   k: 155, d: 16.5, v0: 0.5 },
-          card: { y0: 48, sc0: 0.915, rx0: 4.0, k: 175, d: 15.6, v0: 0.8 },
-          pill: { y0: 32, sc0: 0.84,  rx0: 0,   k: 235, d: 16.4, v0: 1.1 }
+          head: { y0: 44, sc0: 0.965, k: 135, d: 20.2, thresh: 0.28 },
+          card: { y0: 62, sc0: 0.945, k: 130, d: 19.6, thresh: 0.36 },
+          pill: { y0: 38, sc0: 0.90,  k: 165, d: 21.8, thresh: 0.24 }
         };
 
         els.forEach(el => {
@@ -2925,57 +2925,59 @@ transform-origin: center center;
           else if (kind === 'pill') el.classList.add('fx-pill');
         });
 
-        let lastSY = window.scrollY, lastST = performance.now(), scrollSpd = 0;
-        window.addEventListener('scroll', () => {
-          const now = performance.now(), sy = window.scrollY;
-          const dt = Math.max(8, now - lastST) / 1000;
-          scrollSpd = scrollSpd * 0.4 + Math.min(2200, Math.abs(sy - lastSY) / dt) * 0.6;
-          lastSY = sy; lastST = now;
-        }, { passive: true });
-
         const active = [];
         let rvRaf = 0, rvLast = 0;
 
-        const paintItem = (it) => {
+        const paintReveal = (it) => {
           const { el, cfg, p, op } = it;
           const y = cfg.y0 * (1 - p);
-          const sc = Math.max(0.75, cfg.sc0 + (1 - cfg.sc0) * p);
+          const sc = Math.max(0.84, cfg.sc0 + (1 - cfg.sc0) * p);
           el.style.opacity = op.toFixed(3);
-          if (cfg.rx0 > 0) {
-            const rx = cfg.rx0 * (1 - p);
-            el.style.transform = `perspective(900px) translate3d(0,${y.toFixed(2)}px,0) rotateX(${rx.toFixed(2)}deg) scale3d(${sc.toFixed(4)},${sc.toFixed(4)},1)`;
-          } else {
-            el.style.transform = `translate3d(0,${y.toFixed(2)}px,0) scale3d(${sc.toFixed(4)},${sc.toFixed(4)},1)`;
-          }
+          el.style.transform = `translate3d(0,${y.toFixed(2)}px,0) scale3d(${sc.toFixed(4)},${sc.toFixed(4)},1)`;
         };
 
         const stepReveal = (now) => {
           const fdt = Math.min(0.036, Math.max(0.002, (now - rvLast) / 1000));
           rvLast = now;
 
-          for (let i = active.length - 1; i >= 0; i--) {
+          for (let i = 0; i < active.length; i++) {
             const it = active[i];
-            if (now < it.startAt) continue;
+            if (it.done) continue;
+            if (!it.released) {
+              const prev = it.prev;
+              if (!prev || prev.done || prev.p >= it.cfg.thresh || (now - it.queuedAt) > 220) {
+                it.released = true;
+              } else {
+                continue;
+              }
+            }
 
-            it.op = Math.min(1, it.op + fdt / 0.24);
+            const prevP = (it.prev && !it.prev.done) ? it.prev.p : 1;
+            const target = it.prev ? Math.min(1, prevP * 1.14) : 1;
+            it.op = Math.min(1, it.op + fdt / 0.28);
+
             let rem = fdt;
             while (rem > 0) {
               const dt = Math.min(0.004, rem);
               rem -= dt;
-              it.v += ((1 - it.p) * it.cfg.k - it.v * it.cfg.d) * dt;
+              it.v += ((target - it.p) * it.cfg.k - it.v * it.cfg.d) * dt;
               it.p += it.v * dt;
             }
 
-            const done = it.op >= 1 && Math.abs(1 - it.p) < 0.002 && Math.abs(it.v) < 0.015;
-            if (done) {
+            if (target >= 0.999 && it.op >= 1 && Math.abs(1 - it.p) < 0.0025 && Math.abs(it.v) < 0.015) {
+              it.done = true;
+              it.p = 1;
               it.el.classList.remove('fx-reveal', 'fx-card', 'fx-pill');
               it.el.style.opacity = '';
               it.el.style.transform = '';
               it.el.style.willChange = '';
-              active.splice(i, 1);
             } else {
-              paintItem(it);
+              paintReveal(it);
             }
+          }
+
+          for (let i = active.length - 1; i >= 0; i--) {
+            if (active[i].done) active.splice(i, 1);
           }
 
           if (active.length) rvRaf = requestAnimationFrame(stepReveal);
@@ -2989,18 +2991,21 @@ transform-origin: center center;
             return (Math.abs(ra.top - rb.top) > 18) ? (ra.top - rb.top) : (ra.left - rb.left);
           });
           const now = performance.now();
-          const boost = Math.min(1.5, scrollSpd / 1000);
-          batch.forEach((el, idx) => {
+          let chainPrev = active.length ? active[active.length - 1] : null;
+          batch.forEach((el) => {
             if (el.dataset.rvDone) return;
             el.dataset.rvDone = '1';
             const kind = el.dataset.rvKind || 'head';
             const cfg = PROFILES[kind];
-            const gap = kind === 'pill' ? 42 : 68;
-            active.push({
-              el, cfg,
-              p: 0, v: cfg.v0 + boost * 0.7, op: 0,
-              startAt: now + Math.min(idx * gap, 260)
-            });
+            const node = {
+              el, cfg, prev: chainPrev,
+              p: 0, v: 0, op: 0,
+              released: !chainPrev,
+              queuedAt: now,
+              done: false
+            };
+            active.push(node);
+            chainPrev = node;
           });
           if (!rvRaf && active.length) {
             rvLast = performance.now();
@@ -3016,16 +3021,80 @@ transform-origin: center center;
             entering.push(en.target);
           });
           if (entering.length) launchBatch(entering);
-        }, { rootMargin: '0px 0px -2% 0px', threshold: 0.04 });
+        }, { rootMargin: '0px 0px -14% 0px', threshold: 0.12 });
 
         els.forEach(el => io.observe(el));
 
         requestAnimationFrame(() => {
-          const cutY = window.innerHeight * 0.96;
+          const cutY = window.innerHeight * 0.86;
           const visible = els.filter(el => !el.dataset.rvDone && el.getBoundingClientRect().top < cutY);
           visible.forEach(el => io.unobserve(el));
           if (visible.length) launchBatch(visible);
         });
+
+        if (!window._m3SpringChainBound && 'translate' in document.documentElement.style) {
+          window._m3SpringChainBound = true;
+          const chainEls = [...document.querySelectorAll('.hub-card, .step-card, .soc-card, .support-banner')];
+          const cStates = chainEls.map((el) => ({ el, y: 0, v: 0 }));
+          let lastSY = window.scrollY, cRaf = 0, cLast = 0;
+
+          const stepChain = (now) => {
+            const fdt = Math.min(0.036, Math.max(0.002, (now - cLast) / 1000));
+            cLast = now;
+            let any = false;
+
+            for (let i = 0; i < cStates.length; i++) {
+              const s = cStates[i];
+              if (s.el.classList.contains('fx-reveal')) {
+                if (s.y !== 0) { s.y = 0; s.v = 0; s.el.style.translate = ''; }
+                continue;
+              }
+              const prevY = i > 0 ? cStates[i - 1].y : 0;
+              let rem = fdt;
+              while (rem > 0) {
+                const dt = Math.min(0.004, rem);
+                rem -= dt;
+                const fAnchor = (0 - s.y) * 115;
+                const fBind = (prevY - s.y) * 34;
+                s.v += (fAnchor + fBind - s.v * 18.8) * dt;
+                s.y += s.v * dt;
+              }
+              if (Math.abs(s.y) < 0.08 && Math.abs(s.v) < 0.8) {
+                s.y = 0; s.v = 0;
+                s.el.style.translate = '';
+              } else {
+                s.el.style.translate = `0px ${s.y.toFixed(2)}px`;
+                any = true;
+              }
+            }
+
+            if (any) cRaf = requestAnimationFrame(stepChain);
+            else cRaf = 0;
+          };
+
+          window.addEventListener('scroll', () => {
+            const sy = window.scrollY;
+            const dy = sy - lastSY;
+            lastSY = sy;
+            if (Math.abs(dy) < 0.5) return;
+
+            const vh = window.innerHeight;
+            let visRank = 0;
+            for (let i = 0; i < cStates.length; i++) {
+              const s = cStates[i];
+              if (s.el.classList.contains('fx-reveal')) continue;
+              const r = s.el.getBoundingClientRect();
+              if (r.bottom < -120 || r.top > vh + 120) continue;
+              const factor = Math.min(0.46, 0.14 + visRank * 0.09);
+              s.y = Math.max(-24, Math.min(24, s.y + dy * factor));
+              visRank++;
+            }
+            if (visRank > 0 && !cRaf) {
+              cLast = performance.now();
+              cRaf = requestAnimationFrame(stepChain);
+            }
+          }, { passive: true });
+        }
       }
       initScrollReveal();
 
