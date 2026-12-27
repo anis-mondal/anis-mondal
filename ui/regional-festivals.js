@@ -679,9 +679,19 @@
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
   }
 
+  let lastAutoRegionalId = null;
   async function startRegionalCanvas(festId, isPrev = false) {
     const fest = REGIONAL_MAP[festId];
     if (RM || !fest || (!isPrev && !isFestiveEnabled())) { stopRegionalCanvas(); return; }
+    if (!window.__festCoord) window.__festCoord = { owner: null, stopFn: null, label: '' };
+    if (window.__festCoord.owner && window.__festCoord.owner !== 'regional') {
+      if (isPrev && typeof window.__festCoord.stopFn === 'function') window.__festCoord.stopFn();
+      else if (!isPrev) return;
+    }
+    window.__festCoord.owner = 'regional';
+    window.__festCoord.stopFn = stopRegionalCanvas;
+    window.__festCoord.label = fest.label;
+    if (typeof window.__ensureFestToggle === 'function') window.__ensureFestToggle(fest.label);
     activeFestId = festId;
     previewMode = !!isPrev;
     stopLoopOnly();
@@ -704,6 +714,7 @@
   }
 
   function stopRegionalCanvas() {
+    if (window.__festCoord && window.__festCoord.owner === 'regional') { window.__festCoord.owner = null; window.__festCoord.stopFn = null; }
     stopLoopOnly();
     activeFestId = null;
     previewMode = false;
@@ -1120,6 +1131,9 @@
     const hit = todayMatches.find((f) => f.countries.includes(country));
     if (!hit) return;
 
+    if (window.__festCoord && window.__festCoord.owner && window.__festCoord.owner !== 'regional') return;
+    lastAutoRegionalId = hit.id;
+    if (typeof window.__ensureFestToggle === 'function') window.__ensureFestToggle(hit.label);
     if (isFestiveEnabled()) startRegionalCanvas(hit.id, false);
     setTimeout(() => showRegionalPopup(hit.id, todayIsoLocal(), false), 650);
   }
@@ -1127,6 +1141,7 @@
   window.__showRegionalPopup = (id) => showRegionalPopup(id, todayIsoLocal(), true);
   window.__startRegionalFestival = (id) => startRegionalCanvas(id, true);
   window.__stopRegionalFestival = () => stopRegionalCanvas();
+  window.__resumeRegionalFestival = () => { if (lastAutoRegionalId) startRegionalCanvas(lastAutoRegionalId, false); };
 
   const idleBoot = () => {
     if ('requestIdleCallback' in window) requestIdleCallback(bootRegional, { timeout: 1600 });

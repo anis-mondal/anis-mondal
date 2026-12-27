@@ -67,6 +67,7 @@
   const FESTIVALS = {
     birthday:        { label: 'My Birthday (15 Jul)', count: 32, dir: -1, speed: [10, 22], sway: [10, 22], size: [14, 26], spin: [-0.2, 0.2], opacity: [0.46, 0.90], sprites: () => ['cake', 'balloon1', 'balloon2', 'star'] },
     christmas:       { label: 'Christmas Snow', count: 38, dir: 1, speed: [11, 23], sway: [8, 18], size: [9, 20], spin: [-0.24, 0.24], opacity: [0.34, 0.84], sprites: (d) => d ? ['snowDark', 'snowDotDark', 'snowDotDark'] : ['snowLight', 'snowDotLight', 'snowDotLight'] },
+    wintersnow:      { label: 'Winter Snow', count: 30, dir: 1, speed: [10, 21], sway: [8, 18], size: [8, 18], spin: [-0.22, 0.22], opacity: [0.30, 0.78], sprites: (d) => d ? ['snowDark', 'snowDotDark', 'snowDotDark'] : ['snowLight', 'snowDotLight', 'snowDotLight'] },
     newyear:         { label: 'New Year Sparkles', count: 30, dir: 1, speed: [12, 24], sway: [10, 22], size: [6, 13], spin: [-0.35, 0.35], opacity: [0.42, 0.86], colors: ['#ffd54f', '#f48fb1', '#90caf9', '#a5d6a7', '#ce93d8'], shapes: ['circle', 'star'] },
     sankranti:       { label: 'Makar Sankranti', count: 22, dir: -1, speed: [9, 19], sway: [14, 26], size: [15, 25], spin: [-0.15, 0.15], opacity: [0.45, 0.86], sprites: () => ['kite'] },
     republicday:     { label: 'Republic Day', count: 26, dir: 1, speed: [11, 22], sway: [10, 20], size: [7, 13], spin: [-0.26, 0.26], opacity: [0.42, 0.84], colors: ['#ff9933', '#ffffff', '#138808'], shapes: ['pill', 'circle'] },
@@ -94,6 +95,7 @@
     const { iso, mmdd } = getTodayIST();
     if (mmdd === '07-15') return 'birthday';
     if (mmdd >= '12-23' && mmdd <= '12-26') return 'christmas';
+    if (mmdd >= '12-27' && mmdd <= '12-30') return 'wintersnow';
     if (mmdd >= '12-31' || mmdd <= '01-02') return 'newyear';
     if (mmdd >= '01-14' && mmdd <= '01-15') return 'sankranti';
     if (mmdd === '01-26') return 'republicday';
@@ -333,6 +335,15 @@
     currentFestId = festId;
     if (RM || !currentFestId || !FESTIVALS[currentFestId]) { stopFestival(); return; }
     if (!devMode && !isEnabled()) return;
+    if (!window.__festCoord) window.__festCoord = { owner: null, stopFn: null, label: '' };
+    if (window.__festCoord.owner && window.__festCoord.owner !== 'core') {
+      if (devMode && typeof window.__festCoord.stopFn === 'function') window.__festCoord.stopFn();
+      else if (!devMode) return;
+    }
+    window.__festCoord.owner = 'core';
+    window.__festCoord.stopFn = stopFestival;
+    window.__festCoord.label = FESTIVALS[currentFestId].label;
+    injectToggle(FESTIVALS[currentFestId].label);
     stopLoopOnly(); const myStartGen = loopGen, cfg = FESTIVALS[currentFestId];
     if (cfg.sprites) await ensureSprites(cfg.sprites(isDark()));
     if (myStartGen !== loopGen) return;
@@ -344,6 +355,7 @@
   }
 
   function stopFestival() {
+    if (window.__festCoord && window.__festCoord.owner === 'core') { window.__festCoord.owner = null; window.__festCoord.stopFn = null; }
     stopLoopOnly(); particles = [];
     if (ctx && canvas) { ctx.clearRect(0, 0, W, H); canvas.style.display = 'none'; }
   }
@@ -430,21 +442,39 @@
     });
   }
 
-  function injectToggle() {
+  function injectToggle(customLabel) {
     const dlgInner = document.querySelector('#settings-dlg .dlg-inner');
-    if (!dlgInner || document.getElementById('festive-toggle-row')) return;
+    if (!dlgInner) return;
+    const activeLabel = customLabel || (currentFestId && FESTIVALS[currentFestId] ? FESTIVALS[currentFestId].label : '') || (window.__festCoord && window.__festCoord.label) || '';
+    const existing = document.getElementById('festive-toggle-row');
+    if (!devMode && !activeLabel) {
+      if (existing) existing.remove();
+      return;
+    }
+    const festText = activeLabel || 'Dev Mode';
+    if (existing) {
+      const sub = document.getElementById('festive-sub-lbl');
+      if (sub) sub.textContent = `(${festText})`;
+      return;
+    }
     const row = document.createElement('div'); row.id = 'festive-toggle-row'; row.className = 'ctl-row';
-    const festText = currentFestId ? FESTIVALS[currentFestId].label : 'Auto (No festival today)';
     row.innerHTML = `<label class="ctl-label" style="cursor:pointer;margin:0"><span>Festive Effects <small id="festive-sub-lbl" style="opacity:.7">(${festText})</small></span><input type="checkbox" id="festive-toggle-cb" ${isEnabled() ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--pri);cursor:pointer"></label>`;
     dlgInner.appendChild(row);
     row.querySelector('#festive-toggle-cb').addEventListener('change', (e) => {
       const on = e.target.checked;
       try { localStorage.setItem(PREF_KEY, on ? '1' : '0'); } catch {}
-      if (on) startFestival(currentFestId || autoFestId || 'christmas');
-      else stopFestival();
+      if (on) {
+        if (currentFestId || autoFestId) startFestival(currentFestId || autoFestId);
+        else if (typeof window.__resumeRegionalFestival === 'function') window.__resumeRegionalFestival();
+        else if (devMode) startFestival('christmas');
+      } else {
+        stopFestival();
+        if (typeof window.__stopRegionalFestival === 'function') window.__stopRegionalFestival();
+      }
       if (devMode) renderDevFestivalList();
     });
   }
+  window.__ensureFestToggle = injectToggle;
 
   // --- 6. Material You Spring Confetti Burst (Custom 60/120fps Canvas Engine) ---
   let confCv = null, confCtx = null, confList = [], confRaf = 0, confLast = 0;
@@ -571,7 +601,7 @@
   window.__burstConfetti = burstConfetti;
 
   const FEST_SCOPE = {
-    newyear: 'global', valentines: 'global', earthday: 'global', birthday: 'global', halloween: 'global', christmas: 'global',
+    newyear: 'global', valentines: 'global', earthday: 'global', birthday: 'global', halloween: 'global', christmas: 'global', wintersnow: 'global',
     'saraswati-puja': 'in', pohelaboishakh: 'in', durgapuja: 'in',
     sankranti: 'in', republicday: 'in', shivaratri: 'in', holi: 'in',
     independenceday: 'in', rakhi: 'in', janmashtami: 'in', ganesh: 'in', diwali: 'in',
@@ -624,7 +654,7 @@
     allowFestivalByRegion(currentFestId).then((ok) => { if (ok) launch(); });
   };
   const init = () => {
-    injectToggle(); bindSecretAvatarTap(); bindUpiConfetti();
+    bindSecretAvatarTap(); bindUpiConfetti();
     if (document.readyState === 'complete') deferStart();
     else window.addEventListener('load', deferStart, { once: true });
   };
