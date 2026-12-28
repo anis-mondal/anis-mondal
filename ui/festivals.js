@@ -214,7 +214,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
     'saraswati-puja':{ label: 'Saraswati Puja', count: 26, dir: 1, speed: [10, 20], sway: [10, 22], size: [16, 26], spin: [-0.20, 0.20], opacity: [0.58, 0.94], sprites: () => ['ext:blossom', 'ext:lotus', 'ext:books', 'ext:music-notes', 'ext:conch', 'marigold'] },
     valentines:      { label: "Valentine's Hearts", count: 26, dir: -1, speed: [9, 19], sway: [10, 20], size: [16, 27], spin: [-0.16, 0.16], opacity: [0.58, 0.94], sprites: () => ['ext:heart', 'ext:cupid-heart', 'ext:rose', 'ext:bouquet', 'heart'] },
     shivaratri:      { label: 'Maha Shivaratri', count: 24, dir: 0, speed: [7, 15], sway: [9, 18], size: [16, 26], spin: [-0.14, 0.14], opacity: [0.56, 0.92], sprites: () => ['ext:crescent', 'ext:trident', 'bel', 'ext:conch', 'ext:sparkles'] },
-    holi:            { label: 'Holi Colors', count: 28, dir: 0, speed: [8, 18], sway: [12, 22], size: [10, 21], spin: [-0.14, 0.14], opacity: [0.30, 0.64], colors: ['#f48fb1', '#81d4fa', '#fff176', '#a5d6a7', '#ce93d8', '#ffab91'], shapes: ['circle'] },
+    holi:            { label: 'Holi Colors', count: 14, dir: 0, speed: [6, 13], sway: [10, 20], size: [6, 12], spin: [-0.15, 0.15], opacity: [0.22, 0.48], colors: ['#ff2a85', '#ffb300', '#00bcd4', '#76ff03', '#9c27b0', '#ff5722'], shapes: ['circle'] },
     ramadan:         { label: 'Ramadan Kareem', count: 24, dir: 0, speed: [7, 15], sway: [8, 18], size: [16, 26], spin: [-0.14, 0.14], opacity: [0.56, 0.92], sprites: () => ['ext:crescent', 'ext:mosque', 'lantern', 'ext:sparkles'] },
     'eid-fitr':      { label: 'Eid-ul-Fitr', count: 26, dir: -1, speed: [8, 18], sway: [9, 19], size: [16, 27], spin: [-0.15, 0.15], opacity: [0.58, 0.94], sprites: () => ['ext:crescent', 'ext:mosque', 'lantern', 'ext:glow-star', 'ext:gift'] },
     pohelaboishakh:  { label: 'Pohela Boishakh', count: 26, dir: 1, speed: [10, 20], sway: [10, 20], size: [16, 26], spin: [-0.20, 0.20], opacity: [0.58, 0.94], sprites: () => ['ext:hibiscus', 'ext:blossom', 'shiuli', 'marigold', 'dhak', 'ext:music-notes'] },
@@ -329,6 +329,95 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
       shape: cfg.shapes ? pick(cfg.shapes) : 'circle'
     };
   }
+  const HOLI_COLORS = ['#ff2a85', '#ffb300', '#00bcd4', '#76ff03', '#9c27b0', '#ff5722', '#ff4081', '#2979ff'];
+  let holiSparks = [], holiRings = [], holiNextAuto = 0, holiLastNow = 0, holiLastMove = 0;
+
+  function spawnHoliBurst(cx, cy, power = 1) {
+    if (currentFestId !== 'holi' || !running) return;
+    const darkNow = isDark();
+    const primary = adaptColor(pick(HOLI_COLORS), darkNow);
+    const secondary = adaptColor(pick(HOLI_COLORS), darkNow);
+    holiRings.push({ x: cx, y: cy, r: 4, maxR: rand(52, 94) * power, life: 0, dur: rand(0.45, 0.72), color: primary });
+    const cap = W < 760 ? 150 : 230;
+    const count = Math.round(rand(18, 26) * power);
+    for (let i = 0; i < count && holiSparks.length < cap; i++) {
+      const ang = (Math.PI * 2 * i) / count + rand(-0.14, 0.14);
+      const spd = rand(78, 245) * power;
+      const isCore = i % 3 === 0;
+      holiSparks.push({
+        x: cx, y: cy, px: cx, py: cy,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+        size: isCore ? rand(2.6, 4.4) : rand(1.6, 3.2),
+        life: 0, dur: rand(0.75, 1.35), drag: rand(2.2, 3.4), grav: rand(34, 70),
+        color: isCore ? secondary : primary, twinkle: rand(0, Math.PI * 2)
+      });
+    }
+  }
+
+  function stepHoliBursts() {
+    if (currentFestId !== 'holi') {
+      if (holiSparks.length || holiRings.length) { holiSparks = []; holiRings = []; }
+      holiLastNow = 0;
+      return;
+    }
+    const now = performance.now();
+    const dtFrame = Math.min(0.036, Math.max(0.002, (now - (holiLastNow || now)) / 1000));
+    holiLastNow = now;
+    if (now >= holiNextAuto) {
+      holiNextAuto = now + rand(780, 1380);
+      spawnHoliBurst(rand(W * 0.14, W * 0.86), rand(H * 0.14, H * 0.78), rand(0.85, 1.15));
+    }
+    const darkNow = isDark();
+    ctx.save();
+    if (darkNow) ctx.globalCompositeOperation = 'lighter';
+    for (let i = holiRings.length - 1; i >= 0; i--) {
+      const rg = holiRings[i];
+      rg.life += dtFrame;
+      if (rg.life >= rg.dur) { holiRings.splice(i, 1); continue; }
+      const u = rg.life / rg.dur;
+      const r = rg.r + (rg.maxR - rg.r) * (1 - Math.pow(1 - u, 3));
+      ctx.globalAlpha = (1 - u) * (darkNow ? 0.44 : 0.30);
+      ctx.strokeStyle = rg.color;
+      ctx.lineWidth = Math.max(1, 3.2 * (1 - u));
+      ctx.beginPath(); ctx.arc(rg.x, rg.y, r, 0, Math.PI * 2); ctx.stroke();
+    }
+    for (let i = holiSparks.length - 1; i >= 0; i--) {
+      const s = holiSparks[i];
+      s.life += dtFrame;
+      if (s.life >= s.dur) { holiSparks.splice(i, 1); continue; }
+      s.px = s.x; s.py = s.y;
+      const decay = Math.exp(-s.drag * dtFrame);
+      s.vx *= decay; s.vy = s.vy * decay + s.grav * dtFrame;
+      s.x += s.vx * dtFrame; s.y += s.vy * dtFrame;
+      const u = s.life / s.dur;
+      const fade = u < 0.15 ? (u / 0.15) : Math.pow(1 - (u - 0.15) / 0.85, 1.35);
+      const flick = 0.78 + 0.22 * Math.sin(elapsed * 18 + s.twinkle);
+      const alpha = Math.max(0, Math.min(1, fade * flick * (darkNow ? 0.96 : 0.86)));
+      ctx.globalAlpha = alpha * 0.65;
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = Math.max(1, s.size * (1 - u * 0.45));
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(s.px, s.py); ctx.lineTo(s.x, s.y); ctx.stroke();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = s.color;
+      ctx.beginPath(); ctx.arc(s.x, s.y, Math.max(0.8, s.size * 0.65 * (1 - u * 0.3)), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  window.addEventListener('pointerdown', (e) => {
+    if (currentFestId === 'holi' && running) spawnHoliBurst(e.clientX, e.clientY, 1.15);
+  }, { passive: true });
+  window.addEventListener('pointermove', (e) => {
+    if (currentFestId !== 'holi' || !running) return;
+    if (e.pointerType === 'mouse' && e.buttons === 0) return;
+    const now = performance.now();
+    if (now - holiLastMove > 105) {
+      holiLastMove = now;
+      spawnHoliBurst(e.clientX, e.clientY, 0.72);
+    }
+  }, { passive: true });
+
   function drawParticle(p) {
     const px = p.x + p.ox, py = p.y + p.oy, r = p.size * Math.max(0.05, p.sc);
     if (px < -r * 2 || px > W + r * 2 || py < -r * 2 || py > H + r * 2) return;
@@ -441,6 +530,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
       }
       drawParticle(p);
     }
+    stepHoliBursts();
     rafId = requestAnimationFrame((t) => step(t, myGen));
   }
 
@@ -514,7 +604,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
 
   function stopFestival() {
     if (window.__festCoord && window.__festCoord.owner === 'core') { window.__festCoord.owner = null; window.__festCoord.stopFn = null; }
-    stopLoopOnly(); particles = [];
+    stopLoopOnly(); particles = []; holiSparks = []; holiRings = []; holiLastNow = 0;
     if (ctx && canvas) { ctx.clearRect(0, 0, W, H); canvas.style.display = 'none'; }
   }
 

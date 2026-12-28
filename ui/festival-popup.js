@@ -491,3 +491,87 @@
   if (document.readyState === 'complete') idleBoot();
   else window.addEventListener('load', idleBoot, { once: true });
 })();
+
+(() => {
+  if (window.__m3PopIconKinetic) return;
+  window.__m3PopIconKinetic = true;
+
+  function ensureKineticCSS() {
+    if (document.getElementById('m3-pop-kinetic-css')) return;
+    const st = document.createElement('style');
+    st.id = 'm3-pop-kinetic-css';
+    st.textContent =
+      '.fp-ic,.rfp-ic{position:relative;will-change:transform,filter}' +
+      '.fp-ic::before,.rfp-ic::before{content:"";position:absolute;inset:-9px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--fp-pri) 26%,transparent) 0%,transparent 70%);opacity:0;pointer-events:none;z-index:-1;animation:m3AuraPulse 2.4s ease-in-out infinite}' +
+      '.fp-ic svg,.rfp-ic svg{display:block;transform-origin:50% 50%;will-change:transform,opacity}' +
+      '.m3-ic-paused .fp-ic,.m3-ic-paused .fp-ic::before,.m3-ic-paused .fp-ic svg,.m3-ic-paused .rfp-ic,.m3-ic-paused .rfp-ic::before,.m3-ic-paused .rfp-ic svg{animation-play-state:paused!important}' +
+      '@keyframes m3AuraPulse{0%,100%{transform:scale(.82);opacity:.28}50%{transform:scale(1.22);opacity:.78}}' +
+      '@keyframes m3Flicker{0%,100%{transform:scale(1,1) rotate(0deg)}22%{transform:scale(.95,1.08) rotate(-2.5deg)}48%{transform:scale(1.05,.96) rotate(2deg)}74%{transform:scale(.97,1.06) rotate(-1.5deg)}}' +
+      '@keyframes m3Bloom{0%,100%{transform:scale(.94) rotate(-5deg)}50%{transform:scale(1.10) rotate(6deg)}}' +
+      '@keyframes m3Heartbeat{0%,100%{transform:scale(1)}14%{transform:scale(1.20)}28%{transform:scale(.97)}42%{transform:scale(1.14)}64%{transform:scale(1)}}' +
+      '@keyframes m3Burst{0%,100%{transform:scale(.92) rotate(0deg);opacity:.9}38%{transform:scale(1.15) rotate(10deg);opacity:1}70%{transform:scale(.98) rotate(-6deg);opacity:.95}}' +
+      '@keyframes m3Swing{0%,100%{transform:rotate(-9deg) translateY(0)}50%{transform:rotate(9deg) translateY(-2px)}}' +
+      '@keyframes m3Rock{0%,100%{transform:rotate(-8deg) scale(.96)}50%{transform:rotate(8deg) scale(1.06)}}' +
+      '@keyframes m3SpinSoft{0%{transform:rotate(0deg) scale(.96)}50%{transform:rotate(180deg) scale(1.07)}100%{transform:rotate(360deg) scale(.96)}}' +
+      '@keyframes m3Splash{0%,100%{transform:translateY(-2px) scale(.95,1.07)}50%{transform:translateY(3px) scale(1.09,.91)}}' +
+      '@keyframes m3Wave{0%,100%{transform:skewX(-4deg) rotate(-4deg) scale(1)}50%{transform:skewX(4deg) rotate(5deg) scale(1.06)}}' +
+      '@keyframes m3Bounce{0%,100%{transform:translateY(1px) scale(1.04,.96)}45%{transform:translateY(-5px) scale(.96,1.07)}}' +
+      '@keyframes m3Twinkle{0%,100%{transform:scale(.90) rotate(-6deg);opacity:.82}50%{transform:scale(1.16) rotate(8deg);opacity:1}}' +
+      '@keyframes m3Sway{0%,100%{transform:translateX(-2px) rotate(-7deg)}50%{transform:translateX(2px) rotate(7deg)}}' +
+      '.m3-k-flicker svg{animation:m3Flicker 1.35s ease-in-out infinite;transform-origin:50% 82%}' +
+      '.m3-k-bloom svg{animation:m3Bloom 2.8s ease-in-out infinite}' +
+      '.m3-k-heartbeat svg{animation:m3Heartbeat 1.55s ease-in-out infinite}' +
+      '.m3-k-burst svg{animation:m3Burst 1.9s cubic-bezier(.34,1.3,.4,1) infinite}' +
+      '.m3-k-swing svg{animation:m3Swing 2.4s ease-in-out infinite;transform-origin:50% 10%}' +
+      '.m3-k-rock svg{animation:m3Rock 2.9s ease-in-out infinite}' +
+      '.m3-k-spin svg{animation:m3SpinSoft 8.5s linear infinite}' +
+      '.m3-k-splash svg{animation:m3Splash 1.7s ease-in-out infinite}' +
+      '.m3-k-wave svg{animation:m3Wave 2.1s ease-in-out infinite;transform-origin:20% 80%}' +
+      '.m3-k-bounce svg{animation:m3Bounce 1.85s ease-in-out infinite}' +
+      '.m3-k-twinkle svg{animation:m3Twinkle 1.8s ease-in-out infinite}' +
+      '.m3-k-sway svg{animation:m3Sway 2.6s ease-in-out infinite;transform-origin:50% 85%}' +
+      '@media (prefers-reduced-motion:reduce){.fp-ic::before,.rfp-ic::before,.fp-ic svg,.rfp-ic svg{animation:none!important}}';
+    document.head.appendChild(st);
+  }
+
+  function pickKinetic(txt) {
+    const t = (txt || '').toLowerCase();
+    if (/diwali|bonfire|flame|diya|fire\b/.test(t)) return 'flicker';
+    if (/valentine|heart/.test(t)) return 'heartbeat';
+    if (/sakura|flower|durga|puja|marigold|lotus|tulip|nowruz|muertos|spring|pohela|boishakh|ganesh|saraswati/.test(t)) return 'bloom';
+    if (/holi|new year|birthday|july|swiss|firework/.test(t)) return 'burst';
+    if (/lantern|lunar|krathong/.test(t)) return 'swing';
+    if (/eid|ramadan|moon|autumn|chuseok|shiva|janmashtami/.test(t)) return 'rock';
+    if (/christmas|snow|winter|sun|australia|midsummer|solstice/.test(t)) return 'spin';
+    if (/songkran|water/.test(t)) return 'splash';
+    if (/flag|independence|victory|republic|bastille|unity|cinco/.test(t)) return 'wave';
+    if (/carnival|mask|king|crown|easter|halloween|rakhi|sankranti|kite/.test(t)) return 'bounce';
+    if (/tanabata|star/.test(t)) return 'twinkle';
+    return 'sway';
+  }
+
+  function enhanceCard(card) {
+    if (!card || card.dataset.m3KinDone) return;
+    card.dataset.m3KinDone = '1';
+    ensureKineticCSS();
+    const ic = card.querySelector('.fp-ic, .rfp-ic');
+    if (ic) ic.classList.add('m3-k-' + pickKinetic(card.textContent));
+    const pp = card.querySelector('#fp-pp, #rfp-pp');
+    if (pp) pp.addEventListener('click', () => card.classList.toggle('m3-ic-paused'));
+  }
+
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver((muts) => {
+      for (const m of muts) {
+        for (const n of m.addedNodes) {
+          if (n.nodeType !== 1) continue;
+          if (n.matches && n.matches('#fp-card, #rfp-card')) enhanceCard(n);
+          else if (n.querySelector) {
+            const c = n.querySelector('#fp-card, #rfp-card');
+            if (c) enhanceCard(c);
+          }
+        }
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+})();
