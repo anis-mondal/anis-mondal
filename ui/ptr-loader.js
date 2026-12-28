@@ -187,17 +187,17 @@
 
   // High-contrast Material 3 Expressive 7-shape refreshing sequence (starts cleanly at SoftBurst)
   const CONTOURS = [
-    roundedPolygon(starVerts(10, 1.0, 0.70), 0.13, 0.13),              // 0: 10-point Soft burst (exact pull target)
-    roundedPolygon(starVerts(4,  1.0, 0.72, Math.PI / 4), 0.40, 0.28), // 1: 4-sided cookie
+    roundedPolygon(starVerts(10, 1.0, 0.70), 0.13, 0.13),              // 0: 10-point Soft burst (pull target)
+    roundedPolygon(starVerts(9,  1.0, 0.87), 0.25, 0.23),              // 1: 9-sided cookie
     roundedPolygon(polyVerts(5, -Math.PI / 2), 0.24),                  // 2: Pentagon
-    pillContour(1.94, 1.46),                                           // 3: Pill
-    roundedPolygon(starVerts(8,  1.0, 0.76), 0.18, 0.16),              // 4: Sunny
-    roundedPolygon(starVerts(9,  1.0, 0.86), 0.24, 0.22),              // 5: 9-sided cookie
-    ovalContour(1.0, 0.62, -Math.PI / 4)                               // 6: Oval
+    pillContour(1.94, 1.48),                                           // 3: Pill
+    roundedPolygon(starVerts(8,  1.0, 0.77), 0.19, 0.17),              // 4: Sunny
+    roundedPolygon(starVerts(4,  1.0, 0.73, Math.PI / 4), 0.41, 0.29), // 5: 4-sided cookie
+    ovalContour(1.0, 0.63, -Math.PI / 4)                               // 6: Oval
   ];
 
   // Genuine 2nd-order underdamped spring starting smoothly from rest (+18% bouncy overshoot)
-  const ZETA = 0.48, OMEGA = 8.4, SQ = Math.sqrt(1 - ZETA * ZETA), WD = OMEGA * SQ, ZRAT = ZETA / SQ;
+  const ZETA = 0.55, OMEGA = 9.4, SQ = Math.sqrt(1 - ZETA * ZETA), WD = OMEGA * SQ, ZRAT = ZETA / SQ;
   const SPRING_END = 1 - Math.exp(-ZETA * OMEGA) * (Math.cos(WD) + ZRAT * Math.sin(WD));
   function springMorph(u) {
     if (u <= 0) return 0;
@@ -225,13 +225,13 @@
     );
   }
 
-  const HIDE_Y = -68, REST_Y = 74, THRESH = 60, STEP_MS = 680;
+  const HIDE_Y = -68, REST_Y = 74, THRESH = 60, STEP_MS = 650;
   let state = 'idle';
   let y = HIDE_Y, vy = 0, sc = 0.72, vsc = 0, op = 0;
   let tgtY = HIDE_Y, tgtSc = 0.72, tgtOp = 0;
   let startY = 0, startX = 0, pullDist = 0, crossed = false;
   let spinStart = 0, pullRot = 0, pullBloom = 0, pullBloomV = 0, tgtPullBloom = 0;
-  let rafId = 0, lastT = 0, refreshSeq = 0;
+  let rafId = 0, lastT = 0, refreshSeq = 0, retractFromRefresh = false;
 
   renderBetween(PULL_CIRCLE, CONTOURS[0], 0);
 
@@ -271,15 +271,14 @@
     wrap.style.opacity = Math.max(0, Math.min(1, op)).toFixed(3);
     wrap.style.transform = `translate3d(0,${y.toFixed(2)}px,0) scale(${s.toFixed(4)})`;
 
-    if (state === 'refreshing') {
+    if (state === 'refreshing' || (state === 'retracting' && retractFromRefresh)) {
       const el = now - spinStart;
       const step = Math.floor(el / STEP_MS);
       const frac = (el % STEP_MS) / STEP_MS;
       const sp = springMorph(frac);
       renderMorph(step, step + 1, sp);
-      const rot = pullRot + (el * 0.055) + (step * 48) + sp * 48;
-      const pulse = 1 + 0.06 * Math.sin(Math.min(1, frac * 1.4) * Math.PI);
-      svgEl.style.transform = `rotate(${rot.toFixed(1)}deg) scale(${pulse.toFixed(3)})`;
+      const rot = pullRot + (el * 0.09) + (step * 90) + sp * 90;
+      svgEl.style.transform = `rotate(${rot.toFixed(1)}deg)`;
     } else if (state === 'pulling' || state === 'retracting') {
       const b = Math.max(0, Math.min(1.12, pullBloom));
       renderBetween(PULL_CIRCLE, CONTOURS[0], b);
@@ -290,7 +289,7 @@
     if (settled) {
       state = 'idle';
       y = HIDE_Y; vy = 0; sc = 0.72; vsc = 0; op = 0;
-      pullBloom = 0; pullBloomV = 0; tgtPullBloom = 0;
+      pullBloom = 0; pullBloomV = 0; tgtPullBloom = 0; retractFromRefresh = false;
       wrap.style.opacity = '0';
       wrap.style.transform = `translate3d(0,${HIDE_Y}px,0) scale(.72)`;
       rafId = 0;
@@ -308,7 +307,7 @@
     spinStart = performance.now();
     ensureLoop();
 
-    const minSpin = new Promise((r) => setTimeout(r, 1400));
+    const minSpin = new Promise((r) => setTimeout(r, 1950));
     const swCheck = (async () => {
       try {
         if (navigator.serviceWorker) {
@@ -318,11 +317,12 @@
       } catch (_) {}
     })();
 
-    await Promise.race([Promise.all([minSpin, swCheck]), new Promise((r) => setTimeout(r, 1900))]);
+    await Promise.race([Promise.all([minSpin, swCheck]), new Promise((r) => setTimeout(r, 2400))]);
     if (mySeq !== refreshSeq || state !== 'refreshing') return;
 
+    retractFromRefresh = true;
     state = 'retracting';
-    tgtY = HIDE_Y; tgtSc = 0.72; tgtOp = 0; tgtPullBloom = 0;
+    tgtY = HIDE_Y; tgtSc = 0.72; tgtOp = 0;
     ensureLoop();
     if (navigator.vibrate) try { navigator.vibrate(6); } catch (_) {}
 
@@ -337,7 +337,7 @@
     startY = e.touches[0].clientY;
     startX = e.touches[0].clientX;
     pullDist = 0; crossed = false;
-    pullBloom = 0; pullBloomV = 0; tgtPullBloom = 0;
+    pullBloom = 0; pullBloomV = 0; tgtPullBloom = 0; retractFromRefresh = false;
     state = 'pulling';
     ensureLoop();
   }, { passive: true });
