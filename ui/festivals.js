@@ -436,7 +436,7 @@
       if (taps >= 2) e.preventDefault();
       if (taps >= 5) {
         taps = 0; clearTimeout(tm);
-        if (!devMode) { devMode = true; vibe([12, 24, 18]); showDevToast('Developer Mode ON'); injectToggle(); renderDevFestivalList(); }
+        if (!devMode) { devMode = true; vibe([12, 24, 18]); showDevToast('Developer Mode ON'); injectToggle(); renderDevFestivalList(); if (typeof window.__loadAllFestivalLibs === 'function') window.__loadAllFestivalLibs(false); }
         else { vibe(8); showDevToast('Developer Mode Already ON'); }
       }
     });
@@ -655,6 +655,10 @@
   };
   const init = () => {
     bindSecretAvatarTap(); bindUpiConfetti();
+    if (window.__forceDevMode && !devMode) {
+      window.__forceDevMode = false;
+      devMode = true; vibe([12, 24, 18]); showDevToast('Developer Mode ON'); injectToggle(); renderDevFestivalList();
+    }
     if (document.readyState === 'complete') deferStart();
     else window.addEventListener('load', deferStart, { once: true });
   };
