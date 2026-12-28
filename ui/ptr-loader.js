@@ -9,16 +9,16 @@
 
   window.__m3PtrInit = true;
 
-  // Crisp Frosted Glass Material 3 Expressive PTR Container (distinct contrast over Light & Dark headers)
+  // Borderless translucent blur circle (lower dark-mode brightness, zero border/rim)
   const st = document.createElement('style');
   st.id = 'm3-ptr-css';
   st.textContent =
     'html,body{overscroll-behavior-y:contain!important}' +
-    '#m3-ptr-wrap{position:fixed;top:0;left:50%;z-index:9990;width:50px;height:50px;margin-left:-25px;border-radius:50%;display:grid;place-items:center;pointer-events:none;opacity:0;border:none!important;outline:none!important;background:color-mix(in srgb,var(--pri,#78527c) 22%,rgba(255,255,255,.52));backdrop-filter:blur(18px) saturate(190%);-webkit-backdrop-filter:blur(18px) saturate(190%);box-shadow:inset 0 1px 1px rgba(255,255,255,.72),0 8px 24px color-mix(in srgb,var(--pri,#78527c) 24%,rgba(0,0,0,.14)),0 2px 6px rgba(0,0,0,.08);transform:translate3d(0,-68px,0) scale(.72);will-change:transform,opacity}' +
-    '[data-theme="dark"] #m3-ptr-wrap{background:color-mix(in srgb,var(--pri,#d0bcff) 42%,rgba(44,34,58,.46));backdrop-filter:blur(20px) saturate(200%);-webkit-backdrop-filter:blur(20px) saturate(200%);box-shadow:inset 0 1px 1px rgba(255,255,255,.26),0 10px 28px rgba(0,0,0,.48),0 2px 10px color-mix(in srgb,var(--pri,#d0bcff) 24%,transparent)}' +
+    '#m3-ptr-wrap{position:fixed;top:0;left:50%;z-index:9990;width:50px;height:50px;margin-left:-25px;border-radius:50%;display:grid;place-items:center;pointer-events:none;opacity:0;border:none!important;outline:none!important;background:color-mix(in srgb,var(--pri,#78527c) 14%,rgba(255,255,255,.56));backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);box-shadow:0 6px 20px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.06);transform:translate3d(0,-68px,0) scale(.72);will-change:transform,opacity}' +
+    '[data-theme="dark"] #m3-ptr-wrap{background:color-mix(in srgb,var(--pri,#d0bcff) 20%,rgba(28,22,36,.58));backdrop-filter:blur(18px) saturate(155%);-webkit-backdrop-filter:blur(18px) saturate(155%);box-shadow:0 8px 24px rgba(0,0,0,.40),0 2px 8px rgba(0,0,0,.22)}' +
     '#m3-ptr-wrap svg{width:34px;height:34px;display:block;overflow:visible;will-change:transform}' +
-    '#m3-ptr-shape{fill:color-mix(in srgb,var(--pri,#78527c) 88%,#1b1024)}' +
-    '[data-theme="dark"] #m3-ptr-shape{fill:color-mix(in srgb,var(--pri,#d0bcff) 32%,#ffffff)}';
+    '#m3-ptr-shape{fill:color-mix(in srgb,var(--pri,#78527c) 90%,#1b1024)}' +
+    '[data-theme="dark"] #m3-ptr-shape{fill:color-mix(in srgb,var(--pri,#d0bcff) 38%,#ffffff)}';
   document.head.appendChild(st);
 
   const wrap = document.createElement('div');
@@ -33,7 +33,7 @@
   // Exact Android Material 3 Expressive RoundedPolygon Geometry (120 arc-length uniform points)
   const N = 120, TAU = Math.PI * 2;
 
-  function resampleContour(dense) {
+  function resampleContour(dense, radiusScale = 42.0) {
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     for (let i = 0; i < dense.length; i++) {
       const [x, y] = dense[i];
@@ -75,7 +75,7 @@
       const d = Math.hypot(x, y);
       if (d > maxR) maxR = d;
     }
-    const out = new Float32Array(N * 2), sc = 42.0 / (maxR || 1);
+    const out = new Float32Array(N * 2), sc = radiusScale / (maxR || 1);
     for (let k = 0; k < N; k++) {
       out[k * 2] = 50 + raw[k * 2] * sc;
       out[k * 2 + 1] = 50 + raw[k * 2 + 1] * sc;
@@ -172,10 +172,22 @@
     }
     return resampleContour(dense);
   }
+  function circleContour(rad = 39.0) {
+    const out = new Float32Array(N * 2);
+    for (let k = 0; k < N; k++) {
+      const a = (k / N) * TAU;
+      out[k * 2] = 50 + rad * Math.cos(a);
+      out[k * 2 + 1] = 50 + rad * Math.sin(a);
+    }
+    return out;
+  }
 
-  // High-contrast Material 3 Expressive 7-shape sequence so every morph is dramatic & unmistakable
+  // Exact determinate pull start shape: smooth circle -> blooms into 10-point SoftBurst as you pull
+  const PULL_CIRCLE = circleContour(39.0);
+
+  // High-contrast Material 3 Expressive 7-shape refreshing sequence (starts cleanly at SoftBurst)
   const CONTOURS = [
-    roundedPolygon(starVerts(10, 1.0, 0.72), 0.14, 0.14),              // 0: Soft burst
+    roundedPolygon(starVerts(10, 1.0, 0.70), 0.13, 0.13),              // 0: 10-point Soft burst (exact pull target)
     roundedPolygon(starVerts(4,  1.0, 0.72, Math.PI / 4), 0.40, 0.28), // 1: 4-sided cookie
     roundedPolygon(polyVerts(5, -Math.PI / 2), 0.24),                  // 2: Pentagon
     pillContour(1.94, 1.46),                                           // 3: Pill
@@ -184,7 +196,7 @@
     ovalContour(1.0, 0.62, -Math.PI / 4)                               // 6: Oval
   ];
 
-  // Genuine 2nd-order underdamped spring starting smoothly from rest (v(0)=0, juicy +18% bouncy overshoot)
+  // Genuine 2nd-order underdamped spring starting smoothly from rest (+18% bouncy overshoot)
   const ZETA = 0.48, OMEGA = 8.4, SQ = Math.sqrt(1 - ZETA * ZETA), WD = OMEGA * SQ, ZRAT = ZETA / SQ;
   const SPRING_END = 1 - Math.exp(-ZETA * OMEGA) * (Math.cos(WD) + ZRAT * Math.sin(WD));
   function springMorph(u) {
@@ -194,10 +206,7 @@
     return raw / SPRING_END;
   }
 
-  function renderMorph(idxA, idxB, e) {
-    const len = CONTOURS.length;
-    const a = CONTOURS[((idxA % len) + len) % len];
-    const b = CONTOURS[((idxB % len) + len) % len];
+  function renderBetween(a, b, e) {
     let d = '';
     for (let i = 0; i < N; i++) {
       const x = a[i * 2] + (b[i * 2] - a[i * 2]) * e;
@@ -207,16 +216,24 @@
     pathEl.setAttribute('d', d + 'Z');
   }
 
-  // Silky critically-damped glide for container + lively bouncy spring for inner shape morphing
+  function renderMorph(idxA, idxB, e) {
+    const len = CONTOURS.length;
+    renderBetween(
+      CONTOURS[((idxA % len) + len) % len],
+      CONTOURS[((idxB % len) + len) % len],
+      e
+    );
+  }
+
   const HIDE_Y = -68, REST_Y = 74, THRESH = 60, STEP_MS = 680;
   let state = 'idle';
   let y = HIDE_Y, vy = 0, sc = 0.72, vsc = 0, op = 0;
   let tgtY = HIDE_Y, tgtSc = 0.72, tgtOp = 0;
   let startY = 0, startX = 0, pullDist = 0, crossed = false;
-  let spinStart = 0, pullRot = 0, pullMorphPos = 0, pullMorphV = 0, tgtPullMorph = 0;
-  let spinBaseIdx = 0, rafId = 0, lastT = 0, refreshSeq = 0;
+  let spinStart = 0, pullRot = 0, pullBloom = 0, pullBloomV = 0, tgtPullBloom = 0;
+  let rafId = 0, lastT = 0, refreshSeq = 0;
 
-  renderMorph(0, 0, 0);
+  renderBetween(PULL_CIRCLE, CONTOURS[0], 0);
 
   function modalOpen() {
     if (document.querySelector('dialog[open]')) return true;
@@ -245,8 +262,8 @@
       y += vy * dt;
       vsc += ((tgtSc - sc) * ks - vsc * ds) * dt;
       sc += vsc * dt;
-      pullMorphV += ((tgtPullMorph - pullMorphPos) * 180 - pullMorphV * 14) * dt;
-      pullMorphPos += pullMorphV * dt;
+      pullBloomV += ((tgtPullBloom - pullBloom) * 240 - pullBloomV * 24) * dt;
+      pullBloom += pullBloomV * dt;
     }
 
     op += (tgtOp - op) * Math.min(1, fdt * 15);
@@ -259,15 +276,13 @@
       const step = Math.floor(el / STEP_MS);
       const frac = (el % STEP_MS) / STEP_MS;
       const sp = springMorph(frac);
-      renderMorph(spinBaseIdx + step, spinBaseIdx + step + 1, sp);
+      renderMorph(step, step + 1, sp);
       const rot = pullRot + (el * 0.055) + (step * 48) + sp * 48;
       const pulse = 1 + 0.06 * Math.sin(Math.min(1, frac * 1.4) * Math.PI);
       svgEl.style.transform = `rotate(${rot.toFixed(1)}deg) scale(${pulse.toFixed(3)})`;
-    } else if (state === 'pulling') {
-      const clamped = Math.max(0, pullMorphPos);
-      const i0 = Math.floor(clamped);
-      const fr = clamped - i0;
-      renderMorph(i0, i0 + 1, fr);
+    } else if (state === 'pulling' || state === 'retracting') {
+      const b = Math.max(0, Math.min(1.12, pullBloom));
+      renderBetween(PULL_CIRCLE, CONTOURS[0], b);
       svgEl.style.transform = `rotate(${pullRot.toFixed(1)}deg)`;
     }
 
@@ -275,7 +290,7 @@
     if (settled) {
       state = 'idle';
       y = HIDE_Y; vy = 0; sc = 0.72; vsc = 0; op = 0;
-      pullMorphPos = 0; pullMorphV = 0; tgtPullMorph = 0;
+      pullBloom = 0; pullBloomV = 0; tgtPullBloom = 0;
       wrap.style.opacity = '0';
       wrap.style.transform = `translate3d(0,${HIDE_Y}px,0) scale(.72)`;
       rafId = 0;
@@ -290,7 +305,6 @@
     const mySeq = ++refreshSeq;
     state = 'refreshing';
     tgtY = REST_Y; tgtSc = 1.0; tgtOp = 1.0;
-    spinBaseIdx = Math.round(Math.max(0, pullMorphPos));
     spinStart = performance.now();
     ensureLoop();
 
@@ -308,7 +322,7 @@
     if (mySeq !== refreshSeq || state !== 'refreshing') return;
 
     state = 'retracting';
-    tgtY = HIDE_Y; tgtSc = 0.72; tgtOp = 0;
+    tgtY = HIDE_Y; tgtSc = 0.72; tgtOp = 0; tgtPullBloom = 0;
     ensureLoop();
     if (navigator.vibrate) try { navigator.vibrate(6); } catch (_) {}
 
@@ -323,7 +337,7 @@
     startY = e.touches[0].clientY;
     startX = e.touches[0].clientX;
     pullDist = 0; crossed = false;
-    pullMorphPos = 0; pullMorphV = 0; tgtPullMorph = 0;
+    pullBloom = 0; pullBloomV = 0; tgtPullBloom = 0;
     state = 'pulling';
     ensureLoop();
   }, { passive: true });
@@ -335,7 +349,7 @@
     if (window.scrollY > 1 || dy <= 0 || (pullDist === 0 && dx > dy)) {
       if (pullDist === 0) {
         state = 'retracting';
-        tgtY = HIDE_Y; tgtSc = 0.72; tgtOp = 0;
+        tgtY = HIDE_Y; tgtSc = 0.72; tgtOp = 0; tgtPullBloom = 0;
       }
       return;
     }
@@ -345,8 +359,8 @@
     tgtY = -48 + pullDist * 1.38;
     tgtSc = 0.72 + 0.28 * prog;
     tgtOp = Math.min(1, prog * 1.25);
-    pullRot = pullDist * 2.1;
-    tgtPullMorph = (pullDist / THRESH) * 2.15;
+    pullRot = pullDist * 1.55;
+    tgtPullBloom = Math.min(1.06, pullDist / THRESH);
     if (prog >= 1 && !crossed) {
       crossed = true;
       if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {}
@@ -358,7 +372,7 @@
     if (pullDist >= THRESH) runRefresh();
     else {
       state = 'retracting';
-      tgtY = HIDE_Y; tgtSc = 0.72; tgtOp = 0;
+      tgtY = HIDE_Y; tgtSc = 0.72; tgtOp = 0; tgtPullBloom = 0;
       ensureLoop();
     }
     pullDist = 0;
@@ -368,7 +382,7 @@
   window.addEventListener('touchcancel', () => {
     if (state === 'pulling') {
       state = 'retracting';
-      tgtY = HIDE_Y; tgtSc = 0.72; tgtOp = 0;
+      tgtY = HIDE_Y; tgtSc = 0.72; tgtOp = 0; tgtPullBloom = 0;
       pullDist = 0;
       ensureLoop();
     }
@@ -377,7 +391,7 @@
     if (document.hidden && state !== 'idle') {
       refreshSeq++;
       state = 'retracting';
-      tgtY = HIDE_Y; tgtSc = 0.72; tgtOp = 0;
+      tgtY = HIDE_Y; tgtSc = 0.72; tgtOp = 0; tgtPullBloom = 0;
       pullDist = 0;
       ensureLoop();
     }
