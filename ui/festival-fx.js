@@ -477,6 +477,8 @@
       '.m3-fc-row{position:relative!important;display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;box-sizing:border-box!important;padding:11px 13px!important;border-radius:20px!important;background:color-mix(in srgb,var(--surface-container-high,rgba(128,128,140,.14)) 88%,transparent)!important;border:1.5px solid color-mix(in srgb,var(--outline-variant,rgba(128,128,140,.24)) 70%,transparent)!important;cursor:pointer!important;transition:background .28s cubic-bezier(.2,0,0,1),border-color .28s cubic-bezier(.2,0,0,1),transform .24s cubic-bezier(.34,1.56,.64,1)!important;user-select:none!important;-webkit-tap-highlight-color:transparent!important}' +
       '.m3-fc-row:active{transform:scale(.975)!important}' +
       '.m3-fc-row.is-checked{background:color-mix(in srgb,var(--primary,#d0bcff) 16%,var(--surface-container-high,rgba(128,128,140,.14)))!important;border-color:color-mix(in srgb,var(--primary,#d0bcff) 62%,transparent)!important}' +
+      '.m3-fc-hide-wrap{display:none!important}' +
+      'input.m3-fc-native::before,input.m3-fc-native::after{display:none!important;content:none!important}' +
       'input.m3-fc-native{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;pointer-events:none!important;appearance:none!important;-webkit-appearance:none!important}' +
       '.m3-fc-orb{position:relative!important;flex:0 0 28px!important;width:28px!important;height:28px!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:color-mix(in srgb,var(--on-surface,#fff) 9%,transparent)!important;border:1.8px solid color-mix(in srgb,var(--outline,#9e9e9e) 62%,transparent)!important;color:color-mix(in srgb,var(--on-surface,#fff) 65%,transparent)!important;transition:background .3s cubic-bezier(.34,1.56,.64,1),border-color .3s cubic-bezier(.34,1.56,.64,1),color .25s ease,transform .35s cubic-bezier(.34,1.56,.64,1)!important}' +
       '.m3-fc-row.is-checked .m3-fc-orb{background:var(--primary,#d0bcff)!important;border-color:var(--primary,#d0bcff)!important;color:var(--on-primary,#2b1742)!important}' +
@@ -518,21 +520,26 @@
     });
   }
 
-  function upgradeDevListContainer(container) {
-    if (!container) return;
-    const inputs = [...container.querySelectorAll('input[type="checkbox"]')].filter((el) => !el.closest('.toggle-row'));
-    if (inputs.length < 2) return;
+  function upgradeDevListContainer(listParent) {
+    if (!listParent || listParent.dataset.m3FcGridDone) return;
+    const inputs = [...listParent.querySelectorAll('input[type="checkbox"]')].filter((el) => !el.closest('.toggle-row'));
+    if (inputs.length < 3) return;
+    listParent.dataset.m3FcGridDone = '1';
     ensureDevCardCSS();
-
-    const listParent = inputs[0].closest('label') ? inputs[0].closest('label').parentElement : inputs[0].parentElement.parentElement;
-    if (listParent) listParent.classList.add('m3-fc-grid');
+    listParent.classList.add('m3-fc-grid');
 
     inputs.forEach((inp) => {
-      const row = inp.closest('label') || inp.parentElement;
-      if (!row || row.dataset.m3FcUpgraded) return;
+      const row = inp.closest('label') || inp.closest('[class*="item"], [class*="row"], [class*="chip"], [class*="card"]') || inp.parentElement;
+      if (!row || row === listParent || row.dataset.m3FcUpgraded) return;
       row.dataset.m3FcUpgraded = '1';
       row.classList.add('m3-fc-row');
       inp.classList.add('m3-fc-native');
+
+      const wrap = inp.parentElement;
+      if (wrap && wrap !== row && wrap.querySelectorAll('input').length === 1) {
+        wrap.classList.add('m3-fc-hide-wrap');
+        row.insertBefore(inp, row.firstChild);
+      }
 
       const popBtn = row.querySelector('button');
       if (popBtn) popBtn.classList.add('m3-fc-pop');
@@ -569,7 +576,6 @@
 
       inp.insertAdjacentElement('afterend', orb);
       orb.insertAdjacentElement('afterend', meta);
-
       row.classList.toggle('is-checked', !!inp.checked);
 
       inp.addEventListener('change', () => {
@@ -587,13 +593,24 @@
   }
 
   function scanDevModals() {
-    document.querySelectorAll('#dev-fest-list, #dev-regional-fest-list, [id*="fest-list"], [id*="regional"]').forEach(upgradeDevListContainer);
+    const parents = new Map();
+    document.querySelectorAll('input[type="checkbox"]:not(.m3-fc-native)').forEach((inp) => {
+      if (inp.closest('.toggle-row')) return;
+      const row = inp.closest('label') || inp.parentElement;
+      const box = row && row.parentElement;
+      if (box) parents.set(box, (parents.get(box) || 0) + 1);
+    });
+    parents.forEach((cnt, box) => {
+      if (cnt >= 3) upgradeDevListContainer(box);
+    });
+    syncAllDevRows();
   }
 
   if (typeof MutationObserver !== 'undefined') {
     new MutationObserver(() => scanDevModals()).observe(document.body, { childList: true, subtree: true });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scanDevModals, { once: true });
     else scanDevModals();
+    document.addEventListener('click', () => setTimeout(scanDevModals, 80), { passive: true });
   }
 
   window.__FestFX = { makeColor, nextHarmoniousPair, spawn, step, reset, has: (id) => !!FX_MAP[id] };

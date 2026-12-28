@@ -209,8 +209,8 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
 
   const FESTIVALS = {
     birthday:        { label: 'My Birthday (15 Jul)', count: 30, dir: -1, speed: [10, 22], sway: [10, 22], size: [17, 29], spin: [-0.14, 0.14], opacity: [0.64, 0.96], sprites: () => ['ext:cake', 'ext:gift', 'balloon1', 'balloon2'] },
-    christmas:       { label: 'Christmas Snow', count: 34, dir: 1, speed: [11, 22], sway: [8, 18], size: [13, 25], spin: [-0.20, 0.20], opacity: [0.46, 0.92], sprites: (d) => d ? ['snowDark', 'ext:xmas-tree', 'ext:santa', 'ext:gift'] : ['snowLight', 'ext:xmas-tree', 'ext:santa', 'ext:gift'] },
-    wintersnow:      { label: 'Winter Snow', count: 30, dir: 1, speed: [10, 21], sway: [8, 18], size: [8, 18], spin: [-0.22, 0.22], opacity: [0.30, 0.78], sprites: (d) => d ? ['snowDark', 'snowDotDark', 'snowDotDark'] : ['snowLight', 'snowDotLight', 'snowDotLight'] },
+    christmas:       { label: 'Christmas Snow', count: 66, dir: 1, speed: [11, 22], sway: [8, 18], size: [13, 25], spin: [-0.20, 0.20], opacity: [0.46, 0.92], sprites: (d) => d ? ['snowDark', 'ext:xmas-tree', 'ext:santa', 'ext:gift'] : ['snowLight', 'ext:xmas-tree', 'ext:santa', 'ext:gift'] },
+    wintersnow:      { label: 'Winter Snow', count: 66, dir: 1, speed: [10, 21], sway: [8, 18], size: [8, 18], spin: [-0.22, 0.22], opacity: [0.30, 0.78], sprites: (d) => d ? ['snowDark', 'snowDotDark', 'snowDotDark'] : ['snowLight', 'snowDotLight', 'snowDotLight'] },
     newyear:         { label: 'New Year Sparkles', count: 24, dir: -1, speed: [11, 22], sway: [10, 22], size: [16, 27], spin: [-0.22, 0.22], opacity: [0.60, 0.96], sprites: () => ['ext:confetti-ball', 'ext:party-popper', 'ext:champagne'] },
     sankranti:       { label: 'Makar Sankranti', count: 24, dir: -1, speed: [10, 20], sway: [14, 26], size: [17, 28], spin: [-0.15, 0.15], opacity: [0.60, 0.94], sprites: () => ['ext:kite', 'kite', 'ext:sun'] },
     republicday:     { label: 'Republic Day', count: 26, dir: 1, speed: [11, 22], sway: [10, 20], size: [7, 13], spin: [-0.26, 0.26], opacity: [0.42, 0.84], colors: ['#ff9933', '#ffffff', '#138808'], shapes: ['pill', 'circle'] },
@@ -334,6 +334,10 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
     };
   }
   function applyCrowdFade(dtFrame) {
+    if (currentFestId === 'christmas' || currentFestId === 'wintersnow') {
+      for (let i = 0; i < particles.length; i++) particles[i].crowdFade = 1;
+      return;
+    }
     const n = particles.length;
     for (let i = 0; i < n; i++) {
       const p = particles[i];
@@ -567,7 +571,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
     if (myStartGen !== loopGen) return;
     ensureCanvas(); canvas.style.display = 'block'; measureDocColliders();
     const isSnowFest = (currentFestId === 'christmas' || currentFestId === 'wintersnow');
-    const baseCount = isSnowFest ? (W < 760 ? 34 : 54) : (W < 760 ? Math.max(12, Math.round(cfg.count * 0.56)) : Math.max(16, Math.round(cfg.count * 0.78)));
+    const baseCount = isSnowFest ? (W < 760 ? 44 : 66) : (W < 760 ? Math.max(12, Math.round(cfg.count * 0.56)) : Math.max(16, Math.round(cfg.count * 0.78)));
     particles = []; for (let i = 0; i < baseCount; i++) particles.push(makeParticle(cfg));
     running = true; lastNow = performance.now(); lastScrollY = window.scrollY;
     const gen = ++loopGen; rafId = requestAnimationFrame((t) => step(t, gen));
