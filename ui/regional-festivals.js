@@ -802,8 +802,8 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
         p.vrot += (nx >= 0 ? 5.5 : -5.5) * f;
       }
     }
-    const maxCap = W < 760 ? 16 : 24;
-    for (let k = 0; k < (window.__FestFX ? 0 : 1) && particles.length < maxCap; k++) {
+    const maxCap = W < 760 ? 36 : 54;
+    for (let k = 0; k < 3 && particles.length < maxCap; k++) {
       particles.push(makeParticle(fx, { x: x + rand(-16, 16), y: y + rand(-16, 16) }));
     }
   }

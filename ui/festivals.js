@@ -515,8 +515,8 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
         p.vsc += 5.2 * f; p.vrot += (nx >= 0 ? 5.5 : -5.5) * f;
       }
     }
-    const maxCap = W < 760 ? 16 : 24;
-    for (let k = 0; k < (window.__FestFX ? 0 : 1) && particles.length < maxCap; k++) {
+    const maxCap = W < 760 ? 44 : 68;
+    for (let k = 0; k < 3 && particles.length < maxCap; k++) {
       const np = makeParticle(cfg, { x: x + rand(-16, 16), y: y + rand(-16, 16) });
       np.ix = rand(-110, 110); np.iy = rand(-110, 110);
       particles.push(np);
@@ -566,7 +566,8 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
     if (cfg.sprites) await ensureSprites(cfg.sprites(isDark()));
     if (myStartGen !== loopGen) return;
     ensureCanvas(); canvas.style.display = 'block'; measureDocColliders();
-    const baseCount = W < 760 ? Math.max(12, Math.round(cfg.count * 0.56)) : Math.max(16, Math.round(cfg.count * 0.78));
+    const isSnowFest = (currentFestId === 'christmas' || currentFestId === 'wintersnow');
+    const baseCount = isSnowFest ? (W < 760 ? 34 : 54) : (W < 760 ? Math.max(12, Math.round(cfg.count * 0.56)) : Math.max(16, Math.round(cfg.count * 0.78)));
     particles = []; for (let i = 0; i < baseCount; i++) particles.push(makeParticle(cfg));
     running = true; lastNow = performance.now(); lastScrollY = window.scrollY;
     const gen = ++loopGen; rafId = requestAnimationFrame((t) => step(t, gen));

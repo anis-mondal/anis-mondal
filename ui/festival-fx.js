@@ -110,22 +110,27 @@
       }
     } else if (kind === 'crystalBurst') {
       const isXmas = festId === 'christmas';
-      const icy = dark ? makeColor(206, true, -6, 10) : makeColor(214, false, 4, 4);
-      const frost = dark ? '#eef7ff' : makeColor(198, false, 8, -2);
+      const icy = dark ? makeColor(204, true, -8, 12) : makeColor(212, false, 6, 4);
+      const frost = dark ? '#f2f8ff' : makeColor(202, false, 10, 0);
+      const mistCol = dark ? makeColor(210, true, -14, 10) : makeColor(214, false, -4, 6);
       const xmasCols = isXmas
-        ? [makeColor(352, dark, 8, 0), makeColor(145, dark, 6, 0), makeColor(44, dark, 10, 2), frost]
-        : [icy, frost, makeColor(222, dark, -4, 6), icy];
-      rings.push({ kind: 'glow', x, y, r: 3, maxR: rand(22, 34) * power, life: 0, dur: rand(0.48, 0.72), color: isXmas ? xmasCols[2] : icy, core: frost });
-      rings.push({ kind: 'snowFlower', x, y, r: 3, maxR: rand(16, 24) * power, life: 0, dur: rand(0.62, 0.96), color: isXmas ? xmasCols[0] : icy, core: frost, rot0: rand(0, 6.28) });
-      for (let i = 0; i < 12 && sparks.length < cap; i++) {
-        const a = (Math.PI * 2 * i) / 12 + rand(-0.14, 0.14), sp = rand(30, 92) * power;
+        ? [frost, icy, makeColor(44, dark, 10, 4), makeColor(352, dark, 6, 2)]
+        : [frost, icy, makeColor(196, dark, -6, 10), frost];
+      rings.push({ kind: 'glow', x, y, r: 4, maxR: rand(26, 42) * power, life: 0, dur: rand(0.55, 0.85), color: mistCol, core: frost });
+      rings.push({ kind: 'ring', x, y, r: 5, maxR: rand(30, 48) * power, life: 0, dur: rand(0.58, 0.88), color: icy });
+      const n = Math.round(rand(14, 20) * power);
+      for (let i = 0; i < n && sparks.length < cap; i++) {
+        const a = (Math.PI * 2 * i) / n + rand(-0.24, 0.24);
+        const sp = rand(22, 82) * power;
         const col = xmasCols[i % xmasCols.length];
         sparks.push({
-          kind: i % 3 === 0 ? 'bauble' : (i % 3 === 1 ? 'roundPill' : 'dot'),
-          x, y, px: x, py: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (isXmas ? 10 : 0),
-          sz: i % 3 === 0 ? rand(2.6, 4.0) : rand(1.8, 3.0),
-          life: 0, dur: rand(0.60, 1.02), drag: 2.3, grav: isXmas ? 36 : 18,
-          color: col, rot: a, vrot: rand(-3.5, 3.5), tw: rand(0, 6.28)
+          kind: i % 4 === 0 ? 'bauble' : 'snowPuff',
+          x: x + rand(-4, 4), y: y + rand(-4, 4), px: x, py: y,
+          vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - rand(6, 18),
+          sz: i % 4 === 0 ? rand(2.2, 3.4) : rand(1.4, 3.0),
+          life: 0, dur: rand(0.75, 1.35),
+          drag: rand(2.4, 3.6), grav: rand(16, 34),
+          color: col, tw: rand(0, 6.28), drift: rand(-16, 16)
         });
       }
     } else if (kind === 'heartBurst') {
@@ -284,11 +289,6 @@
       return;
     }
     if (lastFest !== festId) { reset(); lastFest = festId; }
-    const now = performance.now();
-    if (now >= nextAuto) {
-      nextAuto = now + rand(2300, 3800);
-      spawn(festId, rand(W * 0.14, W * 0.86), rand(H * 0.14, H * 0.76), rand(0.72, 0.94), dark);
-    }
     if (!sparks.length && !rings.length) return;
 
     ctx.save();
@@ -370,6 +370,13 @@
         if (s.kind === 'ribbon') ctx.fillRect(-s.sz, -s.sz * 0.42, s.sz * 2, s.sz * 0.84);
         else { ctx.beginPath(); ctx.ellipse(0, 0, s.sz, s.sz * 0.52, 0, 0, Math.PI * 2); ctx.fill(); }
         ctx.restore();
+      } else if (s.kind === 'snowPuff') {
+        s.x += Math.sin(elapsed * 3.8 + s.tw) * (s.drift || 10) * dtFrame;
+        const rad = Math.max(0.9, s.sz * (1 - u * 0.32));
+        const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, rad * 1.45);
+        g.addColorStop(0, s.color); g.addColorStop(0.65, s.color); g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.globalAlpha = alpha * 0.92; ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(s.x, s.y, rad * 1.45, 0, Math.PI * 2); ctx.fill();
       } else if (s.kind === 'bauble') {
         const rad = Math.max(1.1, s.sz * (1 - u * 0.28));
         ctx.globalAlpha = alpha; ctx.fillStyle = s.color;
@@ -391,6 +398,202 @@
       }
     }
     ctx.restore();
+  }
+
+
+  // --- 3. Expressive Material You Developer Mode Festival Cards + Circular Spring Tick-Box (✕ / ✓) + Schedule Info ---
+  const SCHEDULE_INFO = {
+    'my birthday':       '15 Jul • 1 day',
+    'christmas':         '23 Dec – 26 Dec • 4 days',
+    'winter snow':       '23 Dec – 31 Dec • 9 days',
+    'new year':          '1 Jan – 2 Jan • 2 days',
+    'makar sankranti':   '14 Jan – 15 Jan • 2 days',
+    'republic day':      '26 Jan • 1 day',
+    'saraswati puja':    '23 Jan (2026) • 1 day (Lunar)',
+    'valentine':         '14 Feb • 1 day',
+    'maha shivaratri':   '15 Feb – 16 Feb (2026) • 2 days (Lunar)',
+    'holi':              '3 Mar – 4 Mar (2026) • 2 days (Lunar)',
+    'ramadan':           '18 Feb – 21 Feb & 15 Mar – 19 Mar • 9 days (Hijri)',
+    'eid-ul-fitr':       '20 Mar – 22 Mar (2026) • 3 days (Hijri)',
+    'eid-ul-adha':       '26 May – 28 May (2026) • 3 days (Hijri)',
+    'pohela boishakh':   '14 Apr – 15 Apr • 2 days',
+    'earth day':         '22 Apr • 1 day',
+    'independence day':  '15 Aug • 1 day',
+    'raksha bandhan':    '28 Aug (2026) • 1 day (Lunar)',
+    'janmashtami':       '4 Sep (2026) • 1 day (Lunar)',
+    'ganesh chaturthi':  '14 Sep – 15 Sep (2026) • 2 days (Lunar)',
+    'durga puja':        '17 Oct – 21 Oct (2026) • 5 days (Lunar)',
+    'halloween':         '28 Oct – 31 Oct • 4 days',
+    'diwali':            '8 Nov – 10 Nov (2026) • 3 days (Lunar)',
+    'lunar new year':    '16 Feb – 20 Feb (2026) • 5 days (Lunar)',
+    'sakura':            '25 Mar – 10 Apr • 17 days',
+    'songkran':          '13 Apr – 15 Apr • 3 days',
+    'mid-autumn':        '24 Sep – 26 Sep (2026) • 3 days (Lunar)',
+    'nowruz':            '20 Mar – 22 Mar • 3 days',
+    'st. patrick':       '17 Mar • 1 day',
+    'bd independence':   '26 Mar • 1 day',
+    'bd victory':        '16 Dec • 1 day',
+    '4th of july':       '4 Jul • 1 day',
+    'thanksgiving (us)': '26 Nov – 27 Nov (2026) • 2 days (4th Thu Nov)',
+    'thanksgiving (ca)': '12 Oct (2026) • 1 day (2nd Mon Oct)',
+    'dia de los muertos':'1 Nov – 2 Nov • 2 days',
+    'día de los muertos':'1 Nov – 2 Nov • 2 days',
+    'brazil carnival':   '13 Feb – 17 Feb (2026) • 5 days (Pre-Lent)',
+    'carnival':          '13 Feb – 17 Feb (2026) • 5 days (Pre-Lent)',
+    'canada day':        '1 Jul • 1 day',
+    'australia day':     '26 Jan • 1 day',
+    'bastille day':      '14 Jul • 1 day',
+    'german unity':      '3 Oct • 1 day',
+    'oktoberfest':       '19 Sep – 4 Oct • 16 days',
+    'tanabata':          '7 Jul • 1 day',
+    'midsummer':         '19 Jun – 24 Jun • 6 days',
+    'bonfire night':     '5 Nov • 1 day',
+    'loy krathong':      '24 Nov – 25 Nov (2026) • 2 days (Lunar)',
+    'easter':            '4 Apr – 6 Apr (2026) • 3 days (Lunar)',
+    "king's day":        '27 Apr • 1 day',
+    'kodomo no hi':      '5 May • 1 day',
+    'cinco de mayo':     '5 May • 1 day',
+    'momiji':            '15 Nov – 28 Nov • 14 days',
+    'waitangi':          '6 Feb • 1 day',
+    'swiss national':    '1 Aug • 1 day',
+    'indonesia indep':   '17 Aug • 1 day',
+    'chuseok':           '24 Sep – 26 Sep (2026) • 3 days (Lunar)'
+  };
+
+  function lookupSchedule(name) {
+    const low = (name || '').toLowerCase();
+    for (const key in SCHEDULE_INFO) {
+      if (low.includes(key)) return SCHEDULE_INFO[key];
+    }
+    return 'Seasonal • Auto-scheduled';
+  }
+
+  function ensureDevCardCSS() {
+    if (document.getElementById('m3-dev-fest-css')) return;
+    const st = document.createElement('style');
+    st.id = 'm3-dev-fest-css';
+    st.textContent =
+      '.m3-fc-grid{display:flex!important;flex-direction:column!important;gap:9px!important;max-height:270px!important;overflow-y:auto!important;overflow-x:hidden!important;padding:4px 2px 6px!important;grid-template-columns:none!important}' +
+      '.m3-fc-row{position:relative!important;display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;box-sizing:border-box!important;padding:11px 13px!important;border-radius:20px!important;background:color-mix(in srgb,var(--surface-container-high,rgba(128,128,140,.14)) 88%,transparent)!important;border:1.5px solid color-mix(in srgb,var(--outline-variant,rgba(128,128,140,.24)) 70%,transparent)!important;cursor:pointer!important;transition:background .28s cubic-bezier(.2,0,0,1),border-color .28s cubic-bezier(.2,0,0,1),transform .24s cubic-bezier(.34,1.56,.64,1)!important;user-select:none!important;-webkit-tap-highlight-color:transparent!important}' +
+      '.m3-fc-row:active{transform:scale(.975)!important}' +
+      '.m3-fc-row.is-checked{background:color-mix(in srgb,var(--primary,#d0bcff) 16%,var(--surface-container-high,rgba(128,128,140,.14)))!important;border-color:color-mix(in srgb,var(--primary,#d0bcff) 62%,transparent)!important}' +
+      'input.m3-fc-native{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;pointer-events:none!important;appearance:none!important;-webkit-appearance:none!important}' +
+      '.m3-fc-orb{position:relative!important;flex:0 0 28px!important;width:28px!important;height:28px!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:color-mix(in srgb,var(--on-surface,#fff) 9%,transparent)!important;border:1.8px solid color-mix(in srgb,var(--outline,#9e9e9e) 62%,transparent)!important;color:color-mix(in srgb,var(--on-surface,#fff) 65%,transparent)!important;transition:background .3s cubic-bezier(.34,1.56,.64,1),border-color .3s cubic-bezier(.34,1.56,.64,1),color .25s ease,transform .35s cubic-bezier(.34,1.56,.64,1)!important}' +
+      '.m3-fc-row.is-checked .m3-fc-orb{background:var(--primary,#d0bcff)!important;border-color:var(--primary,#d0bcff)!important;color:var(--on-primary,#2b1742)!important}' +
+      '.m3-fc-orb svg{position:absolute!important;width:14px!important;height:14px!important;transition:transform .38s cubic-bezier(.34,1.56,.64,1),opacity .22s ease!important}' +
+      '.m3-fc-orb .ic-x{opacity:1!important;transform:scale(1) rotate(0deg)!important}' +
+      '.m3-fc-orb .ic-ok{opacity:0!important;transform:scale(.35) rotate(-65deg)!important}' +
+      '.m3-fc-row.is-checked .m3-fc-orb .ic-x{opacity:0!important;transform:scale(.35) rotate(65deg)!important}' +
+      '.m3-fc-row.is-checked .m3-fc-orb .ic-ok{opacity:1!important;transform:scale(1) rotate(0deg)!important}' +
+      '.m3-fc-meta{flex:1 1 auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:2px!important}' +
+      '.m3-fc-title{font-size:13.5px!important;font-weight:600!important;line-height:1.25!important;color:var(--on-surface,inherit)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}' +
+      '.m3-fc-date{font-size:11px!important;font-weight:500!important;line-height:1.25!important;color:color-mix(in srgb,var(--on-surface,currentColor) 66%,transparent)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}' +
+      '.m3-fc-row.is-checked .m3-fc-date{color:color-mix(in srgb,var(--primary,#d0bcff) 88%,var(--on-surface,currentColor))!important}' +
+      '.m3-fc-pop{flex:0 0 auto!important;padding:5px 12px!important;border-radius:999px!important;font-size:11.5px!important;font-weight:600!important;border:none!important;background:color-mix(in srgb,var(--primary,#d0bcff) 22%,transparent)!important;color:var(--primary,#d0bcff)!important;cursor:pointer!important;transition:transform .28s cubic-bezier(.34,1.56,.64,1),background .2s ease!important}' +
+      '.m3-fc-pop:active{transform:scale(.88)!important}';
+    document.head.appendChild(st);
+  }
+
+  function springPopOrb(orb) {
+    if (!orb || typeof orb.animate !== 'function') return;
+    try {
+      orb.animate(
+        [
+          { transform: 'scale(1)' },
+          { transform: 'scale(0.72)' },
+          { transform: 'scale(1.18)' },
+          { transform: 'scale(0.94)' },
+          { transform: 'scale(1.04)' },
+          { transform: 'scale(1)' }
+        ],
+        { duration: 460, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+    } catch (_) {}
+  }
+
+  function syncAllDevRows() {
+    document.querySelectorAll('.m3-fc-row').forEach((row) => {
+      const inp = row.querySelector('input.m3-fc-native');
+      if (inp) row.classList.toggle('is-checked', !!inp.checked);
+    });
+  }
+
+  function upgradeDevListContainer(container) {
+    if (!container) return;
+    const inputs = [...container.querySelectorAll('input[type="checkbox"]')].filter((el) => !el.closest('.toggle-row'));
+    if (inputs.length < 2) return;
+    ensureDevCardCSS();
+
+    const listParent = inputs[0].closest('label') ? inputs[0].closest('label').parentElement : inputs[0].parentElement.parentElement;
+    if (listParent) listParent.classList.add('m3-fc-grid');
+
+    inputs.forEach((inp) => {
+      const row = inp.closest('label') || inp.parentElement;
+      if (!row || row.dataset.m3FcUpgraded) return;
+      row.dataset.m3FcUpgraded = '1';
+      row.classList.add('m3-fc-row');
+      inp.classList.add('m3-fc-native');
+
+      const popBtn = row.querySelector('button');
+      if (popBtn) popBtn.classList.add('m3-fc-pop');
+
+      let titleText = '';
+      [...row.childNodes].forEach((n) => {
+        if (n === inp || n === popBtn) return;
+        if (n.nodeType === 3) { titleText += n.textContent; n.textContent = ''; }
+        else if (n.nodeType === 1 && !n.contains(inp) && n !== popBtn) {
+          titleText += n.textContent;
+          n.remove();
+        }
+      });
+      titleText = titleText.replace(/\s+/g, ' ').trim();
+      if (!titleText) titleText = inp.value || 'Festival';
+
+      const orb = document.createElement('span');
+      orb.className = 'm3-fc-orb';
+      orb.setAttribute('aria-hidden', 'true');
+      orb.innerHTML =
+        '<svg class="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>' +
+        '<svg class="ic-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7.5"/></svg>';
+
+      const meta = document.createElement('span');
+      meta.className = 'm3-fc-meta';
+      const tEl = document.createElement('span');
+      tEl.className = 'm3-fc-title';
+      tEl.textContent = titleText;
+      const dEl = document.createElement('span');
+      dEl.className = 'm3-fc-date';
+      dEl.textContent = lookupSchedule(titleText);
+      meta.appendChild(tEl);
+      meta.appendChild(dEl);
+
+      inp.insertAdjacentElement('afterend', orb);
+      orb.insertAdjacentElement('afterend', meta);
+
+      row.classList.toggle('is-checked', !!inp.checked);
+
+      inp.addEventListener('change', () => {
+        springPopOrb(orb);
+        requestAnimationFrame(syncAllDevRows);
+      });
+      if (row.tagName !== 'LABEL') {
+        row.addEventListener('click', (e) => {
+          if (popBtn && (e.target === popBtn || popBtn.contains(e.target))) return;
+          inp.checked = !inp.checked;
+          inp.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      }
+    });
+  }
+
+  function scanDevModals() {
+    document.querySelectorAll('#dev-fest-list, #dev-regional-fest-list, [id*="fest-list"], [id*="regional"]').forEach(upgradeDevListContainer);
+  }
+
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver(() => scanDevModals()).observe(document.body, { childList: true, subtree: true });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scanDevModals, { once: true });
+    else scanDevModals();
   }
 
   window.__FestFX = { makeColor, nextHarmoniousPair, spawn, step, reset, has: (id) => !!FX_MAP[id] };
