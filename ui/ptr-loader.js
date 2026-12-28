@@ -225,7 +225,7 @@
     );
   }
 
-  const HIDE_Y = -68, REST_Y = 74, THRESH = 60, STEP_MS = 650;
+  const HIDE_Y = -68, REST_Y = 92, THRESH = 60, STEP_MS = 650;
   let state = 'idle';
   let y = HIDE_Y, vy = 0, sc = 0.72, vsc = 0, op = 0;
   let tgtY = HIDE_Y, tgtSc = 0.72, tgtOp = 0;
@@ -356,7 +356,7 @@
     if (dy > 3 && e.cancelable) e.preventDefault();
     pullDist = 96 * (1 - Math.exp(-dy / 145));
     const prog = Math.min(1, pullDist / THRESH);
-    tgtY = -48 + pullDist * 1.38;
+    tgtY = -30 + pullDist * 1.44;
     tgtSc = 0.72 + 0.28 * prog;
     tgtOp = Math.min(1, prog * 1.25);
     pullRot = pullDist * 1.55;
