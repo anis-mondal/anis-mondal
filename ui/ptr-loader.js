@@ -18,7 +18,9 @@
     '[data-theme="dark"] #m3-ptr-wrap{background:color-mix(in srgb,var(--pri,#d0bcff) 20%,rgba(28,22,36,.58));backdrop-filter:blur(18px) saturate(155%);-webkit-backdrop-filter:blur(18px) saturate(155%);box-shadow:0 8px 24px rgba(0,0,0,.40),0 2px 8px rgba(0,0,0,.22)}' +
     '#m3-ptr-wrap svg{width:34px;height:34px;display:block;overflow:visible;will-change:transform}' +
     '#m3-ptr-shape{fill:color-mix(in srgb,var(--pri,#78527c) 90%,#1b1024)}' +
-    '[data-theme="dark"] #m3-ptr-shape{fill:color-mix(in srgb,var(--pri,#d0bcff) 38%,#ffffff)}';
+    '[data-theme="dark"] #m3-ptr-shape{fill:color-mix(in srgb,var(--pri,#d0bcff) 38%,#ffffff)}' +
+    '#m3-ptr-wrap.m3-ptr-def,[data-theme="dark"] #m3-ptr-wrap.m3-ptr-def{background:color-mix(in srgb,var(--ptr-def-bg) 82%,transparent)}' +
+    '#m3-ptr-wrap.m3-ptr-def #m3-ptr-shape,[data-theme="dark"] #m3-ptr-wrap.m3-ptr-def #m3-ptr-shape{fill:var(--ptr-def-shape)}';
   document.head.appendChild(st);
 
   const wrap = document.createElement('div');
@@ -29,6 +31,78 @@
 
   const svgEl = wrap.querySelector('svg');
   const pathEl = wrap.querySelector('#m3-ptr-shape');
+
+  // Default-theme PTR colors synced from Visit GitHub Profile (shape) & Send an Email (blur container)
+  const DEF_ACCENT_VALS = new Set(['', 'default', 'purple', 'plum', 'violet', 'lavender']);
+  let ghHeroBtn = null, emHeroBtn = null, defSyncTimer = 0;
+
+  function rgbHue(col) {
+    const m = col && col.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)[^)]*\)/i);
+    if (!m) return -1;
+    const r = +m[1] / 255, g = +m[2] / 255, b = +m[3] / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    if (d < 1e-4) return -1;
+    const h = mx === r ? ((g - b) / d) % 6 : (mx === g ? (b - r) / d + 2 : (r - g) / d + 4);
+    return ((h * 60) + 360) % 360;
+  }
+
+  function findHeroButtons() {
+    if (ghHeroBtn && emHeroBtn && document.contains(ghHeroBtn) && document.contains(emHeroBtn)) return;
+    const els = document.querySelectorAll('a, button');
+    for (let i = 0; i < els.length; i++) {
+      const t = (els[i].textContent || '').trim().toLowerCase();
+      if (!ghHeroBtn && t.includes('visit github profile')) ghHeroBtn = els[i];
+      else if (!emHeroBtn && t.includes('send an email')) emHeroBtn = els[i];
+      if (ghHeroBtn && emHeroBtn) break;
+    }
+  }
+
+  function isDefaultAccentAttr() {
+    const root = document.documentElement, body = document.body;
+    const attrs = ['data-accent', 'data-palette', 'data-color', 'data-theme-color'];
+    for (let i = 0; i < attrs.length; i++) {
+      const v = ((root.getAttribute(attrs[i]) || (body && body.getAttribute(attrs[i])) || '') + '').trim().toLowerCase();
+      if (v && !DEF_ACCENT_VALS.has(v)) return false;
+    }
+    return true;
+  }
+
+  function syncDefaultPtrColors() {
+    if (!isDefaultAccentAttr()) {
+      wrap.classList.remove('m3-ptr-def');
+      wrap.style.removeProperty('--ptr-def-bg');
+      wrap.style.removeProperty('--ptr-def-shape');
+      return;
+    }
+    findHeroButtons();
+    if (!ghHeroBtn || !emHeroBtn) return;
+    const ghCol = getComputedStyle(ghHeroBtn).backgroundColor;
+    const emCol = getComputedStyle(emHeroBtn).backgroundColor;
+    const h = rgbHue(ghCol);
+    // Keep other accent themes on existing logic; apply only on default purple/plum hue (250..320)
+    if (h < 250 || h > 320) {
+      wrap.classList.remove('m3-ptr-def');
+      wrap.style.removeProperty('--ptr-def-bg');
+      wrap.style.removeProperty('--ptr-def-shape');
+      return;
+    }
+    if (ghCol && ghCol !== 'rgba(0, 0, 0, 0)' && ghCol !== 'transparent') wrap.style.setProperty('--ptr-def-shape', ghCol);
+    if (emCol && emCol !== 'rgba(0, 0, 0, 0)' && emCol !== 'transparent') wrap.style.setProperty('--ptr-def-bg', emCol);
+    wrap.classList.add('m3-ptr-def');
+  }
+
+  function schedulePtrColorSync() {
+    syncDefaultPtrColors();
+    clearTimeout(defSyncTimer);
+    defSyncTimer = setTimeout(syncDefaultPtrColors, 360);
+  }
+
+  schedulePtrColorSync();
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver(schedulePtrColorSync).observe(document.documentElement, { attributes: true });
+    if (document.body) new MutationObserver(schedulePtrColorSync).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-accent', 'data-palette', 'data-color', 'style'] });
+  }
+
 
   // Exact Android Material 3 Expressive RoundedPolygon Geometry (120 arc-length uniform points)
   const N = 120, TAU = Math.PI * 2;
@@ -334,6 +408,7 @@
   window.addEventListener('touchstart', (e) => {
     if (state === 'refreshing') return;
     if (e.touches.length !== 1 || window.scrollY > 1 || modalOpen()) return;
+    syncDefaultPtrColors();
     startY = e.touches[0].clientY;
     startX = e.touches[0].clientX;
     pullDist = 0; crossed = false;
