@@ -151,6 +151,34 @@
   }
 
   const spriteCache = {};
+  const urlToImg = (url, dark = false) => new Promise((res) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      try {
+        const oc = document.createElement('canvas');
+        oc.width = 64; oc.height = 64;
+        const c = oc.getContext('2d');
+        c.save();
+        if (dark) {
+          c.filter = 'saturate(1.12) brightness(1.08)';
+          c.shadowColor = 'rgba(0,0,0,0.34)';
+          c.shadowBlur = 3;
+        } else {
+          c.filter = 'saturate(1.16) contrast(1.08) brightness(0.92)';
+          c.shadowColor = 'rgba(40,20,55,0.20)';
+          c.shadowBlur = 2.5;
+          c.shadowOffsetY = 1;
+        }
+        c.drawImage(img, 4, 4, 56, 56);
+        c.restore();
+        res(oc);
+      } catch (_) { res(img); }
+    };
+    img.onerror = () => res(null);
+    img.src = url;
+  });
+
   const svgToImg = (svg, dark = false) => new Promise((res) => {
     const img = new Image();
     img.onload = () => {
@@ -173,7 +201,12 @@
     const dark = isDark();
     await Promise.all([...new Set(names)].map(async (n) => {
       const k = n + (dark ? ':d' : ':l');
-      if (!spriteCache[k] && FLOAT_SVGS[n]) spriteCache[k] = await svgToImg(FLOAT_SVGS[n], dark);
+      if (spriteCache[k]) return;
+      if (n.startsWith('ext:')) {
+        spriteCache[k] = await urlToImg(`assets/fest-sprites/${n.slice(4)}.svg`, dark);
+      } else if (FLOAT_SVGS[n]) {
+        spriteCache[k] = await svgToImg(FLOAT_SVGS[n], dark);
+      }
     }));
   }
   // --- 5. 30 World Regional Festivals (Strict IP-Gated, 10-Color M3 Palettes & Custom Physics) ---
@@ -185,7 +218,7 @@
       icon: 'lantern', title: 'Happy Lunar New Year!',
       sub: 'May glowing lanterns and golden fortune light up your year with joy, peace, and fresh beginnings.',
       pal: ['#fff5f5','#fde6e6','#b82525','#ffd0cc','#3d0d0d','#1d1111','#2c1919','#ff9b93','#611b1b','#ffe8e6'],
-      fx: { count: 26, dir: -1, speed: [10, 20], sway: [10, 20], size: [14, 24], spin: [-0.14, 0.14], opacity: [0.46, 0.88], sprites: ['redLantern', 'goldLantern', 'goldCoin'] }
+      fx: { count: 26, dir: -1, speed: [10, 20], sway: [10, 20], size: [14, 24], spin: [-0.14, 0.14], opacity: [0.46, 0.88], sprites: ['ext:red-lantern', 'ext:red-envelope', 'ext:firecracker', 'goldCoin'] }
     },
     {
       id: 'sakura', label: 'Sakura Season', tag: 'Hanami · Spring',
@@ -194,7 +227,7 @@
       icon: 'sakura', title: 'Happy Sakura Season!',
       sub: 'May gentle cherry blossom breezes bring serene spring days, inspiration, and warm moments.',
       pal: ['#fff6f9','#fde7ef','#b03060','#ffd4e4','#3b1022','#1d1216','#2b1a20','#ffa3c2','#5e1d36','#ffeaf1'],
-      fx: { count: 32, dir: 1, speed: [10, 21], sway: [14, 28], size: [11, 21], spin: [-0.32, 0.32], opacity: [0.44, 0.88], sprites: ['sakuraFlower', 'sakuraPetal', 'sakuraPetal2'] }
+      fx: { count: 32, dir: 1, speed: [10, 21], sway: [14, 28], size: [11, 21], spin: [-0.32, 0.32], opacity: [0.44, 0.88], sprites: ['ext:sakura', 'sakuraPetal', 'sakuraPetal2'] }
     },
     {
       id: 'songkran', label: 'Songkran Festival', tag: 'Thai New Year',
@@ -203,7 +236,7 @@
       icon: 'droplet', title: 'Sawasdee Pee Mai!',
       sub: 'Wishing you a refreshing, joyful, and blessed Songkran filled with cool splashes and bright energy.',
       pal: ['#f2faff','#e1f3fc','#0b6c94','#bfe9ff','#072938','#0e181e','#16262f','#80d4fa','#13475e','#e3f6ff'],
-      fx: { count: 30, dir: 1, speed: [14, 26], sway: [7, 16], size: [11, 21], spin: [-0.15, 0.15], opacity: [0.42, 0.86], sprites: ['waterDrop', 'waterBubble', 'waterDrop'] }
+      fx: { count: 30, dir: 1, speed: [14, 26], sway: [7, 16], size: [11, 21], spin: [-0.15, 0.15], opacity: [0.42, 0.86], sprites: ['ext:droplet', 'ext:bubbles', 'waterDrop'] }
     },
     {
       id: 'mid-autumn', label: 'Mid-Autumn & Chuseok', tag: 'Harvest Moon',
@@ -212,7 +245,7 @@
       icon: 'moon', title: 'Happy Mid-Autumn!',
       sub: 'Warm wishes for cozy reunions, gratitude, sweet mooncakes, and luminous full-moon nights.',
       pal: ['#fffaf0','#fcf1d6','#9e6500','#ffe299','#382400','#1c170e','#2a2214','#ffd369','#593d0b','#fff4d6'],
-      fx: { count: 24, dir: -1, speed: [8, 17], sway: [9, 19], size: [13, 23], spin: [-0.14, 0.14], opacity: [0.44, 0.88], sprites: ['goldLantern', 'fullMoon', 'sparkGold'] }
+      fx: { count: 24, dir: -1, speed: [8, 17], sway: [9, 19], size: [13, 23], spin: [-0.14, 0.14], opacity: [0.44, 0.88], sprites: ['ext:full-moon', 'ext:mooncake', 'ext:red-lantern', 'ext:sparkles'] }
     },
     {
       id: 'nowruz', label: 'Nowruz', tag: 'Spring Equinox',
@@ -221,7 +254,7 @@
       icon: 'tulip', title: 'Nowruz Mobarak!',
       sub: 'Wishing you spring renewal, blooming hopes, vibrant health, and a harmonious new year ahead.',
       pal: ['#f3faf5','#e4f4e8','#1f7339','#c2f0cf','#0d2e17','#101a13','#18281d','#86dfa0','#1c4d2b','#e6faec'],
-      fx: { count: 26, dir: 1, speed: [10, 20], sway: [12, 22], size: [13, 23], spin: [-0.22, 0.22], opacity: [0.44, 0.86], sprites: ['tulipRed', 'tulipOrange', 'sproutLeaf'] }
+      fx: { count: 26, dir: 1, speed: [10, 20], sway: [12, 22], size: [13, 23], spin: [-0.22, 0.22], opacity: [0.44, 0.86], sprites: ['ext:tulip', 'ext:blossom', 'ext:seedling', 'ext:herb'] }
     },
     {
       id: 'bd-victory', label: 'BD Victory Day', tag: '16 December',
@@ -248,7 +281,7 @@
       icon: 'clover', title: "Happy St. Patrick's Day!",
       sub: 'Wishing you a touch of Irish luck, bright green cheer, and plenty of smiles all day long.',
       pal: ['#f2fbf3','#e1f5e4','#1c7532','#bdf2c7','#0a2e13','#0f1b11','#172a1a','#83e396','#184f24','#e4fae8'],
-      fx: { count: 28, dir: 1, speed: [10, 20], sway: [12, 24], size: [13, 22], spin: [-0.26, 0.26], opacity: [0.44, 0.86], sprites: ['shamrock', 'shamrock', 'sparkGold'] }
+      fx: { count: 28, dir: 1, speed: [10, 20], sway: [12, 24], size: [13, 22], spin: [-0.26, 0.26], opacity: [0.44, 0.86], sprites: ['ext:shamrock', 'ext:clover', 'ext:sparkles'] }
     },
     {
       id: 'july-4', label: '4th of July', tag: 'Independence Day',
@@ -266,7 +299,7 @@
       icon: 'maple', title: 'Happy Thanksgiving!',
       sub: 'May your autumn table overflow with warmth, gratitude, good company, and cozy memories.',
       pal: ['#fff8f2','#fcebe0','#b54e10','#ffd6b8','#3d1905','#1d140e','#2b1e15','#ffb07a','#5e2b0b','#ffede0'],
-      fx: { count: 26, dir: 1, speed: [9, 19], sway: [14, 26], size: [13, 23], spin: [-0.28, 0.28], opacity: [0.44, 0.86], sprites: ['mapleOrange', 'mapleRed', 'ginkgo'] }
+      fx: { count: 26, dir: 1, speed: [9, 19], sway: [14, 26], size: [13, 23], spin: [-0.28, 0.28], opacity: [0.44, 0.86], sprites: ['ext:maple', 'ext:fallen-leaf', 'ginkgo'] }
     },
     {
       id: 'thanksgiving-ca', label: 'Thanksgiving (CA)', tag: 'Canadian Harvest',
@@ -275,7 +308,7 @@
       icon: 'maple', title: 'Happy Thanksgiving!',
       sub: 'Celebrating crisp autumn leaves, gratitude, and warm harvest moments across Canada.',
       pal: ['#fff6f3','#fce9e3','#b83a1d','#ffd5c9','#3d1308','#1d1310','#2b1c17','#ffa38a','#5e2011','#ffebe6'],
-      fx: { count: 26, dir: 1, speed: [9, 19], sway: [14, 26], size: [13, 23], spin: [-0.28, 0.28], opacity: [0.44, 0.86], sprites: ['mapleRed', 'mapleOrange', 'ginkgo'] }
+      fx: { count: 26, dir: 1, speed: [9, 19], sway: [14, 26], size: [13, 23], spin: [-0.28, 0.28], opacity: [0.44, 0.86], sprites: ['ext:maple', 'ext:fallen-leaf', 'mapleRed'] }
     },
     {
       id: 'dia-muertos', label: 'Día de los Muertos', tag: '1–2 November',
@@ -284,7 +317,7 @@
       icon: 'marigold', title: 'Feliz Día de los Muertos!',
       sub: 'Honoring cherished memories with vibrant marigold petals, warm candlelight, and heartfelt remembrance.',
       pal: ['#fff8f0','#fcecd9','#b85408','#ffd8ad','#3d1b02','#1c140d','#2b1e13','#ffb673','#5e2c06','#ffefe0'],
-      fx: { count: 26, dir: 1, speed: [9, 19], sway: [12, 22], size: [13, 22], spin: [-0.24, 0.24], opacity: [0.45, 0.88], sprites: ['marigold', 'marigold', 'ember'] }
+      fx: { count: 26, dir: 1, speed: [9, 19], sway: [12, 22], size: [13, 22], spin: [-0.24, 0.24], opacity: [0.45, 0.88], sprites: ['ext:blossom', 'ext:candle', 'marigold', 'ext:sparkles'] }
     },
     {
       id: 'brazil-carnival', label: 'Brazil Carnival', tag: 'Carnaval',
@@ -297,7 +330,7 @@
       icon: 'mask', title: 'Feliz Carnaval!',
       sub: 'Sending vibrant colors, joyful samba rhythms, and celebratory energy straight to your screen.',
       pal: ['#f8f4ff','#eee5fc','#6c32b8','#e2ccff','#260f45','#171120','#241a30','#cfa3ff','#42206e','#f2e8ff'],
-      fx: { count: 30, dir: 1, speed: [12, 24], sway: [12, 24], size: [13, 22], spin: [-0.30, 0.30], opacity: [0.46, 0.88], sprites: ['carnivalMask', 'sparkGold', 'goldCoin'] }
+      fx: { count: 30, dir: 1, speed: [12, 24], sway: [12, 24], size: [13, 22], spin: [-0.30, 0.30], opacity: [0.46, 0.88], sprites: ['ext:mask', 'ext:confetti-ball', 'ext:party-popper', 'ext:drum'] }
     },
     {
       id: 'bastille-day', label: 'Bastille Day', tag: '14 Juillet',
@@ -315,7 +348,7 @@
       icon: 'maple', title: 'Happy Canada Day!',
       sub: 'Celebrating Canada from coast to coast with crisp red maple leaves and bright summer warmth.',
       pal: ['#fff5f5','#fde6e7','#b8252b','#ffd1d3','#3d0c0e','#1d1112','#2c191a','#ff9ca0','#611a1d','#ffe8e9'],
-      fx: { count: 28, dir: 1, speed: [10, 21], sway: [12, 24], size: [13, 23], spin: [-0.26, 0.26], opacity: [0.46, 0.88], sprites: ['mapleRed', 'mapleRed', 'sparkGold'] }
+      fx: { count: 28, dir: 1, speed: [10, 21], sway: [12, 24], size: [13, 23], spin: [-0.26, 0.26], opacity: [0.46, 0.88], sprites: ['ext:maple', 'ext:fireworks', 'ext:sparkles'] }
     },
     {
       id: 'australia-day', label: 'Australia Day', tag: '26 January',
@@ -324,7 +357,7 @@
       icon: 'sun', title: 'Happy Australia Day!',
       sub: 'Sending bright golden wattle cheer, sunny summer vibes, and warm wishes across Australia.',
       pal: ['#f2fbf8','#e1f5ee','#0f7363','#b8f2e6','#082e28','#0e1b18','#162a26','#7de3d0','#144d43','#e3faf5'],
-      fx: { count: 26, dir: 0, speed: [9, 18], sway: [11, 22], size: [13, 23], spin: [-0.22, 0.22], opacity: [0.45, 0.88], sprites: ['wattle', 'sunGlow', 'sparkGold'] }
+      fx: { count: 26, dir: 0, speed: [9, 18], sway: [11, 22], size: [13, 23], spin: [-0.22, 0.22], opacity: [0.45, 0.88], sprites: ['wattle', 'ext:sun', 'ext:fireworks', 'ext:sparkles'] }
     },
     {
       id: 'oktoberfest', label: 'Oktoberfest', tag: 'Autumn Fest',
@@ -333,7 +366,7 @@
       icon: 'pretzel', title: 'Happy Oktoberfest!',
       sub: 'Wishing you cheerful Bavarian autumn vibes, hearty laughs, and festive good times ahead.',
       pal: ['#f2f8ff','#e2effe','#1960a8','#c7e3ff','#0c2947','#0f1721','#182433','#8fc5ff','#1b4470','#e6f2ff'],
-      fx: { count: 26, dir: 1, speed: [10, 20], sway: [10, 20], size: [12, 21], spin: [-0.24, 0.24], opacity: [0.44, 0.86], sprites: ['bavarianDiamond', 'bavarianDiamond', 'sparkGold'] }
+      fx: { count: 26, dir: 1, speed: [10, 20], sway: [10, 20], size: [12, 21], spin: [-0.24, 0.24], opacity: [0.44, 0.86], sprites: ['ext:pretzel', 'bavarianDiamond', 'ext:sparkles'] }
     },
     {
       id: 'tanabata', label: 'Tanabata Star Fest', tag: '7 July · Japan',
@@ -342,7 +375,7 @@
       icon: 'star', title: 'Happy Tanabata!',
       sub: 'May your colorful wishes flutter gently toward the Milky Way and shine bright tonight.',
       pal: ['#f6f4ff','#eae6fe','#553cb0','#dcd4ff','#1e1445','#14121f','#201d30','#c2b3ff','#382970','#efebff'],
-      fx: { count: 28, dir: -1, speed: [9, 18], sway: [12, 24], size: [13, 23], spin: [-0.18, 0.18], opacity: [0.44, 0.88], sprites: ['tanzakuPink', 'tanzakuBlue', 'sparkGold'] }
+      fx: { count: 28, dir: -1, speed: [9, 18], sway: [12, 24], size: [13, 23], spin: [-0.18, 0.18], opacity: [0.44, 0.88], sprites: ['ext:tanabata', 'tanzakuPink', 'tanzakuBlue', 'ext:glow-star'] }
     },
     {
       id: 'midsummer', label: 'Midsummer', tag: 'Summer Solstice',
@@ -351,7 +384,7 @@
       icon: 'sun', title: 'Glad Midsommar!',
       sub: 'Celebrating the brightest golden days of Nordic summer with wildflowers and endless daylight.',
       pal: ['#fffcf0','#fcf5d4','#996b00','#ffe894','#382700','#1c190e','#2a2513','#ffdc66','#57410b','#fff6d6'],
-      fx: { count: 26, dir: 0, speed: [8, 16], sway: [10, 20], size: [13, 22], spin: [-0.20, 0.20], opacity: [0.44, 0.86], sprites: ['sunGlow', 'marigold', 'sproutLeaf'] }
+      fx: { count: 26, dir: 0, speed: [8, 16], sway: [10, 20], size: [13, 22], spin: [-0.20, 0.20], opacity: [0.44, 0.86], sprites: ['ext:sun', 'ext:sunflower', 'ext:blossom', 'ext:herb'] }
     },
     {
       id: 'bonfire-night', label: 'Bonfire Night', tag: '5 November · UK',
@@ -360,7 +393,7 @@
       icon: 'flame', title: 'Happy Bonfire Night!',
       sub: 'Remember, remember — wishing you cozy embers, warm scarves, and dazzling autumn firework skies.',
       pal: ['#fff7f1','#fdebde','#bd4912','#ffd6bd','#3d1705','#1d130e','#2b1d15','#ffab7d','#61270b','#ffede2'],
-      fx: { count: 28, dir: -1, speed: [11, 23], sway: [10, 22], size: [12, 21], spin: [-0.22, 0.22], opacity: [0.46, 0.88], sprites: ['ember', 'sparkGold', 'ember'] }
+      fx: { count: 28, dir: -1, speed: [11, 23], sway: [10, 22], size: [12, 21], spin: [-0.22, 0.22], opacity: [0.46, 0.88], sprites: ['ext:fire', 'ext:fireworks', 'ext:sparkler', 'ember'] }
     },
     {
       id: 'loy-krathong', label: 'Loy Krathong', tag: 'Festival of Lights',
@@ -369,7 +402,7 @@
       icon: 'lotus', title: 'Happy Loy Krathong!',
       sub: 'May floating lotus lights carry away every worry and invite peace, clarity, and good fortune.',
       pal: ['#fff9f2','#fceee0','#a85c10','#ffdcba','#3b2005','#1c160f','#2a2117','#ffc282','#5c340b','#fff0e0'],
-      fx: { count: 24, dir: -1, speed: [8, 16], sway: [10, 20], size: [14, 24], spin: [-0.14, 0.14], opacity: [0.45, 0.88], sprites: ['lotusLight', 'goldLantern', 'sparkGold'] }
+      fx: { count: 24, dir: -1, speed: [8, 16], sway: [10, 20], size: [14, 24], spin: [-0.14, 0.14], opacity: [0.45, 0.88], sprites: ['ext:lotus', 'ext:candle', 'ext:red-lantern', 'ext:sparkles'] }
     },
     {
       id: 'easter', label: 'Easter Spring', tag: 'Spring Holiday',
@@ -378,7 +411,7 @@
       icon: 'egg', title: 'Happy Easter!',
       sub: 'Wishing you a joyful spring filled with fresh blooms, gentle sunshine, and bright new hopes.',
       pal: ['#fdf5ff','#f5e6fc','#8c35b0','#eccfff','#30113d','#1a121f','#271b2e','#df9eff','#502066','#f7e8ff'],
-      fx: { count: 26, dir: 1, speed: [9, 19], sway: [11, 22], size: [13, 22], spin: [-0.20, 0.20], opacity: [0.44, 0.86], sprites: ['easterEgg', 'tulipRed', 'sproutLeaf'] }
+      fx: { count: 26, dir: 1, speed: [9, 19], sway: [11, 22], size: [13, 22], spin: [-0.20, 0.20], opacity: [0.44, 0.86], sprites: ['ext:chick-egg', 'easterEgg', 'ext:tulip', 'ext:blossom'] }
     },
     {
       id: 'kings-day', label: "King's Day", tag: 'Koningsdag · NL',
@@ -387,7 +420,7 @@
       icon: 'crown', title: 'Fijne Koningsdag!',
       sub: 'Bringing festive orange spirit, cheerful music, and celebratory canal-side energy for King’s Day.',
       pal: ['#fff8f0','#fcebd9','#bd5208','#ffd7b0','#3d1a02','#1c140d','#2b1e14','#ffb370','#5e2b06','#ffefe0'],
-      fx: { count: 28, dir: 1, speed: [11, 21], sway: [10, 22], size: [13, 22], spin: [-0.24, 0.24], opacity: [0.46, 0.88], sprites: ['crownGold', 'tulipOrange', 'sparkGold'] }
+      fx: { count: 28, dir: 1, speed: [11, 21], sway: [10, 22], size: [13, 22], spin: [-0.24, 0.24], opacity: [0.46, 0.88], sprites: ['ext:crown', 'ext:tulip', 'ext:party-popper'] }
     },
     {
       id: 'kodomo-no-hi', label: 'Kodomo no Hi', tag: '5 May · Japan',
@@ -396,7 +429,7 @@
       icon: 'carp', title: 'Happy Kodomo no Hi!',
       sub: 'May koinobori streamers soar high in May breezes, bringing strength, courage, and joyful growth.',
       pal: ['#f2f9ff','#e2f0fe','#1b63a8','#c7e3ff','#0c2945','#0f1720','#182433','#8ec7ff','#1b4670','#e6f3ff'],
-      fx: { count: 24, dir: 0, speed: [10, 20], sway: [14, 26], size: [14, 24], spin: [-0.12, 0.12], opacity: [0.45, 0.88], sprites: ['carpKoi', 'carpKoi', 'sproutLeaf'] }
+      fx: { count: 24, dir: 0, speed: [10, 20], sway: [14, 26], size: [14, 24], spin: [-0.12, 0.12], opacity: [0.45, 0.88], sprites: ['ext:carp', 'carpKoi', 'ext:herb'] }
     },
     {
       id: 'momiji-autumn', label: 'Autumn Foliage', tag: 'Momiji · Autumn',
@@ -405,7 +438,7 @@
       icon: 'leaf', title: 'Happy Autumn Season!',
       sub: 'Enjoy crisp golden ginkgo leaves, crimson maples, and peaceful late-autumn moments.',
       pal: ['#fff7f2','#fdebe0','#b84314','#ffd6c2','#3d1606','#1d130f','#2b1d17','#ffaa82','#5e240c','#ffece3'],
-      fx: { count: 28, dir: 1, speed: [8, 18], sway: [15, 28], size: [13, 22], spin: [-0.30, 0.30], opacity: [0.44, 0.86], sprites: ['ginkgo', 'mapleRed', 'mapleOrange'] }
+      fx: { count: 28, dir: 1, speed: [8, 18], sway: [15, 28], size: [13, 22], spin: [-0.30, 0.30], opacity: [0.44, 0.86], sprites: ['ext:maple', 'ext:fallen-leaf', 'ginkgo'] }
     },
     {
       id: 'german-unity', label: 'German Unity Day', tag: '3 October · DE',
@@ -432,7 +465,7 @@
       icon: 'leaf', title: 'Happy Waitangi Day!',
       sub: 'Warm greetings to Aotearoa New Zealand — celebrating heritage, unity, and summer skies.',
       pal: ['#f2faf9','#e1f4f2','#0e706a','#b8f0eb','#072e2b','#0e1a19','#162928','#7de0d8','#134c48','#e3faf8'],
-      fx: { count: 26, dir: 0, speed: [9, 18], sway: [12, 22], size: [13, 22], spin: [-0.22, 0.22], opacity: [0.44, 0.86], sprites: ['sproutLeaf', 'sparkGold', 'waterDrop'] }
+      fx: { count: 26, dir: 0, speed: [9, 18], sway: [12, 22], size: [13, 22], spin: [-0.22, 0.22], opacity: [0.44, 0.86], sprites: ['ext:herb', 'ext:droplet', 'ext:sparkles'] }
     },
     {
       id: 'indonesia-indep', label: 'Indonesia Indep.', tag: '17 August · ID',
@@ -450,7 +483,7 @@
       icon: 'firework', title: 'Happy Swiss National Day!',
       sub: 'Celebrating alpine skies, glowing lanterns, and warm festivities across Switzerland.',
       pal: ['#fff5f6','#fde6e8','#b8242e','#ffd0d4','#3d0c10','#1d1112','#2c191b','#ff9ba3','#611a20','#ffe8ea'],
-      fx: { count: 28, dir: -1, speed: [10, 20], sway: [10, 20], size: [12, 22], spin: [-0.20, 0.20], opacity: [0.46, 0.88], sprites: ['redLantern', 'sparkGold', 'ember'] }
+      fx: { count: 28, dir: -1, speed: [10, 20], sway: [10, 20], size: [12, 22], spin: [-0.20, 0.20], opacity: [0.46, 0.88], sprites: ['ext:fireworks', 'ext:red-lantern', 'ext:sparkler'] }
     }
   ];
   const REGIONAL_MAP = Object.fromEntries(REGIONAL_FESTIVALS.map((f) => [f.id, f]));

@@ -48,6 +48,34 @@
     return `hsl(${Math.round(hue)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`;
   }
 
+  const urlToImg = (url, dark = false) => new Promise((res) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      try {
+        const oc = document.createElement('canvas');
+        oc.width = 64; oc.height = 64;
+        const c = oc.getContext('2d');
+        c.save();
+        if (dark) {
+          c.filter = 'saturate(1.12) brightness(1.08)';
+          c.shadowColor = 'rgba(0,0,0,0.34)';
+          c.shadowBlur = 3;
+        } else {
+          c.filter = 'saturate(1.16) contrast(1.08) brightness(0.92)';
+          c.shadowColor = 'rgba(40,20,55,0.20)';
+          c.shadowBlur = 2.5;
+          c.shadowOffsetY = 1;
+        }
+        c.drawImage(img, 4, 4, 56, 56);
+        c.restore();
+        res(oc);
+      } catch (_) { res(img); }
+    };
+    img.onerror = () => res(null);
+    img.src = url;
+  });
+
   const svgToImg = (svg, dark = false) => new Promise((res) => {
     const img = new Image();
     img.onload = () => {
@@ -111,28 +139,28 @@
   };
 
   const FESTIVALS = {
-    birthday:        { label: 'My Birthday (15 Jul)', count: 32, dir: -1, speed: [10, 22], sway: [10, 22], size: [16, 28], spin: [-0.14, 0.14], opacity: [0.55, 0.94], sprites: () => ['cake', 'gift', 'partyPopper', 'balloon1', 'balloon2', 'balloon3', 'balloon4', 'balloon5'] },
-    christmas:       { label: 'Christmas Snow', count: 38, dir: 1, speed: [11, 23], sway: [8, 18], size: [9, 20], spin: [-0.24, 0.24], opacity: [0.34, 0.84], sprites: (d) => d ? ['snowDark', 'snowDotDark', 'snowDotDark'] : ['snowLight', 'snowDotLight', 'snowDotLight'] },
+    birthday:        { label: 'My Birthday (15 Jul)', count: 32, dir: -1, speed: [10, 22], sway: [10, 22], size: [17, 29], spin: [-0.14, 0.14], opacity: [0.62, 0.96], sprites: () => ['ext:cake', 'ext:cupcake', 'ext:gift', 'ext:party-popper', 'balloon1', 'balloon2', 'balloon3', 'balloon4', 'balloon5'] },
+    christmas:       { label: 'Christmas Snow', count: 36, dir: 1, speed: [11, 22], sway: [8, 18], size: [12, 24], spin: [-0.20, 0.20], opacity: [0.44, 0.90], sprites: (d) => d ? ['snowDark', 'snowDotDark', 'ext:snowflake', 'ext:xmas-tree', 'ext:gift'] : ['snowLight', 'snowDotLight', 'ext:snowflake', 'ext:xmas-tree', 'ext:gift'] },
     wintersnow:      { label: 'Winter Snow', count: 30, dir: 1, speed: [10, 21], sway: [8, 18], size: [8, 18], spin: [-0.22, 0.22], opacity: [0.30, 0.78], sprites: (d) => d ? ['snowDark', 'snowDotDark', 'snowDotDark'] : ['snowLight', 'snowDotLight', 'snowDotLight'] },
-    newyear:         { label: 'New Year Sparkles', count: 30, dir: 1, speed: [12, 24], sway: [10, 22], size: [6, 13], spin: [-0.35, 0.35], opacity: [0.42, 0.86], colors: ['#ffd54f', '#f48fb1', '#90caf9', '#a5d6a7', '#ce93d8'], shapes: ['circle', 'star'] },
-    sankranti:       { label: 'Makar Sankranti', count: 22, dir: -1, speed: [9, 19], sway: [14, 26], size: [15, 25], spin: [-0.15, 0.15], opacity: [0.45, 0.86], sprites: () => ['kite'] },
+    newyear:         { label: 'New Year Sparkles', count: 30, dir: -1, speed: [11, 22], sway: [10, 22], size: [15, 26], spin: [-0.22, 0.22], opacity: [0.58, 0.94], sprites: () => ['ext:fireworks', 'ext:sparkler', 'ext:confetti-ball', 'ext:party-popper', 'ext:sparkles'] },
+    sankranti:       { label: 'Makar Sankranti', count: 24, dir: -1, speed: [10, 20], sway: [14, 26], size: [17, 28], spin: [-0.15, 0.15], opacity: [0.58, 0.94], sprites: () => ['ext:kite', 'kite', 'ext:sun'] },
     republicday:     { label: 'Republic Day', count: 26, dir: 1, speed: [11, 22], sway: [10, 20], size: [7, 13], spin: [-0.26, 0.26], opacity: [0.42, 0.84], colors: ['#ff9933', '#ffffff', '#138808'], shapes: ['pill', 'circle'] },
-    'saraswati-puja':{ label: 'Saraswati Puja', count: 24, dir: 1, speed: [10, 20], sway: [10, 22], size: [12, 22], spin: [-0.25, 0.25], opacity: [0.44, 0.86], sprites: () => ['marigold', 'star'] },
-    valentines:      { label: "Valentine's Hearts", count: 24, dir: -1, speed: [9, 20], sway: [9, 19], size: [11, 20], spin: [-0.18, 0.18], opacity: [0.36, 0.78], sprites: () => ['heart'] },
-    shivaratri:      { label: 'Maha Shivaratri', count: 22, dir: 0, speed: [7, 15], sway: [9, 18], size: [12, 22], spin: [-0.15, 0.15], opacity: [0.40, 0.82], sprites: () => ['crescent', 'bel', 'star'] },
+    'saraswati-puja':{ label: 'Saraswati Puja', count: 26, dir: 1, speed: [10, 20], sway: [10, 22], size: [15, 25], spin: [-0.22, 0.22], opacity: [0.56, 0.92], sprites: () => ['ext:blossom', 'ext:lotus', 'marigold', 'ext:sparkles'] },
+    valentines:      { label: "Valentine's Hearts", count: 26, dir: -1, speed: [9, 19], sway: [10, 20], size: [15, 26], spin: [-0.16, 0.16], opacity: [0.54, 0.92], sprites: () => ['ext:heart', 'ext:rose', 'heart', 'ext:sparkles'] },
+    shivaratri:      { label: 'Maha Shivaratri', count: 24, dir: 0, speed: [7, 15], sway: [9, 18], size: [15, 25], spin: [-0.14, 0.14], opacity: [0.52, 0.90], sprites: () => ['ext:crescent', 'ext:trident', 'bel', 'ext:sparkles'] },
     holi:            { label: 'Holi Colors', count: 28, dir: 0, speed: [8, 18], sway: [12, 22], size: [10, 21], spin: [-0.14, 0.14], opacity: [0.30, 0.64], colors: ['#f48fb1', '#81d4fa', '#fff176', '#a5d6a7', '#ce93d8', '#ffab91'], shapes: ['circle'] },
-    ramadan:         { label: 'Ramadan Kareem', count: 22, dir: 0, speed: [7, 15], sway: [8, 18], size: [12, 21], spin: [-0.14, 0.14], opacity: [0.38, 0.80], sprites: () => ['crescent', 'star', 'lantern'] },
-    'eid-fitr':      { label: 'Eid-ul-Fitr', count: 24, dir: -1, speed: [8, 18], sway: [9, 19], size: [13, 23], spin: [-0.16, 0.16], opacity: [0.42, 0.84], sprites: () => ['crescent', 'lantern', 'star'] },
-    pohelaboishakh:  { label: 'Pohela Boishakh', count: 24, dir: 1, speed: [10, 20], sway: [10, 20], size: [12, 21], spin: [-0.26, 0.26], opacity: [0.42, 0.84], sprites: () => ['shiuli', 'marigold'] },
-    earthday:        { label: 'Earth Day', count: 22, dir: 0, speed: [8, 17], sway: [10, 20], size: [13, 23], spin: [-0.16, 0.16], opacity: [0.42, 0.82], sprites: () => ['earth', 'leaf'] },
-    'eid-adha':      { label: 'Eid-ul-Adha', count: 22, dir: 0, speed: [8, 16], sway: [9, 18], size: [12, 21], spin: [-0.15, 0.15], opacity: [0.40, 0.82], sprites: () => ['crescent', 'star'] },
+    ramadan:         { label: 'Ramadan Kareem', count: 24, dir: 0, speed: [7, 15], sway: [8, 18], size: [15, 25], spin: [-0.14, 0.14], opacity: [0.54, 0.90], sprites: () => ['ext:crescent', 'ext:mosque', 'lantern', 'ext:sparkles'] },
+    'eid-fitr':      { label: 'Eid-ul-Fitr', count: 26, dir: -1, speed: [8, 18], sway: [9, 19], size: [16, 26], spin: [-0.15, 0.15], opacity: [0.56, 0.92], sprites: () => ['ext:crescent', 'ext:mosque', 'lantern', 'ext:glow-star'] },
+    pohelaboishakh:  { label: 'Pohela Boishakh', count: 26, dir: 1, speed: [10, 20], sway: [10, 20], size: [15, 25], spin: [-0.22, 0.22], opacity: [0.56, 0.92], sprites: () => ['ext:hibiscus', 'ext:blossom', 'shiuli', 'marigold', 'dhak'] },
+    earthday:        { label: 'Earth Day', count: 24, dir: 0, speed: [8, 17], sway: [10, 20], size: [16, 26], spin: [-0.15, 0.15], opacity: [0.56, 0.92], sprites: () => ['ext:globe', 'ext:herb', 'ext:seedling', 'ext:blossom'] },
+    'eid-adha':      { label: 'Eid-ul-Adha', count: 24, dir: 0, speed: [8, 16], sway: [9, 18], size: [15, 25], spin: [-0.15, 0.15], opacity: [0.54, 0.90], sprites: () => ['ext:crescent', 'ext:mosque', 'ext:sparkles'] },
     independenceday: { label: 'Independence Day', count: 26, dir: 1, speed: [11, 22], sway: [10, 20], size: [7, 13], spin: [-0.26, 0.26], opacity: [0.42, 0.84], colors: ['#ff9933', '#ffffff', '#138808'], shapes: ['pill', 'circle'] },
-    rakhi:           { label: 'Raksha Bandhan', count: 22, dir: 1, speed: [9, 19], sway: [10, 20], size: [13, 23], spin: [-0.2, 0.2], opacity: [0.44, 0.85], sprites: () => ['rakhi', 'marigold'] },
-    janmashtami:     { label: 'Janmashtami', count: 22, dir: 1, speed: [9, 18], sway: [12, 24], size: [14, 24], spin: [-0.2, 0.2], opacity: [0.44, 0.86], sprites: () => ['feather', 'star'] },
-    ganesh:          { label: 'Ganesh Chaturthi', count: 24, dir: 1, speed: [10, 19], sway: [10, 20], size: [12, 22], spin: [-0.22, 0.22], opacity: [0.44, 0.85], sprites: () => ['marigold', 'diya'] },
-    durgapuja:       { label: 'Durga Puja', count: 28, dir: 1, speed: [9, 19], sway: [12, 24], size: [15, 25], spin: [-0.22, 0.22], opacity: [0.52, 0.92], sprites: () => ['shiuli', 'kash', 'dhak', 'lotusDurga', 'diya'] },
-    halloween:       { label: 'Halloween Night', count: 22, dir: 0, speed: [14, 26], sway: [14, 28], size: [18, 30], spin: [-0.12, 0.12], opacity: [0.58, 0.94], sprites: () => ['pumpkin', 'bat', 'bat'] },
-    diwali:          { label: 'Diwali Lights', count: 22, dir: -1, speed: [8, 16], sway: [9, 18], size: [13, 23], spin: [-0.12, 0.12], opacity: [0.42, 0.86], sprites: () => ['diya', 'star'] }
+    rakhi:           { label: 'Raksha Bandhan', count: 24, dir: 1, speed: [9, 19], sway: [10, 20], size: [16, 26], spin: [-0.18, 0.18], opacity: [0.56, 0.92], sprites: () => ['rakhi', 'ext:ribbon', 'ext:gift', 'ext:blossom'] },
+    janmashtami:     { label: 'Janmashtami', count: 24, dir: 1, speed: [9, 18], sway: [12, 24], size: [16, 27], spin: [-0.18, 0.18], opacity: [0.58, 0.92], sprites: () => ['ext:feather', 'feather', 'ext:lotus', 'ext:sparkles'] },
+    ganesh:          { label: 'Ganesh Chaturthi', count: 26, dir: 1, speed: [10, 19], sway: [10, 20], size: [16, 26], spin: [-0.20, 0.20], opacity: [0.58, 0.92], sprites: () => ['ext:diya', 'ext:lotus', 'ext:hibiscus', 'marigold'] },
+    durgapuja:       { label: 'Durga Puja', count: 28, dir: 1, speed: [9, 19], sway: [12, 24], size: [16, 27], spin: [-0.20, 0.20], opacity: [0.56, 0.94], sprites: () => ['shiuli', 'kash', 'dhak', 'ext:lotus', 'ext:hibiscus', 'ext:diya'] },
+    halloween:       { label: 'Halloween Night', count: 24, dir: 0, speed: [14, 26], sway: [14, 28], size: [18, 30], spin: [-0.12, 0.12], opacity: [0.62, 0.96], sprites: () => ['ext:pumpkin', 'ext:ghost', 'bat', 'bat'] },
+    diwali:          { label: 'Diwali Lights', count: 28, dir: -1, speed: [8, 17], sway: [9, 18], size: [16, 27], spin: [-0.12, 0.12], opacity: [0.60, 0.96], sprites: () => ['ext:diya', 'ext:sparkler', 'ext:fireworks', 'ext:sparkles'] }
   };
   function detectAutoFestival() {
     const param = new URLSearchParams(location.search).get('festival');
@@ -183,7 +211,12 @@
     });
     await Promise.all([...new Set(expanded)].map(async (n) => {
       const k = n + (dark ? ':d' : ':l');
-      if (!spriteCache[k] && SVGS[n]) spriteCache[k] = await svgToImg(SVGS[n], dark);
+      if (spriteCache[k]) return;
+      if (n.startsWith('ext:')) {
+        spriteCache[k] = await urlToImg(`assets/fest-sprites/${n.slice(4)}.svg`, dark);
+      } else if (SVGS[n]) {
+        spriteCache[k] = await svgToImg(SVGS[n], dark);
+      }
     }));
   }
 
