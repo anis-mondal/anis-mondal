@@ -339,7 +339,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
       const p = particles[i];
       const px = p.x + (p.ox || 0), py = p.y + (p.oy || 0);
       let near = 0;
-      const rad = Math.max(58, (p.size || 20) * 2.7), rad2 = rad * rad;
+      const rad = Math.max(78, (p.size || 20) * 3.4), rad2 = rad * rad;
       for (let j = 0; j < n; j++) {
         if (i === j) continue;
         const q = particles[j];
@@ -355,7 +355,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
         }
       }
       if (p.crowdFade === undefined) p.crowdFade = 1;
-      const tgt = near >= 2 ? 0.14 : (near === 1 ? 0.68 : 1);
+      const tgt = near >= 2 ? 0.06 : (near === 1 ? 0.36 : 1);
       const rate = tgt < p.crowdFade ? 8.5 : 2.8;
       p.crowdFade += (tgt - p.crowdFade) * Math.min(1, rate * dtFrame);
       if (near >= 1 && p.life >= 0) p.life -= dtFrame * (near >= 2 ? 3.8 : 1.6);
@@ -388,7 +388,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
   function drawParticle(p) {
     const px = p.x + p.ox, py = p.y + p.oy, r = p.size * Math.max(0.05, p.sc);
     if (px < -r * 2 || px > W + r * 2 || py < -r * 2 || py > H + r * 2) return;
-    let alpha = p.op * (p.crowdFade === undefined ? 1 : p.crowdFade);
+    let alpha = p.op * 0.82 * (p.crowdFade === undefined ? 1 : p.crowdFade);
     if (p.life >= 0 && p.life < 1.2) alpha *= Math.max(0, p.life / 1.2);
     if (alpha <= 0.01) return;
     const darkNow = isDark();
@@ -515,8 +515,8 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
         p.vsc += 5.2 * f; p.vrot += (nx >= 0 ? 5.5 : -5.5) * f;
       }
     }
-    const maxCap = W < 760 ? 44 : 64;
-    for (let k = 0; k < 2 && particles.length < maxCap; k++) {
+    const maxCap = W < 760 ? 16 : 24;
+    for (let k = 0; k < (window.__FestFX ? 0 : 1) && particles.length < maxCap; k++) {
       const np = makeParticle(cfg, { x: x + rand(-16, 16), y: y + rand(-16, 16) });
       np.ix = rand(-110, 110); np.iy = rand(-110, 110);
       particles.push(np);
@@ -566,7 +566,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
     if (cfg.sprites) await ensureSprites(cfg.sprites(isDark()));
     if (myStartGen !== loopGen) return;
     ensureCanvas(); canvas.style.display = 'block'; measureDocColliders();
-    const baseCount = W < 760 ? Math.round(cfg.count * 0.72) : cfg.count;
+    const baseCount = W < 760 ? Math.max(8, Math.round(cfg.count * 0.42)) : Math.max(12, Math.round(cfg.count * 0.62));
     particles = []; for (let i = 0; i < baseCount; i++) particles.push(makeParticle(cfg));
     running = true; lastNow = performance.now(); lastScrollY = window.scrollY;
     const gen = ++loopGen; rafId = requestAnimationFrame((t) => step(t, gen));

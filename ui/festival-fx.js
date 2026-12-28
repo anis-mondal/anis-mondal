@@ -71,7 +71,7 @@
   function spawn(festId, x, y, power = 1, dark = false) {
     const kind = FX_MAP[festId];
     if (!kind) return;
-    const cap = window.innerWidth < 760 ? 130 : 210;
+    const cap = window.innerWidth < 760 ? 55 : 95;
     const [c1, c2, c3] = nextHarmoniousPair(dark);
 
     if (kind === 'firework') {
@@ -223,8 +223,8 @@
     if (lastFest !== festId) { reset(); lastFest = festId; }
     const now = performance.now();
     if (now >= nextAuto) {
-      nextAuto = now + rand(1250, 2100);
-      spawn(festId, rand(W * 0.14, W * 0.86), rand(H * 0.14, H * 0.76), rand(0.82, 1.08), dark);
+      nextAuto = now + rand(2600, 4200);
+      spawn(festId, rand(W * 0.14, W * 0.86), rand(H * 0.14, H * 0.76), rand(0.65, 0.85), dark);
     }
     if (!sparks.length && !rings.length) return;
 
