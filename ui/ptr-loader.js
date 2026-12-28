@@ -9,15 +9,16 @@
 
   window.__m3PtrInit = true;
 
-  // Clean Material 3 Expressive Contained LoadingIndicator (48px crisp tonal circle, 35px bold morphing shape)
+  // Crisp Frosted Glass Material 3 Expressive PTR Container (distinct contrast over Light & Dark headers)
   const st = document.createElement('style');
   st.id = 'm3-ptr-css';
   st.textContent =
     'html,body{overscroll-behavior-y:contain!important}' +
-    '#m3-ptr-wrap{position:fixed;top:0;left:50%;z-index:9990;width:48px;height:48px;margin-left:-24px;border-radius:50%;display:grid;place-items:center;pointer-events:none;opacity:0;border:none!important;outline:none!important;background:color-mix(in srgb,var(--pri,#78527c) 16%,var(--surf-low,#fcf0f8));box-shadow:0 6px 20px rgba(0,0,0,.14),0 2px 6px rgba(0,0,0,.08);transform:translate3d(0,-66px,0) scale(.72);will-change:transform,opacity}' +
-    '[data-theme="dark"] #m3-ptr-wrap{background:color-mix(in srgb,var(--pri,#d0bcff) 20%,var(--surf-high,#251f25));box-shadow:0 8px 24px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.24)}' +
-    '#m3-ptr-wrap svg{width:35px;height:35px;display:block;overflow:visible;will-change:transform}' +
-    '#m3-ptr-shape{fill:var(--pri,#78527c)}';
+    '#m3-ptr-wrap{position:fixed;top:0;left:50%;z-index:9990;width:50px;height:50px;margin-left:-25px;border-radius:50%;display:grid;place-items:center;pointer-events:none;opacity:0;border:none!important;outline:none!important;background:color-mix(in srgb,var(--pri,#78527c) 22%,rgba(255,255,255,.52));backdrop-filter:blur(18px) saturate(190%);-webkit-backdrop-filter:blur(18px) saturate(190%);box-shadow:inset 0 1px 1px rgba(255,255,255,.72),0 8px 24px color-mix(in srgb,var(--pri,#78527c) 24%,rgba(0,0,0,.14)),0 2px 6px rgba(0,0,0,.08);transform:translate3d(0,-68px,0) scale(.72);will-change:transform,opacity}' +
+    '[data-theme="dark"] #m3-ptr-wrap{background:color-mix(in srgb,var(--pri,#d0bcff) 42%,rgba(44,34,58,.46));backdrop-filter:blur(20px) saturate(200%);-webkit-backdrop-filter:blur(20px) saturate(200%);box-shadow:inset 0 1px 1px rgba(255,255,255,.26),0 10px 28px rgba(0,0,0,.48),0 2px 10px color-mix(in srgb,var(--pri,#d0bcff) 24%,transparent)}' +
+    '#m3-ptr-wrap svg{width:34px;height:34px;display:block;overflow:visible;will-change:transform}' +
+    '#m3-ptr-shape{fill:color-mix(in srgb,var(--pri,#78527c) 88%,#1b1024)}' +
+    '[data-theme="dark"] #m3-ptr-shape{fill:color-mix(in srgb,var(--pri,#d0bcff) 32%,#ffffff)}';
   document.head.appendChild(st);
 
   const wrap = document.createElement('div');
@@ -29,7 +30,7 @@
   const svgEl = wrap.querySelector('svg');
   const pathEl = wrap.querySelector('#m3-ptr-shape');
 
-  // Exact Android Material 3 Expressive RoundedPolygon Geometry (120 arc-length uniform points, zero wobble)
+  // Exact Android Material 3 Expressive RoundedPolygon Geometry (120 arc-length uniform points)
   const N = 120, TAU = Math.PI * 2;
 
   function resampleContour(dense) {
@@ -74,7 +75,7 @@
       const d = Math.hypot(x, y);
       if (d > maxR) maxR = d;
     }
-    const out = new Float32Array(N * 2), sc = 45.0 / (maxR || 1);
+    const out = new Float32Array(N * 2), sc = 42.0 / (maxR || 1);
     for (let k = 0; k < N; k++) {
       out[k * 2] = 50 + raw[k * 2] * sc;
       out[k * 2 + 1] = 50 + raw[k * 2 + 1] * sc;
@@ -172,28 +173,31 @@
     return resampleContour(dense);
   }
 
-  // Exact official Material 3 Expressive LoadingIndicator 7-shape sequence
+  // High-contrast Material 3 Expressive 7-shape sequence so every morph is dramatic & unmistakable
   const CONTOURS = [
     roundedPolygon(starVerts(10, 1.0, 0.72), 0.14, 0.14),              // 0: Soft burst
-    roundedPolygon(starVerts(9,  1.0, 0.88), 0.26, 0.24),              // 1: 9-sided cookie
+    roundedPolygon(starVerts(4,  1.0, 0.72, Math.PI / 4), 0.40, 0.28), // 1: 4-sided cookie
     roundedPolygon(polyVerts(5, -Math.PI / 2), 0.24),                  // 2: Pentagon
-    pillContour(1.94, 1.50),                                           // 3: Pill
-    roundedPolygon(starVerts(8,  1.0, 0.78), 0.20, 0.18),              // 4: Sunny
-    roundedPolygon(starVerts(4,  1.0, 0.75, Math.PI / 4), 0.42, 0.30), // 5: 4-sided cookie
-    ovalContour(1.0, 0.64, -Math.PI / 4)                               // 6: Oval
+    pillContour(1.94, 1.46),                                           // 3: Pill
+    roundedPolygon(starVerts(8,  1.0, 0.76), 0.18, 0.16),              // 4: Sunny
+    roundedPolygon(starVerts(9,  1.0, 0.86), 0.24, 0.22),              // 5: 9-sided cookie
+    ovalContour(1.0, 0.62, -Math.PI / 4)                               // 6: Oval
   ];
 
-  function morphEase(u) {
+  // Genuine 2nd-order underdamped spring starting smoothly from rest (v(0)=0, juicy +18% bouncy overshoot)
+  const ZETA = 0.48, OMEGA = 8.4, SQ = Math.sqrt(1 - ZETA * ZETA), WD = OMEGA * SQ, ZRAT = ZETA / SQ;
+  const SPRING_END = 1 - Math.exp(-ZETA * OMEGA) * (Math.cos(WD) + ZRAT * Math.sin(WD));
+  function springMorph(u) {
     if (u <= 0) return 0;
     if (u >= 1) return 1;
-    return 1 - Math.exp(-6.4 * u) * Math.cos(7.2 * u);
+    const raw = 1 - Math.exp(-ZETA * OMEGA * u) * (Math.cos(WD * u) + ZRAT * Math.sin(WD * u));
+    return raw / SPRING_END;
   }
 
-  function renderMorph(idxA, idxB, u) {
+  function renderMorph(idxA, idxB, e) {
     const len = CONTOURS.length;
     const a = CONTOURS[((idxA % len) + len) % len];
     const b = CONTOURS[((idxB % len) + len) % len];
-    const e = morphEase(u);
     let d = '';
     for (let i = 0; i < N; i++) {
       const x = a[i * 2] + (b[i * 2] - a[i * 2]) * e;
@@ -203,13 +207,14 @@
     pathEl.setAttribute('d', d + 'Z');
   }
 
-  // Critically-Damped Silky-Smooth Spring Engine (Zero end-pop, zero bounce glitches)
-  const HIDE_Y = -66, REST_Y = 74, THRESH = 60, STEP_MS = 480;
+  // Silky critically-damped glide for container + lively bouncy spring for inner shape morphing
+  const HIDE_Y = -68, REST_Y = 74, THRESH = 60, STEP_MS = 680;
   let state = 'idle';
   let y = HIDE_Y, vy = 0, sc = 0.72, vsc = 0, op = 0;
   let tgtY = HIDE_Y, tgtSc = 0.72, tgtOp = 0;
   let startY = 0, startX = 0, pullDist = 0, crossed = false;
-  let spinStart = 0, pullRot = 0, rafId = 0, lastT = 0, refreshSeq = 0;
+  let spinStart = 0, pullRot = 0, pullMorphPos = 0, pullMorphV = 0, tgtPullMorph = 0;
+  let spinBaseIdx = 0, rafId = 0, lastT = 0, refreshSeq = 0;
 
   renderMorph(0, 0, 0);
 
@@ -240,6 +245,8 @@
       y += vy * dt;
       vsc += ((tgtSc - sc) * ks - vsc * ds) * dt;
       sc += vsc * dt;
+      pullMorphV += ((tgtPullMorph - pullMorphPos) * 180 - pullMorphV * 14) * dt;
+      pullMorphPos += pullMorphV * dt;
     }
 
     op += (tgtOp - op) * Math.min(1, fdt * 15);
@@ -251,12 +258,16 @@
       const el = now - spinStart;
       const step = Math.floor(el / STEP_MS);
       const frac = (el % STEP_MS) / STEP_MS;
-      renderMorph(step, step + 1, frac);
-      const rot = pullRot + (el * 0.08) + (step * 90) + morphEase(frac) * 90;
-      svgEl.style.transform = `rotate(${rot.toFixed(1)}deg)`;
+      const sp = springMorph(frac);
+      renderMorph(spinBaseIdx + step, spinBaseIdx + step + 1, sp);
+      const rot = pullRot + (el * 0.055) + (step * 48) + sp * 48;
+      const pulse = 1 + 0.06 * Math.sin(Math.min(1, frac * 1.4) * Math.PI);
+      svgEl.style.transform = `rotate(${rot.toFixed(1)}deg) scale(${pulse.toFixed(3)})`;
     } else if (state === 'pulling') {
-      const prog = Math.min(1, pullDist / THRESH);
-      renderMorph(1, 0, prog);
+      const clamped = Math.max(0, pullMorphPos);
+      const i0 = Math.floor(clamped);
+      const fr = clamped - i0;
+      renderMorph(i0, i0 + 1, fr);
       svgEl.style.transform = `rotate(${pullRot.toFixed(1)}deg)`;
     }
 
@@ -264,6 +275,7 @@
     if (settled) {
       state = 'idle';
       y = HIDE_Y; vy = 0; sc = 0.72; vsc = 0; op = 0;
+      pullMorphPos = 0; pullMorphV = 0; tgtPullMorph = 0;
       wrap.style.opacity = '0';
       wrap.style.transform = `translate3d(0,${HIDE_Y}px,0) scale(.72)`;
       rafId = 0;
@@ -278,10 +290,11 @@
     const mySeq = ++refreshSeq;
     state = 'refreshing';
     tgtY = REST_Y; tgtSc = 1.0; tgtOp = 1.0;
+    spinBaseIdx = Math.round(Math.max(0, pullMorphPos));
     spinStart = performance.now();
     ensureLoop();
 
-    const minSpin = new Promise((r) => setTimeout(r, 960));
+    const minSpin = new Promise((r) => setTimeout(r, 1400));
     const swCheck = (async () => {
       try {
         if (navigator.serviceWorker) {
@@ -291,7 +304,7 @@
       } catch (_) {}
     })();
 
-    await Promise.race([Promise.all([minSpin, swCheck]), new Promise((r) => setTimeout(r, 1500))]);
+    await Promise.race([Promise.all([minSpin, swCheck]), new Promise((r) => setTimeout(r, 1900))]);
     if (mySeq !== refreshSeq || state !== 'refreshing') return;
 
     state = 'retracting';
@@ -310,6 +323,7 @@
     startY = e.touches[0].clientY;
     startX = e.touches[0].clientX;
     pullDist = 0; crossed = false;
+    pullMorphPos = 0; pullMorphV = 0; tgtPullMorph = 0;
     state = 'pulling';
     ensureLoop();
   }, { passive: true });
@@ -331,7 +345,8 @@
     tgtY = -48 + pullDist * 1.38;
     tgtSc = 0.72 + 0.28 * prog;
     tgtOp = Math.min(1, prog * 1.25);
-    pullRot = pullDist * 1.9;
+    pullRot = pullDist * 2.1;
+    tgtPullMorph = (pullDist / THRESH) * 2.15;
     if (prog >= 1 && !crossed) {
       crossed = true;
       if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {}
