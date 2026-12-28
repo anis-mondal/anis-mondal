@@ -76,7 +76,73 @@
     img.src = url;
   });
 
-  const svgToImg = (svg, dark = false) => new Promise((res) => {
+  const ANIM_KIND = {
+    bat: 'flap',
+    sakura: 'flutter', sakuraFlower: 'flutter', sakuraPetal: 'flutter', sakuraPetal2: 'flutter',
+    shiuli: 'flutter', kash: 'flutter', maple: 'flutter', mapleOrange: 'flutter', mapleRed: 'flutter',
+    'fallen-leaf': 'flutter', ginkgo: 'flutter', feather: 'flutter', herb: 'flutter', bel: 'flutter',
+    leaf: 'flutter', sproutLeaf: 'flutter', blossom: 'flutter', hibiscus: 'flutter', tulip: 'flutter',
+    tulipRed: 'flutter', tulipOrange: 'flutter', shamrock: 'flutter', clover: 'flutter', rose: 'flutter',
+    bouquet: 'flutter', marigold: 'flutter', wattle: 'flutter',
+    diya: 'flicker', candle: 'flicker', fire: 'flicker', ember: 'flicker',
+    lantern: 'flicker', 'red-lantern': 'flicker', redLantern: 'flicker', goldLantern: 'flicker', lotusLight: 'flicker',
+    sparkles: 'twinkle', fireworks: 'twinkle', sparkler: 'twinkle', 'glow-star': 'twinkle',
+    'shooting-star': 'twinkle', star: 'twinkle', sparkGold: 'twinkle', 'confetti-ball': 'twinkle', 'party-popper': 'twinkle', partyPopper: 'twinkle',
+    balloon: 'squish', balloon1: 'squish', balloon2: 'squish', balloon3: 'squish', balloon4: 'squish', balloon5: 'squish',
+    ghost: 'squish', bubbles: 'squish', droplet: 'squish', waterDrop: 'squish', waterBubble: 'squish',
+    'chick-egg': 'squish', easterEgg: 'squish', rabbit: 'squish',
+    heart: 'heartbeat', 'cupid-heart': 'heartbeat',
+    bell: 'swing', kite: 'swing', carp: 'swing', carpKoi: 'swing', tanabata: 'swing',
+    tanzakuPink: 'swing', tanzakuBlue: 'swing', 'red-envelope': 'swing', 'xmas-tree': 'swing',
+    ribbon: 'swing', rakhi: 'swing', pinata: 'swing', 'spider-web': 'swing',
+    dhak: 'beat', drum: 'beat', maracas: 'beat', 'music-notes': 'beat', mask: 'beat',
+    carnivalMask: 'beat', firecracker: 'beat', champagne: 'beat',
+    snowflake: 'snow', snowDark: 'snow', snowLight: 'snow', snowDotDark: 'snow', snowDotLight: 'snow'
+  };
+
+  function getSpriteAnim(name, t, ph) {
+    const clean = name ? (name.startsWith('ext:') ? name.slice(4) : name) : '';
+    const kind = ANIM_KIND[clean] || 'glide';
+    let sx = 1, sy = 1, dy = 0, rot = null, aMul = 1, glow = null;
+    if (kind === 'flutter') {
+      const w = Math.sin(t * 2.8 + ph);
+      sx = 0.42 + 0.58 * Math.abs(Math.cos(t * 2.1 + ph));
+      sy = 0.92 + 0.08 * Math.sin(t * 3.4 + ph);
+      rot = w * 0.42;
+      dy = Math.sin(t * 2.4 + ph) * 2.2;
+    } else if (kind === 'flicker') {
+      const f = Math.sin(t * 9.5 + ph) * 0.5 + Math.sin(t * 15.2 + ph * 1.7) * 0.5;
+      sx = 1 - f * 0.05; sy = 1 + f * 0.09; aMul = 0.88 + f * 0.12;
+      rot = Math.sin(t * 1.8 + ph) * 0.12; glow = 'rgba(255, 196, 70, 0.34)';
+    } else if (kind === 'twinkle') {
+      const p = 0.5 + 0.5 * Math.sin(t * 5.2 + ph);
+      const s = 0.78 + p * p * 0.34;
+      sx = s; sy = s; aMul = 0.62 + p * 0.38;
+    } else if (kind === 'squish') {
+      const q = Math.sin(t * 3.6 + ph);
+      sx = 1 + q * 0.09; sy = 1 - q * 0.09;
+      dy = Math.sin(t * 2.6 + ph) * 2.6; rot = Math.sin(t * 1.6 + ph) * 0.14;
+    } else if (kind === 'heartbeat') {
+      const beat = Math.pow(Math.max(0, Math.sin(t * 3.4 + ph)), 4) + 0.55 * Math.pow(Math.max(0, Math.sin(t * 3.4 + ph - 0.55)), 6);
+      const s = 0.94 + beat * 0.22;
+      sx = s; sy = s; rot = Math.sin(t * 1.5 + ph) * 0.12;
+    } else if (kind === 'swing') {
+      rot = Math.sin(t * 2.6 + ph) * 0.28; dy = Math.cos(t * 2.6 + ph) * 1.6;
+    } else if (kind === 'beat') {
+      const b = Math.pow(Math.max(0, Math.sin(t * 5.4 + ph)), 6);
+      sx = 1 + b * 0.18; sy = 1 - b * 0.10; rot = Math.sin(t * 5.4 + ph) * 0.20;
+    } else if (kind === 'snow') {
+      const g = 0.5 + 0.5 * Math.sin(t * 3.0 + ph);
+      aMul = 0.82 + g * 0.18;
+    } else {
+      const g = Math.sin(t * 2.2 + ph);
+      const s = 0.95 + (g * 0.5 + 0.5) * 0.11;
+      sx = s; sy = s; rot = g * 0.14; dy = Math.cos(t * 2.0 + ph) * 1.8;
+    }
+    return { sx, sy, dy, rot, aMul, glow };
+  }
+
+const svgToImg = (svg, dark = false) => new Promise((res) => {
     const img = new Image();
     img.onload = () => {
       try {
@@ -139,28 +205,28 @@
   };
 
   const FESTIVALS = {
-    birthday:        { label: 'My Birthday (15 Jul)', count: 32, dir: -1, speed: [10, 22], sway: [10, 22], size: [17, 29], spin: [-0.14, 0.14], opacity: [0.62, 0.96], sprites: () => ['ext:cake', 'ext:cupcake', 'ext:gift', 'ext:party-popper', 'balloon1', 'balloon2', 'balloon3', 'balloon4', 'balloon5'] },
-    christmas:       { label: 'Christmas Snow', count: 36, dir: 1, speed: [11, 22], sway: [8, 18], size: [12, 24], spin: [-0.20, 0.20], opacity: [0.44, 0.90], sprites: (d) => d ? ['snowDark', 'snowDotDark', 'ext:snowflake', 'ext:xmas-tree', 'ext:gift'] : ['snowLight', 'snowDotLight', 'ext:snowflake', 'ext:xmas-tree', 'ext:gift'] },
+    birthday:        { label: 'My Birthday (15 Jul)', count: 32, dir: -1, speed: [10, 22], sway: [10, 22], size: [17, 29], spin: [-0.14, 0.14], opacity: [0.64, 0.96], sprites: () => ['ext:cake', 'ext:cupcake', 'ext:shortcake', 'ext:gift', 'ext:party-popper', 'ext:lollipop', 'balloon1', 'balloon2', 'balloon3', 'balloon4', 'balloon5'] },
+    christmas:       { label: 'Christmas Snow', count: 36, dir: 1, speed: [11, 22], sway: [8, 18], size: [13, 25], spin: [-0.20, 0.20], opacity: [0.46, 0.92], sprites: (d) => d ? ['snowDark', 'snowDotDark', 'ext:snowflake', 'ext:xmas-tree', 'ext:santa', 'ext:snowman', 'ext:bell', 'ext:gift'] : ['snowLight', 'snowDotLight', 'ext:snowflake', 'ext:xmas-tree', 'ext:santa', 'ext:snowman', 'ext:bell', 'ext:gift'] },
     wintersnow:      { label: 'Winter Snow', count: 30, dir: 1, speed: [10, 21], sway: [8, 18], size: [8, 18], spin: [-0.22, 0.22], opacity: [0.30, 0.78], sprites: (d) => d ? ['snowDark', 'snowDotDark', 'snowDotDark'] : ['snowLight', 'snowDotLight', 'snowDotLight'] },
-    newyear:         { label: 'New Year Sparkles', count: 30, dir: -1, speed: [11, 22], sway: [10, 22], size: [15, 26], spin: [-0.22, 0.22], opacity: [0.58, 0.94], sprites: () => ['ext:fireworks', 'ext:sparkler', 'ext:confetti-ball', 'ext:party-popper', 'ext:sparkles'] },
-    sankranti:       { label: 'Makar Sankranti', count: 24, dir: -1, speed: [10, 20], sway: [14, 26], size: [17, 28], spin: [-0.15, 0.15], opacity: [0.58, 0.94], sprites: () => ['ext:kite', 'kite', 'ext:sun'] },
+    newyear:         { label: 'New Year Sparkles', count: 30, dir: -1, speed: [11, 22], sway: [10, 22], size: [16, 27], spin: [-0.22, 0.22], opacity: [0.60, 0.96], sprites: () => ['ext:fireworks', 'ext:sparkler', 'ext:confetti-ball', 'ext:party-popper', 'ext:champagne', 'ext:sparkles'] },
+    sankranti:       { label: 'Makar Sankranti', count: 24, dir: -1, speed: [10, 20], sway: [14, 26], size: [17, 28], spin: [-0.15, 0.15], opacity: [0.60, 0.94], sprites: () => ['ext:kite', 'kite', 'ext:sun', 'ext:sparkles'] },
     republicday:     { label: 'Republic Day', count: 26, dir: 1, speed: [11, 22], sway: [10, 20], size: [7, 13], spin: [-0.26, 0.26], opacity: [0.42, 0.84], colors: ['#ff9933', '#ffffff', '#138808'], shapes: ['pill', 'circle'] },
-    'saraswati-puja':{ label: 'Saraswati Puja', count: 26, dir: 1, speed: [10, 20], sway: [10, 22], size: [15, 25], spin: [-0.22, 0.22], opacity: [0.56, 0.92], sprites: () => ['ext:blossom', 'ext:lotus', 'marigold', 'ext:sparkles'] },
-    valentines:      { label: "Valentine's Hearts", count: 26, dir: -1, speed: [9, 19], sway: [10, 20], size: [15, 26], spin: [-0.16, 0.16], opacity: [0.54, 0.92], sprites: () => ['ext:heart', 'ext:rose', 'heart', 'ext:sparkles'] },
-    shivaratri:      { label: 'Maha Shivaratri', count: 24, dir: 0, speed: [7, 15], sway: [9, 18], size: [15, 25], spin: [-0.14, 0.14], opacity: [0.52, 0.90], sprites: () => ['ext:crescent', 'ext:trident', 'bel', 'ext:sparkles'] },
+    'saraswati-puja':{ label: 'Saraswati Puja', count: 26, dir: 1, speed: [10, 20], sway: [10, 22], size: [16, 26], spin: [-0.20, 0.20], opacity: [0.58, 0.94], sprites: () => ['ext:blossom', 'ext:lotus', 'ext:books', 'ext:music-notes', 'ext:conch', 'marigold'] },
+    valentines:      { label: "Valentine's Hearts", count: 26, dir: -1, speed: [9, 19], sway: [10, 20], size: [16, 27], spin: [-0.16, 0.16], opacity: [0.58, 0.94], sprites: () => ['ext:heart', 'ext:cupid-heart', 'ext:rose', 'ext:bouquet', 'heart'] },
+    shivaratri:      { label: 'Maha Shivaratri', count: 24, dir: 0, speed: [7, 15], sway: [9, 18], size: [16, 26], spin: [-0.14, 0.14], opacity: [0.56, 0.92], sprites: () => ['ext:crescent', 'ext:trident', 'bel', 'ext:conch', 'ext:sparkles'] },
     holi:            { label: 'Holi Colors', count: 28, dir: 0, speed: [8, 18], sway: [12, 22], size: [10, 21], spin: [-0.14, 0.14], opacity: [0.30, 0.64], colors: ['#f48fb1', '#81d4fa', '#fff176', '#a5d6a7', '#ce93d8', '#ffab91'], shapes: ['circle'] },
-    ramadan:         { label: 'Ramadan Kareem', count: 24, dir: 0, speed: [7, 15], sway: [8, 18], size: [15, 25], spin: [-0.14, 0.14], opacity: [0.54, 0.90], sprites: () => ['ext:crescent', 'ext:mosque', 'lantern', 'ext:sparkles'] },
-    'eid-fitr':      { label: 'Eid-ul-Fitr', count: 26, dir: -1, speed: [8, 18], sway: [9, 19], size: [16, 26], spin: [-0.15, 0.15], opacity: [0.56, 0.92], sprites: () => ['ext:crescent', 'ext:mosque', 'lantern', 'ext:glow-star'] },
-    pohelaboishakh:  { label: 'Pohela Boishakh', count: 26, dir: 1, speed: [10, 20], sway: [10, 20], size: [15, 25], spin: [-0.22, 0.22], opacity: [0.56, 0.92], sprites: () => ['ext:hibiscus', 'ext:blossom', 'shiuli', 'marigold', 'dhak'] },
-    earthday:        { label: 'Earth Day', count: 24, dir: 0, speed: [8, 17], sway: [10, 20], size: [16, 26], spin: [-0.15, 0.15], opacity: [0.56, 0.92], sprites: () => ['ext:globe', 'ext:herb', 'ext:seedling', 'ext:blossom'] },
-    'eid-adha':      { label: 'Eid-ul-Adha', count: 24, dir: 0, speed: [8, 16], sway: [9, 18], size: [15, 25], spin: [-0.15, 0.15], opacity: [0.54, 0.90], sprites: () => ['ext:crescent', 'ext:mosque', 'ext:sparkles'] },
+    ramadan:         { label: 'Ramadan Kareem', count: 24, dir: 0, speed: [7, 15], sway: [8, 18], size: [16, 26], spin: [-0.14, 0.14], opacity: [0.56, 0.92], sprites: () => ['ext:crescent', 'ext:mosque', 'lantern', 'ext:sparkles'] },
+    'eid-fitr':      { label: 'Eid-ul-Fitr', count: 26, dir: -1, speed: [8, 18], sway: [9, 19], size: [16, 27], spin: [-0.15, 0.15], opacity: [0.58, 0.94], sprites: () => ['ext:crescent', 'ext:mosque', 'lantern', 'ext:glow-star', 'ext:gift'] },
+    pohelaboishakh:  { label: 'Pohela Boishakh', count: 26, dir: 1, speed: [10, 20], sway: [10, 20], size: [16, 26], spin: [-0.20, 0.20], opacity: [0.58, 0.94], sprites: () => ['ext:hibiscus', 'ext:blossom', 'shiuli', 'marigold', 'dhak', 'ext:music-notes'] },
+    earthday:        { label: 'Earth Day', count: 24, dir: 0, speed: [8, 17], sway: [10, 20], size: [16, 27], spin: [-0.15, 0.15], opacity: [0.58, 0.94], sprites: () => ['ext:globe', 'ext:herb', 'ext:seedling', 'ext:blossom', 'ext:rainbow'] },
+    'eid-adha':      { label: 'Eid-ul-Adha', count: 24, dir: 0, speed: [8, 16], sway: [9, 18], size: [16, 26], spin: [-0.15, 0.15], opacity: [0.56, 0.92], sprites: () => ['ext:crescent', 'ext:mosque', 'lantern', 'ext:sparkles'] },
     independenceday: { label: 'Independence Day', count: 26, dir: 1, speed: [11, 22], sway: [10, 20], size: [7, 13], spin: [-0.26, 0.26], opacity: [0.42, 0.84], colors: ['#ff9933', '#ffffff', '#138808'], shapes: ['pill', 'circle'] },
-    rakhi:           { label: 'Raksha Bandhan', count: 24, dir: 1, speed: [9, 19], sway: [10, 20], size: [16, 26], spin: [-0.18, 0.18], opacity: [0.56, 0.92], sprites: () => ['rakhi', 'ext:ribbon', 'ext:gift', 'ext:blossom'] },
-    janmashtami:     { label: 'Janmashtami', count: 24, dir: 1, speed: [9, 18], sway: [12, 24], size: [16, 27], spin: [-0.18, 0.18], opacity: [0.58, 0.92], sprites: () => ['ext:feather', 'feather', 'ext:lotus', 'ext:sparkles'] },
-    ganesh:          { label: 'Ganesh Chaturthi', count: 26, dir: 1, speed: [10, 19], sway: [10, 20], size: [16, 26], spin: [-0.20, 0.20], opacity: [0.58, 0.92], sprites: () => ['ext:diya', 'ext:lotus', 'ext:hibiscus', 'marigold'] },
-    durgapuja:       { label: 'Durga Puja', count: 28, dir: 1, speed: [9, 19], sway: [12, 24], size: [16, 27], spin: [-0.20, 0.20], opacity: [0.56, 0.94], sprites: () => ['shiuli', 'kash', 'dhak', 'ext:lotus', 'ext:hibiscus', 'ext:diya'] },
-    halloween:       { label: 'Halloween Night', count: 24, dir: 0, speed: [14, 26], sway: [14, 28], size: [18, 30], spin: [-0.12, 0.12], opacity: [0.62, 0.96], sprites: () => ['ext:pumpkin', 'ext:ghost', 'bat', 'bat'] },
-    diwali:          { label: 'Diwali Lights', count: 28, dir: -1, speed: [8, 17], sway: [9, 18], size: [16, 27], spin: [-0.12, 0.12], opacity: [0.60, 0.96], sprites: () => ['ext:diya', 'ext:sparkler', 'ext:fireworks', 'ext:sparkles'] }
+    rakhi:           { label: 'Raksha Bandhan', count: 24, dir: 1, speed: [9, 19], sway: [10, 20], size: [16, 27], spin: [-0.18, 0.18], opacity: [0.58, 0.94], sprites: () => ['rakhi', 'ext:ribbon', 'ext:gift', 'ext:blossom'] },
+    janmashtami:     { label: 'Janmashtami', count: 24, dir: 1, speed: [9, 18], sway: [12, 24], size: [16, 27], spin: [-0.18, 0.18], opacity: [0.58, 0.94], sprites: () => ['ext:feather', 'feather', 'ext:lotus', 'ext:conch', 'ext:music-notes'] },
+    ganesh:          { label: 'Ganesh Chaturthi', count: 26, dir: 1, speed: [10, 19], sway: [10, 20], size: [16, 27], spin: [-0.20, 0.20], opacity: [0.58, 0.94], sprites: () => ['ext:diya', 'ext:lotus', 'ext:hibiscus', 'marigold', 'ext:drum'] },
+    durgapuja:       { label: 'Durga Puja', count: 28, dir: 1, speed: [9, 19], sway: [12, 24], size: [16, 28], spin: [-0.20, 0.20], opacity: [0.58, 0.94], sprites: () => ['shiuli', 'kash', 'dhak', 'ext:conch', 'ext:lotus', 'ext:hibiscus', 'ext:diya'] },
+    halloween:       { label: 'Halloween Night', count: 24, dir: 0, speed: [14, 26], sway: [14, 28], size: [18, 30], spin: [-0.12, 0.12], opacity: [0.64, 0.96], sprites: () => ['ext:pumpkin', 'ext:ghost', 'ext:spider-web', 'ext:candy', 'bat', 'bat'] },
+    diwali:          { label: 'Diwali Lights', count: 28, dir: -1, speed: [8, 17], sway: [9, 18], size: [16, 28], spin: [-0.12, 0.12], opacity: [0.62, 0.96], sprites: () => ['ext:diya', 'ext:sparkler', 'ext:fireworks', 'ext:sparkles', 'ext:candle'] }
   };
   function detectAutoFestival() {
     const param = new URLSearchParams(location.search).get('festival');
@@ -212,11 +278,8 @@
     await Promise.all([...new Set(expanded)].map(async (n) => {
       const k = n + (dark ? ':d' : ':l');
       if (spriteCache[k]) return;
-      if (n.startsWith('ext:')) {
-        spriteCache[k] = await urlToImg(`assets/fest-sprites/${n.slice(4)}.svg`, dark);
-      } else if (SVGS[n]) {
-        spriteCache[k] = await svgToImg(SVGS[n], dark);
-      }
+      if (n.startsWith('ext:')) spriteCache[k] = await urlToImg(`assets/fest-sprites/${n.slice(4)}.svg`, dark);
+      else if (SVGS[n]) spriteCache[k] = await svgToImg(SVGS[n], dark);
     }));
   }
 
@@ -274,11 +337,14 @@
     if (alpha <= 0.01) return;
     const darkNow = isDark();
     const isBat = p.sprite === 'bat';
+    const anim = (!isBat && p.sprite) ? getSpriteAnim(p.sprite, elapsed, p.phase) : null;
     const flapVal = isBat ? Math.sin(elapsed * (p.flapFreq || 9) + p.phase) : 0;
-    const drawY = isBat ? (py - flapVal * 3.2) : py;
-    const drawRot = isBat ? (Math.sin(elapsed * 2.2 + p.phase) * 0.16 + p.vrot * 0.08) : p.rot;
+    const drawY = isBat ? (py - flapVal * 3.2) : (anim ? py + anim.dy : py);
+    const drawRot = isBat ? (Math.sin(elapsed * 2.2 + p.phase) * 0.16 + p.vrot * 0.08) : ((anim && anim.rot !== null) ? (anim.rot + p.vrot * 0.12) : p.rot);
     const spKey = isBat ? (flapVal > 0.35 ? 'batUp' : (flapVal < -0.35 ? 'batDown' : 'batMid')) : p.sprite;
-    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(px, drawY); ctx.rotate(drawRot);
+    ctx.save(); ctx.globalAlpha = Math.min(1, alpha * (anim ? anim.aMul : 1)); ctx.translate(px, drawY); ctx.rotate(drawRot);
+    if (anim && (anim.sx !== 1 || anim.sy !== 1)) ctx.scale(anim.sx, anim.sy);
+    if (anim && anim.glow) { ctx.shadowColor = anim.glow; ctx.shadowBlur = 10; }
     const img = spKey ? (spriteCache[spKey + (darkNow ? ':d' : ':l')] || spriteCache[spKey]) : null;
     if (img) ctx.drawImage(img, -r * 0.5, -r * 0.5, r, r);
     else if (p.shape === 'pill') {

@@ -179,7 +179,73 @@
     img.src = url;
   });
 
-  const svgToImg = (svg, dark = false) => new Promise((res) => {
+  const ANIM_KIND = {
+    bat: 'flap',
+    sakura: 'flutter', sakuraFlower: 'flutter', sakuraPetal: 'flutter', sakuraPetal2: 'flutter',
+    shiuli: 'flutter', kash: 'flutter', maple: 'flutter', mapleOrange: 'flutter', mapleRed: 'flutter',
+    'fallen-leaf': 'flutter', ginkgo: 'flutter', feather: 'flutter', herb: 'flutter', bel: 'flutter',
+    leaf: 'flutter', sproutLeaf: 'flutter', blossom: 'flutter', hibiscus: 'flutter', tulip: 'flutter',
+    tulipRed: 'flutter', tulipOrange: 'flutter', shamrock: 'flutter', clover: 'flutter', rose: 'flutter',
+    bouquet: 'flutter', marigold: 'flutter', wattle: 'flutter',
+    diya: 'flicker', candle: 'flicker', fire: 'flicker', ember: 'flicker',
+    lantern: 'flicker', 'red-lantern': 'flicker', redLantern: 'flicker', goldLantern: 'flicker', lotusLight: 'flicker',
+    sparkles: 'twinkle', fireworks: 'twinkle', sparkler: 'twinkle', 'glow-star': 'twinkle',
+    'shooting-star': 'twinkle', star: 'twinkle', sparkGold: 'twinkle', 'confetti-ball': 'twinkle', 'party-popper': 'twinkle', partyPopper: 'twinkle',
+    balloon: 'squish', balloon1: 'squish', balloon2: 'squish', balloon3: 'squish', balloon4: 'squish', balloon5: 'squish',
+    ghost: 'squish', bubbles: 'squish', droplet: 'squish', waterDrop: 'squish', waterBubble: 'squish',
+    'chick-egg': 'squish', easterEgg: 'squish', rabbit: 'squish',
+    heart: 'heartbeat', 'cupid-heart': 'heartbeat',
+    bell: 'swing', kite: 'swing', carp: 'swing', carpKoi: 'swing', tanabata: 'swing',
+    tanzakuPink: 'swing', tanzakuBlue: 'swing', 'red-envelope': 'swing', 'xmas-tree': 'swing',
+    ribbon: 'swing', rakhi: 'swing', pinata: 'swing', 'spider-web': 'swing',
+    dhak: 'beat', drum: 'beat', maracas: 'beat', 'music-notes': 'beat', mask: 'beat',
+    carnivalMask: 'beat', firecracker: 'beat', champagne: 'beat',
+    snowflake: 'snow', snowDark: 'snow', snowLight: 'snow', snowDotDark: 'snow', snowDotLight: 'snow'
+  };
+
+  function getSpriteAnim(name, t, ph) {
+    const clean = name ? (name.startsWith('ext:') ? name.slice(4) : name) : '';
+    const kind = ANIM_KIND[clean] || 'glide';
+    let sx = 1, sy = 1, dy = 0, rot = null, aMul = 1, glow = null;
+    if (kind === 'flutter') {
+      const w = Math.sin(t * 2.8 + ph);
+      sx = 0.42 + 0.58 * Math.abs(Math.cos(t * 2.1 + ph));
+      sy = 0.92 + 0.08 * Math.sin(t * 3.4 + ph);
+      rot = w * 0.42;
+      dy = Math.sin(t * 2.4 + ph) * 2.2;
+    } else if (kind === 'flicker') {
+      const f = Math.sin(t * 9.5 + ph) * 0.5 + Math.sin(t * 15.2 + ph * 1.7) * 0.5;
+      sx = 1 - f * 0.05; sy = 1 + f * 0.09; aMul = 0.88 + f * 0.12;
+      rot = Math.sin(t * 1.8 + ph) * 0.12; glow = 'rgba(255, 196, 70, 0.34)';
+    } else if (kind === 'twinkle') {
+      const p = 0.5 + 0.5 * Math.sin(t * 5.2 + ph);
+      const s = 0.78 + p * p * 0.34;
+      sx = s; sy = s; aMul = 0.62 + p * 0.38;
+    } else if (kind === 'squish') {
+      const q = Math.sin(t * 3.6 + ph);
+      sx = 1 + q * 0.09; sy = 1 - q * 0.09;
+      dy = Math.sin(t * 2.6 + ph) * 2.6; rot = Math.sin(t * 1.6 + ph) * 0.14;
+    } else if (kind === 'heartbeat') {
+      const beat = Math.pow(Math.max(0, Math.sin(t * 3.4 + ph)), 4) + 0.55 * Math.pow(Math.max(0, Math.sin(t * 3.4 + ph - 0.55)), 6);
+      const s = 0.94 + beat * 0.22;
+      sx = s; sy = s; rot = Math.sin(t * 1.5 + ph) * 0.12;
+    } else if (kind === 'swing') {
+      rot = Math.sin(t * 2.6 + ph) * 0.28; dy = Math.cos(t * 2.6 + ph) * 1.6;
+    } else if (kind === 'beat') {
+      const b = Math.pow(Math.max(0, Math.sin(t * 5.4 + ph)), 6);
+      sx = 1 + b * 0.18; sy = 1 - b * 0.10; rot = Math.sin(t * 5.4 + ph) * 0.20;
+    } else if (kind === 'snow') {
+      const g = 0.5 + 0.5 * Math.sin(t * 3.0 + ph);
+      aMul = 0.82 + g * 0.18;
+    } else {
+      const g = Math.sin(t * 2.2 + ph);
+      const s = 0.95 + (g * 0.5 + 0.5) * 0.11;
+      sx = s; sy = s; rot = g * 0.14; dy = Math.cos(t * 2.0 + ph) * 1.8;
+    }
+    return { sx, sy, dy, rot, aMul, glow };
+  }
+
+const svgToImg = (svg, dark = false) => new Promise((res) => {
     const img = new Image();
     img.onload = () => {
       try {
@@ -202,11 +268,8 @@
     await Promise.all([...new Set(names)].map(async (n) => {
       const k = n + (dark ? ':d' : ':l');
       if (spriteCache[k]) return;
-      if (n.startsWith('ext:')) {
-        spriteCache[k] = await urlToImg(`assets/fest-sprites/${n.slice(4)}.svg`, dark);
-      } else if (FLOAT_SVGS[n]) {
-        spriteCache[k] = await svgToImg(FLOAT_SVGS[n], dark);
-      }
+      if (n.startsWith('ext:')) spriteCache[k] = await urlToImg(`assets/fest-sprites/${n.slice(4)}.svg`, dark);
+      else if (FLOAT_SVGS[n]) spriteCache[k] = await svgToImg(FLOAT_SVGS[n], dark);
     }));
   }
   // --- 5. 30 World Regional Festivals (Strict IP-Gated, 10-Color M3 Palettes & Custom Physics) ---
@@ -557,12 +620,16 @@
     if (p.life >= 0 && p.life < 1.2) alpha *= Math.max(0, p.life / 1.2);
     if (alpha <= 0.01) return;
 
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.translate(p.x, p.y);
-    ctx.rotate(p.rot);
-
     const darkNow = isDark();
+    const anim = p.sprite ? getSpriteAnim(p.sprite, elapsed, p.phase) : null;
+    const drawY = anim ? (p.y + anim.dy) : p.y;
+    const drawRot = (anim && anim.rot !== null) ? (anim.rot + p.vrot * 0.12) : p.rot;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, alpha * (anim ? anim.aMul : 1));
+    ctx.translate(p.x, drawY);
+    ctx.rotate(drawRot);
+    if (anim && (anim.sx !== 1 || anim.sy !== 1)) ctx.scale(anim.sx, anim.sy);
+    if (anim && anim.glow) { ctx.shadowColor = anim.glow; ctx.shadowBlur = 10; }
     const img = p.sprite ? (spriteCache[p.sprite + (darkNow ? ':d' : ':l')] || spriteCache[p.sprite]) : null;
     if (img) {
       ctx.drawImage(img, -r * 0.5, -r * 0.5, r, r);
