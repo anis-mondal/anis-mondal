@@ -109,16 +109,24 @@
         sparks.push({ kind: 'ribbon', x, y, px: x, py: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, sz: rand(2.6, 4.4), life: 0, dur: rand(0.65, 1.15), drag: 2.1, grav: 92, color: rc, rot: rand(0, 6.28), vrot: rand(-7, 7), tw: rand(0, 6.28) });
       }
     } else if (kind === 'crystalBurst') {
+      const isXmas = festId === 'christmas';
       const icy = dark ? makeColor(206, true, -6, 10) : makeColor(214, false, 4, 4);
       const frost = dark ? '#eef7ff' : makeColor(198, false, 8, -2);
-      rings.push({ kind: 'star4', x, y, r: 2, maxR: rand(13, 22) * power, life: 0, dur: rand(0.60, 0.95), color: icy });
-      for (let i = 0; i < 6 && sparks.length < cap; i++) {
-        const a = (Math.PI * 2 * i) / 6 + rand(-0.08, 0.08), sp = rand(38, 86) * power;
-        sparks.push({ kind: 'streak', x, y, px: x, py: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, sz: rand(1.6, 2.4), life: 0, dur: rand(0.55, 0.90), drag: 2.8, grav: 16, color: i % 2 ? icy : frost, tail: 2.0, tw: rand(0, 6.28), crackle: true });
-      }
-      for (let i = 0; i < 6 && sparks.length < cap; i++) {
-        const a = rand(0, 6.28), sp = rand(14, 46) * power;
-        sparks.push({ kind: 'dot', x, y, px: x, py: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp + 10, sz: rand(1.2, 2.2), life: 0, dur: rand(0.6, 1.0), drag: 2.2, grav: 14, color: frost, tw: rand(0, 6.28) });
+      const xmasCols = isXmas
+        ? [makeColor(352, dark, 8, 0), makeColor(145, dark, 6, 0), makeColor(44, dark, 10, 2), frost]
+        : [icy, frost, makeColor(222, dark, -4, 6), icy];
+      rings.push({ kind: 'glow', x, y, r: 3, maxR: rand(22, 34) * power, life: 0, dur: rand(0.48, 0.72), color: isXmas ? xmasCols[2] : icy, core: frost });
+      rings.push({ kind: 'snowFlower', x, y, r: 3, maxR: rand(16, 24) * power, life: 0, dur: rand(0.62, 0.96), color: isXmas ? xmasCols[0] : icy, core: frost, rot0: rand(0, 6.28) });
+      for (let i = 0; i < 12 && sparks.length < cap; i++) {
+        const a = (Math.PI * 2 * i) / 12 + rand(-0.14, 0.14), sp = rand(30, 92) * power;
+        const col = xmasCols[i % xmasCols.length];
+        sparks.push({
+          kind: i % 3 === 0 ? 'bauble' : (i % 3 === 1 ? 'roundPill' : 'dot'),
+          x, y, px: x, py: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (isXmas ? 10 : 0),
+          sz: i % 3 === 0 ? rand(2.6, 4.0) : rand(1.8, 3.0),
+          life: 0, dur: rand(0.60, 1.02), drag: 2.3, grav: isXmas ? 36 : 18,
+          color: col, rot: a, vrot: rand(-3.5, 3.5), tw: rand(0, 6.28)
+        });
       }
     } else if (kind === 'heartBurst') {
       const col = makeColor(rand(338, 356), dark, 8, 0), rose = makeColor(324, dark, 6, 4);
@@ -303,6 +311,17 @@
         g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.65, rg.color); g.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.globalAlpha = al * 0.52; ctx.fillStyle = g;
         ctx.beginPath(); ctx.arc(rg.x, rg.y, r, 0, Math.PI * 2); ctx.fill();
+      } else if (rg.kind === 'snowFlower') {
+        const p = Math.sin(u * Math.PI);
+        ctx.save(); ctx.translate(rg.x, rg.y); ctx.rotate((rg.rot0 || 0) + u * 0.65);
+        ctx.globalAlpha = p * (dark ? 0.72 : 0.62); ctx.fillStyle = rg.color;
+        for (let k = 0; k < 6; k++) {
+          const ang = (k * Math.PI) / 3;
+          ctx.beginPath(); ctx.arc(Math.cos(ang) * r * 0.48, Math.sin(ang) * r * 0.48, r * 0.34, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = p * (dark ? 0.92 : 0.80); ctx.fillStyle = rg.core || '#ffffff';
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
       } else if (rg.kind === 'star4') {
         ctx.globalAlpha = Math.sin(u * Math.PI) * (dark ? 0.85 : 0.72); ctx.fillStyle = rg.color;
         ctx.beginPath();
@@ -351,6 +370,21 @@
         if (s.kind === 'ribbon') ctx.fillRect(-s.sz, -s.sz * 0.42, s.sz * 2, s.sz * 0.84);
         else { ctx.beginPath(); ctx.ellipse(0, 0, s.sz, s.sz * 0.52, 0, 0, Math.PI * 2); ctx.fill(); }
         ctx.restore();
+      } else if (s.kind === 'bauble') {
+        const rad = Math.max(1.1, s.sz * (1 - u * 0.28));
+        ctx.globalAlpha = alpha; ctx.fillStyle = s.color;
+        ctx.beginPath(); ctx.arc(s.x, s.y, rad, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = alpha * 0.72; ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(s.x - rad * 0.32, s.y - rad * 0.32, rad * 0.32, 0, Math.PI * 2); ctx.fill();
+      } else if (s.kind === 'roundPill') {
+        s.rot += (s.vrot || 0) * dtFrame;
+        const pw = Math.max(2.2, s.sz * 2.1 * (1 - u * 0.25)), ph = Math.max(1.2, s.sz * 0.95 * (1 - u * 0.25));
+        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.rot);
+        ctx.globalAlpha = alpha; ctx.fillStyle = s.color;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(-pw * 0.5, -ph * 0.5, pw, ph, ph * 0.5);
+        else ctx.ellipse(0, 0, pw * 0.5, ph * 0.5, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.restore();
       } else {
         ctx.globalAlpha = alpha; ctx.fillStyle = s.color;
         ctx.beginPath(); ctx.arc(s.x, s.y, Math.max(0.7, s.sz * (1 - u * 0.3)), 0, Math.PI * 2); ctx.fill();
