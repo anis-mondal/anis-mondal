@@ -104,7 +104,8 @@
     if (enableDev) window.__forceDevMode = true;
     if (!allLoading) {
       allLoading = loadScript('ui/festivals.js')
-        .then(() => Promise.all([loadScript('ui/festival-popup.js'), loadScript('ui/regional-festivals.js')]));
+        .then(() => Promise.all([loadScript('ui/festival-popup.js'), loadScript('ui/regional-festivals.js')]))
+        .then(() => { if (typeof window.__mountDevRegionalList === 'function') window.__mountDevRegionalList(); });
     }
     return allLoading;
   }

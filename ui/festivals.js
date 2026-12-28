@@ -23,13 +23,51 @@
     return { iso: `${m.year}-${m.month}-${m.day}`, mmdd: `${m.month}-${m.day}` };
   }
 
-  const svgToImg = (svg) => new Promise((res) => {
+  function adaptColor(hex, dark) {
+    if (!hex || hex[0] !== '#') return hex || '#ffffff';
+    let h = hex.slice(1);
+    if (h.length === 3) h = h.replace(/./g, '$&$&');
+    const r = parseInt(h.slice(0, 2), 16) / 255;
+    const g = parseInt(h.slice(2, 4), 16) / 255;
+    const b = parseInt(h.slice(4, 6), 16) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    let hue = 0, s = 0, l = (mx + mn) / 2;
+    if (d > 1e-4) {
+      s = d / (1 - Math.abs(2 * l - 1));
+      if (mx === r) hue = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+      else if (mx === g) hue = ((b - r) / d + 2) * 60;
+      else hue = ((r - g) / d + 4) * 60;
+    }
+    if (dark) {
+      l = Math.max(0.64, Math.min(0.86, l < 0.55 ? l + 0.22 : l + 0.06));
+      s = s < 0.08 ? s : Math.min(0.95, s * 1.08);
+    } else {
+      l = s < 0.08 ? Math.min(0.54, Math.max(0.36, l * 0.58)) : Math.max(0.36, Math.min(0.55, l > 0.6 ? l - 0.18 : l * 0.90));
+      s = s < 0.08 ? s : Math.min(0.96, s * 1.18);
+    }
+    return `hsl(${Math.round(hue)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`;
+  }
+
+  const svgToImg = (svg, dark = false) => new Promise((res) => {
     const img = new Image();
     img.onload = () => {
       try {
         const oc = document.createElement('canvas');
         oc.width = 64; oc.height = 64;
-        oc.getContext('2d').drawImage(img, 0, 0, 64, 64);
+        const c = oc.getContext('2d');
+        c.save();
+        if (dark) {
+          c.filter = 'saturate(1.15) brightness(1.12)';
+          c.shadowColor = 'rgba(0,0,0,0.34)';
+          c.shadowBlur = 3;
+        } else {
+          c.filter = 'saturate(1.24) contrast(1.12) brightness(0.86)';
+          c.shadowColor = 'rgba(40,20,55,0.22)';
+          c.shadowBlur = 2.5;
+          c.shadowOffsetY = 1;
+        }
+        c.drawImage(img, 4, 4, 56, 56);
+        c.restore();
         res(oc);
       } catch { res(img); }
     };
@@ -39,33 +77,41 @@
 
   const SVGS = {
     snowDark: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><g stroke="#eef5ff" stroke-width="2.1" stroke-linecap="round" fill="none"><line x1="16" y1="3" x2="16" y2="29"/><line x1="4.7" y1="9.5" x2="27.3" y2="22.5"/><line x1="27.3" y1="9.5" x2="4.7" y2="22.5"/><path d="M13 6l3 3 3-3M13 26l3-3 3 3M6.5 13.5l3.5-1.2-1-3.6M25.5 18.5l-3.5 1.2 1 3.6M25.5 13.5l-3.5-1.2 1-3.6M6.5 18.5l3.5 1.2-1 3.6"/></g><circle cx="16" cy="16" r="2.2" fill="#fff"/></svg>',
-    snowLight: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><g stroke="#7da2d4" stroke-width="2.1" stroke-linecap="round" fill="none"><line x1="16" y1="3" x2="16" y2="29"/><line x1="4.7" y1="9.5" x2="27.3" y2="22.5"/><line x1="27.3" y1="9.5" x2="4.7" y2="22.5"/><path d="M13 6l3 3 3-3M13 26l3-3 3 3M6.5 13.5l3.5-1.2-1-3.6M25.5 18.5l-3.5 1.2 1 3.6M25.5 13.5l-3.5-1.2 1-3.6M6.5 18.5l3.5 1.2-1 3.6"/></g><circle cx="16" cy="16" r="2.2" fill="#9dbce6"/></svg>',
+    snowLight: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><g stroke="#6c95cc" stroke-width="2.2" stroke-linecap="round" fill="none"><line x1="16" y1="3" x2="16" y2="29"/><line x1="4.7" y1="9.5" x2="27.3" y2="22.5"/><line x1="27.3" y1="9.5" x2="4.7" y2="22.5"/><path d="M13 6l3 3 3-3M13 26l3-3 3 3M6.5 13.5l3.5-1.2-1-3.6M25.5 18.5l-3.5 1.2 1 3.6M25.5 13.5l-3.5-1.2 1-3.6M6.5 18.5l3.5 1.2-1 3.6"/></g><circle cx="16" cy="16" r="2.2" fill="#8cb0e0"/></svg>',
     snowDotDark: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><radialGradient id="g"><stop offset="0%" stop-color="#fff"/><stop offset="60%" stop-color="#e3f0ff" stop-opacity=".75"/><stop offset="100%" stop-color="#e3f0ff" stop-opacity="0"/></radialGradient></defs><circle cx="16" cy="16" r="13" fill="url(#g)"/></svg>',
     snowDotLight: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><radialGradient id="g"><stop offset="0%" stop-color="#7fa4d8" stop-opacity=".9"/><stop offset="60%" stop-color="#9cbce6" stop-opacity=".55"/><stop offset="100%" stop-color="#9cbce6" stop-opacity="0"/></radialGradient></defs><circle cx="16" cy="16" r="13" fill="url(#g)"/></svg>',
-    cake: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 3c1.4 2 2.2 3.2 2.2 4.5a2.2 2.2 0 1 1-4.4 0C13.8 6.2 14.6 5 16 3z" fill="#ffca28"/><rect x="14.7" y="9" width="2.6" height="5" rx="1" fill="#f48fb1"/><rect x="6" y="14" width="20" height="13" rx="3.5" fill="#ce93d8"/><path d="M6 17.5c2.2 2 4.4 2 6.6 0s4.4-2 6.8 0 4.4 2 6.6 0V14H6v3.5z" fill="#fff3e0"/></svg>',
-    balloon1: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 23c-.5 2.5 1.2 4.5 0 7" stroke="#b0bec5" stroke-width="1.5" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="13" rx="8.5" ry="10" fill="#f06292"/><ellipse cx="13" cy="9.5" rx="2.2" ry="3.6" fill="#fce4ec" opacity=".55"/></svg>',
-    balloon2: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 23c.6 2.5-1.2 4.5 0 7" stroke="#b0bec5" stroke-width="1.5" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="13" rx="8.5" ry="10" fill="#64b5f6"/><ellipse cx="13" cy="9.5" rx="2.2" ry="3.6" fill="#e3f2fd" opacity=".55"/></svg>',
-    pumpkin: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="#4a8c3f" d="M14.6 3h2.8c.3 2 .9 3.6 1.8 4.8l-2.4 1c-.9-1-1.6-2.6-2.2-5.8z"/><ellipse cx="16" cy="18.5" rx="11.5" ry="9.2" fill="#f57c00"/><ellipse cx="16" cy="18.5" rx="6.6" ry="9.2" fill="#ff9800"/><polygon points="10.8,14.8 14,17.2 9.6,17.8" fill="#2b1600"/><polygon points="21.2,14.8 18,17.2 22.4,17.8" fill="#2b1600"/><path d="M10.2 21.6c2 2.4 9.6 2.4 11.6 0-1 1-2.8 1.5-5.8 1.5s-4.8-.5-5.8-1.5z" fill="#2b1600"/></svg>',
-    bat: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="#3a2a47"><path d="M16 13.5c1.1 0 2-.8 2.4-1.8l1-2 .6 2.2c.6.2 1.2.5 1.7 1 2-2.6 4.9-4.6 8.3-4.6-1.9 1.7-2.7 3.7-2.5 5.9-1.7-.4-3 .2-3.9 1.5-1-.7-2.3-.6-3.3.3L16 19.8 11.7 16c-1-.9-2.3-1-3.3-.3-.9-1.3-2.2-1.9-3.9-1.5.2-2.2-.6-4.2-2.5-5.9 3.4 0 6.3 2 8.3 4.6.5-.5 1.1-.8 1.7-1l.6-2.2 1 2c.4 1 1.3 1.8 2.4 1.8z"/></svg>'
-  };
-  Object.assign(SVGS, {
+    cake: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 2.5c1.6 2 2.4 3.4 2.4 4.8a2.4 2.4 0 1 1-4.8 0c0-1.4.8-2.8 2.4-4.8z" fill="#ffb300"/><rect x="14.6" y="8.8" width="2.8" height="5.2" rx="1.2" fill="#f06292"/><rect x="5.5" y="13.8" width="21" height="14" rx="4" fill="#ab47bc"/><path d="M5.5 18c2.2 2.2 4.6 2.2 7 0s4.8-2.2 7 0 4.8 2.2 7 0v-4.2h-21V18z" fill="#ffe0b2"/><circle cx="10.5" cy="22.8" r="1.4" fill="#ffca28"/><circle cx="16" cy="23.4" r="1.4" fill="#ff80ab"/><circle cx="21.5" cy="22.8" r="1.4" fill="#80deea"/></svg>',
+    gift: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 9.5c-2.6-3.8-7.4-3.4-7.4-.5 0 2 3 2.5 7.4 2.5s7.4-.5 7.4-2.5c0-2.9-4.8-3.3-7.4.5z" fill="#ffca28"/><rect x="5" y="11" width="22" height="5" rx="2" fill="#ec407a"/><rect x="6.5" y="15.5" width="19" height="12.5" rx="2.8" fill="#d81b60"/><rect x="14" y="11" width="4" height="17" fill="#ffd54f"/></svg>',
+    partyPopper: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><polygon points="6,26 11,11 21,21" fill="#ff7043"/><path d="M9.4 15.8l6.8 6.8M11 11l10 10" stroke="#ffd54f" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="7.5" r="2.1" fill="#ec407a"/><circle cx="25.5" cy="11.5" r="2" fill="#42a5f5"/><circle cx="24" cy="18" r="1.8" fill="#66bb6a"/><path d="M15.5 6.5c1.5 2 3.5 1.5 5 3.5" stroke="#ab47bc" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
+    balloon1: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 22.8c-.8 2.4 1.4 4.2-.2 6.8" stroke="#90a4ae" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="12.6" rx="8.6" ry="10.2" fill="#ec407a"/><polygon points="14.2,22.4 17.8,22.4 16,24.4" fill="#d81b60"/><ellipse cx="12.6" cy="8.8" rx="2.3" ry="3.8" transform="rotate(-14 12.6 8.8)" fill="#fce4ec" opacity=".6"/></svg>',
+    balloon2: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 22.8c.8 2.4-1.4 4.2.2 6.8" stroke="#90a4ae" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="12.6" rx="8.6" ry="10.2" fill="#42a5f5"/><polygon points="14.2,22.4 17.8,22.4 16,24.4" fill="#1e88e5"/><ellipse cx="12.6" cy="8.8" rx="2.3" ry="3.8" transform="rotate(-14 12.6 8.8)" fill="#e3f2fd" opacity=".6"/></svg>',
+    balloon3: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 22.8c-.7 2.4 1.3 4.2-.2 6.8" stroke="#90a4ae" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="12.6" rx="8.6" ry="10.2" fill="#26a69a"/><polygon points="14.2,22.4 17.8,22.4 16,24.4" fill="#00897b"/><ellipse cx="12.6" cy="8.8" rx="2.3" ry="3.8" transform="rotate(-14 12.6 8.8)" fill="#e0f2f1" opacity=".6"/></svg>',
+    balloon4: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 22.8c.7 2.4-1.3 4.2.2 6.8" stroke="#90a4ae" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="12.6" rx="8.6" ry="10.2" fill="#ffb300"/><polygon points="14.2,22.4 17.8,22.4 16,24.4" fill="#fb8c00"/><ellipse cx="12.6" cy="8.8" rx="2.3" ry="3.8" transform="rotate(-14 12.6 8.8)" fill="#fff8e1" opacity=".65"/></svg>',
+    balloon5: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 22.8c-.8 2.4 1.4 4.2-.2 6.8" stroke="#90a4ae" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="12.6" rx="8.6" ry="10.2" fill="#ab47bc"/><polygon points="14.2,22.4 17.8,22.4 16,24.4" fill="#8e24aa"/><ellipse cx="12.6" cy="8.8" rx="2.3" ry="3.8" transform="rotate(-14 12.6 8.8)" fill="#f3e5f5" opacity=".6"/></svg>',
+    pumpkin: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M14.5 3.2c.6 1.8.8 3.6 1 5.2l2.6-.5c-.3-1.8.2-3.5 1.4-4.7-1.5-.6-3.4-.5-5 0z" fill="#43a047"/><ellipse cx="16" cy="18.6" rx="12" ry="9.4" fill="#ef6c00"/><ellipse cx="16" cy="18.6" rx="7.6" ry="9.4" fill="#fb8c00"/><ellipse cx="16" cy="18.6" rx="3.8" ry="9.2" fill="#ffa726" opacity=".6"/><polygon points="10.5,14.5 14.2,17.2 9.4,17.8" fill="#fff176"/><polygon points="21.5,14.5 17.8,17.2 22.6,17.8" fill="#fff176"/><path d="M9.8 21.4c2.2 2.6 10.2 2.6 12.4 0-1.2 1.2-3.2 1.8-6.2 1.8s-5-.6-6.2-1.8z" fill="#fff176"/></svg>',
+    batUp: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 14.5c1 0 1.8-.8 2.2-1.8l.9-2.2.7 2.4c2.4-3.8 5.8-7.4 10-8.2-1.4 3.6-1.8 6.8-.4 10-2.4-.5-4.3.2-5.6 1.8-1.5-1.1-3.2-1.2-4.8-.2L16 20l-3-3.7c-1.6-1-3.3-.9-4.8.2-1.3-1.6-3.2-2.3-5.6-1.8 1.4-3.2 1-6.4-.4-10 4.2.8 7.6 4.4 10 8.2l.7-2.4.9 2.2c.4 1 1.2 1.8 2.2 1.8z" fill="#3d2c52"/><circle cx="14.5" cy="15.2" r="1" fill="#ffca28"/><circle cx="17.5" cy="15.2" r="1" fill="#ffca28"/></svg>',
+    batMid: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 13.8c1 0 1.8-.8 2.2-1.8l.9-2 .6 2.2c2.2-2 5.4-3.2 9.5-2.6-1.8 2.2-2.4 4.4-2 6.8-2-.5-3.6.2-4.8 1.6-1.3-.9-2.8-.9-4.2 0L16 20.6 13.8 18c-1.4-.9-2.9-.9-4.2 0-1.2-1.4-2.8-2.1-4.8-1.6.4-2.4-.2-4.6-2-6.8 4.1-.6 7.3.6 9.5 2.6l.6-2.2.9 2c.4 1 1.2 1.8 2.2 1.8z" fill="#3d2c52"/><circle cx="14.5" cy="14.8" r="1" fill="#ffca28"/><circle cx="17.5" cy="14.8" r="1" fill="#ffca28"/></svg>',
+    batDown: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 11.8c1 0 1.8-.8 2.2-1.8l.9-2 .6 2.2c3.2.8 6.4 3.6 8.5 8.4-2.4-.8-4.5-.2-6 1.8-1.4-1.6-3-2-4.6-1.4L16 21l-1.6-2c-1.6-.6-3.2-.2-4.6 1.4-1.5-2-3.6-2.6-6-1.8 2.1-4.8 5.3-7.6 8.5-8.4l.6-2.2.9 2c.4 1 1.2 1.8 2.2 1.8z" fill="#3d2c52"/><circle cx="14.5" cy="13.2" r="1" fill="#ffca28"/><circle cx="17.5" cy="13.2" r="1" fill="#ffca28"/></svg>',
+    shiuli: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><g fill="#ffffff"><ellipse cx="16" cy="8.4" rx="3.4" ry="5.6"/><ellipse cx="23" cy="13.6" rx="3.4" ry="5.6" transform="rotate(72 23 13.6)"/><ellipse cx="20.4" cy="22" rx="3.4" ry="5.6" transform="rotate(144 20.4 22)"/><ellipse cx="11.6" cy="22" rx="3.4" ry="5.6" transform="rotate(-144 11.6 22)"/><ellipse cx="9" cy="13.6" rx="3.4" ry="5.6" transform="rotate(-72 9 13.6)"/></g><circle cx="16" cy="16" r="3.4" fill="#ff6d00"/><circle cx="16" cy="16" r="1.4" fill="#ffab40"/></svg>',
+    kash: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M12 29c1.2-7 3.5-14 7.5-22" stroke="#66bb6a" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M19.5 7c-3 2-5.5 5.5-7 10 3.5-1.5 6.8-4.5 9-8.5-.6-.8-1.2-1.2-2-1.5z" fill="#f5f5f5"/><path d="M21 10.5c-2.6 1.6-4.8 4.2-6 7.8 3-1 5.6-3.2 7.4-6.4-.4-.7-.8-1.1-1.4-1.4z" fill="#e8eaf6"/><path d="M17.2 4.5c-2.4 2-4.2 5-5.2 8.5 2.8-1.4 5.2-4 6.6-7.2-.4-.6-.8-1-1.4-1.3z" fill="#ffffff"/></svg>',
+    dhak: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="6" y="10" width="20" height="12" rx="4" fill="#d84315"/><ellipse cx="7.5" cy="16" rx="2.6" ry="6" fill="#ffe0b2"/><ellipse cx="24.5" cy="16" rx="2.6" ry="6" fill="#ffe0b2"/><path d="M9.5 10.5l4.5 11 4.5-11 4.5 11" stroke="#ffd54f" stroke-width="1.5" fill="none" stroke-linejoin="round"/><line x1="12" y1="5" x2="18" y2="11" stroke="#ffcc80" stroke-width="1.8" stroke-linecap="round"/><line x1="20" y1="5" x2="14" y2="11" stroke="#ffcc80" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    lotusDurga: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 4c3 3.6 4.8 7.8 4.8 11.6 0 3.2-2.2 6-4.8 7.4-2.6-1.4-4.8-4.2-4.8-7.4C11.2 11.8 13 7.6 16 4z" fill="#ec407a"/><path d="M7 11.5c3.8.8 6.6 3.8 7.6 8.2-4.2-.6-7.4-3.2-8.2-7-.2-.5.2-1.2.6-1.2z" fill="#f48fb1"/><path d="M25 11.5c-3.8.8-6.6 3.8-7.6 8.2 4.2-.6 7.4-3.2 8.2-7 .2-.5-.2-1.2-.6-1.2z" fill="#f48fb1"/><path d="M4.5 18.5c3.4 0 6.2 1.6 8 4.5-3.4.5-6.6-.8-8.4-3.5-.3-.5 0-1 .4-1z" fill="#f8bbd0"/><path d="M27.5 18.5c-3.4 0-6.2 1.6-8 4.5 3.4.5 6.6-.8 8.4-3.5.3-.5 0-1 .4-1z" fill="#f8bbd0"/><circle cx="16" cy="16.5" r="2.6" fill="#ffca28"/></svg>',
     crescent: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="#ffd54f"><path d="M19.2 4a12 12 0 1 0 8.8 20.4A9.6 9.6 0 0 1 19.2 4z"/></svg>',
     lantern: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="14.7" y="3" width="2.6" height="4" rx="1.2" fill="#ffd54f"/><path d="M12 7h8l2.8 5v8L20 25h-8l-2.8-5v-8L12 7z" fill="#26a69a" stroke="#ffd54f" stroke-width="1.8"/><circle cx="16" cy="16" r="3" fill="#fff59d"/></svg>',
-    shiuli: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="9.2" r="4.6" fill="#fff"/><circle cx="22.5" cy="14" r="4.6" fill="#fff"/><circle cx="20" cy="21.6" r="4.6" fill="#fff"/><circle cx="12" cy="21.6" r="4.6" fill="#fff"/><circle cx="9.5" cy="14" r="4.6" fill="#fff"/><circle cx="16" cy="16" r="3.4" fill="#ff7043"/></svg>',
     marigold: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="9" r="5" fill="#ffb300"/><circle cx="22.5" cy="13.5" r="5" fill="#ffa000"/><circle cx="20" cy="21.5" r="5" fill="#ffb300"/><circle cx="12" cy="21.5" r="5" fill="#ffa000"/><circle cx="9.5" cy="13.5" r="5" fill="#ffb300"/><circle cx="16" cy="16" r="4.5" fill="#ff6f00"/></svg>',
-    diya: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 4c2.6 4 4.2 6.4 4.2 9a4.2 4.2 0 1 1-8.4 0c0-2.6 1.6-5 4.2-9z" fill="#ffca28"/><path d="M5.5 17.5h21c0 5.8-4.7 9.5-10.5 9.5S5.5 23.3 5.5 17.5z" fill="#c6692b"/><ellipse cx="16" cy="17.5" rx="10.5" ry="2.2" fill="#ffb74d"/></svg>',
-    heart: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="#f48fb1"><path d="M16 28s-10-6.3-12.8-12C1.2 11.7 3.7 6.7 9 6.7c2.8 0 5 1.5 7 3.9 2-2.4 4.2-3.9 7-3.9 5.3 0 7.8 5 5.8 9.3-2.8 5.7-12.8 12-12.8 12z"/></svg>',
-    star: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="#ffd54f"><path d="M16 3l3.6 8.4L28.5 13l-6.8 6 2 9-7.7-4.6L8.3 28l2-9-6.8-6 8.9-1.6z"/></svg>',
+    diya: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 3.5c2.8 4.2 4.4 6.8 4.4 9.4a4.4 4.4 0 1 1-8.8 0c0-2.6 1.6-5.2 4.4-9.4z" fill="#ffca28"/><path d="M16 8.2c1.2 1.8 2 3 2 4.3a2 2 0 1 1-4 0c0-1.3.8-2.5 2-4.3z" fill="#fff9c4"/><path d="M5 17.5h22c0 6-4.9 9.8-11 9.8S5 23.5 5 17.5z" fill="#c6692b"/><ellipse cx="16" cy="17.5" rx="11" ry="2.2" fill="#ffb74d"/></svg>',
+    heart: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="#f06292"><path d="M16 28s-10-6.3-12.8-12C1.2 11.7 3.7 6.7 9 6.7c2.8 0 5 1.5 7 3.9 2-2.4 4.2-3.9 7-3.9 5.3 0 7.8 5 5.8 9.3-2.8 5.7-12.8 12-12.8 12z"/></svg>',
+    star: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="#ffca28"><path d="M16 3l3.6 8.4L28.5 13l-6.8 6 2 9-7.7-4.6L8.3 28l2-9-6.8-6 8.9-1.6z"/></svg>',
     kite: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><polygon points="16,3 27,14 16,25 5,14" fill="#ff7043"/><polygon points="16,3 27,14 16,14" fill="#ffca28"/><polygon points="16,25 5,14 16,14" fill="#29b6f6"/><path d="M16 25c2 2-2 3.5 1 5.5" stroke="#ffd54f" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
     feather: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 3c6.5 2 9.5 8 7.5 15-1.5 5-5 8-7.5 10-2.5-2-6-5-7.5-10C6.5 11 9.5 5 16 3z" fill="#26a69a"/><ellipse cx="16" cy="13.5" rx="4.2" ry="5.5" fill="#1e88e5"/><ellipse cx="16" cy="13.5" rx="2.2" ry="3.2" fill="#ffd54f"/><circle cx="16" cy="14" r="1.4" fill="#1a237e"/></svg>',
     rakhi: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><line x1="2" y1="16" x2="30" y2="16" stroke="#ff7043" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="16" r="7.5" fill="#ffca28"/><circle cx="16" cy="16" r="4.5" fill="#e91e63"/><circle cx="16" cy="16" r="2" fill="#fff59d"/></svg>',
     leaf: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M26 6C15 6 7 12 6 24c12-1 20-8 20-18z" fill="#66bb6a"/><path d="M7 25L21 11" stroke="#c8e6c9" stroke-width="1.8" stroke-linecap="round"/></svg>',
     earth: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#42a5f5"/><path d="M10 10c3-1 5 1 6 3s-1 4 1 6 4 2 5 4c-4 3-11 2-14-3-2-3-1-8 2-10z" fill="#66bb6a"/></svg>',
     bel: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><ellipse cx="16" cy="10" rx="4.2" ry="6.2" fill="#66bb6a"/><ellipse cx="10.2" cy="18" rx="5.5" ry="4" transform="rotate(-25 10.2 18)" fill="#4caf50"/><ellipse cx="21.8" cy="18" rx="5.5" ry="4" transform="rotate(25 21.8 18)" fill="#4caf50"/><line x1="16" y1="20" x2="16" y2="28" stroke="#81c784" stroke-width="2" stroke-linecap="round"/></svg>'
-  });
+  };
 
   const FESTIVALS = {
-    birthday:        { label: 'My Birthday (15 Jul)', count: 32, dir: -1, speed: [10, 22], sway: [10, 22], size: [14, 26], spin: [-0.2, 0.2], opacity: [0.46, 0.90], sprites: () => ['cake', 'balloon1', 'balloon2', 'star'] },
+    birthday:        { label: 'My Birthday (15 Jul)', count: 32, dir: -1, speed: [10, 22], sway: [10, 22], size: [16, 28], spin: [-0.14, 0.14], opacity: [0.55, 0.94], sprites: () => ['cake', 'gift', 'partyPopper', 'balloon1', 'balloon2', 'balloon3', 'balloon4', 'balloon5'] },
     christmas:       { label: 'Christmas Snow', count: 38, dir: 1, speed: [11, 23], sway: [8, 18], size: [9, 20], spin: [-0.24, 0.24], opacity: [0.34, 0.84], sprites: (d) => d ? ['snowDark', 'snowDotDark', 'snowDotDark'] : ['snowLight', 'snowDotLight', 'snowDotLight'] },
     wintersnow:      { label: 'Winter Snow', count: 30, dir: 1, speed: [10, 21], sway: [8, 18], size: [8, 18], spin: [-0.22, 0.22], opacity: [0.30, 0.78], sprites: (d) => d ? ['snowDark', 'snowDotDark', 'snowDotDark'] : ['snowLight', 'snowDotLight', 'snowDotLight'] },
     newyear:         { label: 'New Year Sparkles', count: 30, dir: 1, speed: [12, 24], sway: [10, 22], size: [6, 13], spin: [-0.35, 0.35], opacity: [0.42, 0.86], colors: ['#ffd54f', '#f48fb1', '#90caf9', '#a5d6a7', '#ce93d8'], shapes: ['circle', 'star'] },
@@ -84,8 +130,8 @@
     rakhi:           { label: 'Raksha Bandhan', count: 22, dir: 1, speed: [9, 19], sway: [10, 20], size: [13, 23], spin: [-0.2, 0.2], opacity: [0.44, 0.85], sprites: () => ['rakhi', 'marigold'] },
     janmashtami:     { label: 'Janmashtami', count: 22, dir: 1, speed: [9, 18], sway: [12, 24], size: [14, 24], spin: [-0.2, 0.2], opacity: [0.44, 0.86], sprites: () => ['feather', 'star'] },
     ganesh:          { label: 'Ganesh Chaturthi', count: 24, dir: 1, speed: [10, 19], sway: [10, 20], size: [12, 22], spin: [-0.22, 0.22], opacity: [0.44, 0.85], sprites: () => ['marigold', 'diya'] },
-    durgapuja:       { label: 'Durga Puja', count: 24, dir: 1, speed: [10, 20], sway: [12, 22], size: [13, 21], spin: [-0.25, 0.25], opacity: [0.42, 0.84], sprites: () => ['shiuli'] },
-    halloween:       { label: 'Halloween Night', count: 20, dir: 0, speed: [9, 19], sway: [12, 24], size: [16, 27], spin: [-0.2, 0.2], opacity: [0.46, 0.86], sprites: () => ['pumpkin', 'bat', 'bat'] },
+    durgapuja:       { label: 'Durga Puja', count: 28, dir: 1, speed: [9, 19], sway: [12, 24], size: [15, 25], spin: [-0.22, 0.22], opacity: [0.52, 0.92], sprites: () => ['shiuli', 'kash', 'dhak', 'lotusDurga', 'diya'] },
+    halloween:       { label: 'Halloween Night', count: 22, dir: 0, speed: [14, 26], sway: [14, 28], size: [18, 30], spin: [-0.12, 0.12], opacity: [0.58, 0.94], sprites: () => ['pumpkin', 'bat', 'bat'] },
     diwali:          { label: 'Diwali Lights', count: 22, dir: -1, speed: [8, 16], sway: [9, 18], size: [13, 23], spin: [-0.12, 0.12], opacity: [0.42, 0.86], sprites: () => ['diya', 'star'] }
   };
   function detectAutoFestival() {
@@ -129,8 +175,15 @@
   const spriteCache = {};
 
   async function ensureSprites(names) {
-    await Promise.all([...new Set(names)].map(async (n) => {
-      if (!spriteCache[n] && SVGS[n]) spriteCache[n] = await svgToImg(SVGS[n]);
+    const dark = isDark();
+    const expanded = [];
+    names.forEach((n) => {
+      if (n === 'bat') expanded.push('batUp', 'batMid', 'batDown');
+      else expanded.push(n);
+    });
+    await Promise.all([...new Set(expanded)].map(async (n) => {
+      const k = n + (dark ? ':d' : ':l');
+      if (!spriteCache[k] && SVGS[n]) spriteCache[k] = await svgToImg(SVGS[n], dark);
     }));
   }
 
@@ -172,7 +225,7 @@
       vy: cfg.dir === 0 ? rand(-spd, spd) * 0.65 : cfg.dir * spd,
       swayAmp: rand(cfg.sway[0], cfg.sway[1]), swayFreq: rand(0.32, 0.72), phase: rand(0, Math.PI * 2),
       size: sz, op: rand(cfg.opacity[0], cfg.opacity[1]) * (0.68 + depth * 0.32),
-      rot: rand(0, Math.PI * 2), baseSpin: rand(cfg.spin[0], cfg.spin[1]),
+      rot: (sNames && sNames.includes('bat')) ? rand(-0.22, 0.22) : rand(0, Math.PI * 2), baseSpin: (sNames && sNames.includes('bat')) ? 0 : rand(cfg.spin[0], cfg.spin[1]), flapFreq: rand(7.5, 11.5),
       ox: 0, oy: 0, vox: isBurst ? rand(-150, 150) : 0, voy: isBurst ? rand(-150, 150) : 0,
       sc: isBurst ? 0.14 : 1, vsc: isBurst ? 6.0 : 0, vrot: isBurst ? rand(-4.5, 4.5) : 0,
       hitCd: 0, life: isBurst ? rand(4.5, 7.0) : -1,
@@ -186,14 +239,20 @@
     let alpha = p.op;
     if (p.life >= 0 && p.life < 1.2) alpha *= Math.max(0, p.life / 1.2);
     if (alpha <= 0.01) return;
-    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(px, py); ctx.rotate(p.rot);
-    const img = p.sprite ? spriteCache[p.sprite] : null;
+    const darkNow = isDark();
+    const isBat = p.sprite === 'bat';
+    const flapVal = isBat ? Math.sin(elapsed * (p.flapFreq || 9) + p.phase) : 0;
+    const drawY = isBat ? (py - flapVal * 3.2) : py;
+    const drawRot = isBat ? (Math.sin(elapsed * 2.2 + p.phase) * 0.16 + p.vrot * 0.08) : p.rot;
+    const spKey = isBat ? (flapVal > 0.35 ? 'batUp' : (flapVal < -0.35 ? 'batDown' : 'batMid')) : p.sprite;
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(px, drawY); ctx.rotate(drawRot);
+    const img = spKey ? (spriteCache[spKey + (darkNow ? ':d' : ':l')] || spriteCache[spKey]) : null;
     if (img) ctx.drawImage(img, -r * 0.5, -r * 0.5, r, r);
     else if (p.shape === 'pill') {
-      ctx.fillStyle = p.color; const pw = r * 0.9, ph = r * 0.42;
+      ctx.fillStyle = adaptColor(p.color, darkNow); const pw = r * 0.9, ph = r * 0.42;
       ctx.beginPath(); ctx.roundRect(-pw / 2, -ph / 2, pw, ph, ph * 0.5); ctx.fill();
     } else if (p.shape === 'star') {
-      ctx.fillStyle = p.color; ctx.beginPath();
+      ctx.fillStyle = adaptColor(p.color, darkNow); ctx.beginPath();
       for (let i = 0; i < 10; i++) {
         const ang = (i * Math.PI) / 5 - Math.PI / 2, rad = i % 2 === 0 ? r * 0.52 : r * 0.24;
         if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
@@ -201,7 +260,7 @@
       }
       ctx.closePath(); ctx.fill();
     } else {
-      ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(0, 0, r * 0.45, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = adaptColor(p.color, darkNow); ctx.beginPath(); ctx.arc(0, 0, r * 0.45, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   }
@@ -424,6 +483,7 @@
         if (sub) sub.textContent = '(Off)'; stopFestival();
       }
     };
+    if (typeof window.__mountDevRegionalList === 'function') window.__mountDevRegionalList();
   }
 
   function bindSecretAvatarTap() {

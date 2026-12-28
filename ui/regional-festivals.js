@@ -104,8 +104,9 @@
     redLantern: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="13" y="3" width="6" height="3" rx="1.2" fill="#ffd54f"/><ellipse cx="16" cy="15.5" rx="9" ry="10.5" fill="#e53935"/><ellipse cx="16" cy="15.5" rx="4.6" ry="10.2" fill="#ff7043" opacity=".55"/><rect x="13.2" y="25" width="5.6" height="2.6" rx="1" fill="#ffd54f"/><line x1="16" y1="27.6" x2="16" y2="30.5" stroke="#ffca28" stroke-width="2" stroke-linecap="round"/></svg>',
     goldLantern: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="13" y="3.5" width="6" height="2.8" rx="1.2" fill="#ff8f00"/><path d="M10 6.5h12l2.6 9.5-3.2 8.5H10.6L7.4 16 10 6.5z" fill="#ffb300"/><ellipse cx="16" cy="15.5" rx="4.2" ry="5.5" fill="#fff59d" opacity=".85"/><rect x="13" y="24.5" width="6" height="2.6" rx="1" fill="#e65100"/></svg>',
     goldCoin: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="#ffca28"/><circle cx="16" cy="16" r="8.2" fill="#ffb300"/><rect x="12.5" y="12.5" width="7" height="7" rx="1.4" fill="#fff8e1"/></svg>',
-    sakuraFlower: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><g fill="#ffb7c5"><ellipse cx="16" cy="8.2" rx="4.2" ry="6"/><ellipse cx="23.2" cy="13.5" rx="4.2" ry="6" transform="rotate(72 23.2 13.5)"/><ellipse cx="20.5" cy="22" rx="4.2" ry="6" transform="rotate(144 20.5 22)"/><ellipse cx="11.5" cy="22" rx="4.2" ry="6" transform="rotate(-144 11.5 22)"/><ellipse cx="8.8" cy="13.5" rx="4.2" ry="6" transform="rotate(-72 8.8 13.5)"/></g><circle cx="16" cy="16" r="3.2" fill="#f06292"/></svg>',
-    sakuraPetal: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 4c6 4 8.5 11.5 5 18.5-1.5 3-3.4 4.8-5 5.5-1.6-.7-3.5-2.5-5-5.5C7.5 15.5 10 8 16 4z" fill="#ffc4d6"/><path d="M16 4c2.5 4 3 10 0 16" stroke="#f48fb1" stroke-width="1.3" fill="none" opacity=".6"/></svg>',
+    sakuraFlower: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><radialGradient id="sf" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="#f06292"/><stop offset="45%" stop-color="#f8bbd0"/><stop offset="100%" stop-color="#ffe4ec"/></radialGradient></defs><path d="M16 14.2c-2.6-3.8-4.4-8.4-1.6-10.6 1.2-.8 2 .8 1.6 2.4.4-1.6 1.2-3.2 2.4-2.4 2.8 2.2 1 6.8-2.4 10.6z" fill="url(#sf)"/><path d="M16 14.2c-2.6-3.8-4.4-8.4-1.6-10.6 1.2-.8 2 .8 1.6 2.4.4-1.6 1.2-3.2 2.4-2.4 2.8 2.2 1 6.8-2.4 10.6z" fill="url(#sf)" transform="rotate(72 16 16)"/><path d="M16 14.2c-2.6-3.8-4.4-8.4-1.6-10.6 1.2-.8 2 .8 1.6 2.4.4-1.6 1.2-3.2 2.4-2.4 2.8 2.2 1 6.8-2.4 10.6z" fill="url(#sf)" transform="rotate(144 16 16)"/><path d="M16 14.2c-2.6-3.8-4.4-8.4-1.6-10.6 1.2-.8 2 .8 1.6 2.4.4-1.6 1.2-3.2 2.4-2.4 2.8 2.2 1 6.8-2.4 10.6z" fill="url(#sf)" transform="rotate(216 16 16)"/><path d="M16 14.2c-2.6-3.8-4.4-8.4-1.6-10.6 1.2-.8 2 .8 1.6 2.4.4-1.6 1.2-3.2 2.4-2.4 2.8 2.2 1 6.8-2.4 10.6z" fill="url(#sf)" transform="rotate(288 16 16)"/><circle cx="16" cy="16" r="2.6" fill="#ffca28"/><circle cx="14.2" cy="14.4" r=".8" fill="#fff59d"/><circle cx="17.8" cy="14.4" r=".8" fill="#fff59d"/><circle cx="16" cy="18.2" r=".8" fill="#fff59d"/></svg>',
+    sakuraPetal: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe4ee"/><stop offset="65%" stop-color="#f8a5c2"/><stop offset="100%" stop-color="#ec407a"/></linearGradient></defs><path d="M16 28.5c-5.8-4.2-8.8-10.6-7.6-17.2.7-4 3.4-7.2 5.8-7.6 1.1-.2 1.6 1.2 1.8 2.8.2-1.6.7-3 1.8-2.8 2.4.4 5.1 3.6 5.8 7.6 1.2 6.6-1.8 13-7.6 17.2z" fill="url(#sp)"/></svg>',
+    sakuraPetal2: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="sp2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0f5"/><stop offset="60%" stop-color="#f48fb1"/><stop offset="100%" stop-color="#d81b60"/></linearGradient></defs><path d="M13 27.5c-5-3.8-6.4-10.4-3.8-16.4 1.6-3.6 4.8-6.4 7-6.2 1 .1 1.1 1.6.8 3 1-1.3 2.2-2.4 3.2-1.8 2.2 1.2 3.2 5.4 2 9.8-1.4 5.4-5.2 9.6-9.2 11.6z" fill="url(#sp2)"/></svg>',
     waterDrop: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 3.5C20.5 10 25 14.5 25 19.5a9 9 0 1 1-18 0C7 14.5 11.5 10 16 3.5z" fill="#29b6f6"/><ellipse cx="12.5" cy="18.5" rx="2.2" ry="3.8" transform="rotate(-15 12.5 18.5)" fill="#e1f5fe" opacity=".75"/></svg>',
     waterBubble: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10.5" fill="#81d4fa" opacity=".45" stroke="#4fc3f7" stroke-width="2"/><circle cx="12.2" cy="12" r="2.6" fill="#ffffff" opacity=".8"/></svg>',
     fullMoon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11.5" fill="#ffe082"/><circle cx="12" cy="13" r="2.4" fill="#ffca28" opacity=".65"/><circle cx="20" cy="19" r="3" fill="#ffca28" opacity=".55"/><circle cx="19" cy="11.5" r="1.6" fill="#ffca28" opacity=".5"/></svg>',
@@ -131,14 +132,37 @@
     ginkgo: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 21C8 19 5 12 7 7c3.5 1.5 6.8 2 9 5.5C18.2 9 21.5 8.5 25 7c2 5-1 12-9 14z" fill="#ffca28"/><line x1="16" y1="20" x2="16" y2="29" stroke="#f57f17" stroke-width="2.4" stroke-linecap="round"/></svg>'
   };
 
+  function adaptColor(hex, dark) {
+    if (!hex || hex[0] !== '#') return hex || '#ffffff';
+    let h = hex.slice(1);
+    if (h.length === 3) h = h.replace(/./g, '$&$&');
+    const r = parseInt(h.slice(0, 2), 16) / 255, g = parseInt(h.slice(2, 4), 16) / 255, b = parseInt(h.slice(4, 6), 16) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    let hue = 0, s = 0, l = (mx + mn) / 2;
+    if (d > 1e-4) {
+      s = d / (1 - Math.abs(2 * l - 1));
+      if (mx === r) hue = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+      else if (mx === g) hue = ((b - r) / d + 2) * 60;
+      else hue = ((r - g) / d + 4) * 60;
+    }
+    if (dark) { l = Math.max(0.64, Math.min(0.86, l < 0.55 ? l + 0.22 : l + 0.06)); s = s < 0.08 ? s : Math.min(0.95, s * 1.08); }
+    else { l = s < 0.08 ? Math.min(0.54, Math.max(0.36, l * 0.58)) : Math.max(0.36, Math.min(0.55, l > 0.6 ? l - 0.18 : l * 0.90)); s = s < 0.08 ? s : Math.min(0.96, s * 1.18); }
+    return `hsl(${Math.round(hue)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`;
+  }
+
   const spriteCache = {};
-  const svgToImg = (svg) => new Promise((res) => {
+  const svgToImg = (svg, dark = false) => new Promise((res) => {
     const img = new Image();
     img.onload = () => {
       try {
         const oc = document.createElement('canvas');
         oc.width = 64; oc.height = 64;
-        oc.getContext('2d').drawImage(img, 0, 0, 64, 64);
+        const c = oc.getContext('2d');
+        c.save();
+        if (dark) { c.filter = 'saturate(1.15) brightness(1.12)'; c.shadowColor = 'rgba(0,0,0,0.32)'; c.shadowBlur = 3; }
+        else { c.filter = 'saturate(1.24) contrast(1.12) brightness(0.86)'; c.shadowColor = 'rgba(40,20,55,0.22)'; c.shadowBlur = 2.5; c.shadowOffsetY = 1; }
+        c.drawImage(img, 4, 4, 56, 56);
+        c.restore();
         res(oc);
       } catch (_) { res(img); }
     };
@@ -146,8 +170,10 @@
     img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
   });
   async function ensureSprites(names) {
+    const dark = isDark();
     await Promise.all([...new Set(names)].map(async (n) => {
-      if (!spriteCache[n] && FLOAT_SVGS[n]) spriteCache[n] = await svgToImg(FLOAT_SVGS[n]);
+      const k = n + (dark ? ':d' : ':l');
+      if (!spriteCache[k] && FLOAT_SVGS[n]) spriteCache[k] = await svgToImg(FLOAT_SVGS[n], dark);
     }));
   }
   // --- 5. 30 World Regional Festivals (Strict IP-Gated, 10-Color M3 Palettes & Custom Physics) ---
@@ -168,7 +194,7 @@
       icon: 'sakura', title: 'Happy Sakura Season!',
       sub: 'May gentle cherry blossom breezes bring serene spring days, inspiration, and warm moments.',
       pal: ['#fff6f9','#fde7ef','#b03060','#ffd4e4','#3b1022','#1d1216','#2b1a20','#ffa3c2','#5e1d36','#ffeaf1'],
-      fx: { count: 32, dir: 1, speed: [10, 21], sway: [14, 28], size: [11, 21], spin: [-0.32, 0.32], opacity: [0.44, 0.88], sprites: ['sakuraFlower', 'sakuraPetal', 'sakuraPetal'] }
+      fx: { count: 32, dir: 1, speed: [10, 21], sway: [14, 28], size: [11, 21], spin: [-0.32, 0.32], opacity: [0.44, 0.88], sprites: ['sakuraFlower', 'sakuraPetal', 'sakuraPetal2'] }
     },
     {
       id: 'songkran', label: 'Songkran Festival', tag: 'Thai New Year',
@@ -503,18 +529,19 @@
     ctx.translate(p.x, p.y);
     ctx.rotate(p.rot);
 
-    const img = p.sprite ? spriteCache[p.sprite] : null;
+    const darkNow = isDark();
+    const img = p.sprite ? (spriteCache[p.sprite + (darkNow ? ':d' : ':l')] || spriteCache[p.sprite]) : null;
     if (img) {
       ctx.drawImage(img, -r * 0.5, -r * 0.5, r, r);
     } else if (p.shape === 'pill') {
-      ctx.fillStyle = p.color;
+      ctx.fillStyle = adaptColor(p.color, darkNow);
       const pw = r * 0.92, ph = r * 0.44;
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(-pw / 2, -ph / 2, pw, ph, ph * 0.5);
       else ctx.rect(-pw / 2, -ph / 2, pw, ph);
       ctx.fill();
     } else if (p.shape === 'star') {
-      ctx.fillStyle = p.color;
+      ctx.fillStyle = adaptColor(p.color, darkNow);
       ctx.beginPath();
       for (let i = 0; i < 10; i++) {
         const ang = (i * Math.PI) / 5 - Math.PI / 2;
@@ -525,7 +552,7 @@
       ctx.closePath();
       ctx.fill();
     } else {
-      ctx.fillStyle = p.color;
+      ctx.fillStyle = adaptColor(p.color, darkNow);
       ctx.beginPath();
       ctx.arc(0, 0, r * 0.45, 0, Math.PI * 2);
       ctx.fill();
@@ -1141,6 +1168,11 @@
   window.__showRegionalPopup = (id) => showRegionalPopup(id, todayIsoLocal(), true);
   window.__startRegionalFestival = (id) => startRegionalCanvas(id, true);
   window.__stopRegionalFestival = () => stopRegionalCanvas();
+  window.__mountDevRegionalList = mountDevRegionalList;
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver(() => { if (activeFestId && REGIONAL_MAP[activeFestId] && REGIONAL_MAP[activeFestId].fx.sprites) ensureSprites(REGIONAL_MAP[activeFestId].fx.sprites); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+  mountDevRegionalList();
   window.__resumeRegionalFestival = () => { if (lastAutoRegionalId) startRegionalCanvas(lastAutoRegionalId, false); };
 
   const idleBoot = () => {
