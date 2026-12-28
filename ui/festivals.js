@@ -208,7 +208,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
     birthday:        { label: 'My Birthday (15 Jul)', count: 32, dir: -1, speed: [10, 22], sway: [10, 22], size: [17, 29], spin: [-0.14, 0.14], opacity: [0.64, 0.96], sprites: () => ['ext:cake', 'ext:cupcake', 'ext:shortcake', 'ext:gift', 'ext:party-popper', 'ext:lollipop', 'balloon1', 'balloon2', 'balloon3', 'balloon4', 'balloon5'] },
     christmas:       { label: 'Christmas Snow', count: 36, dir: 1, speed: [11, 22], sway: [8, 18], size: [13, 25], spin: [-0.20, 0.20], opacity: [0.46, 0.92], sprites: (d) => d ? ['snowDark', 'snowDotDark', 'ext:snowflake', 'ext:xmas-tree', 'ext:santa', 'ext:snowman', 'ext:bell', 'ext:gift'] : ['snowLight', 'snowDotLight', 'ext:snowflake', 'ext:xmas-tree', 'ext:santa', 'ext:snowman', 'ext:bell', 'ext:gift'] },
     wintersnow:      { label: 'Winter Snow', count: 30, dir: 1, speed: [10, 21], sway: [8, 18], size: [8, 18], spin: [-0.22, 0.22], opacity: [0.30, 0.78], sprites: (d) => d ? ['snowDark', 'snowDotDark', 'snowDotDark'] : ['snowLight', 'snowDotLight', 'snowDotLight'] },
-    newyear:         { label: 'New Year Sparkles', count: 30, dir: -1, speed: [11, 22], sway: [10, 22], size: [16, 27], spin: [-0.22, 0.22], opacity: [0.60, 0.96], sprites: () => ['ext:fireworks', 'ext:sparkler', 'ext:confetti-ball', 'ext:party-popper', 'ext:champagne', 'ext:sparkles'] },
+    newyear:         { label: 'New Year Sparkles', count: 30, dir: -1, speed: [11, 22], sway: [10, 22], size: [16, 27], spin: [-0.22, 0.22], opacity: [0.60, 0.96], sprites: () => ['ext:confetti-ball', 'ext:party-popper', 'ext:champagne', 'ext:sparkles'] },
     sankranti:       { label: 'Makar Sankranti', count: 24, dir: -1, speed: [10, 20], sway: [14, 26], size: [17, 28], spin: [-0.15, 0.15], opacity: [0.60, 0.94], sprites: () => ['ext:kite', 'kite', 'ext:sun', 'ext:sparkles'] },
     republicday:     { label: 'Republic Day', count: 26, dir: 1, speed: [11, 22], sway: [10, 20], size: [7, 13], spin: [-0.26, 0.26], opacity: [0.42, 0.84], colors: ['#ff9933', '#ffffff', '#138808'], shapes: ['pill', 'circle'] },
     'saraswati-puja':{ label: 'Saraswati Puja', count: 26, dir: 1, speed: [10, 20], sway: [10, 22], size: [16, 26], spin: [-0.20, 0.20], opacity: [0.58, 0.94], sprites: () => ['ext:blossom', 'ext:lotus', 'ext:books', 'ext:music-notes', 'ext:conch', 'marigold'] },
@@ -226,7 +226,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
     ganesh:          { label: 'Ganesh Chaturthi', count: 26, dir: 1, speed: [10, 19], sway: [10, 20], size: [16, 27], spin: [-0.20, 0.20], opacity: [0.58, 0.94], sprites: () => ['ext:diya', 'ext:lotus', 'ext:hibiscus', 'marigold', 'ext:drum'] },
     durgapuja:       { label: 'Durga Puja', count: 28, dir: 1, speed: [9, 19], sway: [12, 24], size: [16, 28], spin: [-0.20, 0.20], opacity: [0.58, 0.94], sprites: () => ['shiuli', 'kash', 'dhak', 'ext:conch', 'ext:lotus', 'ext:hibiscus', 'ext:diya'] },
     halloween:       { label: 'Halloween Night', count: 24, dir: 0, speed: [14, 26], sway: [14, 28], size: [18, 30], spin: [-0.12, 0.12], opacity: [0.64, 0.96], sprites: () => ['ext:pumpkin', 'ext:ghost', 'ext:spider-web', 'ext:candy', 'bat', 'bat'] },
-    diwali:          { label: 'Diwali Lights', count: 28, dir: -1, speed: [8, 17], sway: [9, 18], size: [16, 28], spin: [-0.12, 0.12], opacity: [0.62, 0.96], sprites: () => ['ext:diya', 'ext:sparkler', 'ext:fireworks', 'ext:sparkles', 'ext:candle'] }
+    diwali:          { label: 'Diwali Lights', count: 28, dir: -1, speed: [8, 17], sway: [9, 18], size: [16, 28], spin: [-0.12, 0.12], opacity: [0.62, 0.96], sprites: () => ['ext:diya', 'ext:sparkles', 'ext:candle'] }
   };
   function detectAutoFestival() {
     const param = new URLSearchParams(location.search).get('festival');
@@ -329,92 +329,142 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
       shape: cfg.shapes ? pick(cfg.shapes) : 'circle'
     };
   }
-  const HOLI_COLORS = ['#ff2a85', '#ffb300', '#00bcd4', '#76ff03', '#9c27b0', '#ff5722', '#ff4081', '#2979ff'];
-  let holiSparks = [], holiRings = [], holiNextAuto = 0, holiLastNow = 0, holiLastMove = 0;
+  const BURST_PROFILES = {
+    holi:    { cols: ['#ff2a85', '#ffb300', '#00bcd4', '#76ff03', '#9c27b0', '#ff5722', '#ff4081', '#2979ff'], fiery: false, rate: [780, 1380] },
+    diwali:  { cols: ['#ffca28', '#ff9100', '#ff5722', '#ff3d00', '#ffd54f', '#ff6d00', '#ffab00'], fiery: true,  rate: [900, 1550] },
+    newyear: { cols: ['#ffca28', '#ff7043', '#ff3d00', '#ffd54f', '#ff4081', '#ff9100', '#ffe082'], fiery: true,  rate: [850, 1450] }
+  };
+  let fwSparks = [], fwFlashes = [], fwNextAuto = 0, fwLastNow = 0, fwLastMove = 0;
 
-  function spawnHoliBurst(cx, cy, power = 1) {
-    if (currentFestId !== 'holi' || !running) return;
+  function spawnFireworkBurst(cx, cy, power = 1) {
+    const prof = BURST_PROFILES[currentFestId];
+    if (!prof || !running) return;
     const darkNow = isDark();
-    const primary = adaptColor(pick(HOLI_COLORS), darkNow);
-    const secondary = adaptColor(pick(HOLI_COLORS), darkNow);
-    holiRings.push({ x: cx, y: cy, r: 4, maxR: rand(52, 94) * power, life: 0, dur: rand(0.45, 0.72), color: primary });
-    const cap = W < 760 ? 150 : 230;
-    const count = Math.round(rand(18, 26) * power);
-    for (let i = 0; i < count && holiSparks.length < cap; i++) {
-      const ang = (Math.PI * 2 * i) / count + rand(-0.14, 0.14);
-      const spd = rand(78, 245) * power;
-      const isCore = i % 3 === 0;
-      holiSparks.push({
+    const c1 = adaptColor(pick(prof.cols), darkNow);
+    const c2 = adaptColor(pick(prof.cols), darkNow);
+    const coreCol = darkNow ? '#fff8e1' : adaptColor('#ff6f00', false);
+
+    fwFlashes.push({
+      x: cx, y: cy, r: 4, maxR: rand(46, 86) * power,
+      life: 0, dur: prof.fiery ? rand(0.32, 0.50) : rand(0.45, 0.72),
+      color: c1, core: coreCol, fiery: prof.fiery
+    });
+
+    const cap = W < 760 ? 170 : 260;
+    const outerN = Math.round(rand(22, 32) * power);
+    for (let i = 0; i < outerN && fwSparks.length < cap; i++) {
+      const ang = (Math.PI * 2 * i) / outerN + rand(-0.12, 0.12);
+      const spd = rand(85, 255) * power;
+      const alt = i % 3 === 0;
+      fwSparks.push({
         x: cx, y: cy, px: cx, py: cy,
         vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-        size: isCore ? rand(2.6, 4.4) : rand(1.6, 3.2),
-        life: 0, dur: rand(0.75, 1.35), drag: rand(2.2, 3.4), grav: rand(34, 70),
-        color: isCore ? secondary : primary, twinkle: rand(0, Math.PI * 2)
+        size: alt ? rand(2.5, 4.2) : rand(1.6, 3.0),
+        life: 0, dur: rand(0.75, 1.45),
+        drag: prof.fiery ? rand(1.8, 2.8) : rand(2.2, 3.4),
+        grav: prof.fiery ? rand(58, 105) : rand(34, 70),
+        color: alt ? c2 : c1,
+        tailScale: prof.fiery ? 2.4 : 1.3,
+        twinkle: rand(0, Math.PI * 2),
+        fiery: prof.fiery
       });
+    }
+    if (prof.fiery) {
+      const innerN = Math.round(rand(8, 13) * power);
+      for (let i = 0; i < innerN && fwSparks.length < cap; i++) {
+        const ang = rand(0, Math.PI * 2);
+        const spd = rand(32, 95) * power;
+        fwSparks.push({
+          x: cx, y: cy, px: cx, py: cy,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+          size: rand(1.4, 2.5),
+          life: 0, dur: rand(0.55, 1.05),
+          drag: rand(2.6, 3.8), grav: rand(42, 78),
+          color: darkNow ? '#fff3c4' : adaptColor('#ff8f00', false),
+          tailScale: 1.6, twinkle: rand(0, Math.PI * 2), fiery: true
+        });
+      }
     }
   }
 
-  function stepHoliBursts() {
-    if (currentFestId !== 'holi') {
-      if (holiSparks.length || holiRings.length) { holiSparks = []; holiRings = []; }
-      holiLastNow = 0;
+  function stepFireworkBursts() {
+    const prof = BURST_PROFILES[currentFestId];
+    if (!prof) {
+      if (fwSparks.length || fwFlashes.length) { fwSparks = []; fwFlashes = []; }
+      fwLastNow = 0;
       return;
     }
     const now = performance.now();
-    const dtFrame = Math.min(0.036, Math.max(0.002, (now - (holiLastNow || now)) / 1000));
-    holiLastNow = now;
-    if (now >= holiNextAuto) {
-      holiNextAuto = now + rand(780, 1380);
-      spawnHoliBurst(rand(W * 0.14, W * 0.86), rand(H * 0.14, H * 0.78), rand(0.85, 1.15));
+    const dtFrame = Math.min(0.036, Math.max(0.002, (now - (fwLastNow || now)) / 1000));
+    fwLastNow = now;
+    if (now >= fwNextAuto) {
+      fwNextAuto = now + rand(prof.rate[0], prof.rate[1]);
+      spawnFireworkBurst(rand(W * 0.14, W * 0.86), rand(H * 0.12, H * 0.72), rand(0.85, 1.18));
     }
     const darkNow = isDark();
     ctx.save();
     if (darkNow) ctx.globalCompositeOperation = 'lighter';
-    for (let i = holiRings.length - 1; i >= 0; i--) {
-      const rg = holiRings[i];
-      rg.life += dtFrame;
-      if (rg.life >= rg.dur) { holiRings.splice(i, 1); continue; }
-      const u = rg.life / rg.dur;
-      const r = rg.r + (rg.maxR - rg.r) * (1 - Math.pow(1 - u, 3));
-      ctx.globalAlpha = (1 - u) * (darkNow ? 0.44 : 0.30);
-      ctx.strokeStyle = rg.color;
-      ctx.lineWidth = Math.max(1, 3.2 * (1 - u));
-      ctx.beginPath(); ctx.arc(rg.x, rg.y, r, 0, Math.PI * 2); ctx.stroke();
+
+    for (let i = fwFlashes.length - 1; i >= 0; i--) {
+      const fl = fwFlashes[i];
+      fl.life += dtFrame;
+      if (fl.life >= fl.dur) { fwFlashes.splice(i, 1); continue; }
+      const u = fl.life / fl.dur;
+      const r = fl.r + (fl.maxR - fl.r) * (1 - Math.pow(1 - u, 3));
+      if (fl.fiery) {
+        const g = ctx.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, r * 0.85);
+        g.addColorStop(0, fl.core);
+        g.addColorStop(0.45, fl.color);
+        g.addColorStop(1, 'rgba(255,140,0,0)');
+        ctx.globalAlpha = (1 - u) * (darkNow ? 0.55 : 0.34);
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(fl.x, fl.y, r * 0.85, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.globalAlpha = (1 - u) * (darkNow ? 0.44 : 0.30);
+        ctx.strokeStyle = fl.color;
+        ctx.lineWidth = Math.max(1, 3.2 * (1 - u));
+        ctx.beginPath(); ctx.arc(fl.x, fl.y, r, 0, Math.PI * 2); ctx.stroke();
+      }
     }
-    for (let i = holiSparks.length - 1; i >= 0; i--) {
-      const s = holiSparks[i];
+
+    for (let i = fwSparks.length - 1; i >= 0; i--) {
+      const s = fwSparks[i];
       s.life += dtFrame;
-      if (s.life >= s.dur) { holiSparks.splice(i, 1); continue; }
+      if (s.life >= s.dur) { fwSparks.splice(i, 1); continue; }
       s.px = s.x; s.py = s.y;
       const decay = Math.exp(-s.drag * dtFrame);
       s.vx *= decay; s.vy = s.vy * decay + s.grav * dtFrame;
       s.x += s.vx * dtFrame; s.y += s.vy * dtFrame;
       const u = s.life / s.dur;
-      const fade = u < 0.15 ? (u / 0.15) : Math.pow(1 - (u - 0.15) / 0.85, 1.35);
-      const flick = 0.78 + 0.22 * Math.sin(elapsed * 18 + s.twinkle);
-      const alpha = Math.max(0, Math.min(1, fade * flick * (darkNow ? 0.96 : 0.86)));
-      ctx.globalAlpha = alpha * 0.65;
+      const fade = u < 0.12 ? (u / 0.12) : Math.pow(1 - (u - 0.12) / 0.88, 1.45);
+      const flick = s.fiery && u > 0.55 ? (0.45 + 0.55 * Math.abs(Math.sin(elapsed * 26 + s.twinkle))) : (0.78 + 0.22 * Math.sin(elapsed * 18 + s.twinkle));
+      const alpha = Math.max(0, Math.min(1, fade * flick * (darkNow ? 0.98 : 0.88)));
+
+      const tx = s.x - (s.x - s.px) * s.tailScale;
+      const ty = s.y - (s.y - s.py) * s.tailScale;
+      ctx.globalAlpha = alpha * 0.72;
       ctx.strokeStyle = s.color;
-      ctx.lineWidth = Math.max(1, s.size * (1 - u * 0.45));
+      ctx.lineWidth = Math.max(0.9, s.size * (1 - u * 0.5));
       ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(s.px, s.py); ctx.lineTo(s.x, s.y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(s.x, s.y); ctx.stroke();
+
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = s.color;
-      ctx.beginPath(); ctx.arc(s.x, s.y, Math.max(0.8, s.size * 0.65 * (1 - u * 0.3)), 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = (s.fiery && u < 0.35 && darkNow) ? '#fff8e1' : s.color;
+      ctx.beginPath(); ctx.arc(s.x, s.y, Math.max(0.8, s.size * 0.62 * (1 - u * 0.35)), 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   }
 
   window.addEventListener('pointerdown', (e) => {
-    if (currentFestId === 'holi' && running) spawnHoliBurst(e.clientX, e.clientY, 1.15);
+    if (BURST_PROFILES[currentFestId] && running) spawnFireworkBurst(e.clientX, e.clientY, 1.15);
   }, { passive: true });
   window.addEventListener('pointermove', (e) => {
     if (currentFestId !== 'holi' || !running) return;
     if (e.pointerType === 'mouse' && e.buttons === 0) return;
     const now = performance.now();
-    if (now - holiLastMove > 105) {
-      holiLastMove = now;
-      spawnHoliBurst(e.clientX, e.clientY, 0.72);
+    if (now - fwLastMove > 105) {
+      fwLastMove = now;
+      spawnFireworkBurst(e.clientX, e.clientY, 0.72);
     }
   }, { passive: true });
 
@@ -530,7 +580,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
       }
       drawParticle(p);
     }
-    stepHoliBursts();
+    stepFireworkBursts();
     rafId = requestAnimationFrame((t) => step(t, myGen));
   }
 
@@ -604,7 +654,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
 
   function stopFestival() {
     if (window.__festCoord && window.__festCoord.owner === 'core') { window.__festCoord.owner = null; window.__festCoord.stopFn = null; }
-    stopLoopOnly(); particles = []; holiSparks = []; holiRings = []; holiLastNow = 0;
+    stopLoopOnly(); particles = []; fwSparks = []; fwFlashes = []; fwLastNow = 0;
     if (ctx && canvas) { ctx.clearRect(0, 0, W, H); canvas.style.display = 'none'; }
   }
 
