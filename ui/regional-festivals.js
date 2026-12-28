@@ -606,7 +606,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
       vsc: isBurst ? 6.0 : 0,
       vrot: isBurst ? rand(-4.5, 4.5) : 0,
       hitCd: 0,
-      life: isBurst ? rand(4.5, 7.0) : -1,
+      life: isBurst ? rand(2.0, 3.2) : -1,
       sprite: fx.sprites ? pick(fx.sprites) : null,
       color: fx.colors ? pick(fx.colors) : '#ffffff',
       shape: fx.shapes ? pick(fx.shapes) : 'circle'
@@ -621,14 +621,40 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
     rfFxLastNow = now;
     window.__FestFX.step(ctx, activeFestId, W, H, dt, elapsed, isDark(), running);
   }
-  window.addEventListener('pointerdown', (e) => {
-    if (window.__FestFX && activeFestId && running) window.__FestFX.spawn(activeFestId, e.clientX, e.clientY, 1.1, isDark());
-  }, { passive: true });
+
+  function applyCrowdFade(dtFrame) {
+    const n = particles.length;
+    for (let i = 0; i < n; i++) {
+      const p = particles[i];
+      const px = p.x + (p.ox || 0), py = p.y + (p.oy || 0);
+      let near = 0;
+      const rad = Math.max(58, (p.size || 20) * 2.7), rad2 = rad * rad;
+      for (let j = 0; j < n; j++) {
+        if (i === j) continue;
+        const q = particles[j];
+        const dx = px - (q.x + (q.ox || 0)), dy = py - (q.y + (q.oy || 0));
+        const d2 = dx * dx + dy * dy;
+        if (d2 < rad2) {
+          near++;
+          if (d2 > 1 && near <= 3) {
+            const d = Math.sqrt(d2), push = (1 - d / rad) * 42 * dtFrame;
+            p.ix = (p.ix || 0) + (dx / d) * push;
+            p.iy = (p.iy || 0) + (dy / d) * push;
+          }
+        }
+      }
+      if (p.crowdFade === undefined) p.crowdFade = 1;
+      const tgt = near >= 2 ? 0.14 : (near === 1 ? 0.68 : 1);
+      const rate = tgt < p.crowdFade ? 8.5 : 2.8;
+      p.crowdFade += (tgt - p.crowdFade) * Math.min(1, rate * dtFrame);
+      if (near >= 1 && p.life >= 0) p.life -= dtFrame * (near >= 2 ? 3.8 : 1.6);
+    }
+  }
 
   function drawParticle(p) {
     const r = p.size * Math.max(0.05, p.sc);
     if (p.x < -r * 2 || p.x > W + r * 2 || p.y < -r * 2 || p.y > H + r * 2) return;
-    let alpha = p.op;
+    let alpha = p.op * (p.crowdFade === undefined ? 1 : p.crowdFade);
     if (p.life >= 0 && p.life < 1.2) alpha *= Math.max(0, p.life / 1.2);
     if (alpha <= 0.01) return;
 
@@ -689,6 +715,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
     const pad = 34, interactR = W < 760 ? 148 : 180, interactR2 = interactR * interactR;
     const scrollingNow = Math.abs(scrollVel) > 28;
 
+    applyCrowdFade(dtFrame);
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       if (p.hitCd > 0) p.hitCd = Math.max(0, p.hitCd - dtFrame);
@@ -776,7 +803,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
       }
     }
     const maxCap = W < 760 ? 44 : 64;
-    for (let k = 0; k < 4 && particles.length < maxCap; k++) {
+    for (let k = 0; k < 2 && particles.length < maxCap; k++) {
       particles.push(makeParticle(fx, { x: x + rand(-16, 16), y: y + rand(-16, 16) }));
     }
   }
@@ -793,9 +820,11 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
       }
       ptr.x = x; ptr.y = y; ptr.active = true; ptr.lastT = now;
     };
-    window.addEventListener('pointerdown', (e) => { onMove(e.clientX, e.clientY); triggerTapRipple(e.clientX, e.clientY); }, { passive: true });
-    window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons > 0 || ptr.active) onMove(e.clientX, e.clientY); }, { passive: true });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => window.addEventListener(ev, () => { ptr.active = false; }, { passive: true }));
+    let tapX = 0, tapY = 0, tapT = 0, tapArm = false;
+    window.addEventListener('pointerdown', (e) => { onMove(e.clientX, e.clientY); tapX = e.clientX; tapY = e.clientY; tapT = performance.now(); tapArm = true; }, { passive: true });
+    window.addEventListener('pointermove', (e) => { if (tapArm && Math.hypot(e.clientX - tapX, e.clientY - tapY) > 14) tapArm = false; if (e.pointerType === 'mouse' || e.buttons > 0 || ptr.active) onMove(e.clientX, e.clientY); }, { passive: true });
+    window.addEventListener('pointerup', (e) => { ptr.active = false; if (tapArm && performance.now() - tapT < 450 && Math.hypot(e.clientX - tapX, e.clientY - tapY) <= 14) { triggerTapRipple(e.clientX, e.clientY); if (window.__FestFX && activeFestId && running) window.__FestFX.spawn(activeFestId, e.clientX, e.clientY, 1.0, isDark()); } tapArm = false; }, { passive: true });
+    ['pointercancel', 'pointerleave'].forEach((ev) => window.addEventListener(ev, () => { ptr.active = false; tapArm = false; }, { passive: true }));
   }
 
   function ensureCanvas() {

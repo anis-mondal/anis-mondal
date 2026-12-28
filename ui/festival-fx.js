@@ -223,7 +223,7 @@
     if (lastFest !== festId) { reset(); lastFest = festId; }
     const now = performance.now();
     if (now >= nextAuto) {
-      nextAuto = now + rand(920, 1650);
+      nextAuto = now + rand(1250, 2100);
       spawn(festId, rand(W * 0.14, W * 0.86), rand(H * 0.14, H * 0.76), rand(0.82, 1.08), dark);
     }
     if (!sparks.length && !rings.length) return;
@@ -244,11 +244,15 @@
         ctx.globalAlpha = al; ctx.fillStyle = g;
         ctx.beginPath(); ctx.arc(rg.x, rg.y, r, 0, Math.PI * 2); ctx.fill();
       } else if (rg.kind === 'ring') {
-        ctx.globalAlpha = al; ctx.strokeStyle = rg.color; ctx.lineWidth = Math.max(0.9, 2.4 * (1 - u));
-        ctx.beginPath(); ctx.arc(rg.x, rg.y, r, 0, Math.PI * 2); ctx.stroke();
+        const g = ctx.createRadialGradient(rg.x, rg.y, r * 0.55, rg.x, rg.y, r);
+        g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.65, rg.color); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = al * 0.52; ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(rg.x, rg.y, r, 0, Math.PI * 2); ctx.fill();
       } else if (rg.kind === 'arc') {
-        ctx.globalAlpha = al * 1.1; ctx.strokeStyle = rg.color; ctx.lineWidth = Math.max(1, 2.2 * (1 - u)); ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.arc(rg.x, rg.y, r, rg.a0 + u * 1.4, rg.a0 + u * 1.4 + 1.5); ctx.stroke();
+        const g = ctx.createRadialGradient(rg.x, rg.y, 0, rg.x, rg.y, r * 0.72);
+        g.addColorStop(0, rg.color); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = al * 0.36; ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(rg.x, rg.y, r * 0.72, 0, Math.PI * 2); ctx.fill();
       } else if (rg.kind === 'star4') {
         ctx.globalAlpha = Math.sin(u * Math.PI) * (dark ? 0.85 : 0.72); ctx.fillStyle = rg.color;
         ctx.beginPath();

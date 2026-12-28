@@ -328,36 +328,67 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
       rot: (sNames && sNames.includes('bat')) ? rand(-0.22, 0.22) : rand(0, Math.PI * 2), baseSpin: (sNames && sNames.includes('bat')) ? 0 : rand(cfg.spin[0], cfg.spin[1]), flapFreq: rand(7.5, 11.5),
       ox: 0, oy: 0, vox: isBurst ? rand(-150, 150) : 0, voy: isBurst ? rand(-150, 150) : 0,
       sc: isBurst ? 0.14 : 1, vsc: isBurst ? 6.0 : 0, vrot: isBurst ? rand(-4.5, 4.5) : 0,
-      hitCd: 0, life: isBurst ? rand(4.5, 7.0) : -1,
+      hitCd: 0, life: isBurst ? rand(2.0, 3.2) : -1,
       sprite: sNames ? pick(sNames) : null, color: cfg.colors ? pick(cfg.colors) : '#ffffff',
       shape: cfg.shapes ? pick(cfg.shapes) : 'circle'
     };
   }
-  let fxLastNow = 0, fxLastMove = 0;
+  function applyCrowdFade(dtFrame) {
+    const n = particles.length;
+    for (let i = 0; i < n; i++) {
+      const p = particles[i];
+      const px = p.x + (p.ox || 0), py = p.y + (p.oy || 0);
+      let near = 0;
+      const rad = Math.max(58, (p.size || 20) * 2.7), rad2 = rad * rad;
+      for (let j = 0; j < n; j++) {
+        if (i === j) continue;
+        const q = particles[j];
+        const dx = px - (q.x + (q.ox || 0)), dy = py - (q.y + (q.oy || 0));
+        const d2 = dx * dx + dy * dy;
+        if (d2 < rad2) {
+          near++;
+          if (d2 > 1 && near <= 3) {
+            const d = Math.sqrt(d2), push = (1 - d / rad) * 42 * dtFrame;
+            p.ix = (p.ix || 0) + (dx / d) * push;
+            p.iy = (p.iy || 0) + (dy / d) * push;
+          }
+        }
+      }
+      if (p.crowdFade === undefined) p.crowdFade = 1;
+      const tgt = near >= 2 ? 0.14 : (near === 1 ? 0.68 : 1);
+      const rate = tgt < p.crowdFade ? 8.5 : 2.8;
+      p.crowdFade += (tgt - p.crowdFade) * Math.min(1, rate * dtFrame);
+      if (near >= 1 && p.life >= 0) p.life -= dtFrame * (near >= 2 ? 3.8 : 1.6);
+    }
+  }
+
+  let fxLastNow = 0, tapDownX = 0, tapDownY = 0, tapDownT = 0, tapArmed = false;
   function stepFireworkBursts() {
-    if (!window.__FestFX) return;
     const now = performance.now();
     const dt = Math.min(0.036, Math.max(0.002, (now - (fxLastNow || now)) / 1000));
     fxLastNow = now;
-    window.__FestFX.step(ctx, currentFestId, W, H, dt, elapsed, isDark(), running);
+    applyCrowdFade(dt);
+    if (window.__FestFX) window.__FestFX.step(ctx, currentFestId, W, H, dt, elapsed, isDark(), running);
   }
   window.addEventListener('pointerdown', (e) => {
-    if (window.__FestFX && currentFestId && running) window.__FestFX.spawn(currentFestId, e.clientX, e.clientY, 1.1, isDark());
+    tapDownX = e.clientX; tapDownY = e.clientY; tapDownT = performance.now(); tapArmed = true;
   }, { passive: true });
   window.addEventListener('pointermove', (e) => {
-    if (!window.__FestFX || currentFestId !== 'holi' || !running) return;
-    if (e.pointerType === 'mouse' && e.buttons === 0) return;
-    const now = performance.now();
-    if (now - fxLastMove > 115) {
-      fxLastMove = now;
-      window.__FestFX.spawn('holi', e.clientX, e.clientY, 0.72, isDark());
-    }
+    if (tapArmed && Math.hypot(e.clientX - tapDownX, e.clientY - tapDownY) > 14) tapArmed = false;
   }, { passive: true });
+  window.addEventListener('pointerup', (e) => {
+    if (tapArmed && running && currentFestId && performance.now() - tapDownT < 450 && Math.hypot(e.clientX - tapDownX, e.clientY - tapDownY) <= 14) {
+      if (typeof triggerTapRipple === 'function') triggerTapRipple(e.clientX, e.clientY);
+      if (window.__FestFX) window.__FestFX.spawn(currentFestId, e.clientX, e.clientY, 1.0, isDark());
+    }
+    tapArmed = false;
+  }, { passive: true });
+  ['pointercancel', 'pointerleave'].forEach((ev) => window.addEventListener(ev, () => { tapArmed = false; }, { passive: true }));
 
   function drawParticle(p) {
     const px = p.x + p.ox, py = p.y + p.oy, r = p.size * Math.max(0.05, p.sc);
     if (px < -r * 2 || px > W + r * 2 || py < -r * 2 || py > H + r * 2) return;
-    let alpha = p.op;
+    let alpha = p.op * (p.crowdFade === undefined ? 1 : p.crowdFade);
     if (p.life >= 0 && p.life < 1.2) alpha *= Math.max(0, p.life / 1.2);
     if (alpha <= 0.01) return;
     const darkNow = isDark();
@@ -485,7 +516,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
       }
     }
     const maxCap = W < 760 ? 44 : 64;
-    for (let k = 0; k < 4 && particles.length < maxCap; k++) {
+    for (let k = 0; k < 2 && particles.length < maxCap; k++) {
       const np = makeParticle(cfg, { x: x + rand(-16, 16), y: y + rand(-16, 16) });
       np.ix = rand(-110, 110); np.iy = rand(-110, 110);
       particles.push(np);
@@ -500,7 +531,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
       if (ptr.active) { ptr.vx = ptr.vx * 0.45 + clamp((x - ptr.x) / dt, -750, 750) * 0.55; ptr.vy = ptr.vy * 0.45 + clamp((y - ptr.y) / dt, -750, 750) * 0.55; }
       ptr.x = x; ptr.y = y; ptr.active = true; ptr.lastT = now;
     };
-    window.addEventListener('pointerdown', (e) => { onMove(e.clientX, e.clientY); triggerTapRipple(e.clientX, e.clientY); }, { passive: true });
+    window.addEventListener('pointerdown', (e) => { onMove(e.clientX, e.clientY); }, { passive: true });
     window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons > 0 || ptr.active) onMove(e.clientX, e.clientY); }, { passive: true });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => window.addEventListener(ev, () => { ptr.active = false; }, { passive: true }));
   }
