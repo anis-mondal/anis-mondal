@@ -317,7 +317,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
       icon: 'tulip', title: 'Nowruz Mobarak!',
       sub: 'Wishing you spring renewal, blooming hopes, vibrant health, and a harmonious new year ahead.',
       pal: ['#f3faf5','#e4f4e8','#1f7339','#c2f0cf','#0d2e17','#101a13','#18281d','#86dfa0','#1c4d2b','#e6faec'],
-      fx: { count: 26, dir: 1, speed: [10, 20], sway: [12, 22], size: [13, 23], spin: [-0.22, 0.22], opacity: [0.44, 0.86], sprites: ['ext:tulip', 'ext:blossom', 'ext:seedling', 'ext:herb'] }
+      fx: { count: 26, dir: 1, speed: [10, 20], sway: [12, 22], size: [13, 23], spin: [-0.22, 0.22], opacity: [0.44, 0.86], sprites: ['ext:tulip', 'ext:blossom', 'ext:seedling'] }
     },
     {
       id: 'bd-victory', label: 'BD Victory Day', tag: '16 December',
@@ -447,7 +447,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
       icon: 'sun', title: 'Glad Midsommar!',
       sub: 'Celebrating the brightest golden days of Nordic summer with wildflowers and endless daylight.',
       pal: ['#fffcf0','#fcf5d4','#996b00','#ffe894','#382700','#1c190e','#2a2513','#ffdc66','#57410b','#fff6d6'],
-      fx: { count: 26, dir: 0, speed: [8, 16], sway: [10, 20], size: [13, 22], spin: [-0.20, 0.20], opacity: [0.44, 0.86], sprites: ['ext:sun', 'ext:sunflower', 'ext:blossom', 'ext:herb'] }
+      fx: { count: 26, dir: 0, speed: [8, 16], sway: [10, 20], size: [13, 22], spin: [-0.20, 0.20], opacity: [0.44, 0.86], sprites: ['ext:sun', 'ext:sunflower', 'ext:blossom'] }
     },
     {
       id: 'bonfire-night', label: 'Bonfire Night', tag: '5 November · UK',
@@ -465,7 +465,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
       icon: 'lotus', title: 'Happy Loy Krathong!',
       sub: 'May floating lotus lights carry away every worry and invite peace, clarity, and good fortune.',
       pal: ['#fff9f2','#fceee0','#a85c10','#ffdcba','#3b2005','#1c160f','#2a2117','#ffc282','#5c340b','#fff0e0'],
-      fx: { count: 24, dir: -1, speed: [8, 16], sway: [10, 20], size: [14, 24], spin: [-0.14, 0.14], opacity: [0.45, 0.88], sprites: ['ext:lotus', 'ext:candle', 'ext:red-lantern', 'ext:sparkles'] }
+      fx: { count: 24, dir: -1, speed: [8, 16], sway: [10, 20], size: [14, 24], spin: [-0.14, 0.14], opacity: [0.45, 0.88], sprites: ['ext:lotus', 'ext:candle', 'ext:red-lantern'] }
     },
     {
       id: 'easter', label: 'Easter Spring', tag: 'Spring Holiday',
@@ -613,100 +613,16 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
     };
   }
 
-  const RF_FW_SET = new Set(['july-4', 'canada-day', 'australia-day', 'bonfire-night', 'swiss-day']);
-  const RF_FW_COLS = ['#ffca28', '#ff9100', '#ff5722', '#ff3d00', '#ffd54f', '#ff6d00', '#ffab00'];
-  let rfSparks = [], rfFlashes = [], rfNextAuto = 0, rfLastNow = 0;
-
-  function spawnRfFirework(cx, cy, power = 1) {
-    if (!RF_FW_SET.has(activeFestId) || !running) return;
-    const darkNow = isDark();
-    const c1 = adaptColor(pick(RF_FW_COLS), darkNow);
-    const c2 = adaptColor(pick(RF_FW_COLS), darkNow);
-    const coreCol = darkNow ? '#fff8e1' : adaptColor('#ff6f00', false);
-    rfFlashes.push({ x: cx, y: cy, r: 4, maxR: rand(44, 82) * power, life: 0, dur: rand(0.32, 0.50), color: c1, core: coreCol });
-    const cap = W < 760 ? 160 : 240;
-    const outerN = Math.round(rand(22, 30) * power);
-    for (let i = 0; i < outerN && rfSparks.length < cap; i++) {
-      const ang = (Math.PI * 2 * i) / outerN + rand(-0.12, 0.12);
-      const spd = rand(85, 250) * power;
-      const alt = i % 3 === 0;
-      rfSparks.push({
-        x: cx, y: cy, px: cx, py: cy,
-        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-        size: alt ? rand(2.5, 4.0) : rand(1.6, 2.9),
-        life: 0, dur: rand(0.75, 1.40), drag: rand(1.8, 2.8), grav: rand(56, 102),
-        color: alt ? c2 : c1, tailScale: 2.3, twinkle: rand(0, Math.PI * 2)
-      });
-    }
-    const innerN = Math.round(rand(8, 12) * power);
-    for (let i = 0; i < innerN && rfSparks.length < cap; i++) {
-      const ang = rand(0, Math.PI * 2);
-      const spd = rand(32, 92) * power;
-      rfSparks.push({
-        x: cx, y: cy, px: cx, py: cy,
-        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-        size: rand(1.4, 2.4), life: 0, dur: rand(0.55, 1.0), drag: rand(2.6, 3.8), grav: rand(42, 76),
-        color: darkNow ? '#fff3c4' : adaptColor('#ff8f00', false), tailScale: 1.6, twinkle: rand(0, Math.PI * 2)
-      });
-    }
-  }
-
+  let rfFxLastNow = 0;
   function stepRfFireworks() {
-    if (!RF_FW_SET.has(activeFestId)) {
-      if (rfSparks.length || rfFlashes.length) { rfSparks = []; rfFlashes = []; }
-      rfLastNow = 0;
-      return;
-    }
+    if (!window.__FestFX) return;
     const now = performance.now();
-    const dtFrame = Math.min(0.036, Math.max(0.002, (now - (rfLastNow || now)) / 1000));
-    rfLastNow = now;
-    if (now >= rfNextAuto) {
-      rfNextAuto = now + rand(900, 1550);
-      spawnRfFirework(rand(W * 0.14, W * 0.86), rand(H * 0.12, H * 0.72), rand(0.85, 1.15));
-    }
-    const darkNow = isDark();
-    ctx.save();
-    if (darkNow) ctx.globalCompositeOperation = 'lighter';
-    for (let i = rfFlashes.length - 1; i >= 0; i--) {
-      const fl = rfFlashes[i];
-      fl.life += dtFrame;
-      if (fl.life >= fl.dur) { rfFlashes.splice(i, 1); continue; }
-      const u = fl.life / fl.dur;
-      const r = fl.r + (fl.maxR - fl.r) * (1 - Math.pow(1 - u, 3));
-      const g = ctx.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, r * 0.85);
-      g.addColorStop(0, fl.core); g.addColorStop(0.45, fl.color); g.addColorStop(1, 'rgba(255,140,0,0)');
-      ctx.globalAlpha = (1 - u) * (darkNow ? 0.55 : 0.34);
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(fl.x, fl.y, r * 0.85, 0, Math.PI * 2); ctx.fill();
-    }
-    for (let i = rfSparks.length - 1; i >= 0; i--) {
-      const s = rfSparks[i];
-      s.life += dtFrame;
-      if (s.life >= s.dur) { rfSparks.splice(i, 1); continue; }
-      s.px = s.x; s.py = s.y;
-      const decay = Math.exp(-s.drag * dtFrame);
-      s.vx *= decay; s.vy = s.vy * decay + s.grav * dtFrame;
-      s.x += s.vx * dtFrame; s.y += s.vy * dtFrame;
-      const u = s.life / s.dur;
-      const fade = u < 0.12 ? (u / 0.12) : Math.pow(1 - (u - 0.12) / 0.88, 1.45);
-      const flick = u > 0.55 ? (0.45 + 0.55 * Math.abs(Math.sin(elapsed * 26 + s.twinkle))) : (0.78 + 0.22 * Math.sin(elapsed * 18 + s.twinkle));
-      const alpha = Math.max(0, Math.min(1, fade * flick * (darkNow ? 0.98 : 0.88)));
-      const tx = s.x - (s.x - s.px) * s.tailScale;
-      const ty = s.y - (s.y - s.py) * s.tailScale;
-      ctx.globalAlpha = alpha * 0.72;
-      ctx.strokeStyle = s.color;
-      ctx.lineWidth = Math.max(0.9, s.size * (1 - u * 0.5));
-      ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(s.x, s.y); ctx.stroke();
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = (u < 0.35 && darkNow) ? '#fff8e1' : s.color;
-      ctx.beginPath(); ctx.arc(s.x, s.y, Math.max(0.8, s.size * 0.62 * (1 - u * 0.35)), 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.restore();
+    const dt = Math.min(0.036, Math.max(0.002, (now - (rfFxLastNow || now)) / 1000));
+    rfFxLastNow = now;
+    window.__FestFX.step(ctx, activeFestId, W, H, dt, elapsed, isDark(), running);
   }
-
   window.addEventListener('pointerdown', (e) => {
-    if (RF_FW_SET.has(activeFestId) && running) spawnRfFirework(e.clientX, e.clientY, 1.15);
+    if (window.__FestFX && activeFestId && running) window.__FestFX.spawn(activeFestId, e.clientX, e.clientY, 1.1, isDark());
   }, { passive: true });
 
   function drawParticle(p) {
@@ -942,7 +858,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
     stopLoopOnly();
     activeFestId = null;
     previewMode = false;
-    particles = []; rfSparks = []; rfFlashes = []; rfLastNow = 0;
+    particles = []; rfFxLastNow = 0; if (window.__FestFX) window.__FestFX.reset();
     document.documentElement.classList.remove('rf-preview-active');
     if (ctx && canvas) { ctx.clearRect(0, 0, W, H); canvas.style.display = 'none'; }
   }

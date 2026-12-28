@@ -183,6 +183,9 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
     balloon4: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 22.8c.7 2.4-1.3 4.2.2 6.8" stroke="#90a4ae" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="12.6" rx="8.6" ry="10.2" fill="#ffb300"/><polygon points="14.2,22.4 17.8,22.4 16,24.4" fill="#fb8c00"/><ellipse cx="12.6" cy="8.8" rx="2.3" ry="3.8" transform="rotate(-14 12.6 8.8)" fill="#fff8e1" opacity=".65"/></svg>',
     balloon5: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 22.8c-.8 2.4 1.4 4.2-.2 6.8" stroke="#90a4ae" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="12.6" rx="8.6" ry="10.2" fill="#ab47bc"/><polygon points="14.2,22.4 17.8,22.4 16,24.4" fill="#8e24aa"/><ellipse cx="12.6" cy="8.8" rx="2.3" ry="3.8" transform="rotate(-14 12.6 8.8)" fill="#f3e5f5" opacity=".6"/></svg>',
     pumpkin: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M14.5 3.2c.6 1.8.8 3.6 1 5.2l2.6-.5c-.3-1.8.2-3.5 1.4-4.7-1.5-.6-3.4-.5-5 0z" fill="#43a047"/><ellipse cx="16" cy="18.6" rx="12" ry="9.4" fill="#ef6c00"/><ellipse cx="16" cy="18.6" rx="7.6" ry="9.4" fill="#fb8c00"/><ellipse cx="16" cy="18.6" rx="3.8" ry="9.2" fill="#ffa726" opacity=".6"/><polygon points="10.5,14.5 14.2,17.2 9.4,17.8" fill="#fff176"/><polygon points="21.5,14.5 17.8,17.2 22.6,17.8" fill="#fff176"/><path d="M9.8 21.4c2.2 2.6 10.2 2.6 12.4 0-1.2 1.2-3.2 1.8-6.2 1.8s-5-.6-6.2-1.8z" fill="#fff176"/></svg>',
+    pumpkinOpen: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M14.5 3.2c.6 1.8.8 3.6 1 5.2l2.6-.5c-.3-1.8.2-3.5 1.4-4.7-1.5-.6-3.4-.5-5 0z" fill="#43a047"/><ellipse cx="16" cy="18.6" rx="12" ry="9.4" fill="#ef6c00"/><ellipse cx="16" cy="18.6" rx="7.6" ry="9.4" fill="#fb8c00"/><ellipse cx="16" cy="18.6" rx="3.8" ry="9.2" fill="#ffa726" opacity=".6"/><polygon points="10.2,14 14.2,16.8 9.2,17.4" fill="#fff59d"/><polygon points="21.8,14 17.8,16.8 22.8,17.4" fill="#fff59d"/><path d="M9.6 20.8c2.2 3.2 10.6 3.2 12.8 0-1.6 1.3-3.6 1.9-6.4 1.9s-4.8-.6-6.4-1.9z" fill="#fff59d"/></svg>',
+    pumpkinBlink: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M14.5 3.2c.6 1.8.8 3.6 1 5.2l2.6-.5c-.3-1.8.2-3.5 1.4-4.7-1.5-.6-3.4-.5-5 0z" fill="#43a047"/><ellipse cx="16" cy="18.6" rx="12" ry="9.4" fill="#ef6c00"/><ellipse cx="16" cy="18.6" rx="7.6" ry="9.4" fill="#fb8c00"/><ellipse cx="16" cy="18.6" rx="3.8" ry="9.2" fill="#ffa726" opacity=".6"/><path d="M9.4 16.6q2.2-2.2 4.6 0" stroke="#fff59d" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M18 16.6q2.2-2.2 4.6 0" stroke="#fff59d" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M9.2 20.4c2.4 3.8 11.2 3.8 13.6 0-1.8 1.4-4 2.1-6.8 2.1s-5-.7-6.8-2.1z" fill="#fff59d"/></svg>',
+    pumpkinGrin: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M14.5 3.2c.6 1.8.8 3.6 1 5.2l2.6-.5c-.3-1.8.2-3.5 1.4-4.7-1.5-.6-3.4-.5-5 0z" fill="#43a047"/><ellipse cx="16" cy="18.6" rx="12" ry="9.4" fill="#ef6c00"/><ellipse cx="16" cy="18.6" rx="7.6" ry="9.4" fill="#fb8c00"/><ellipse cx="16" cy="18.6" rx="3.8" ry="9.2" fill="#ffa726" opacity=".6"/><polygon points="10.2,13.6 14.3,16.5 9.2,17.2" fill="#fff9c4"/><polygon points="21.8,13.6 17.7,16.5 22.8,17.2" fill="#fff9c4"/><path d="M9.2 20.2c2.4 4.4 11.2 4.4 13.6 0-2.2.8-4.4 1.1-6.8 1.1s-4.6-.3-6.8-1.1z" fill="#fff9c4"/></svg>',
     batUp: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 14.5c1 0 1.8-.8 2.2-1.8l.9-2.2.7 2.4c2.4-3.8 5.8-7.4 10-8.2-1.4 3.6-1.8 6.8-.4 10-2.4-.5-4.3.2-5.6 1.8-1.5-1.1-3.2-1.2-4.8-.2L16 20l-3-3.7c-1.6-1-3.3-.9-4.8.2-1.3-1.6-3.2-2.3-5.6-1.8 1.4-3.2 1-6.4-.4-10 4.2.8 7.6 4.4 10 8.2l.7-2.4.9 2.2c.4 1 1.2 1.8 2.2 1.8z" fill="#3d2c52"/><circle cx="14.5" cy="15.2" r="1" fill="#ffca28"/><circle cx="17.5" cy="15.2" r="1" fill="#ffca28"/></svg>',
     batMid: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 13.8c1 0 1.8-.8 2.2-1.8l.9-2 .6 2.2c2.2-2 5.4-3.2 9.5-2.6-1.8 2.2-2.4 4.4-2 6.8-2-.5-3.6.2-4.8 1.6-1.3-.9-2.8-.9-4.2 0L16 20.6 13.8 18c-1.4-.9-2.9-.9-4.2 0-1.2-1.4-2.8-2.1-4.8-1.6.4-2.4-.2-4.6-2-6.8 4.1-.6 7.3.6 9.5 2.6l.6-2.2.9 2c.4 1 1.2 1.8 2.2 1.8z" fill="#3d2c52"/><circle cx="14.5" cy="14.8" r="1" fill="#ffca28"/><circle cx="17.5" cy="14.8" r="1" fill="#ffca28"/></svg>',
     batDown: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 11.8c1 0 1.8-.8 2.2-1.8l.9-2 .6 2.2c3.2.8 6.4 3.6 8.5 8.4-2.4-.8-4.5-.2-6 1.8-1.4-1.6-3-2-4.6-1.4L16 21l-1.6-2c-1.6-.6-3.2-.2-4.6 1.4-1.5-2-3.6-2.6-6-1.8 2.1-4.8 5.3-7.6 8.5-8.4l.6-2.2.9 2c.4 1 1.2 1.8 2.2 1.8z" fill="#3d2c52"/><circle cx="14.5" cy="13.2" r="1" fill="#ffca28"/><circle cx="17.5" cy="13.2" r="1" fill="#ffca28"/></svg>',
@@ -205,28 +208,28 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
   };
 
   const FESTIVALS = {
-    birthday:        { label: 'My Birthday (15 Jul)', count: 32, dir: -1, speed: [10, 22], sway: [10, 22], size: [17, 29], spin: [-0.14, 0.14], opacity: [0.64, 0.96], sprites: () => ['ext:cake', 'ext:cupcake', 'ext:shortcake', 'ext:gift', 'ext:party-popper', 'ext:lollipop', 'balloon1', 'balloon2', 'balloon3', 'balloon4', 'balloon5'] },
-    christmas:       { label: 'Christmas Snow', count: 36, dir: 1, speed: [11, 22], sway: [8, 18], size: [13, 25], spin: [-0.20, 0.20], opacity: [0.46, 0.92], sprites: (d) => d ? ['snowDark', 'snowDotDark', 'ext:snowflake', 'ext:xmas-tree', 'ext:santa', 'ext:snowman', 'ext:bell', 'ext:gift'] : ['snowLight', 'snowDotLight', 'ext:snowflake', 'ext:xmas-tree', 'ext:santa', 'ext:snowman', 'ext:bell', 'ext:gift'] },
+    birthday:        { label: 'My Birthday (15 Jul)', count: 30, dir: -1, speed: [10, 22], sway: [10, 22], size: [17, 29], spin: [-0.14, 0.14], opacity: [0.64, 0.96], sprites: () => ['ext:cake', 'ext:gift', 'balloon1', 'balloon2'] },
+    christmas:       { label: 'Christmas Snow', count: 34, dir: 1, speed: [11, 22], sway: [8, 18], size: [13, 25], spin: [-0.20, 0.20], opacity: [0.46, 0.92], sprites: (d) => d ? ['snowDark', 'ext:xmas-tree', 'ext:santa', 'ext:gift'] : ['snowLight', 'ext:xmas-tree', 'ext:santa', 'ext:gift'] },
     wintersnow:      { label: 'Winter Snow', count: 30, dir: 1, speed: [10, 21], sway: [8, 18], size: [8, 18], spin: [-0.22, 0.22], opacity: [0.30, 0.78], sprites: (d) => d ? ['snowDark', 'snowDotDark', 'snowDotDark'] : ['snowLight', 'snowDotLight', 'snowDotLight'] },
-    newyear:         { label: 'New Year Sparkles', count: 30, dir: -1, speed: [11, 22], sway: [10, 22], size: [16, 27], spin: [-0.22, 0.22], opacity: [0.60, 0.96], sprites: () => ['ext:confetti-ball', 'ext:party-popper', 'ext:champagne', 'ext:sparkles'] },
-    sankranti:       { label: 'Makar Sankranti', count: 24, dir: -1, speed: [10, 20], sway: [14, 26], size: [17, 28], spin: [-0.15, 0.15], opacity: [0.60, 0.94], sprites: () => ['ext:kite', 'kite', 'ext:sun', 'ext:sparkles'] },
+    newyear:         { label: 'New Year Sparkles', count: 24, dir: -1, speed: [11, 22], sway: [10, 22], size: [16, 27], spin: [-0.22, 0.22], opacity: [0.60, 0.96], sprites: () => ['ext:confetti-ball', 'ext:party-popper', 'ext:champagne'] },
+    sankranti:       { label: 'Makar Sankranti', count: 24, dir: -1, speed: [10, 20], sway: [14, 26], size: [17, 28], spin: [-0.15, 0.15], opacity: [0.60, 0.94], sprites: () => ['ext:kite', 'kite', 'ext:sun'] },
     republicday:     { label: 'Republic Day', count: 26, dir: 1, speed: [11, 22], sway: [10, 20], size: [7, 13], spin: [-0.26, 0.26], opacity: [0.42, 0.84], colors: ['#ff9933', '#ffffff', '#138808'], shapes: ['pill', 'circle'] },
-    'saraswati-puja':{ label: 'Saraswati Puja', count: 26, dir: 1, speed: [10, 20], sway: [10, 22], size: [16, 26], spin: [-0.20, 0.20], opacity: [0.58, 0.94], sprites: () => ['ext:blossom', 'ext:lotus', 'ext:books', 'ext:music-notes', 'ext:conch', 'marigold'] },
-    valentines:      { label: "Valentine's Hearts", count: 26, dir: -1, speed: [9, 19], sway: [10, 20], size: [16, 27], spin: [-0.16, 0.16], opacity: [0.58, 0.94], sprites: () => ['ext:heart', 'ext:cupid-heart', 'ext:rose', 'ext:bouquet', 'heart'] },
-    shivaratri:      { label: 'Maha Shivaratri', count: 24, dir: 0, speed: [7, 15], sway: [9, 18], size: [16, 26], spin: [-0.14, 0.14], opacity: [0.56, 0.92], sprites: () => ['ext:crescent', 'ext:trident', 'bel', 'ext:conch', 'ext:sparkles'] },
+    'saraswati-puja':{ label: 'Saraswati Puja', count: 24, dir: 1, speed: [10, 20], sway: [10, 22], size: [16, 26], spin: [-0.20, 0.20], opacity: [0.58, 0.94], sprites: () => ['ext:blossom', 'ext:lotus', 'ext:books'] },
+    valentines:      { label: "Valentine's Hearts", count: 24, dir: -1, speed: [9, 19], sway: [10, 20], size: [16, 27], spin: [-0.16, 0.16], opacity: [0.58, 0.94], sprites: () => ['ext:heart', 'ext:cupid-heart', 'ext:rose'] },
+    shivaratri:      { label: 'Maha Shivaratri', count: 22, dir: 0, speed: [7, 15], sway: [9, 18], size: [16, 26], spin: [-0.14, 0.14], opacity: [0.56, 0.92], sprites: () => ['ext:crescent', 'ext:trident', 'bel'] },
     holi:            { label: 'Holi Colors', count: 14, dir: 0, speed: [6, 13], sway: [10, 20], size: [6, 12], spin: [-0.15, 0.15], opacity: [0.22, 0.48], colors: ['#ff2a85', '#ffb300', '#00bcd4', '#76ff03', '#9c27b0', '#ff5722'], shapes: ['circle'] },
-    ramadan:         { label: 'Ramadan Kareem', count: 24, dir: 0, speed: [7, 15], sway: [8, 18], size: [16, 26], spin: [-0.14, 0.14], opacity: [0.56, 0.92], sprites: () => ['ext:crescent', 'ext:mosque', 'lantern', 'ext:sparkles'] },
-    'eid-fitr':      { label: 'Eid-ul-Fitr', count: 26, dir: -1, speed: [8, 18], sway: [9, 19], size: [16, 27], spin: [-0.15, 0.15], opacity: [0.58, 0.94], sprites: () => ['ext:crescent', 'ext:mosque', 'lantern', 'ext:glow-star', 'ext:gift'] },
-    pohelaboishakh:  { label: 'Pohela Boishakh', count: 26, dir: 1, speed: [10, 20], sway: [10, 20], size: [16, 26], spin: [-0.20, 0.20], opacity: [0.58, 0.94], sprites: () => ['ext:hibiscus', 'ext:blossom', 'shiuli', 'marigold', 'dhak', 'ext:music-notes'] },
-    earthday:        { label: 'Earth Day', count: 24, dir: 0, speed: [8, 17], sway: [10, 20], size: [16, 27], spin: [-0.15, 0.15], opacity: [0.58, 0.94], sprites: () => ['ext:globe', 'ext:herb', 'ext:seedling', 'ext:blossom', 'ext:rainbow'] },
-    'eid-adha':      { label: 'Eid-ul-Adha', count: 24, dir: 0, speed: [8, 16], sway: [9, 18], size: [16, 26], spin: [-0.15, 0.15], opacity: [0.56, 0.92], sprites: () => ['ext:crescent', 'ext:mosque', 'lantern', 'ext:sparkles'] },
+    ramadan:         { label: 'Ramadan Kareem', count: 22, dir: 0, speed: [7, 15], sway: [8, 18], size: [16, 26], spin: [-0.14, 0.14], opacity: [0.56, 0.92], sprites: () => ['ext:crescent', 'ext:mosque', 'lantern'] },
+    'eid-fitr':      { label: 'Eid-ul-Fitr', count: 24, dir: -1, speed: [8, 18], sway: [9, 19], size: [16, 27], spin: [-0.15, 0.15], opacity: [0.58, 0.94], sprites: () => ['ext:crescent', 'ext:mosque', 'lantern'] },
+    pohelaboishakh:  { label: 'Pohela Boishakh', count: 24, dir: 1, speed: [10, 20], sway: [10, 20], size: [16, 26], spin: [-0.20, 0.20], opacity: [0.58, 0.94], sprites: () => ['ext:hibiscus', 'shiuli', 'dhak'] },
+    earthday:        { label: 'Earth Day', count: 22, dir: 0, speed: [8, 17], sway: [10, 20], size: [16, 27], spin: [-0.15, 0.15], opacity: [0.58, 0.94], sprites: () => ['ext:globe', 'ext:herb', 'ext:seedling'] },
+    'eid-adha':      { label: 'Eid-ul-Adha', count: 22, dir: 0, speed: [8, 16], sway: [9, 18], size: [16, 26], spin: [-0.15, 0.15], opacity: [0.56, 0.92], sprites: () => ['ext:crescent', 'ext:mosque', 'lantern'] },
     independenceday: { label: 'Independence Day', count: 26, dir: 1, speed: [11, 22], sway: [10, 20], size: [7, 13], spin: [-0.26, 0.26], opacity: [0.42, 0.84], colors: ['#ff9933', '#ffffff', '#138808'], shapes: ['pill', 'circle'] },
-    rakhi:           { label: 'Raksha Bandhan', count: 24, dir: 1, speed: [9, 19], sway: [10, 20], size: [16, 27], spin: [-0.18, 0.18], opacity: [0.58, 0.94], sprites: () => ['rakhi', 'ext:ribbon', 'ext:gift', 'ext:blossom'] },
-    janmashtami:     { label: 'Janmashtami', count: 24, dir: 1, speed: [9, 18], sway: [12, 24], size: [16, 27], spin: [-0.18, 0.18], opacity: [0.58, 0.94], sprites: () => ['ext:feather', 'feather', 'ext:lotus', 'ext:conch', 'ext:music-notes'] },
-    ganesh:          { label: 'Ganesh Chaturthi', count: 26, dir: 1, speed: [10, 19], sway: [10, 20], size: [16, 27], spin: [-0.20, 0.20], opacity: [0.58, 0.94], sprites: () => ['ext:diya', 'ext:lotus', 'ext:hibiscus', 'marigold', 'ext:drum'] },
-    durgapuja:       { label: 'Durga Puja', count: 28, dir: 1, speed: [9, 19], sway: [12, 24], size: [16, 28], spin: [-0.20, 0.20], opacity: [0.58, 0.94], sprites: () => ['shiuli', 'kash', 'dhak', 'ext:conch', 'ext:lotus', 'ext:hibiscus', 'ext:diya'] },
-    halloween:       { label: 'Halloween Night', count: 24, dir: 0, speed: [14, 26], sway: [14, 28], size: [18, 30], spin: [-0.12, 0.12], opacity: [0.64, 0.96], sprites: () => ['ext:pumpkin', 'ext:ghost', 'ext:spider-web', 'ext:candy', 'bat', 'bat'] },
-    diwali:          { label: 'Diwali Lights', count: 28, dir: -1, speed: [8, 17], sway: [9, 18], size: [16, 28], spin: [-0.12, 0.12], opacity: [0.62, 0.96], sprites: () => ['ext:diya', 'ext:sparkles', 'ext:candle'] }
+    rakhi:           { label: 'Raksha Bandhan', count: 22, dir: 1, speed: [9, 19], sway: [10, 20], size: [16, 27], spin: [-0.18, 0.18], opacity: [0.58, 0.94], sprites: () => ['rakhi', 'ext:ribbon', 'ext:gift'] },
+    janmashtami:     { label: 'Janmashtami', count: 22, dir: 1, speed: [9, 18], sway: [12, 24], size: [16, 27], spin: [-0.18, 0.18], opacity: [0.58, 0.94], sprites: () => ['ext:feather', 'ext:lotus', 'ext:conch'] },
+    ganesh:          { label: 'Ganesh Chaturthi', count: 24, dir: 1, speed: [10, 19], sway: [10, 20], size: [16, 27], spin: [-0.20, 0.20], opacity: [0.58, 0.94], sprites: () => ['ext:diya', 'ext:lotus', 'ext:hibiscus'] },
+    durgapuja:       { label: 'Durga Puja', count: 26, dir: 1, speed: [9, 19], sway: [12, 24], size: [16, 28], spin: [-0.20, 0.20], opacity: [0.58, 0.94], sprites: () => ['shiuli', 'kash', 'dhak', 'ext:lotus'] },
+    halloween:       { label: 'Halloween Night', count: 22, dir: 0, speed: [14, 24], sway: [14, 26], size: [18, 30], spin: [-0.10, 0.10], opacity: [0.64, 0.96], sprites: () => ['pumpkin', 'ext:ghost', 'bat'] },
+    diwali:          { label: 'Diwali Lights', count: 22, dir: -1, speed: [8, 17], sway: [9, 18], size: [16, 28], spin: [-0.12, 0.12], opacity: [0.62, 0.96], sprites: () => ['ext:diya', 'ext:candle'] }
   };
   function detectAutoFestival() {
     const param = new URLSearchParams(location.search).get('festival');
@@ -273,6 +276,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
     const expanded = [];
     names.forEach((n) => {
       if (n === 'bat') expanded.push('batUp', 'batMid', 'batDown');
+      else if (n === 'pumpkin') expanded.push('pumpkinOpen', 'pumpkinBlink', 'pumpkinGrin');
       else expanded.push(n);
     });
     await Promise.all([...new Set(expanded)].map(async (n) => {
@@ -329,142 +333,24 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
       shape: cfg.shapes ? pick(cfg.shapes) : 'circle'
     };
   }
-  const BURST_PROFILES = {
-    holi:    { cols: ['#ff2a85', '#ffb300', '#00bcd4', '#76ff03', '#9c27b0', '#ff5722', '#ff4081', '#2979ff'], fiery: false, rate: [780, 1380] },
-    diwali:  { cols: ['#ffca28', '#ff9100', '#ff5722', '#ff3d00', '#ffd54f', '#ff6d00', '#ffab00'], fiery: true,  rate: [900, 1550] },
-    newyear: { cols: ['#ffca28', '#ff7043', '#ff3d00', '#ffd54f', '#ff4081', '#ff9100', '#ffe082'], fiery: true,  rate: [850, 1450] }
-  };
-  let fwSparks = [], fwFlashes = [], fwNextAuto = 0, fwLastNow = 0, fwLastMove = 0;
-
-  function spawnFireworkBurst(cx, cy, power = 1) {
-    const prof = BURST_PROFILES[currentFestId];
-    if (!prof || !running) return;
-    const darkNow = isDark();
-    const c1 = adaptColor(pick(prof.cols), darkNow);
-    const c2 = adaptColor(pick(prof.cols), darkNow);
-    const coreCol = darkNow ? '#fff8e1' : adaptColor('#ff6f00', false);
-
-    fwFlashes.push({
-      x: cx, y: cy, r: 4, maxR: rand(46, 86) * power,
-      life: 0, dur: prof.fiery ? rand(0.32, 0.50) : rand(0.45, 0.72),
-      color: c1, core: coreCol, fiery: prof.fiery
-    });
-
-    const cap = W < 760 ? 170 : 260;
-    const outerN = Math.round(rand(22, 32) * power);
-    for (let i = 0; i < outerN && fwSparks.length < cap; i++) {
-      const ang = (Math.PI * 2 * i) / outerN + rand(-0.12, 0.12);
-      const spd = rand(85, 255) * power;
-      const alt = i % 3 === 0;
-      fwSparks.push({
-        x: cx, y: cy, px: cx, py: cy,
-        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-        size: alt ? rand(2.5, 4.2) : rand(1.6, 3.0),
-        life: 0, dur: rand(0.75, 1.45),
-        drag: prof.fiery ? rand(1.8, 2.8) : rand(2.2, 3.4),
-        grav: prof.fiery ? rand(58, 105) : rand(34, 70),
-        color: alt ? c2 : c1,
-        tailScale: prof.fiery ? 2.4 : 1.3,
-        twinkle: rand(0, Math.PI * 2),
-        fiery: prof.fiery
-      });
-    }
-    if (prof.fiery) {
-      const innerN = Math.round(rand(8, 13) * power);
-      for (let i = 0; i < innerN && fwSparks.length < cap; i++) {
-        const ang = rand(0, Math.PI * 2);
-        const spd = rand(32, 95) * power;
-        fwSparks.push({
-          x: cx, y: cy, px: cx, py: cy,
-          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-          size: rand(1.4, 2.5),
-          life: 0, dur: rand(0.55, 1.05),
-          drag: rand(2.6, 3.8), grav: rand(42, 78),
-          color: darkNow ? '#fff3c4' : adaptColor('#ff8f00', false),
-          tailScale: 1.6, twinkle: rand(0, Math.PI * 2), fiery: true
-        });
-      }
-    }
-  }
-
+  let fxLastNow = 0, fxLastMove = 0;
   function stepFireworkBursts() {
-    const prof = BURST_PROFILES[currentFestId];
-    if (!prof) {
-      if (fwSparks.length || fwFlashes.length) { fwSparks = []; fwFlashes = []; }
-      fwLastNow = 0;
-      return;
-    }
+    if (!window.__FestFX) return;
     const now = performance.now();
-    const dtFrame = Math.min(0.036, Math.max(0.002, (now - (fwLastNow || now)) / 1000));
-    fwLastNow = now;
-    if (now >= fwNextAuto) {
-      fwNextAuto = now + rand(prof.rate[0], prof.rate[1]);
-      spawnFireworkBurst(rand(W * 0.14, W * 0.86), rand(H * 0.12, H * 0.72), rand(0.85, 1.18));
-    }
-    const darkNow = isDark();
-    ctx.save();
-    if (darkNow) ctx.globalCompositeOperation = 'lighter';
-
-    for (let i = fwFlashes.length - 1; i >= 0; i--) {
-      const fl = fwFlashes[i];
-      fl.life += dtFrame;
-      if (fl.life >= fl.dur) { fwFlashes.splice(i, 1); continue; }
-      const u = fl.life / fl.dur;
-      const r = fl.r + (fl.maxR - fl.r) * (1 - Math.pow(1 - u, 3));
-      if (fl.fiery) {
-        const g = ctx.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, r * 0.85);
-        g.addColorStop(0, fl.core);
-        g.addColorStop(0.45, fl.color);
-        g.addColorStop(1, 'rgba(255,140,0,0)');
-        ctx.globalAlpha = (1 - u) * (darkNow ? 0.55 : 0.34);
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(fl.x, fl.y, r * 0.85, 0, Math.PI * 2); ctx.fill();
-      } else {
-        ctx.globalAlpha = (1 - u) * (darkNow ? 0.44 : 0.30);
-        ctx.strokeStyle = fl.color;
-        ctx.lineWidth = Math.max(1, 3.2 * (1 - u));
-        ctx.beginPath(); ctx.arc(fl.x, fl.y, r, 0, Math.PI * 2); ctx.stroke();
-      }
-    }
-
-    for (let i = fwSparks.length - 1; i >= 0; i--) {
-      const s = fwSparks[i];
-      s.life += dtFrame;
-      if (s.life >= s.dur) { fwSparks.splice(i, 1); continue; }
-      s.px = s.x; s.py = s.y;
-      const decay = Math.exp(-s.drag * dtFrame);
-      s.vx *= decay; s.vy = s.vy * decay + s.grav * dtFrame;
-      s.x += s.vx * dtFrame; s.y += s.vy * dtFrame;
-      const u = s.life / s.dur;
-      const fade = u < 0.12 ? (u / 0.12) : Math.pow(1 - (u - 0.12) / 0.88, 1.45);
-      const flick = s.fiery && u > 0.55 ? (0.45 + 0.55 * Math.abs(Math.sin(elapsed * 26 + s.twinkle))) : (0.78 + 0.22 * Math.sin(elapsed * 18 + s.twinkle));
-      const alpha = Math.max(0, Math.min(1, fade * flick * (darkNow ? 0.98 : 0.88)));
-
-      const tx = s.x - (s.x - s.px) * s.tailScale;
-      const ty = s.y - (s.y - s.py) * s.tailScale;
-      ctx.globalAlpha = alpha * 0.72;
-      ctx.strokeStyle = s.color;
-      ctx.lineWidth = Math.max(0.9, s.size * (1 - u * 0.5));
-      ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(s.x, s.y); ctx.stroke();
-
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = (s.fiery && u < 0.35 && darkNow) ? '#fff8e1' : s.color;
-      ctx.beginPath(); ctx.arc(s.x, s.y, Math.max(0.8, s.size * 0.62 * (1 - u * 0.35)), 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.restore();
+    const dt = Math.min(0.036, Math.max(0.002, (now - (fxLastNow || now)) / 1000));
+    fxLastNow = now;
+    window.__FestFX.step(ctx, currentFestId, W, H, dt, elapsed, isDark(), running);
   }
-
   window.addEventListener('pointerdown', (e) => {
-    if (BURST_PROFILES[currentFestId] && running) spawnFireworkBurst(e.clientX, e.clientY, 1.15);
+    if (window.__FestFX && currentFestId && running) window.__FestFX.spawn(currentFestId, e.clientX, e.clientY, 1.1, isDark());
   }, { passive: true });
   window.addEventListener('pointermove', (e) => {
-    if (currentFestId !== 'holi' || !running) return;
+    if (!window.__FestFX || currentFestId !== 'holi' || !running) return;
     if (e.pointerType === 'mouse' && e.buttons === 0) return;
     const now = performance.now();
-    if (now - fwLastMove > 105) {
-      fwLastMove = now;
-      spawnFireworkBurst(e.clientX, e.clientY, 0.72);
+    if (now - fxLastMove > 115) {
+      fxLastMove = now;
+      window.__FestFX.spawn('holi', e.clientX, e.clientY, 0.72, isDark());
     }
   }, { passive: true });
 
@@ -480,7 +366,10 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
     const flapVal = isBat ? Math.sin(elapsed * (p.flapFreq || 9) + p.phase) : 0;
     const drawY = isBat ? (py - flapVal * 3.2) : (anim ? py + anim.dy : py);
     const drawRot = isBat ? (Math.sin(elapsed * 2.2 + p.phase) * 0.16 + p.vrot * 0.08) : ((anim && anim.rot !== null) ? (anim.rot + p.vrot * 0.12) : p.rot);
-    const spKey = isBat ? (flapVal > 0.35 ? 'batUp' : (flapVal < -0.35 ? 'batDown' : 'batMid')) : p.sprite;
+    const isPump = p.sprite === 'pumpkin';
+    const pCycle = isPump ? ((elapsed * 1.15 + p.phase) % 3.2) : 0;
+    const pumpKey = pCycle < 0.24 ? 'pumpkinBlink' : (pCycle > 1.7 && pCycle < 2.45 ? 'pumpkinGrin' : 'pumpkinOpen');
+    const spKey = isBat ? (flapVal > 0.35 ? 'batUp' : (flapVal < -0.35 ? 'batDown' : 'batMid')) : (isPump ? pumpKey : p.sprite);
     ctx.save(); ctx.globalAlpha = Math.min(1, alpha * (anim ? anim.aMul : 1)); ctx.translate(px, drawY); ctx.rotate(drawRot);
     if (anim && (anim.sx !== 1 || anim.sy !== 1)) ctx.scale(anim.sx, anim.sy);
     if (anim && anim.glow) { ctx.shadowColor = anim.glow; ctx.shadowBlur = 10; }
@@ -654,7 +543,7 @@ const svgToImg = (svg, dark = false) => new Promise((res) => {
 
   function stopFestival() {
     if (window.__festCoord && window.__festCoord.owner === 'core') { window.__festCoord.owner = null; window.__festCoord.stopFn = null; }
-    stopLoopOnly(); particles = []; fwSparks = []; fwFlashes = []; fwLastNow = 0;
+    stopLoopOnly(); particles = []; fxLastNow = 0; if (window.__FestFX) window.__FestFX.reset();
     if (ctx && canvas) { ctx.clearRect(0, 0, W, H); canvas.style.display = 'none'; }
   }
 

@@ -103,7 +103,7 @@
   function loadAllFestivalLibs(enableDev = false) {
     if (enableDev) window.__forceDevMode = true;
     if (!allLoading) {
-      allLoading = loadScript('ui/festivals.js')
+      allLoading = Promise.all([loadScript('ui/festival-fx.js'), loadScript('ui/festivals.js')])
         .then(() => Promise.all([loadScript('ui/festival-popup.js'), loadScript('ui/regional-festivals.js')]))
         .then(() => { if (typeof window.__mountDevRegionalList === 'function') window.__mountDevRegionalList(); });
     }
@@ -148,9 +148,9 @@
       if (needCore && needReg) {
         loadAllFestivalLibs(false);
       } else if (needCore) {
-        loadScript('ui/festivals.js').then(() => loadScript('ui/festival-popup.js'));
+        Promise.all([loadScript('ui/festival-fx.js'), loadScript('ui/festivals.js')]).then(() => loadScript('ui/festival-popup.js'));
       } else {
-        loadScript('ui/festivals.js').then(() => loadScript('ui/regional-festivals.js'));
+        Promise.all([loadScript('ui/festival-fx.js'), loadScript('ui/festivals.js')]).then(() => loadScript('ui/regional-festivals.js'));
       }
     };
     if ('requestIdleCallback' in window) requestIdleCallback(startLoad, { timeout: 1200 });
