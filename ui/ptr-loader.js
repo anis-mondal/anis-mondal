@@ -14,12 +14,12 @@
   st.id = 'm3-ptr-css';
   st.textContent =
     'html,body{overscroll-behavior-y:contain!important}' +
-    '#m3-ptr-wrap{position:fixed;top:0;left:50%;z-index:9990;width:50px;height:50px;margin-left:-25px;border-radius:50%;display:grid;place-items:center;pointer-events:none;opacity:0;border:none!important;outline:none!important;background:color-mix(in srgb,var(--pri,#78527c) 14%,rgba(255,255,255,.56));backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);box-shadow:0 6px 20px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.06);transform:translate3d(0,-68px,0) scale(.72);will-change:transform,opacity}' +
-    '[data-theme="dark"] #m3-ptr-wrap{background:color-mix(in srgb,var(--pri,#d0bcff) 20%,rgba(28,22,36,.58));backdrop-filter:blur(18px) saturate(155%);-webkit-backdrop-filter:blur(18px) saturate(155%);box-shadow:0 8px 24px rgba(0,0,0,.40),0 2px 8px rgba(0,0,0,.22)}' +
+    '#m3-ptr-wrap{position:fixed;top:0;left:50%;z-index:9990;width:50px;height:50px;margin-left:-25px;border-radius:50%;display:grid;place-items:center;pointer-events:none;opacity:0;border:none!important;outline:none!important;background:color-mix(in srgb,var(--pri,#78527c) 12%,rgba(255,255,255,.38));backdrop-filter:blur(11px) saturate(145%);-webkit-backdrop-filter:blur(11px) saturate(145%);box-shadow:0 6px 20px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.06);transform:translate3d(0,-68px,0) scale(.72);will-change:transform,opacity}' +
+    '[data-theme="dark"] #m3-ptr-wrap{background:color-mix(in srgb,var(--pri,#d0bcff) 18%,rgba(28,22,36,.40));backdrop-filter:blur(11px) saturate(145%);-webkit-backdrop-filter:blur(11px) saturate(145%);box-shadow:0 8px 24px rgba(0,0,0,.40),0 2px 8px rgba(0,0,0,.22)}' +
     '#m3-ptr-wrap svg{width:34px;height:34px;display:block;overflow:visible;will-change:transform}' +
     '#m3-ptr-shape{fill:color-mix(in srgb,var(--pri,#78527c) 90%,#1b1024)}' +
     '[data-theme="dark"] #m3-ptr-shape{fill:color-mix(in srgb,var(--pri,#d0bcff) 38%,#ffffff)}' +
-    '#m3-ptr-wrap.m3-ptr-def,[data-theme="dark"] #m3-ptr-wrap.m3-ptr-def{background:color-mix(in srgb,var(--ptr-def-bg) 82%,transparent)}' +
+    '#m3-ptr-wrap.m3-ptr-def,[data-theme="dark"] #m3-ptr-wrap.m3-ptr-def{background:color-mix(in srgb,var(--ptr-def-bg) 58%,transparent)}' +
     '#m3-ptr-wrap.m3-ptr-def #m3-ptr-shape,[data-theme="dark"] #m3-ptr-wrap.m3-ptr-def #m3-ptr-shape{fill:var(--ptr-def-shape)}';
   document.head.appendChild(st);
 
