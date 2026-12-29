@@ -3784,6 +3784,84 @@ transform-origin: center center;
           renderCarousel();
         }
 
+        // Expressive velocity-aware haptic detents for theme carousel scrolling
+        const canSwVibe = !reduceMotion && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+        const swVibe = (pat) => { if (canSwVibe) try { navigator.vibrate(pat); } catch {} };
+        let swLastStep = 0, swLastLeft = 0, swLastTickT = 0, swLastMoveT = 0;
+        let swAtEdge = -1, swSuppressUntil = 0, swUserTouched = false;
+
+        function getActiveSwatchStep() {
+          const i = btns.findIndex(b => b.classList.contains('is-active'));
+          return i < 0 ? -1 : (i <= 1 ? 0 : (i >= N - 2 ? STEPS : i));
+        }
+
+        function resetSwatchHapticAnchor(suppressMs = 0) {
+          swLastLeft = list.scrollLeft;
+          swLastStep = stepPx > 0 ? Math.max(0, Math.min(STEPS, Math.round(list.scrollLeft / stepPx))) : 0;
+          swAtEdge = swLastStep <= 0 ? -1 : (swLastStep >= STEPS ? 1 : 0);
+          swLastMoveT = performance.now();
+          if (suppressMs > 0) swSuppressUntil = Math.max(swSuppressUntil, performance.now() + suppressMs);
+        }
+
+        function handleSwatchHaptics() {
+          if (!canSwVibe || stepPx <= 0 || STEPS <= 0) return;
+          const now = performance.now();
+          const curLeft = list.scrollLeft;
+          const pos = Math.max(0, Math.min(STEPS, curLeft / stepPx));
+          const stepIdx = Math.round(pos);
+          const dt = Math.max(12, now - swLastMoveT);
+          const speedStepsPerSec = (Math.abs(curLeft - swLastLeft) / stepPx) / (dt / 1000);
+          swLastLeft = curLeft;
+          swLastMoveT = now;
+
+          if (now < swSuppressUntil || !swUserTouched) {
+            swLastStep = stepIdx;
+            swAtEdge = pos <= 0.04 ? -1 : (pos >= STEPS - 0.04 ? 1 : 0);
+            return;
+          }
+
+          // Firm rubber end-stop thud at the very first or last theme card
+          const edge = pos <= 0.04 ? -1 : (pos >= STEPS - 0.04 ? 1 : 0);
+          if (edge !== 0 && edge !== swAtEdge && (now - swLastTickT) >= 48) {
+            swAtEdge = edge;
+            swLastStep = stepIdx;
+            swLastTickT = now;
+            swVibe([14, 18, 6]);
+            return;
+          }
+          if (edge === 0) swAtEdge = 0;
+
+          // Mechanical detent click on each theme step (subtle dual-notch when passing active theme)
+          if (stepIdx !== swLastStep && (now - swLastTickT) >= 34) {
+            const actStep = getActiveSwatchStep();
+            swLastStep = stepIdx;
+            swLastTickT = now;
+            if (stepIdx === actStep && speedStepsPerSec < 8.5) {
+              swVibe([10, 14, 5]);
+            } else {
+              const ms = speedStepsPerSec > 6.0 ? 9 : (speedStepsPerSec > 2.5 ? 7 : 5);
+              swVibe(ms);
+            }
+          }
+        }
+
+        const markSwatchTouch = () => {
+          swUserTouched = true;
+          swSuppressUntil = 0;
+          swLastLeft = list.scrollLeft;
+          swLastMoveT = performance.now();
+          swLastStep = stepPx > 0 ? Math.max(0, Math.min(STEPS, Math.round(list.scrollLeft / stepPx))) : 0;
+          swAtEdge = swLastStep <= 0 ? -1 : (swLastStep >= STEPS ? 1 : 0);
+        };
+        list.addEventListener('touchstart', markSwatchTouch, { passive: true });
+        list.addEventListener('pointerdown', markSwatchTouch, { passive: true });
+        list.addEventListener('wheel', markSwatchTouch, { passive: true });
+
+        function onSwatchScroll() {
+          handleSwatchHaptics();
+          scheduleRender();
+        }
+
         window.__syncAccentCarousel = (instant = false) => {
           measureAndRender();
           const actIdx = btns.findIndex(b => b.classList.contains('is-active'));
@@ -3792,14 +3870,17 @@ transform-origin: center center;
             try { list.scrollTo({ left, behavior: (instant || reduceMotion) ? 'auto' : 'smooth' }); }
             catch { list.scrollLeft = left; }
           }
+          resetSwatchHapticAnchor(instant ? 180 : 520);
+          swUserTouched = false;
           requestAnimationFrame(renderCarousel);
         };
 
-        list.addEventListener('scroll', scheduleRender, { passive: true });
+        list.addEventListener('scroll', onSwatchScroll, { passive: true });
         window.addEventListener('resize', () => {
           const oldS = stepPx > 0 ? list.scrollLeft / stepPx : 0;
           measureAndRender();
           list.scrollLeft = Math.max(0, Math.min(STEPS, oldS)) * stepPx;
+          resetSwatchHapticAnchor(120);
           renderCarousel();
         }, { passive: true });
         if (typeof ResizeObserver !== 'undefined' && vp) {
@@ -3829,9 +3910,12 @@ transform-origin: center center;
           prefs.accent = b.dataset.pickAccent;
           applyTheme(true);
           renderCarousel();
+          swSuppressUntil = performance.now() + 560;
+          swUserTouched = false;
           const left = targetScrollForIdx(idx);
           try { list.scrollTo({ left, behavior: reduceMotion ? 'auto' : 'smooth' }); }
           catch { list.scrollLeft = left; }
+          resetSwatchHapticAnchor(560);
         }));
 
         measureAndRender();
