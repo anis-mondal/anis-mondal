@@ -33,7 +33,7 @@
   const pathEl = wrap.querySelector('#m3-ptr-shape');
 
   // Default-theme PTR colors synced from Visit GitHub Profile (shape) & Send an Email (blur container)
-  const DEF_ACCENT_VALS = new Set(['', 'default', 'purple', 'plum', 'violet', 'lavender']);
+  const DEF_ACCENT_VALS = new Set(['', 'default', 'purple', 'plum', 'violet']);
   let ghHeroBtn = null, emHeroBtn = null, defSyncTimer = 0;
 
   function rgbHue(col) {

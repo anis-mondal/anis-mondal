@@ -370,6 +370,56 @@ h1, h2, h3, .brand-link {
       --sec-c: #cbe8e4; --on-sec-c: #35504d; --ter-c: #cfe5ff; --on-ter-c: #264765;
     }
 
+    [data-accent="lavender"] {
+      --bg: #fbf9fd; --ink: #2f2f35; --ink-muted: #5e5d65;
+      --surf-low: #f4f3fa; --surf: #eeedf5; --surf-high: #e8e7ef; --surf-highest: #dfe0e9;
+      --line: #797981; --line-soft: #bbbcc3;
+      --pri: #5b5a84; --on-pri: #fcfafe; --pri-c: #dad8ff; --on-pri-c: #3b3a60;
+      --sec-c: #e2e1f4; --on-sec-c: #474759; --ter-c: #ffd7f2; --on-ter-c: #5d3a55;
+    }
+    [data-accent="sky"] {
+      --bg: #f7fafc; --ink: #293135; --ink-muted: #576064;
+      --surf-low: #edf4f8; --surf: #e6eff3; --surf-high: #e0e9ed; --surf-highest: #d6e2e7;
+      --line: #717c81; --line-soft: #b3bec3;
+      --pri: #0d6680; --on-pri: #f8fbfd; --pri-c: #afe3fa; --on-pri-c: #00465b;
+      --sec-c: #cde7f2; --on-sec-c: #334e5a; --ter-c: #e1e0ff; --on-ter-c: #404166;
+    }
+    [data-accent="matcha"] {
+      --bg: #fafaee; --ink: #303128; --ink-muted: #5f6055;
+      --surf-low: #f4f4e7; --surf: #eeefe1; --surf-high: #e8e9db; --surf-highest: #dfe1d2;
+      --line: #7a7b70; --line-soft: #bcbdb1;
+      --pri: #57642a; --on-pri: #fbfbf0; --pri-c: #d6e69e; --on-pri-c: #38440e;
+      --sec-c: #e0e6c7; --on-sec-c: #484f33; --ter-c: #bdece0; --on-ter-c: #0f4d43;
+    }
+    [data-accent="amber"] {
+      --bg: #fffaf3; --ink: #352f26; --ink-muted: #655e53;
+      --surf-low: #fbf3e8; --surf: #f6ece1; --surf-high: #f0e6da; --surf-highest: #e8ddd1;
+      --line: #817a6f; --line-soft: #c4bcb0;
+      --pri: #7e5705; --on-pri: #fffbf5; --pri-c: #ffd99c; --on-pri-c: #583a00;
+      --sec-c: #f4e1c4; --on-sec-c: #574931; --ter-c: #d4eabb; --on-ter-c: #374b25;
+    }
+    [data-accent="coral"] {
+      --bg: #fff8f7; --ink: #392d2c; --ink-muted: #6b5b59;
+      --surf-low: #fff0ee; --surf: #fee9e6; --surf-high: #f8e3e0; --surf-highest: #f2dbd8;
+      --line: #887674; --line-soft: #ccb7b5;
+      --pri: #944741; --on-pri: #fffaf9; --pri-c: #ffd0cb; --on-pri-c: #6e2b27;
+      --sec-c: #ffdad5; --on-sec-c: #634440; --ter-c: #ffddb1; --on-ter-c: #5d4010;
+    }
+    [data-accent="mocha"] {
+      --bg: #fff9f6; --ink: #352e2a; --ink-muted: #655d58;
+      --surf-low: #f9f2ee; --surf: #f4ebe7; --surf-high: #eee5e0; --surf-highest: #e6dcd7;
+      --line: #817873; --line-soft: #c4bab5;
+      --pri: #7a5644; --on-pri: #fffaf8; --pri-c: #f8d8c8; --on-pri-c: #583929;
+      --sec-c: #f1e0d8; --on-sec-c: #584942; --ter-c: #e9e4b9; --on-ter-c: #4a4722;
+    }
+    [data-accent="monochrome"] {
+      --bg: #fbfbfb; --ink: #191919; --ink-muted: #555555;
+      --surf-low: #f4f4f4; --surf: #eeeeee; --surf-high: #e7e7e7; --surf-highest: #dfdfdf;
+      --line: #737373; --line-soft: #bdbdbd;
+      --pri: #1a1a1a; --on-pri: #ffffff; --pri-c: #d8d8d8; --on-pri-c: #181818;
+      --sec-c: #e4e4e4; --on-sec-c: #242424; --ter-c: #cfcfcf; --on-ter-c: #1a1a1a;
+    }
+
     .tone-purple { --ac: #f5c5f7; --on-ac: #5e3a63; --ap: #78527c; --on-ap: #fff7fa; }
     .tone-pink   { --ac: #f6acc2; --on-ac: #602c3d; --ap: #884d60; --on-ap: #fff7f7; }
     .tone-blue   { --ac: #b6ccff; --on-ac: #2d426d; --ap: #4a5f8b; --on-ap: #f9f8ff; }
@@ -435,6 +485,55 @@ h1, h2, h3, .brand-link {
       --line: #6d7876; --line-soft: #404a48;
       --pri: #88d6ce; --on-pri: #003e3a; --pri-c: #005651; --on-pri-c: #aaf1e9;
       --sec-c: #28413e; --on-sec-c: #b5d0cc; --ter-c: #2b4863; --on-ter-c: #cfe5ff;
+    }
+    html[data-theme="dark"][data-accent="lavender"] {
+      --bg: #111116; --ink: #e5e5ee; --ink-muted: #abaab4;
+      --surf-low: #16161c; --surf: #1c1c23; --surf-high: #222229; --surf-highest: #2b2b34;
+      --line: #75757e; --line-soft: #47474f;
+      --pri: #c8c6f6; --on-pri: #323156; --pri-c: #48476e; --on-pri-c: #e3e2ff;
+      --sec-c: #39394a; --on-sec-c: #c9c8dc; --ter-c: #5b3b54; --on-ter-c: #ffd7f2;
+    }
+    html[data-theme="dark"][data-accent="sky"] {
+      --bg: #0d1215; --ink: #dde7ec; --ink-muted: #a3aeb2;
+      --surf-low: #12181b; --surf: #171e22; --surf-high: #1d2529; --surf-highest: #252f33;
+      --line: #6e787d; --line-soft: #404a4f;
+      --pri: #98d3ed; --on-pri: #003b4d; --pri-c: #00526a; --on-pri-c: #c0ecff;
+      --sec-c: #263f4a; --on-sec-c: #b6d0dc; --ter-c: #414267; --on-ter-c: #e1e0ff;
+    }
+    html[data-theme="dark"][data-accent="matcha"] {
+      --bg: #11120c; --ink: #e5e6d9; --ink-muted: #abaca0;
+      --surf-low: #161811; --surf: #1c1e16; --surf-high: #23251d; --surf-highest: #2c2e24;
+      --line: #75776c; --line-soft: #47493f;
+      --pri: #c3d28c; --on-pri: #2f3a07; --pri-c: #46531c; --on-pri-c: #e0f0a7;
+      --sec-c: #3a4026; --on-sec-c: #c8cfb0; --ter-c: #194e45; --on-ter-c: #bdece0;
+    }
+    html[data-theme="dark"][data-accent="amber"] {
+      --bg: #15110b; --ink: #ede3d7; --ink-muted: #b3a99e;
+      --surf-low: #1b1610; --surf: #221c15; --surf-high: #29231b; --surf-highest: #332c23;
+      --line: #7c756b; --line-soft: #4d473e;
+      --pri: #f1c37c; --on-pri: #4a3000; --pri-c: #694700; --on-pri-c: #ffe2b3;
+      --sec-c: #473b26; --on-sec-c: #dccab0; --ter-c: #384b26; --on-ter-c: #d4eabb;
+    }
+    html[data-theme="dark"][data-accent="coral"] {
+      --bg: #17100f; --ink: #f7e0de; --ink-muted: #bba5a3;
+      --surf-low: #1d1514; --surf: #241a19; --surf-high: #2c2120; --surf-highest: #362928;
+      --line: #847270; --line-soft: #534442;
+      --pri: #ffb9b2; --on-pri: #5f221e; --pri-c: #7b3732; --on-pri-c: #ffdbd7;
+      --sec-c: #523632; --on-sec-c: #e9c2bd; --ter-c: #5c4114; --on-ter-c: #ffddb1;
+    }
+    html[data-theme="dark"][data-accent="mocha"] {
+      --bg: #15110f; --ink: #ede2dc; --ink-muted: #b3a9a3;
+      --surf-low: #1b1614; --surf: #221c19; --surf-high: #29221f; --surf-highest: #332b28;
+      --line: #7d7470; --line-soft: #4e4643;
+      --pri: #f0c1aa; --on-pri: #4b2f20; --pri-c: #654534; --on-pri-c: #ffe1d3;
+      --sec-c: #483b35; --on-sec-c: #dbcac2; --ter-c: #494724; --on-ter-c: #e9e4b9;
+    }
+    html[data-theme="dark"][data-accent="monochrome"] {
+      --bg: #0c0c0c; --ink: #efefef; --ink-muted: #a8a8a8;
+      --surf-low: #141414; --surf: #1b1b1b; --surf-high: #232323; --surf-highest: #2d2d2d;
+      --line: #787878; --line-soft: #444444;
+      --pri: #f2f2f2; --on-pri: #141414; --pri-c: #3d3d3d; --on-pri-c: #f5f5f5;
+      --sec-c: #2c2c2c; --on-sec-c: #e0e0e0; --ter-c: #474747; --on-ter-c: #f5f5f5;
     }
     html[data-theme="dark"] .tone-purple { --ac: #644667; --on-ac: #fed7ff; --ap: #e0bbe1; --on-ap: #4e3252; }
     html[data-theme="dark"] .tone-pink   { --ac: #734553; --on-ac: #ffdae3; --ap: #f3b6c7; --on-ap: #5e3341; }
@@ -976,13 +1075,47 @@ h1, h2, h3, .brand-link {
       margin: 0; opacity: 0; cursor: pointer; z-index: 3; touch-action: pan-y;
     }
 
-    .swatch-list { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; padding-top: 2px; }
-    .swatch-btn {
-      width: 100%; aspect-ratio: 1; max-width: 40px; justify-self: center;
-      border-radius: 50%; border: 3px solid transparent; cursor: pointer;
-      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-radius 0.22s;
+    .swatch-viewport {
+      border-radius: 16px; overflow: hidden; margin-top: 2px;
     }
-    .swatch-btn.is-active { border-color: var(--ink); border-radius: 13px; transform: scale(1.08); }
+    .swatch-list {
+      display: flex; align-items: center; gap: 9px;
+      overflow-x: auto; overflow-y: hidden; border-radius: 16px;
+      scrollbar-width: none; -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity; padding: 0; cursor: grab;
+      user-select: none; -webkit-user-select: none;
+    }
+    .swatch-list::-webkit-scrollbar { display: none; }
+    .swatch-list.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+    .swatch-btn {
+      position: relative; flex: 0 0 54px; width: 54px; height: 54px;
+      border-radius: 16px; border: 0; padding: 0;
+      background: var(--sw-l); color: #ffffff;
+      display: grid; place-items: center; cursor: pointer;
+      scroll-snap-align: center; -webkit-tap-highlight-color: transparent;
+      transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+    }
+    html[data-theme="dark"] .swatch-btn {
+      background: var(--sw-d); color: var(--sw-fg);
+    }
+    .swatch-btn:active { transform: scale(0.91); }
+    .swatch-btn .sw-ck {
+      width: 24px; height: 24px; fill: none; stroke: currentColor;
+      stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round;
+      opacity: 0; transform: scale(0.35) rotate(-24deg);
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+      pointer-events: none;
+    }
+    .swatch-btn.is-active .sw-ck { opacity: 1; transform: scale(1) rotate(0deg); }
+    .swatch-btn[data-pick-accent="monochrome"] {
+      background: linear-gradient(135deg, #1b1b1b 50%, #e9e9e9 50%) !important;
+    }
+    .swatch-btn[data-pick-accent="monochrome"] .sw-ck {
+      width: 26px; height: 26px; padding: 4px; border-radius: 50%;
+      background: var(--pri); color: var(--on-pri); box-sizing: border-box;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+    }
 
     /* GPU Compositor WAAPI Spring Scroll Reveal (Buttery 60/90/120fps) */
     html.has-js .fx-reveal {
@@ -1199,7 +1332,7 @@ transform-origin: center center;
   .gs-sh{
     --g-bg:#faf4fb;--g-c:#f0e4f2;--g-c2:#e6d6ea;--g-c3:#ded0e5;--g-pl:#e4d6e8;
     --g-edge:rgba(50,32,64,.09);
-    --g-i:var(--ink,#1f1622);--g-m:var(--ink-muted,#605364);--g-a:var(--pri,#6b3cd4);
+    --g-i:var(--ink,#1f1622);--g-m:var(--ink-muted,#605364);--g-a:var(--pri,#6b3cd4);--g-ter:color-mix(in srgb,var(--on-ter-c,#693843) 84%,var(--ter-c,#ffd9df));
     --g-af:#fff;--g-as:var(--pri-c,#e3d2ff);--g-asf:#240e4d;
     --st1-bg:color-mix(in srgb,var(--g-a) 88%,#3e189c);--st1-fg:#ffffff;
     --st2-bg:#e5daf5;--st2-fg:#261a36;
@@ -1221,7 +1354,7 @@ transform-origin: center center;
   html[data-theme="dark"] .gs-sh{
     --g-bg:#141017;--g-c:#211a26;--g-c2:#2c2233;--g-c3:#36293f;--g-pl:#281f2f;
     --g-edge:rgba(255,240,255,.075);
-    --g-i:var(--ink,#f6ecf7);--g-m:var(--ink-muted,#b4a4b9);--g-a:var(--pri,#cdb6ff);
+    --g-i:var(--ink,#f6ecf7);--g-m:var(--ink-muted,#b4a4b9);--g-a:var(--pri,#cdb6ff);--g-ter:color-mix(in srgb,var(--on-ter-c,#ffd9df) 78%,var(--ter-c,#693843));
     --g-af:#1d0a3d;--g-as:#3d2d59;--g-asf:#f2e8ff;
     --st1-bg:color-mix(in srgb,var(--g-a) 56%,#4c1fb8);--st1-fg:#ffffff;
     --st2-bg:#382e4a;--st2-fg:#f2eaff;
@@ -1367,10 +1500,14 @@ transform-origin: center center;
   .gs-bp{width:100%;max-width:24px;min-height:4px;border-radius:999px;background:color-mix(in srgb,var(--g-a) 44%,var(--g-c3));transform-origin:bottom;will-change:height,transform;transition:background-color .22s,transform .32s cubic-bezier(.34,1.65,.64,1)}
   .gs-bw.m .gs-bp{max-width:12px}
   .gs-bp.z{background:color-mix(in srgb,var(--g-m) 22%,transparent)}
-  .gs-bp.pk,.gs-bc.sel .gs-bp{background:var(--g-a)}
-  .gs-bc.sel .gs-bp{transform:scaleX(1.22)}
+  .gs-bp.pk{background:var(--g-a)}
+  .gs-bc.sel .gs-bp{background:var(--g-ter)!important;transform:scaleX(1.24);box-shadow:0 0 12px color-mix(in srgb,var(--g-ter) 38%,transparent)}
+  html[data-accent="monochrome"] .gs-sh{--g-ter:#595959}
+  html[data-theme="dark"][data-accent="monochrome"] .gs-sh{--g-ter:#a6a6a6}
+  html[data-accent="monochrome"] .gs-bc.sel .gs-bp{box-shadow:0 0 0 1.5px var(--g-c),0 0 0 3px var(--g-i)}
+  .gs-tp.is-ter{background:var(--ter-c,var(--g-as));color:var(--on-ter-c,var(--g-asf))}
   .gs-bl{position:absolute;bottom:-20px;font-size:.69rem;font-weight:680;color:var(--g-m);white-space:nowrap;font-variant-numeric:tabular-nums}
-  .gs-bc.sel .gs-bl{color:var(--g-i);font-weight:820}
+  .gs-bc.sel .gs-bl{color:var(--g-ter);font-weight:840}
   .gs-wb{position:relative;height:186px;padding:10px 10px 24px;box-sizing:border-box}
   .gs-ws{width:100%;height:146px;overflow:visible;display:block}
   .gs-wx{display:flex;justify-content:space-between;font-size:.71rem;font-weight:680;color:var(--g-m);margin-top:6px}
@@ -1747,14 +1884,23 @@ transform-origin: center center;
       <div id="font-controls-slot"></div>
 
       <div class="ctl-row">
-        <span class="ctl-label"><span>Accent Theme</span></span>
-        <div class="swatch-list">
-          <button class="swatch-btn is-active" data-pick-accent="purple" style="background:#78527c" aria-label="Purple"></button>
-          <button class="swatch-btn" data-pick-accent="blue" style="background:#3f5c96" aria-label="Blue"></button>
-          <button class="swatch-btn" data-pick-accent="green" style="background:#2f6a43" aria-label="Green"></button>
-          <button class="swatch-btn" data-pick-accent="pink" style="background:#8c455c" aria-label="Pink"></button>
-          <button class="swatch-btn" data-pick-accent="orange" style="background:#904d2c" aria-label="Orange"></button>
-          <button class="swatch-btn" data-pick-accent="teal" style="background:#126b65" aria-label="Teal"></button>
+        <span class="ctl-label"><span>Accent Theme</span><b id="accent-name-lbl">Purple</b></span>
+        <div class="swatch-viewport">
+          <div class="swatch-list" id="accent-swatch-list">
+            <button class="swatch-btn is-active" type="button" data-pick-accent="purple" data-accent-name="Purple" style="--sw-l:#9e74a3;--sw-d:#dfb8e2;--sw-fg:#47284b" aria-label="Purple" title="Purple"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
+            <button class="swatch-btn" type="button" data-pick-accent="lavender" data-accent-name="Calm Lavender" style="--sw-l:#7b79b2;--sw-d:#c8c6f6;--sw-fg:#282652" aria-label="Calm Lavender" title="Calm Lavender"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
+            <button class="swatch-btn" type="button" data-pick-accent="blue" data-accent-name="Ocean Blue" style="--sw-l:#5474b5;--sw-d:#aec6ff;--sw-fg:#162d59" aria-label="Ocean Blue" title="Ocean Blue"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
+            <button class="swatch-btn" type="button" data-pick-accent="sky" data-accent-name="Pixel Sky" style="--sw-l:#2e89a6;--sw-d:#98d3ed;--sw-fg:#083645" aria-label="Pixel Sky" title="Pixel Sky"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
+            <button class="swatch-btn" type="button" data-pick-accent="teal" data-accent-name="Deep Teal" style="--sw-l:#268981;--sw-d:#88d6ce;--sw-fg:#003733" aria-label="Deep Teal" title="Deep Teal"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
+            <button class="swatch-btn" type="button" data-pick-accent="green" data-accent-name="Forest Green" style="--sw-l:#458559;--sw-d:#9ad4a8;--sw-fg:#0a3a1d" aria-label="Forest Green" title="Forest Green"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
+            <button class="swatch-btn" type="button" data-pick-accent="matcha" data-accent-name="Matcha Sage" style="--sw-l:#778642;--sw-d:#c3d28c;--sw-fg:#293409" aria-label="Matcha Sage" title="Matcha Sage"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
+            <button class="swatch-btn" type="button" data-pick-accent="amber" data-accent-name="Honey Amber" style="--sw-l:#ad7c1c;--sw-d:#f1c37c;--sw-fg:#452c00" aria-label="Honey Amber" title="Honey Amber"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
+            <button class="swatch-btn" type="button" data-pick-accent="coral" data-accent-name="Soft Coral" style="--sw-l:#c46962;--sw-d:#ffb9b2;--sw-fg:#571b17" aria-label="Soft Coral" title="Soft Coral"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
+            <button class="swatch-btn" type="button" data-pick-accent="orange" data-accent-name="Terracotta" style="--sw-l:#b86943;--sw-d:#ffb595;--sw-fg:#502109" aria-label="Terracotta" title="Terracotta"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
+            <button class="swatch-btn" type="button" data-pick-accent="pink" data-accent-name="Rose Pink" style="--sw-l:#b5637d;--sw-d:#ffb1c5;--sw-fg:#521b2d" aria-label="Rose Pink" title="Rose Pink"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
+            <button class="swatch-btn" type="button" data-pick-accent="mocha" data-accent-name="Warm Mocha" style="--sw-l:#9a7460;--sw-d:#f0c1aa;--sw-fg:#472919" aria-label="Warm Mocha" title="Warm Mocha"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
+            <button class="swatch-btn" type="button" data-pick-accent="monochrome" data-accent-name="Monochrome" style="--sw-l:#2b2b2b;--sw-d:#e6e6e6;--sw-fg:#141414" aria-label="Monochrome" title="Monochrome"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
+          </div>
         </div>
       </div>
     </div>
@@ -3176,7 +3322,14 @@ transform-origin: center center;
         root.setAttribute('data-theme', prefs.theme);
         root.setAttribute('data-accent', prefs.accent);
         document.getElementById('meta-theme').content = getComputedStyle(root).getPropertyValue('--bg').trim() || (prefs.theme === 'dark' ? '#110d11' : '#fff7fa');
-        document.querySelectorAll('[data-pick-accent]').forEach(b => b.classList.toggle('is-active', b.dataset.pickAccent === prefs.accent));
+        let activeSwatchBtn = null;
+        document.querySelectorAll('[data-pick-accent]').forEach(b => {
+          const on = b.dataset.pickAccent === prefs.accent;
+          b.classList.toggle('is-active', on);
+          if (on) activeSwatchBtn = b;
+        });
+        const accLbl = document.getElementById('accent-name-lbl');
+        if (accLbl && activeSwatchBtn) accLbl.textContent = activeSwatchBtn.dataset.accentName || activeSwatchBtn.getAttribute('aria-label') || prefs.accent;
         try { localStorage.setItem('anis-site-prefs', JSON.stringify(prefs)); } catch {}
         requestAnimationFrame(() => {
           document.dispatchEvent(new CustomEvent('site:theme', { detail: { dark: prefs.theme === 'dark' } }));
@@ -3451,13 +3604,40 @@ transform-origin: center center;
           root.style.removeProperty('--vt-r');
         });
       });
-      document.querySelectorAll('[data-pick-accent]').forEach(b => b.addEventListener('click', () => { prefs.accent = b.dataset.pickAccent; applyTheme(true); }));
+      (() => {
+        const list = document.getElementById('accent-swatch-list');
+        let dragMoved = false, mDown = false, startX = 0, startL = 0;
+        if (list) {
+          list.addEventListener('pointerdown', (e) => {
+            if (e.pointerType !== 'mouse') return;
+            mDown = true; dragMoved = false; startX = e.clientX; startL = list.scrollLeft;
+            list.classList.add('is-dragging');
+          });
+          window.addEventListener('pointermove', (e) => {
+            if (!mDown) return;
+            const dx = e.clientX - startX;
+            if (Math.abs(dx) > 5) dragMoved = true;
+            if (dragMoved) list.scrollLeft = startL - dx;
+          });
+          window.addEventListener('pointerup', () => {
+            if (!mDown) return;
+            mDown = false; list.classList.remove('is-dragging');
+            setTimeout(() => { dragMoved = false; }, 30);
+          });
+        }
+        document.querySelectorAll('[data-pick-accent]').forEach(b => b.addEventListener('click', () => {
+          if (dragMoved) return;
+          prefs.accent = b.dataset.pickAccent;
+          applyTheme(true);
+          try { b.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', inline: 'center', block: 'nearest' }); } catch {}
+        }));
+      })();
 
       /* 12. Settings Dialog, Mobile Menu, Floating Dock & Copy UPI */
       const setDlg = document.getElementById('settings-dlg');
       ['open-settings', 'dock-settings'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.addEventListener('click', () => setDlg.showModal());
+        if (el) el.addEventListener('click', () => { setDlg.showModal(); requestAnimationFrame(() => { const a = document.querySelector('#accent-swatch-list .swatch-btn.is-active'); if (a) try { a.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' }); } catch {} }); });
       });
       setDlg.querySelector('[data-close]').addEventListener('click', () => setDlg.close());
       setDlg.addEventListener('click', (e) => { if (e.target === setDlg) setDlg.close(); });
@@ -6602,7 +6782,7 @@ transform-origin: center center;
     const plot = $('gs-ps'), maxV = Math.max(4, ...cfg.items.map(x => x.v)), peak = Math.max(...cfg.items.map(x => x.v));
     $('gs-gt').textContent = cfg.title; $('gs-gs').textContent = cfg.sub;
     $('gs-gtot').textContent = fN(cfg.total); $('gs-gavg').textContent = cfg.avgTxt;
-    tip($('gs-gtip'), cfg.hint);
+    const gt0 = $('gs-gtip'); if (gt0) gt0.classList.remove('is-ter'); tip(gt0, cfg.hint);
     $('gs-ya').innerHTML = `<span>${fN(maxV)}</span><span>${fN(Math.round(maxV / 2))}</span><span>0</span>`;
     const pH = 148;
     const cols = cfg.items.map((x, i) => {
@@ -6615,7 +6795,7 @@ transform-origin: center center;
       const c = e.target.closest('.gs-bc'); if (!c) return;
       plot.querySelectorAll('.gs-bc.sel').forEach(x => x.classList.remove('sel'));
       c.classList.add('sel'); vibe(6);
-      const it = cfg.items[+c.dataset.bi]; if (it) tip($('gs-gtip'), it.tip);
+      const it = cfg.items[+c.dataset.bi]; if (it) { const gt = $('gs-gtip'); if (gt) gt.classList.add('is-ter'); tip(gt, it.tip); }
     };
     animBars([...plot.querySelectorAll('.gs-bp')]);
     requestAnimationFrame(() => { if (cfg.scrollEnd) plot.scrollLeft = plot.scrollWidth; else plot.scrollLeft = 0; syncPlBar(); });
@@ -6672,7 +6852,7 @@ transform-origin: center center;
       dStr += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${c.x.toFixed(1)},${c.y.toFixed(1)}`;
     }
     const aStr = `${dStr} L${co[co.length - 1].x.toFixed(1)},${H} L${co[0].x.toFixed(1)},${H} Z`;
-    const hits = co.map((c, i) => `<circle class="gs-wh" data-wi="${i}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="12" fill="transparent" style="cursor:pointer"/><circle class="gs-wp" data-wi="${i}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="var(--g-a)" stroke="var(--g-c)" stroke-width="1.8" opacity="0"/>`).join('');
+    const hits = co.map((c, i) => `<circle class="gs-wh" data-wi="${i}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="12" fill="transparent" style="cursor:pointer"/><circle class="gs-wp" data-wi="${i}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="var(--g-ter)" stroke="var(--g-c)" stroke-width="1.8" opacity="0"/>`).join('');
     const tickCnt = Math.min(6, Math.max(3, Math.floor(W / 125))), xLbls = [];
     for (let k = 0; k < tickCnt; k++) {
       const pt = pts[Math.min(pts.length - 1, Math.round((k / (tickCnt - 1)) * (pts.length - 1)))];
@@ -6688,7 +6868,7 @@ transform-origin: center center;
       const h = e.target.closest('.gs-wh'); if (!h) return;
       const wi = +h.dataset.wi; vibe(6);
       plot.querySelectorAll('.gs-wp').forEach(p => p.setAttribute('opacity', +p.dataset.wi === wi ? '1' : '0'));
-      const c = co[wi]; if (c) tip($('gs-gtip'), `${fN(c.p.v)} (${fD(c.p.s).slice(0, 6)})`);
+      const c = co[wi]; if (c) { const gt = $('gs-gtip'); if (gt) gt.classList.add('is-ter'); tip(gt, `${fN(c.p.v)} (${fD(c.p.s).slice(0, 6)})`); }
     };
     requestAnimationFrame(() => { plot.scrollLeft = plot.scrollWidth; syncPlBar(); });
   }
