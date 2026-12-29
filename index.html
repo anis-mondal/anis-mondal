@@ -3644,26 +3644,32 @@ transform-origin: center center;
 
         function computeMetrics(W) {
           curW = Math.max(180, W);
-          curG = Math.round(Math.max(6, Math.min(10, curW * 0.026)));
-          curH = Math.round(Math.max(60, Math.min(82, curW * 0.245)));
+          curG = Math.round(Math.max(6, Math.min(10, curW * 0.025)));
+          curH = Math.round(Math.max(62, Math.min(84, curW * 0.255)));
           const tW = Math.max(0, Math.min(1, (curW - 240) / 140));
           const rS = 1.00;
           const rM = 0.72 - 0.04 * tW;
-          const rP = 0.45 - 0.05 * tW;
+          const rP = 0.50 - 0.05 * tW;
           const net = Math.max(120, curW - 3 * curG);
           const u = net / (2 * rS + rM + rP);
           S = u * rS;
           M = u * rM;
           P = u * rP;
-          Pm = P * (0.94 + 0.04 * tW);
+          Pm = P * (0.95 + 0.03 * tW);
           Sm = (net - 2 * Pm) / 2;
-          rSq = Math.min(curH * 0.28, S * 0.26);
+          // Keep squircle & viewport corner radius <= Pm/2 so outer corners do not shave side pills
+          rSq = Math.min(curH * 0.26, S * 0.24, Pm * 0.5 - 0.25);
           stepPx = Math.max(54, Math.min(88, curW * 0.25));
 
+          const rStr = rSq.toFixed(1) + 'px';
           list.style.height = curH + 'px';
           stage.style.height = curH + 'px';
-          if (vp) vp.style.borderRadius = rSq.toFixed(1) + 'px';
-          list.style.borderRadius = rSq.toFixed(1) + 'px';
+          stage.style.borderRadius = rStr;
+          if (vp) {
+            vp.style.borderRadius = rStr;
+            vp.style.clipPath = 'inset(0 round ' + rStr + ')';
+          }
+          list.style.borderRadius = rStr;
 
           spacer.style.width = Math.ceil(curW + STEPS * stepPx) + 'px';
           if (spacer.childElementCount !== STEPS + 1) {
