@@ -1076,35 +1076,47 @@ h1, h2, h3, .brand-link {
     }
 
     .swatch-viewport {
-      border-radius: 16px; overflow: hidden; margin-top: 2px;
+      position: relative; width: 100%; border-radius: 19px; overflow: hidden; margin-top: 2px;
     }
     .swatch-list {
-      display: flex; align-items: center; gap: 9px;
-      overflow-x: auto; overflow-y: hidden; border-radius: 16px;
+      position: relative; display: block; width: 100%; height: 70px;
+      overflow-x: auto; overflow-y: hidden; border-radius: 19px;
       scrollbar-width: none; -ms-overflow-style: none;
       -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
-      scroll-snap-type: x proximity; padding: 0; cursor: grab;
-      user-select: none; -webkit-user-select: none;
+      scroll-snap-type: x proximity; padding: 0; margin: 0; cursor: grab;
+      user-select: none; -webkit-user-select: none; touch-action: pan-x;
     }
     .swatch-list::-webkit-scrollbar { display: none; }
     .swatch-list.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+    .swatch-stage {
+      position: sticky; left: 0; top: 0; width: 100%; height: 100%;
+      z-index: 2; overflow: hidden;
+    }
+    .swatch-spacer {
+      position: relative; height: 0; margin: 0; padding: 0; pointer-events: none;
+    }
+    .swatch-snap {
+      position: absolute; top: 0; width: 1px; height: 1px;
+      scroll-snap-align: start; pointer-events: none;
+    }
     .swatch-btn {
-      position: relative; flex: 0 0 54px; width: 54px; height: 54px;
-      border-radius: 16px; border: 0; padding: 0;
+      position: absolute; left: 0; top: 0; width: 54px; height: 70px;
+      border-radius: 19px; border: 0; padding: 0; margin: 0;
       background: var(--sw-l); color: #ffffff;
       display: grid; place-items: center; cursor: pointer;
-      scroll-snap-align: center; -webkit-tap-highlight-color: transparent;
-      transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+      -webkit-tap-highlight-color: transparent; touch-action: pan-x;
+      will-change: transform, width, border-radius;
+      transition: background-color 0.25s ease, scale 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     html[data-theme="dark"] .swatch-btn {
       background: var(--sw-d); color: var(--sw-fg);
     }
-    .swatch-btn:active { transform: scale(0.91); }
+    .swatch-btn:active { scale: 0.92; }
     .swatch-btn .sw-ck {
       width: 24px; height: 24px; fill: none; stroke: currentColor;
       stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round;
       opacity: 0; transform: scale(0.35) rotate(-24deg);
-      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.16s ease;
       pointer-events: none;
     }
     .swatch-btn.is-active .sw-ck { opacity: 1; transform: scale(1) rotate(0deg); }
@@ -1501,10 +1513,9 @@ transform-origin: center center;
   .gs-bw.m .gs-bp{max-width:12px}
   .gs-bp.z{background:color-mix(in srgb,var(--g-m) 22%,transparent)}
   .gs-bp.pk{background:var(--g-a)}
-  .gs-bc.sel .gs-bp{background:var(--g-ter)!important;transform:scaleX(1.24);box-shadow:0 0 12px color-mix(in srgb,var(--g-ter) 38%,transparent)}
+  .gs-bc.sel .gs-bp{background:var(--g-ter)!important;transform:scaleX(1.24);box-shadow:none!important}
   html[data-accent="monochrome"] .gs-sh{--g-ter:#595959}
   html[data-theme="dark"][data-accent="monochrome"] .gs-sh{--g-ter:#a6a6a6}
-  html[data-accent="monochrome"] .gs-bc.sel .gs-bp{box-shadow:0 0 0 1.5px var(--g-c),0 0 0 3px var(--g-i)}
   .gs-tp.is-ter{background:var(--ter-c,var(--g-as));color:var(--on-ter-c,var(--g-asf))}
   .gs-bl{position:absolute;bottom:-20px;font-size:.69rem;font-weight:680;color:var(--g-m);white-space:nowrap;font-variant-numeric:tabular-nums}
   .gs-bc.sel .gs-bl{color:var(--g-ter);font-weight:840}
@@ -1885,7 +1896,7 @@ transform-origin: center center;
 
       <div class="ctl-row">
         <span class="ctl-label"><span>Accent Theme</span><b id="accent-name-lbl">Purple</b></span>
-        <div class="swatch-viewport">
+        <div class="swatch-viewport" id="accent-swatch-vp">
           <div class="swatch-list" id="accent-swatch-list">
             <button class="swatch-btn is-active" type="button" data-pick-accent="purple" data-accent-name="Purple" style="--sw-l:#9e74a3;--sw-d:#dfb8e2;--sw-fg:#47284b" aria-label="Purple" title="Purple"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
             <button class="swatch-btn" type="button" data-pick-accent="lavender" data-accent-name="Calm Lavender" style="--sw-l:#7b79b2;--sw-d:#c8c6f6;--sw-fg:#282652" aria-label="Calm Lavender" title="Calm Lavender"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
@@ -3605,39 +3616,232 @@ transform-origin: center center;
         });
       });
       (() => {
+        const vp = document.getElementById('accent-swatch-vp') || document.querySelector('.swatch-viewport');
         const list = document.getElementById('accent-swatch-list');
-        let dragMoved = false, mDown = false, startX = 0, startL = 0;
-        if (list) {
-          list.addEventListener('pointerdown', (e) => {
-            if (e.pointerType !== 'mouse') return;
-            mDown = true; dragMoved = false; startX = e.clientX; startL = list.scrollLeft;
-            list.classList.add('is-dragging');
-          });
-          window.addEventListener('pointermove', (e) => {
-            if (!mDown) return;
-            const dx = e.clientX - startX;
-            if (Math.abs(dx) > 5) dragMoved = true;
-            if (dragMoved) list.scrollLeft = startL - dx;
-          });
-          window.addEventListener('pointerup', () => {
-            if (!mDown) return;
-            mDown = false; list.classList.remove('is-dragging');
-            setTimeout(() => { dragMoved = false; }, 30);
-          });
+        if (!list) return;
+        const btns = [...list.querySelectorAll('.swatch-btn')];
+        const N = btns.length;
+        if (!N) return;
+
+        let stage = list.querySelector('.swatch-stage');
+        let spacer = list.querySelector('.swatch-spacer');
+        if (!stage) {
+          stage = document.createElement('div');
+          stage.className = 'swatch-stage';
+          btns.forEach(b => stage.appendChild(b));
+          spacer = document.createElement('div');
+          spacer.className = 'swatch-spacer';
+          spacer.setAttribute('aria-hidden', 'true');
+          list.innerHTML = '';
+          list.appendChild(stage);
+          list.appendChild(spacer);
         }
-        document.querySelectorAll('[data-pick-accent]').forEach(b => b.addEventListener('click', () => {
+
+        const STEPS = Math.max(0, N - 2); // 0=[S,S,M,P], 1..N-3=[P,S,S,P], N-2=[P,M,S,S]
+        let curW = 0, curH = 70, curG = 7, stepPx = 74;
+        let S = 84, M = 60, P = 36, Sm = 96, Pm = 34, rSq = 19;
+        let rafId = 0, dragMoved = false;
+
+        function computeMetrics(W) {
+          curW = Math.max(180, W);
+          curG = Math.round(Math.max(6, Math.min(10, curW * 0.026)));
+          curH = Math.round(Math.max(60, Math.min(82, curW * 0.245)));
+          const tW = Math.max(0, Math.min(1, (curW - 240) / 140));
+          const rS = 1.00;
+          const rM = 0.72 - 0.04 * tW;
+          const rP = 0.45 - 0.05 * tW;
+          const net = Math.max(120, curW - 3 * curG);
+          const u = net / (2 * rS + rM + rP);
+          S = u * rS;
+          M = u * rM;
+          P = u * rP;
+          Pm = P * (0.94 + 0.04 * tW);
+          Sm = (net - 2 * Pm) / 2;
+          rSq = Math.min(curH * 0.28, S * 0.26);
+          stepPx = Math.max(54, Math.min(88, curW * 0.25));
+
+          list.style.height = curH + 'px';
+          stage.style.height = curH + 'px';
+          if (vp) vp.style.borderRadius = rSq.toFixed(1) + 'px';
+          list.style.borderRadius = rSq.toFixed(1) + 'px';
+
+          spacer.style.width = Math.ceil(curW + STEPS * stepPx) + 'px';
+          if (spacer.childElementCount !== STEPS + 1) {
+            let snaps = '';
+            for (let k = 0; k <= STEPS; k++) {
+              snaps += '<span class="swatch-snap" style="left:' + (k * stepPx).toFixed(1) + 'px"></span>';
+            }
+            spacer.innerHTML = snaps;
+          } else {
+            const kids = spacer.children;
+            for (let k = 0; k < kids.length; k++) kids[k].style.left = (k * stepPx).toFixed(1) + 'px';
+          }
+        }
+
+        function kfWidth(k, out) {
+          for (let i = 0; i < N; i++) out[i] = 0;
+          if (k <= 0) {
+            if (N > 0) out[0] = S;
+            if (N > 1) out[1] = S;
+            if (N > 2) out[2] = M;
+            if (N > 3) out[3] = P;
+          } else if (k >= STEPS) {
+            if (N >= 4) { out[N - 4] = P; out[N - 3] = M; out[N - 2] = S; out[N - 1] = S; }
+          } else {
+            out[k - 1] = Pm;
+            out[k] = Sm;
+            out[k + 1] = Sm;
+            out[k + 2] = Pm;
+          }
+        }
+
+        const wA = new Float32Array(N), wB = new Float32Array(N), ws = new Float32Array(N), pres = new Float32Array(N), rawG = new Float32Array(N);
+
+        function cardRadius(w) {
+          if (w <= Pm) return w * 0.5;
+          const t = Math.max(0, Math.min(1, (w - Pm) / Math.max(1, S - Pm)));
+          const pillR = w * 0.5;
+          const r = pillR + (rSq - pillR) * (t * (0.78 + 0.22 * t));
+          return Math.max(0, Math.min(w * 0.5, r));
+        }
+
+        function renderCarousel() {
+          if (curW <= 0) return;
+          const sRaw = stepPx > 0 ? (list.scrollLeft / stepPx) : 0;
+          const s = Math.max(0, Math.min(STEPS, sRaw));
+          const k0 = Math.min(Math.max(0, STEPS - 1), Math.floor(s));
+          const f = s - k0;
+
+          kfWidth(k0, wA);
+          kfWidth(Math.min(STEPS, k0 + 1), wB);
+
+          let sumW = 0;
+          for (let i = 0; i < N; i++) {
+            const w = wA[i] + (wB[i] - wA[i]) * f;
+            ws[i] = w;
+            sumW += w;
+            pres[i] = Math.min(1, w / Math.max(1, Pm));
+          }
+
+          const sumGaps = Math.max(0, curW - sumW);
+          let totRg = 0;
+          for (let i = 0; i < N - 1; i++) {
+            const rg = Math.min(pres[i], pres[i + 1]);
+            rawG[i] = rg;
+            totRg += rg;
+          }
+
+          let x = 0;
+          for (let i = 0; i < N; i++) {
+            const w = ws[i];
+            const b = btns[i];
+            if (w < 0.6) {
+              b.style.width = '0px';
+              b.style.opacity = '0';
+              b.style.pointerEvents = 'none';
+              b.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
+            } else {
+              const r = cardRadius(w);
+              const op = w < Pm * 0.65 ? Math.max(0, w / (Pm * 0.65)) : 1;
+              b.style.width = w.toFixed(2) + 'px';
+              b.style.height = curH + 'px';
+              b.style.borderRadius = r.toFixed(2) + 'px';
+              b.style.opacity = op.toFixed(3);
+              b.style.pointerEvents = w > 18 ? 'auto' : 'none';
+              b.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+              const ck = b.firstElementChild;
+              if (ck) {
+                if (b.classList.contains('is-active')) {
+                  const ckVis = Math.max(0, Math.min(1, (w - Math.max(36, Pm * 1.12)) / 20));
+                  ck.style.opacity = ckVis.toFixed(3);
+                  ck.style.transform = 'scale(' + (0.45 + 0.55 * ckVis).toFixed(3) + ') rotate(' + ((1 - ckVis) * -18).toFixed(1) + 'deg)';
+                } else {
+                  ck.style.opacity = '';
+                  ck.style.transform = '';
+                }
+              }
+            }
+            x += w;
+            if (i < N - 1 && totRg > 1e-5) x += sumGaps * (rawG[i] / totRg);
+          }
+        }
+
+        function scheduleRender() {
+          if (rafId) return;
+          rafId = requestAnimationFrame(() => { rafId = 0; renderCarousel(); });
+        }
+
+        function targetScrollForIdx(idx) {
+          if (idx <= 1) return 0;
+          if (idx >= N - 2) return STEPS * stepPx;
+          return idx * stepPx;
+        }
+
+        function measureAndRender() {
+          const w = (vp ? vp.clientWidth : list.clientWidth) || 0;
+          if (w < 80) return;
+          computeMetrics(w);
+          renderCarousel();
+        }
+
+        window.__syncAccentCarousel = (instant = false) => {
+          measureAndRender();
+          const actIdx = btns.findIndex(b => b.classList.contains('is-active'));
+          if (actIdx >= 0) {
+            const left = targetScrollForIdx(actIdx);
+            try { list.scrollTo({ left, behavior: (instant || reduceMotion) ? 'auto' : 'smooth' }); }
+            catch { list.scrollLeft = left; }
+          }
+          requestAnimationFrame(renderCarousel);
+        };
+
+        list.addEventListener('scroll', scheduleRender, { passive: true });
+        window.addEventListener('resize', () => {
+          const oldS = stepPx > 0 ? list.scrollLeft / stepPx : 0;
+          measureAndRender();
+          list.scrollLeft = Math.max(0, Math.min(STEPS, oldS)) * stepPx;
+          renderCarousel();
+        }, { passive: true });
+        if (typeof ResizeObserver !== 'undefined' && vp) {
+          new ResizeObserver(() => measureAndRender()).observe(vp);
+        }
+
+        let mDown = false, startX = 0, startL = 0;
+        list.addEventListener('pointerdown', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          mDown = true; dragMoved = false; startX = e.clientX; startL = list.scrollLeft;
+          list.classList.add('is-dragging');
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!mDown) return;
+          const dx = e.clientX - startX;
+          if (Math.abs(dx) > 5) dragMoved = true;
+          if (dragMoved) list.scrollLeft = startL - dx;
+        });
+        window.addEventListener('pointerup', () => {
+          if (!mDown) return;
+          mDown = false; list.classList.remove('is-dragging');
+          setTimeout(() => { dragMoved = false; }, 35);
+        });
+
+        btns.forEach((b, idx) => b.addEventListener('click', () => {
           if (dragMoved) return;
           prefs.accent = b.dataset.pickAccent;
           applyTheme(true);
-          try { b.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', inline: 'center', block: 'nearest' }); } catch {}
+          renderCarousel();
+          const left = targetScrollForIdx(idx);
+          try { list.scrollTo({ left, behavior: reduceMotion ? 'auto' : 'smooth' }); }
+          catch { list.scrollLeft = left; }
         }));
+
+        measureAndRender();
       })();
 
       /* 12. Settings Dialog, Mobile Menu, Floating Dock & Copy UPI */
       const setDlg = document.getElementById('settings-dlg');
       ['open-settings', 'dock-settings'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.addEventListener('click', () => { setDlg.showModal(); requestAnimationFrame(() => { const a = document.querySelector('#accent-swatch-list .swatch-btn.is-active'); if (a) try { a.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' }); } catch {} }); });
+        if (el) el.addEventListener('click', () => { setDlg.showModal(); requestAnimationFrame(() => { if (window.__syncAccentCarousel) window.__syncAccentCarousel(true); }); }); } catch {} }); });
       });
       setDlg.querySelector('[data-close]').addEventListener('click', () => setDlg.close());
       setDlg.addEventListener('click', (e) => { if (e.target === setDlg) setDlg.close(); });
