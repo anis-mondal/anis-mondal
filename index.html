@@ -3841,7 +3841,7 @@ transform-origin: center center;
       const setDlg = document.getElementById('settings-dlg');
       ['open-settings', 'dock-settings'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.addEventListener('click', () => { setDlg.showModal(); requestAnimationFrame(() => { if (window.__syncAccentCarousel) window.__syncAccentCarousel(true); }); }); } catch {} }); });
+        if (el) el.addEventListener('click', () => { setDlg.showModal(); requestAnimationFrame(() => { if (window.__syncAccentCarousel) window.__syncAccentCarousel(true); }); });
       });
       setDlg.querySelector('[data-close]').addEventListener('click', () => setDlg.close());
       setDlg.addEventListener('click', (e) => { if (e.target === setDlg) setDlg.close(); });
