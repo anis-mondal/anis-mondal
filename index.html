@@ -2713,7 +2713,7 @@ transform-origin: center center;
           }
         }
 
-        // 3B. Ultra-Smooth 120-Point Continuous Harmonic Flower Halo (Zero Reset, Zero Pause, Cached)
+        // 3B. Lush 144-Point Breathing Flower Halo (5..14 Petals, Full Length, Zero Pause, Zero Reset)
         const stage = document.getElementById('avatar-stage');
         const pMain = document.getElementById('halo-main');
         const pBack = document.getElementById('halo-back');
@@ -2721,44 +2721,50 @@ transform-origin: center center;
         const rBack = document.getElementById('rot-back');
         if (!stage || !pMain) return;
 
-        // 120 points = exact LCM(6, 8, 10, 12) -> every petal peak & valley lands cleanly on a sample
-        const HPTS = 120;
+        // 144 sample points -> sub-pixel silky curves even at 14 petals
+        const HPTS = 144;
         const H_COS = new Float32Array(HPTS), H_SIN = new Float32Array(HPTS);
         for (let i = 0; i < HPTS; i++) {
           const a = (Math.PI * 2 * i) / HPTS;
           H_COS[i] = Math.cos(a); H_SIN[i] = Math.sin(a);
         }
-        // Keep exact Float32Array WAVE_CACHE system (4 cached arrays per layer, zero GC churn)
+        // Cached Float32Array cosine waves per petal count (5..14) — zero per-frame allocation
         const H_CACHE = new Map();
-        const getHaloRad = (n, amp) => {
-          const k = n + '_' + amp;
-          let arr = H_CACHE.get(k);
+        const getCosWave = (n) => {
+          let arr = H_CACHE.get(n);
           if (!arr) {
             arr = new Float32Array(HPTS);
-            const effA = Math.max(0.036, amp - (n - 6) * (amp > 0.1 ? 0.008 : 0.006));
-            const inv = 1 / (1 + effA);
-            for (let i = 0; i < HPTS; i++) arr[i] = (1 + effA * Math.cos((Math.PI * 2 * n * i) / HPTS)) * inv;
-            H_CACHE.set(k, arr);
+            for (let i = 0; i < HPTS; i++) arr[i] = Math.cos((Math.PI * 2 * n * i) / HPTS);
+            H_CACHE.set(n, arr);
           }
           return arr;
         };
+        const getPetalAmp = (n, base) =>
+          base > 0.1
+            ? Math.max(0.086, base - Math.max(0, n - 7) * 0.0046)
+            : Math.max(0.066, base - Math.max(0, n - 7) * 0.0036);
+
         const H_X = new Float32Array(HPTS), H_Y = new Float32Array(HPTS);
         const H_SEGS = new Array(HPTS + 1);
-        const MAIN_W = [6, 8, 10, 12].map(n => getHaloRad(n, 0.085));
-        const BACK_W = [6, 8, 10, 12].map(n => getHaloRad(n, 0.112));
 
-        // C-infinity continuous periodic blend: velocity never hits 0 (no pause) & 2*pi wraps seamlessly (no reset)
-        const buildSmoothPath = (waves, phi) => {
-          const c0 = 0.5 + 0.5 * Math.cos(phi);
-          const c1 = 0.5 + 0.5 * Math.sin(phi);
-          const c2 = 0.5 - 0.5 * Math.cos(phi);
-          const c3 = 0.5 - 0.5 * Math.sin(phi);
-          let w0 = c0 * c0, w1 = c1 * c1, w2 = c2 * c2, w3 = c3 * c3;
-          const invS = 1 / (w0 + w1 + w2 + w3);
-          w0 *= invS; w1 *= invS; w2 *= invS; w3 *= invS;
-          const a0 = waves[0], a1 = waves[1], a2 = waves[2], a3 = waves[3];
+        // Continuous ease: derivative never drops to 0 (no stop/pause between shapes!)
+        const contEase = (u) => 0.34 * u + 0.66 * (u * u * (3 - 2 * u));
+
+        const buildBloomPath = (seq, pos, baseAmp, breath) => {
+          const len = seq.length;
+          const idxA = Math.floor(pos) % len;
+          const idxB = (idxA + 1) % len;
+          const t = contEase(pos - Math.floor(pos));
+          const nA = seq[idxA], nB = seq[idxB];
+          const wA = getCosWave(nA), wB = getCosWave(nB);
+          const ampA = getPetalAmp(nA, baseAmp), ampB = getPetalAmp(nB, baseAmp);
+          // Compensate frequency-blend dip at midpoint + organic petal-length breathing
+          const midComp = 1 + 0.22 * (4 * t * (1 - t));
+          const amp = (ampA + (ampB - ampA) * t) * breath * midComp;
+          const inv = 1 / (1 + amp);
           for (let i = 0; i < HPTS; i++) {
-            const r = w0 * a0[i] + w1 * a1[i] + w2 * a2[i] + w3 * a3[i];
+            const w = wA[i] + (wB[i] - wA[i]) * t;
+            const r = (1 + amp * w) * inv;
             H_X[i] = r * H_COS[i]; H_Y[i] = r * H_SIN[i];
           }
           H_SEGS[0] = 'M' + H_X[0].toFixed(3) + ',' + H_Y[0].toFixed(3);
@@ -2774,11 +2780,17 @@ transform-origin: center center;
           return H_SEGS.join('') + 'Z';
         };
 
+        // Rich petal sequences spanning 5 (min-1) up to 14 (max+2) with varied odd & even transitions
+        const MAIN_SEQ = [5, 7, 9, 11, 14, 12, 10, 8, 6];
+        const BACK_SEQ = [9, 12, 14, 10, 7, 5, 8, 11, 6];
+        MAIN_SEQ.forEach(getCosWave);
+        BACK_SEQ.forEach(getCosWave);
+
         stage.classList.add('hero-loaded');
         if (reduceMotion) {
-          pMain.setAttribute('d', buildSmoothPath(MAIN_W, Math.PI * 0.5));
-          pBack.setAttribute('d', buildSmoothPath(BACK_W, 0));
-          rBack.setAttribute('transform', 'scale(1.07)');
+          pMain.setAttribute('d', buildBloomPath(MAIN_SEQ, 2, 0.094, 1));
+          pBack.setAttribute('d', buildBloomPath(BACK_SEQ, 5, 0.124, 1));
+          rBack.setAttribute('transform', 'scale(1.075)');
           return;
         }
 
@@ -2802,19 +2814,21 @@ transform-origin: center center;
         stage.style.opacity = '0';
         stage.style.transform = 'scale3d(0.78,0.78,1)';
 
-        const CYCLE_MS = 16000;
-        let morphPhase = 0, lastNow = performance.now();
+        const MAIN_STEP_MS = 2700, BACK_STEP_MS = 3250;
+        let mainPos = 0, backPos = 0, breathPhi = 0, lastNow = performance.now();
         let mainDeg = 0, backDeg = 0, currentSpeed = 0.24, introSpin = true;
         let rafId = 0, inView = true;
 
-        pMain.setAttribute('d', buildSmoothPath(MAIN_W, 0));
-        pBack.setAttribute('d', buildSmoothPath(BACK_W, Math.PI));
+        pMain.setAttribute('d', buildBloomPath(MAIN_SEQ, 0, 0.094, 1));
+        pBack.setAttribute('d', buildBloomPath(BACK_SEQ, 0, 0.124, 1));
 
         const loop = (now) => {
           if (!inView || document.hidden) { rafId = 0; return; }
           const fdt = Math.min(36, Math.max(2, now - lastNow));
           lastNow = now;
-          morphPhase = (morphPhase + (fdt * Math.PI * 2) / CYCLE_MS) % (Math.PI * 2);
+          mainPos = (mainPos + fdt / MAIN_STEP_MS) % MAIN_SEQ.length;
+          backPos = (backPos + fdt / BACK_STEP_MS) % BACK_SEQ.length;
+          breathPhi = (breathPhi + (fdt * Math.PI * 2) / 5400) % (Math.PI * 2);
 
           const tgtSc = isBoosting ? 0.915 : 1.0;
           const tgtY = isBoosting ? 6.5 : 0.0;
@@ -2850,10 +2864,15 @@ transform-origin: center center;
           mainDeg = (mainDeg + dDeg) % 360;
           backDeg = (backDeg - dDeg * 0.72 + 360) % 360;
 
-          pMain.setAttribute('d', buildSmoothPath(MAIN_W, morphPhase));
-          pBack.setAttribute('d', buildSmoothPath(BACK_W, morphPhase + Math.PI));
+          // Organic petal-length breathing (grows & contracts smoothly out-of-phase on both layers)
+          const bMain = 1 + 0.15 * Math.sin(breathPhi);
+          const bBack = 1 + 0.15 * Math.sin(breathPhi + 2.1);
+          const scBack = 1.075 + 0.016 * Math.sin(breathPhi + 1.1);
+
+          pMain.setAttribute('d', buildBloomPath(MAIN_SEQ, mainPos, 0.094, bMain));
+          pBack.setAttribute('d', buildBloomPath(BACK_SEQ, backPos, 0.124, bBack));
           rMain.setAttribute('transform', `rotate(${mainDeg.toFixed(3)})`);
-          rBack.setAttribute('transform', `rotate(${backDeg.toFixed(3)}) scale(1.07)`);
+          rBack.setAttribute('transform', `rotate(${backDeg.toFixed(3)}) scale(${scBack.toFixed(4)})`);
           rafId = requestAnimationFrame(loop);
         };
 
