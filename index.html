@@ -289,12 +289,18 @@ h1, h2, h3, .brand-link {
         document.documentElement.setAttribute('data-accent', savedPrefs.accent);
       }
       window.__INITIAL_THEME = initialTheme;
-      const pl = document.createElement('link');
-      pl.rel = 'preload';
-      pl.as = 'image';
-      pl.href = `assets/profile-${initialTheme}.webp`;
-      pl.setAttribute('fetchpriority', 'high');
-      document.head.appendChild(pl);
+      const plFg = document.createElement('link');
+      plFg.rel = 'preload';
+      plFg.as = 'image';
+      plFg.href = 'assets/avatar-hybrid/character-fg.png?v=e013dd48';
+      plFg.setAttribute('fetchpriority', 'high');
+      document.head.appendChild(plFg);
+      const plSvg = document.createElement('link');
+      plSvg.rel = 'preload';
+      plSvg.as = 'fetch';
+      plSvg.href = 'assets/avatar-hybrid/avatar-bg-shirt.svg?v=e013dd48';
+      plSvg.crossOrigin = 'anonymous';
+      document.head.appendChild(plSvg);
       const ico = document.querySelector('link[rel="icon"]');
       if (ico) ico.href = `assets/profile-${initialTheme}.png`;
     } catch {}
@@ -1542,6 +1548,65 @@ transform-origin: center center;
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.24), 0 10px 28px rgba(0, 0, 0, 0.44), 0 2px 10px color-mix(in srgb, var(--pri, #d0bcff) 20%, transparent) !important;
 }
 </style>
+  <style id="hybrid-avatar-css">
+    /* Hybrid Dynamic Avatar (PNG Head/Ink + Inline SVG BG/Pattern/Shirt) */
+    .header-av-wrap {
+      position: relative; width: 44px; height: 44px; border-radius: 50%;
+      overflow: hidden; flex: none; display: block; background: transparent;
+    }
+    .header-av-wrap > img {
+      width: 100%; height: 100%; border-radius: 50%;
+      object-fit: cover; display: block; background: transparent;
+    }
+    .hyb-av {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      border-radius: 50%; overflow: hidden; z-index: 4;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    html.has-hybrid-avatar .hyb-av { opacity: 1; }
+    html.has-hybrid-avatar #hero-avatar-img,
+    html.has-hybrid-avatar #avatar-fx-canvas,
+    html.has-hybrid-avatar #header-avatar-img {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    .hyb-av svg {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    }
+    .hyb-av img.hyb-fg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; display: block; border-radius: 0 !important;
+      pointer-events: none; -webkit-user-drag: none;
+    }
+    .hyb-av svg path, .hyb-av svg rect {
+      transition: fill 0.3s ease;
+    }
+    html[data-theme="light"], :root {
+      --av-bg: var(--pri-c, #f5c5f7);
+      --av-pattern: color-mix(in srgb, var(--pri, #78527c) 30%, var(--pri-c, #f5c5f7));
+      --av-pattern-2: color-mix(in srgb, var(--pri, #78527c) 46%, var(--pri-c, #f5c5f7));
+      --av-shirt: color-mix(in srgb, var(--pri, #78527c) 28%, var(--bg, #fff7fa));
+      --av-shirt-s2: color-mix(in srgb, var(--pri, #78527c) 44%, var(--bg, #fff7fa));
+      --av-shirt-s3: color-mix(in srgb, var(--pri, #78527c) 58%, var(--bg, #fff7fa));
+    }
+    html[data-theme="dark"] {
+      --av-bg: color-mix(in srgb, var(--pri-c, #644667) 82%, var(--bg, #110d11));
+      --av-pattern: color-mix(in srgb, var(--pri, #e0bbe1) 34%, var(--pri-c, #644667));
+      --av-pattern-2: color-mix(in srgb, var(--pri, #e0bbe1) 50%, var(--pri-c, #644667));
+      --av-shirt: color-mix(in srgb, var(--pri, #e0bbe1) 24%, var(--sec-c, #463647));
+      --av-shirt-s2: color-mix(in srgb, var(--pri, #e0bbe1) 10%, var(--sec-c, #463647));
+      --av-shirt-s3: color-mix(in srgb, var(--sec-c, #463647) 78%, var(--bg, #110d11));
+    }
+    html .hyb-av svg .av-bg { fill: var(--av-bg) !important; }
+    html .hyb-av svg .av-bg-pattern,
+    html .hyb-av svg .av-bg-pattern-1 { fill: var(--av-pattern) !important; }
+    html .hyb-av svg .av-bg-pattern-2,
+    html .hyb-av svg .av-bg-pattern-3 { fill: var(--av-pattern-2) !important; }
+    html .hyb-av svg .av-shirt-s1 { fill: var(--av-shirt) !important; }
+    html .hyb-av svg .av-shirt-s2 { fill: var(--av-shirt-s2) !important; }
+    html .hyb-av svg .av-shirt-s3 { fill: var(--av-shirt-s3) !important; }
+  </style>
 </head>
 <body>
 
@@ -1610,7 +1675,7 @@ transform-origin: center center;
     <div class="container">
       <div class="pill-bar">
         <a class="brand-link" href="#" aria-label="Anis Mondal Home">
-          <img id="header-avatar-img" width="44" height="44" decoding="async" alt="Profile"><script>(function(){var i=document.getElementById("header-avatar-img"),t=document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light";i.onerror=function(){i.onerror=null;i.src="assets/profile-"+t+".png";};i.src="assets/profile-"+t+".webp";})();</script>
+          <span class="header-av-wrap"><img id="header-avatar-img" width="44" height="44" decoding="async" alt="Profile"><script>(function(){var i=document.getElementById("header-avatar-img"),t=document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light";i.onerror=function(){i.onerror=null;i.src="assets/profile-"+t+".png";};i.src="assets/profile-"+t+".webp";})();</script><span class="hyb-av hyb-hdr" id="hyb-hdr-av" aria-hidden="true"></span></span>
           <span class="brand-name">Anis Mondal</span>
         </a>
 
@@ -1684,6 +1749,7 @@ transform-origin: center center;
           <img id="hero-avatar-img" width="400" height="400" fetchpriority="high" decoding="async" alt="Anis Mondal" draggable="false">
           <canvas id="avatar-fx-canvas" aria-hidden="true"></canvas>
           <script>(function(){var i=document.getElementById("hero-avatar-img"),t=document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light";i.onerror=function(){i.onerror=null;i.src="assets/profile-"+t+".png";};i.src="assets/profile-"+t+".webp";})();</script>
+          <span class="hyb-av hyb-hero" id="hyb-hero-av" aria-hidden="true"></span>
         </div>
       </div>
     </section>
@@ -4640,7 +4706,7 @@ transform-origin: center center;
   }
 
   async function startAvatarPeek() {
-    if (!stage) return;
+    if (!stage || document.documentElement.classList.contains('has-hybrid-avatar')) return;
     clearTimeout(peekReleaseTimer);
     peekHeld = true;
     peekDownAt = performance.now();
@@ -4732,6 +4798,7 @@ transform-origin: center center;
 
   /* --- Phase 1: Upgrade Current Hero PNG -> Phase 2: Background Preload Opposite Theme --- */
   async function initAvatarPipeline() {
+    if (document.documentElement.classList.contains('has-hybrid-avatar')) return;
     const startTheme = activeTheme;
     const otherTheme = startTheme === 'dark' ? 'light' : 'dark';
 
@@ -4772,6 +4839,7 @@ transform-origin: center center;
     }
     const ico = document.querySelector('link[rel="icon"]');
     if (ico) ico.href = ASSETS[nextTheme].png;
+    if (document.documentElement.classList.contains('has-hybrid-avatar')) return;
 
     const oldSource = (heroImg.complete && heroImg.naturalWidth > 0)
       ? heroImg
@@ -7207,5 +7275,117 @@ transform-origin: center center;
   <script src="ui/extras.js" defer></script>
   <script src="ui/pixelfed-preview.js" defer></script>
   <script src="ui/anilist-preview.js" defer></script>
+  <script id="hybrid-avatar-loader">
+(() => {
+  const AV_BASE = 'assets/avatar-hybrid';
+  const AV_VER = 'e013dd48';
+  const SVG_URL = `${AV_BASE}/avatar-bg-shirt.svg?v=${AV_VER}`;
+  const FG_URL = `${AV_BASE}/character-fg.png?v=${AV_VER}`;
+  const LS_KEY = 'anis-hybrid-svg-v1';
+
+  const heroSlot = document.getElementById('hyb-hero-av');
+  const hdrSlot = document.getElementById('hyb-hdr-av');
+  if (!heroSlot && !hdrSlot) return;
+
+  function parseCleanSvg(rawText) {
+    if (!rawText || rawText.indexOf('<svg') === -1) return null;
+    try {
+      const doc = new DOMParser().parseFromString(rawText, 'image/svg+xml');
+      if (doc.querySelector('parsererror')) return null;
+      const svg = doc.documentElement;
+      if (!svg || svg.nodeName.toLowerCase() !== 'svg') return null;
+      svg.querySelectorAll('style').forEach((s) => s.remove());
+      svg.setAttribute('width', '100%');
+      svg.setAttribute('height', '100%');
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+      svg.setAttribute('aria-hidden', 'true');
+      return svg;
+    } catch {
+      return null;
+    }
+  }
+
+  function cloneWithPrefix(baseSvg, prefix) {
+    const node = document.importNode(baseSvg, true);
+    node.removeAttribute('id');
+    node.querySelectorAll('[id]').forEach((el) => {
+      el.setAttribute('id', prefix + '-' + el.getAttribute('id'));
+    });
+    return node;
+  }
+
+  function loadDecodedPng(url) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        if (img.naturalWidth > 0) {
+          if (img.decode) img.decode().catch(() => {}).finally(() => resolve(true));
+          else resolve(true);
+        } else resolve(false);
+      };
+      img.onerror = () => resolve(false);
+      img.src = url;
+    });
+  }
+
+  function mountHybrid(svgText, fgReady) {
+    if (!fgReady) return false;
+    const baseSvg = parseCleanSvg(svgText);
+    if (!baseSvg) return false;
+
+    const mountOne = (slot, prefix, alt) => {
+      if (!slot) return;
+      const fg = document.createElement('img');
+      fg.className = 'hyb-fg';
+      fg.src = FG_URL;
+      fg.alt = alt;
+      fg.decoding = 'async';
+      fg.draggable = false;
+      slot.replaceChildren(cloneWithPrefix(baseSvg, prefix), fg);
+    };
+
+    mountOne(heroSlot, 'hyb-hero', 'Anis Mondal');
+    mountOne(hdrSlot, 'hyb-hdr', 'Profile');
+    document.documentElement.classList.add('has-hybrid-avatar');
+    return true;
+  }
+
+  async function boot() {
+    let cachedSvg = '';
+    try {
+      const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+      if (saved && saved.base === AV_BASE && saved.ver === AV_VER && saved.svg) {
+        cachedSvg = saved.svg;
+      }
+    } catch {}
+
+    const fgPromise = loadDecodedPng(FG_URL);
+
+    if (cachedSvg) {
+      const fgOk = await fgPromise;
+      if (fgOk && mountHybrid(cachedSvg, true)) return;
+    }
+
+    try {
+      const [res, fgOk] = await Promise.all([
+        fetch(SVG_URL, { cache: 'default' }),
+        fgPromise,
+      ]);
+      if (!res || !res.ok || !fgOk) return;
+      const svgText = await res.text();
+      if (mountHybrid(svgText, true) && svgText.length < 180000) {
+        try {
+          localStorage.setItem(LS_KEY, JSON.stringify({ base: AV_BASE, ver: AV_VER, svg: svgText }));
+        } catch {}
+      }
+    } catch {
+      // Keep existing static profile-*.webp / .png avatar cleanly visible as fallback
+    }
+  }
+
+  boot();
+})();
+  </script>
 </body>
 </html>
