@@ -1121,7 +1121,10 @@ h1, h2, h3, .brand-link {
     }
     .swatch-btn.is-active .sw-ck { opacity: 1; transform: scale(1) rotate(0deg); }
     .swatch-btn[data-pick-accent="monochrome"] {
-      background: linear-gradient(135deg, #1b1b1b 50%, #e9e9e9 50%) !important;
+      background: linear-gradient(135deg, #545454 50%, #a6a6a6 50%) !important;
+    }
+    html[data-theme="dark"] .swatch-btn[data-pick-accent="monochrome"] {
+      background: linear-gradient(135deg, #666666 50%, #c9c9c9 50%) !important;
     }
     .swatch-btn[data-pick-accent="monochrome"] .sw-ck {
       width: 26px; height: 26px; padding: 4px; border-radius: 50%;
@@ -1960,7 +1963,7 @@ transform-origin: center center;
             <button class="swatch-btn" type="button" data-pick-accent="orange" data-accent-name="Terracotta" style="--sw-l:#b86943;--sw-d:#ffb595;--sw-fg:#502109" aria-label="Terracotta" title="Terracotta"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
             <button class="swatch-btn" type="button" data-pick-accent="pink" data-accent-name="Rose Pink" style="--sw-l:#b5637d;--sw-d:#ffb1c5;--sw-fg:#521b2d" aria-label="Rose Pink" title="Rose Pink"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
             <button class="swatch-btn" type="button" data-pick-accent="mocha" data-accent-name="Warm Mocha" style="--sw-l:#9a7460;--sw-d:#f0c1aa;--sw-fg:#472919" aria-label="Warm Mocha" title="Warm Mocha"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" data-pick-accent="monochrome" data-accent-name="Monochrome" style="--sw-l:#2b2b2b;--sw-d:#e6e6e6;--sw-fg:#141414" aria-label="Monochrome" title="Monochrome"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
+            <button class="swatch-btn" type="button" data-pick-accent="monochrome" data-accent-name="Monochrome" style="--sw-l:#7a7a7a;--sw-d:#b0b0b0;--sw-fg:#1a1a1a" aria-label="Monochrome" title="Monochrome"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
           </div>
         </div>
       </div>
@@ -2546,8 +2549,9 @@ transform-origin: center center;
           let arr = H_CACHE.get(k);
           if (!arr) {
             arr = new Float32Array(HPTS);
-            const inv = 1 / (1 + amp);
-            for (let i = 0; i < HPTS; i++) arr[i] = (1 + amp * Math.cos((Math.PI * 2 * n * i) / HPTS)) * inv;
+            const effA = Math.max(0.036, amp - (n - 6) * (amp > 0.1 ? 0.008 : 0.006));
+            const inv = 1 / (1 + effA);
+            for (let i = 0; i < HPTS; i++) arr[i] = (1 + effA * Math.cos((Math.PI * 2 * n * i) / HPTS)) * inv;
             H_CACHE.set(k, arr);
           }
           return arr;
@@ -2603,7 +2607,7 @@ transform-origin: center center;
         let rafId = 0, inView = true;
 
         pMain.setAttribute('d', haloBlendPath(6, 8, 0, 0.085));
-        pBack.setAttribute('d', haloBlendPath(10, 12, 0, 0.115));
+        pBack.setAttribute('d', haloBlendPath(10, 12, 0, 0.112));
 
         const loop = (now) => {
           if (!inView || document.hidden) { rafId = 0; return; }
@@ -2651,7 +2655,7 @@ transform-origin: center center;
             const iA = Math.floor(pos), iB = (iA + 1) % seq.length;
             const raw = pos - iA, sm = raw * raw * (3 - 2 * raw);
             pMain.setAttribute('d', haloBlendPath(seq[iA], seq[iB], sm, 0.085));
-            pBack.setAttribute('d', haloBlendPath(seq[(iA + 2) % seq.length], seq[(iB + 2) % seq.length], sm, 0.115));
+            pBack.setAttribute('d', haloBlendPath(seq[(iA + 2) % seq.length], seq[(iB + 2) % seq.length], sm, 0.112));
           }
           rafId = requestAnimationFrame(loop);
         };
