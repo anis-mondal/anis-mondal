@@ -1549,63 +1549,53 @@ transform-origin: center center;
 }
 </style>
   <style id="hybrid-avatar-css">
-    /* Hybrid Dynamic Avatar (PNG Head/Ink + Inline SVG BG/Pattern/Shirt) */
-    .header-av-wrap {
-      position: relative; width: 44px; height: 44px; border-radius: 50%;
-      overflow: hidden; flex: none; display: block; background: transparent;
-    }
-    .header-av-wrap > img {
-      width: 100%; height: 100%; border-radius: 50%;
-      object-fit: cover; display: block; background: transparent;
-    }
-    .hyb-av {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      border-radius: 50%; overflow: hidden; z-index: 4;
-      opacity: 0; pointer-events: none;
-      transition: opacity 0.24s ease;
-    }
-    html.has-hybrid-avatar .hyb-av { opacity: 1; }
-    html.has-hybrid-avatar #hero-avatar-img,
-    html.has-hybrid-avatar #avatar-fx-canvas,
-    html.has-hybrid-avatar #header-avatar-img {
-      opacity: 0 !important;
-      pointer-events: none !important;
-    }
-    .hyb-av svg {
-      position: absolute; inset: 0; width: 100%; height: 100%; display: block;
-    }
-    .hyb-av img.hyb-fg {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; display: block; border-radius: 0 !important;
-      pointer-events: none; -webkit-user-drag: none;
-    }
-    .hyb-av svg path, .hyb-av svg rect {
-      transition: fill 0.3s ease;
-    }
-    html[data-theme="light"], :root {
-      --av-bg: var(--pri-c, #f5c5f7);
-      --av-pattern: color-mix(in srgb, var(--pri, #78527c) 30%, var(--pri-c, #f5c5f7));
-      --av-pattern-2: color-mix(in srgb, var(--pri, #78527c) 46%, var(--pri-c, #f5c5f7));
-      --av-shirt: color-mix(in srgb, var(--pri, #78527c) 28%, var(--bg, #fff7fa));
-      --av-shirt-s2: color-mix(in srgb, var(--pri, #78527c) 44%, var(--bg, #fff7fa));
-      --av-shirt-s3: color-mix(in srgb, var(--pri, #78527c) 58%, var(--bg, #fff7fa));
-    }
-    html[data-theme="dark"] {
-      --av-bg: color-mix(in srgb, var(--pri-c, #644667) 82%, var(--bg, #110d11));
-      --av-pattern: color-mix(in srgb, var(--pri, #e0bbe1) 34%, var(--pri-c, #644667));
-      --av-pattern-2: color-mix(in srgb, var(--pri, #e0bbe1) 50%, var(--pri-c, #644667));
-      --av-shirt: color-mix(in srgb, var(--pri, #e0bbe1) 24%, var(--sec-c, #463647));
-      --av-shirt-s2: color-mix(in srgb, var(--pri, #e0bbe1) 10%, var(--sec-c, #463647));
-      --av-shirt-s3: color-mix(in srgb, var(--sec-c, #463647) 78%, var(--bg, #110d11));
-    }
-    html .hyb-av svg .av-bg { fill: var(--av-bg) !important; }
-    html .hyb-av svg .av-bg-pattern,
-    html .hyb-av svg .av-bg-pattern-1 { fill: var(--av-pattern) !important; }
-    html .hyb-av svg .av-bg-pattern-2,
-    html .hyb-av svg .av-bg-pattern-3 { fill: var(--av-pattern-2) !important; }
-    html .hyb-av svg .av-shirt-s1 { fill: var(--av-shirt) !important; }
-    html .hyb-av svg .av-shirt-s2 { fill: var(--av-shirt-s2) !important; }
-    html .hyb-av svg .av-shirt-s3 { fill: var(--av-shirt-s3) !important; }
+    .header-av-wrap { position:relative;width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none;display:block;background:transparent;box-shadow:0 0 0 1.8px var(--halo-main-c,var(--pri-c));transition:box-shadow .35s ease; }
+    .header-av-wrap > img { position:relative;z-index:6;width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:transparent; }
+    .avatar-ring { width:61%!important;box-shadow:0 0 0 3px var(--bg),0 8px 22px color-mix(in srgb,var(--pri) 20%,transparent);transition:transform .4s cubic-bezier(.34,1.56,.64,1),box-shadow .35s ease!important; }
+    html[data-theme="dark"] .avatar-ring { box-shadow:0 0 0 3px var(--bg),0 10px 26px rgba(0,0,0,.42); }
+    html #halo-main { fill:var(--halo-main-c,var(--pri-c))!important;filter:drop-shadow(0 3px 10px color-mix(in srgb,var(--pri) 18%,transparent));transition:fill .45s ease!important; }
+    html[data-theme="dark"] #halo-main { filter:drop-shadow(0 4px 14px rgba(0,0,0,.38)); }
+    html #halo-back { fill:var(--halo-back-c,var(--ter-c))!important;opacity:.92!important;transition:fill .45s ease!important; }
+    .hyb-av { position:absolute;inset:0;width:100%;height:100%;border-radius:50%;overflow:hidden;z-index:4;opacity:0;pointer-events:none;transition:opacity .24s ease; }
+    html.has-hybrid-avatar .hyb-av { opacity:1; }
+    html.has-hybrid-avatar #hero-avatar-img { opacity:0!important;pointer-events:none!important; }
+    html.has-hybrid-avatar #header-avatar-img { opacity:0!important;pointer-events:auto!important; }
+    #avatar-fx-canvas { z-index:6!important; }
+    .hyb-av svg { position:absolute;inset:0;width:100%;height:100%;display:block; }
+    .hyb-av img.hyb-fg { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border-radius:0!important;pointer-events:none;-webkit-user-drag:none; }
+    .hyb-av svg path,.hyb-av svg rect { transition:fill .3s ease; }
+    :root,[data-accent="purple"] { --halo-back-c:#fdb5d0;--halo-main-c:#fcdfff;--av-bg:#d29ee0;--av-pattern:#eed1f2;--av-pattern-2:#ae77be;--av-shirt:#7a97db;--av-shirt-s2:#5878be;--av-shirt-s3:#3f5d9c; }
+    html[data-theme="dark"],html[data-theme="dark"][data-accent="purple"] { --halo-back-c:#753f56;--halo-main-c:#8b6496;--av-bg:#60356f;--av-pattern:#8e6f96;--av-pattern-2:#b78dc1;--av-shirt:#4e67a0;--av-shirt-s2:#324e89;--av-shirt-s3:#213a6c; }
+    html[data-accent="lavender"] { --halo-back-c:#f2b8e2;--halo-main-c:#e7e6ff;--av-bg:#a8aaf2;--av-pattern:#d7d7fb;--av-pattern-2:#8184d2;--av-shirt:#619fc9;--av-shirt-s2:#3980ab;--av-shirt-s3:#1c648b; }
+    html[data-theme="dark"][data-accent="lavender"] { --halo-back-c:#6e4164;--halo-main-c:#6b6da3;--av-bg:#3d4080;--av-pattern:#7576a1;--av-pattern-2:#9596cf;--av-shirt:#3e6c93;--av-shirt-s2:#1c547d;--av-shirt-s3:#0b3e61; }
+    html[data-accent="blue"] { --halo-back-c:#e2bcf1;--halo-main-c:#dfe8ff;--av-bg:#8db2f0;--av-pattern:#cbdafa;--av-pattern-2:#628cd0;--av-shirt:#5aa2bc;--av-shirt-s2:#2f839d;--av-shirt-s3:#0c677f; }
+    html[data-theme="dark"][data-accent="blue"] { --halo-back-c:#634471;--halo-main-c:#5673a2;--av-bg:#1d477e;--av-pattern:#657aa0;--av-pattern-2:#809cce;--av-shirt:#3d6d8e;--av-shirt-s2:#1b5577;--av-shirt-s3:#093f5c; }
+    html[data-accent="sky"] { --halo-back-c:#c2c5fa;--halo-main-c:#c7eeff;--av-bg:#6cbbd8;--av-pattern:#bedfee;--av-pattern-2:#3196b6;--av-shirt:#729bd0;--av-shirt-s2:#4f7cb2;--av-shirt-s3:#356092; }
+    html[data-theme="dark"][data-accent="sky"] { --halo-back-c:#494c79;--halo-main-c:#3a7a90;--av-bg:#004d61;--av-pattern:#528091;--av-pattern-2:#66a4bb;--av-shirt:#466a96;--av-shirt-s2:#28527f;--av-shirt-s3:#183d63; }
+    html[data-accent="teal"] { --halo-back-c:#a1cff0;--halo-main-c:#c0f2e9;--av-bg:#65c0b3;--av-pattern:#bae2db;--av-pattern-2:#269b8e;--av-shirt:#64a0bd;--av-shirt-s2:#3d819f;--av-shirt-s3:#226580; }
+    html[data-theme="dark"][data-accent="teal"] { --halo-back-c:#235570;--halo-main-c:#357d74;--av-bg:#005049;--av-pattern:#4e837b;--av-pattern-2:#61a89d;--av-shirt:#436c8c;--av-shirt-s2:#245475;--av-shirt-s3:#143f5b; }
+    html[data-accent="green"] { --halo-back-c:#93d5d5;--halo-main-c:#cff1ca;--av-bg:#86be85;--av-pattern:#c6e1c2;--av-pattern-2:#5c995f;--av-shirt:#5ba4a3;--av-shirt-s2:#338585;--av-shirt-s3:#146968; }
+    html[data-theme="dark"][data-accent="green"] { --halo-back-c:#0a595a;--halo-main-c:#517c52;--av-bg:#1c5124;--av-pattern:#60825f;--av-pattern-2:#7aa678;--av-shirt:#32726e;--av-shirt-s2:#055a56;--av-shirt-s3:#004340; }
+    html[data-accent="matcha"] { --halo-back-c:#98d6c0;--halo-main-c:#e7edb4;--av-bg:#acb764;--av-pattern:#d9deaf;--av-pattern-2:#87923a;--av-shirt:#6aa57e;--av-shirt-s2:#48865f;--av-shirt-s3:#2f6947; }
+    html[data-theme="dark"][data-accent="matcha"] { --halo-back-c:#1a5a49;--halo-main-c:#6f7738;--av-bg:#434b00;--av-pattern:#777e4a;--av-pattern-2:#98a15d;--av-shirt:#44724f;--av-shirt-s2:#285a37;--av-shirt-s3:#194326; }
+    html[data-accent="amber"] { --halo-back-c:#bbd290;--halo-main-c:#ffe4c2;--av-bg:#dea750;--av-pattern:#f8d4a4;--av-pattern-2:#b88121;--av-shirt:#da8168;--av-shirt-s2:#b76249;--av-shirt-s3:#944933; }
+    html[data-theme="dark"][data-accent="amber"] { --halo-back-c:#445622;--halo-main-c:#936a29;--av-bg:#624000;--av-pattern:#97733e;--av-pattern-2:#c1934d;--av-shirt:#9c5540;--av-shirt-s2:#803c29;--av-shirt-s3:#632b1b; }
+    html[data-accent="coral"] { --halo-back-c:#f5c07d;--halo-main-c:#ffe2de;--av-bg:#f6978e;--av-pattern:#ffcfca;--av-pattern-2:#d07067;--av-shirt:#d080a6;--av-shirt-s2:#ae6187;--av-shirt-s3:#8d476a; }
+    html[data-theme="dark"][data-accent="coral"] { --halo-back-c:#6e4810;--halo-main-c:#a55e58;--av-bg:#77312b;--av-pattern:#a66a64;--av-pattern-2:#d5867f;--av-shirt:#945473;--av-shirt-s2:#7a3b5b;--av-shirt-s3:#5e2944; }
+    html[data-accent="orange"] { --halo-back-c:#e1c87a;--halo-main-c:#ffe2d7;--av-bg:#f49a72;--av-pattern:#ffd0bd;--av-pattern-2:#cd744b;--av-shirt:#d97f83;--av-shirt-s2:#b76065;--av-shirt-s3:#94474c; }
+    html[data-theme="dark"][data-accent="orange"] { --halo-back-c:#604e0c;--halo-main-c:#a36143;--av-bg:#743414;--av-pattern:#a56c53;--av-pattern-2:#d38969;--av-shirt:#9b5357;--av-shirt-s2:#803a3f;--av-shirt-s3:#63292d; }
+    html[data-accent="pink"] { --halo-back-c:#ffb9a1;--halo-main-c:#ffe0eb;--av-bg:#eb97be;--av-pattern:#fecde1;--av-pattern-2:#c6709a;--av-shirt:#af8ace;--av-shirt-s2:#8f6aaf;--av-shirt-s3:#72508f; }
+    html[data-theme="dark"][data-accent="pink"] { --halo-back-c:#79412c;--halo-main-c:#9d5f7c;--av-bg:#713052;--av-pattern:#9e6a82;--av-pattern-2:#cb87a6;--av-shirt:#7a5b94;--av-shirt-s2:#62427d;--av-shirt-s3:#4a3061; }
+    html[data-accent="mocha"] { --halo-back-c:#d1cc8c;--halo-main-c:#ffe2d5;--av-bg:#ea9f75;--av-pattern:#ffd0b8;--av-pattern-2:#c3794e;--av-shirt:#d48378;--av-shirt-s2:#b2645a;--av-shirt-s3:#904b42; }
+    html[data-theme="dark"][data-accent="mocha"] { --halo-back-c:#55521f;--halo-main-c:#9c6546;--av-bg:#6e3917;--av-pattern:#9e6f55;--av-pattern-2:#cb8d6b;--av-shirt:#97564e;--av-shirt-s2:#7c3e36;--av-shirt-s3:#602c26; }
+    html[data-accent="monochrome"] { --halo-back-c:#c8c8c8;--halo-main-c:#ececec;--av-bg:#b0b0b0;--av-pattern:#dfdfdf;--av-pattern-2:#949494;--av-shirt:#8e8e8e;--av-shirt-s2:#707070;--av-shirt-s3:#525252; }
+    html[data-theme="dark"][data-accent="monochrome"] { --halo-back-c:#484848;--halo-main-c:#727272;--av-bg:#383838;--av-pattern:#787878;--av-pattern-2:#949494;--av-shirt:#8c8c8c;--av-shirt-s2:#6c6c6c;--av-shirt-s3:#505050; }
+    html .hyb-av svg .av-bg { fill:var(--av-bg)!important; }
+    html .hyb-av svg .av-bg-pattern,html .hyb-av svg .av-bg-pattern-1 { fill:var(--av-pattern)!important; }
+    html .hyb-av svg .av-bg-pattern-2,html .hyb-av svg .av-bg-pattern-3 { fill:var(--av-pattern-2)!important; }
+    html .hyb-av svg .av-shirt-s1 { fill:var(--av-shirt)!important; }
+    html .hyb-av svg .av-shirt-s2 { fill:var(--av-shirt-s2)!important; }
+    html .hyb-av svg .av-shirt-s3 { fill:var(--av-shirt-s3)!important; }
   </style>
 </head>
 <body>
@@ -1741,7 +1731,7 @@ transform-origin: center center;
 
       <!-- 2-Layer Interactive Rotating & Petal-Morphing Profile Halo (Hold to Press & Spin Faster!) -->
       <div class="avatar-stage" id="avatar-stage" aria-label="Anis Mondal Profile Picture">
-        <svg class="halo-svg" viewBox="-1.18 -1.18 2.36 2.36" aria-hidden="true">
+        <svg class="halo-svg" viewBox="-1.22 -1.22 2.44 2.44" aria-hidden="true">
           <g id="rot-back"><path id="halo-back"></path></g>
           <g id="rot-main"><path id="halo-main"></path></g>
         </svg>
@@ -2577,30 +2567,35 @@ transform-origin: center center;
         window.addEventListener('pointerup', endBoost, { passive: true });
 
         const WAVE_CACHE = new Map();
-        function getWaveRadii(n, amp) {
-          const key = `${n}_${amp}`;
+        function getWaveRadii(n, amp, plump = 0.22) {
+          const key = `${n}_${amp}_${plump}`;
           let arr = WAVE_CACHE.get(key);
           if (!arr) {
-            arr = new Float32Array(PTS);
-            const inv = 1 / (1 + amp);
+            arr = new Float32Array(PTS); let mx = 0;
             for (let i = 0; i < PTS; i++) {
-              arr[i] = (1 + amp * Math.cos((Math.PI * 2 * n * i) / PTS)) * inv;
+              const a = (Math.PI * 2 * n * i) / PTS;
+              const v = 1 + amp * (Math.cos(a) - plump * Math.cos(2 * a));
+              arr[i] = v; if (v > mx) mx = v;
             }
+            const inv = mx > 0 ? 1 / mx : 1;
+            for (let i = 0; i < PTS; i++) arr[i] *= inv;
             WAVE_CACHE.set(key, arr);
           }
           return arr;
         }
         const BLEND_BUF = new Array(PTS);
-        function blendWaves(nA, nB, t, amp = 0.09) {
-          const wA = getWaveRadii(nA, amp), wB = getWaveRadii(nB, amp);
+        function blendWaves(nA, nB, t, amp = 0.105, plump = 0.22) {
+          const wA = getWaveRadii(nA, amp, plump), wB = getWaveRadii(nB, amp, plump);
           for (let i = 0; i < PTS; i++) BLEND_BUF[i] = wA[i] + (wB[i] - wA[i]) * t;
           return radiiToSvgPath(BLEND_BUF, 1.0);
         }
 
         stage.classList.add('hero-loaded');
         if (reduceMotion) {
-          pMain.setAttribute('d', blendWaves(9, 9, 0, 0.085));
-          pBack.setAttribute('d', blendWaves(6, 6, 0, 0.11));
+          pMain.setAttribute('d', blendWaves(8, 8, 0, 0.105, 0.22));
+          pBack.setAttribute('d', blendWaves(10, 10, 0, 0.130, 0.24));
+          rMain.setAttribute('transform', 'scale(1.05)');
+          rBack.setAttribute('transform', 'rotate(18) scale(1.13)');
           return;
         }
 
@@ -2609,7 +2604,7 @@ transform-origin: center center;
         stage.style.opacity = '0';
         stage.style.transform = 'scale3d(0.76, 0.76, 1)';
 
-        const seq = [6, 8, 10, 12, 10, 8];
+        const seq = [7, 8, 9, 10, 9, 8];
         const stepMs = 2600;
         let morphElapsed = 0;
         let lastNow = performance.now();
@@ -2660,11 +2655,11 @@ transform-origin: center center;
           const iA = Math.floor(pos), iB = (iA + 1) % seq.length;
           const raw = pos - iA, smooth = raw * raw * (3 - 2 * raw);
 
-          pMain.setAttribute('d', blendWaves(seq[iA], seq[iB], smooth, 0.085));
-          pBack.setAttribute('d', blendWaves(seq[(iA + 2) % seq.length], seq[(iB + 2) % seq.length], smooth, 0.115));
+          pMain.setAttribute('d', blendWaves(seq[iA], seq[iB], smooth, 0.105, 0.22));
+          pBack.setAttribute('d', blendWaves(seq[(iA + 2) % seq.length], seq[(iB + 2) % seq.length], smooth, 0.130, 0.24));
 
-          rMain.setAttribute('transform', `rotate(${currentDeg.toFixed(2)})`);
-          rBack.setAttribute('transform', `rotate(${(-currentDeg * 0.72).toFixed(2)}) scale(1.07)`);
+          rMain.setAttribute('transform', `rotate(${currentDeg.toFixed(2)}) scale(1.05)`);
+          rBack.setAttribute('transform', `rotate(${(-currentDeg * 0.72 + 18).toFixed(2)}) scale(1.13)`);
           rafId = requestAnimationFrame(loop);
         };
 
@@ -7277,113 +7272,208 @@ transform-origin: center center;
   <script src="ui/anilist-preview.js" defer></script>
   <script id="hybrid-avatar-loader">
 (() => {
-  const AV_BASE = 'assets/avatar-hybrid';
-  const AV_VER = 'e013dd48';
+  const AV_BASE = 'assets/avatar-hybrid', AV_VER = 'e013dd48';
   const SVG_URL = `${AV_BASE}/avatar-bg-shirt.svg?v=${AV_VER}`;
   const FG_URL = `${AV_BASE}/character-fg.png?v=${AV_VER}`;
-  const LS_KEY = 'anis-hybrid-svg-v1';
-
+  const LS_KEY = 'anis-hybrid-svg-v2', PAL = {"purple":["#fdb5d0","#fcdfff","#d29ee0","#eed1f2","#ae77be","#7a97db","#5878be","#3f5d9c","#753f56","#8b6496","#60356f","#8e6f96","#b78dc1","#4e67a0","#324e89","#213a6c"],"lavender":["#f2b8e2","#e7e6ff","#a8aaf2","#d7d7fb","#8184d2","#619fc9","#3980ab","#1c648b","#6e4164","#6b6da3","#3d4080","#7576a1","#9596cf","#3e6c93","#1c547d","#0b3e61"],"blue":["#e2bcf1","#dfe8ff","#8db2f0","#cbdafa","#628cd0","#5aa2bc","#2f839d","#0c677f","#634471","#5673a2","#1d477e","#657aa0","#809cce","#3d6d8e","#1b5577","#093f5c"],"sky":["#c2c5fa","#c7eeff","#6cbbd8","#bedfee","#3196b6","#729bd0","#4f7cb2","#356092","#494c79","#3a7a90","#004d61","#528091","#66a4bb","#466a96","#28527f","#183d63"],"teal":["#a1cff0","#c0f2e9","#65c0b3","#bae2db","#269b8e","#64a0bd","#3d819f","#226580","#235570","#357d74","#005049","#4e837b","#61a89d","#436c8c","#245475","#143f5b"],"green":["#93d5d5","#cff1ca","#86be85","#c6e1c2","#5c995f","#5ba4a3","#338585","#146968","#0a595a","#517c52","#1c5124","#60825f","#7aa678","#32726e","#055a56","#004340"],"matcha":["#98d6c0","#e7edb4","#acb764","#d9deaf","#87923a","#6aa57e","#48865f","#2f6947","#1a5a49","#6f7738","#434b00","#777e4a","#98a15d","#44724f","#285a37","#194326"],"amber":["#bbd290","#ffe4c2","#dea750","#f8d4a4","#b88121","#da8168","#b76249","#944933","#445622","#936a29","#624000","#97733e","#c1934d","#9c5540","#803c29","#632b1b"],"coral":["#f5c07d","#ffe2de","#f6978e","#ffcfca","#d07067","#d080a6","#ae6187","#8d476a","#6e4810","#a55e58","#77312b","#a66a64","#d5867f","#945473","#7a3b5b","#5e2944"],"orange":["#e1c87a","#ffe2d7","#f49a72","#ffd0bd","#cd744b","#d97f83","#b76065","#94474c","#604e0c","#a36143","#743414","#a56c53","#d38969","#9b5357","#803a3f","#63292d"],"pink":["#ffb9a1","#ffe0eb","#eb97be","#fecde1","#c6709a","#af8ace","#8f6aaf","#72508f","#79412c","#9d5f7c","#713052","#9e6a82","#cb87a6","#7a5b94","#62427d","#4a3061"],"mocha":["#d1cc8c","#ffe2d5","#ea9f75","#ffd0b8","#c3794e","#d48378","#b2645a","#904b42","#55521f","#9c6546","#6e3917","#9e6f55","#cb8d6b","#97564e","#7c3e36","#602c26"],"monochrome":["#c8c8c8","#ececec","#b0b0b0","#dfdfdf","#949494","#8e8e8e","#707070","#525252","#484848","#727272","#383838","#787878","#949494","#8c8c8c","#6c6c6c","#505050"]};
+  const root = document.documentElement;
+  const stage = document.getElementById('avatar-stage');
   const heroSlot = document.getElementById('hyb-hero-av');
   const hdrSlot = document.getElementById('hyb-hdr-av');
+  const fxCanvas = document.getElementById('avatar-fx-canvas');
+  const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!heroSlot && !hdrSlot) return;
 
-  function parseCleanSvg(rawText) {
-    if (!rawText || rawText.indexOf('<svg') === -1) return null;
+  const curTh = () => root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  const curAc = () => { const a = root.getAttribute('data-accent') || 'purple'; return PAL[a] ? a : 'purple'; };
+  let baseSvg = null, fgEl = null, mounted = false, activeKey = '';
+  const rCache = new Map(), rFly = new Map();
+
+  function parseSvg(raw) {
+    if (!raw || raw.indexOf('<svg') < 0) return null;
     try {
-      const doc = new DOMParser().parseFromString(rawText, 'image/svg+xml');
+      const doc = new DOMParser().parseFromString(raw, 'image/svg+xml');
       if (doc.querySelector('parsererror')) return null;
-      const svg = doc.documentElement;
-      if (!svg || svg.nodeName.toLowerCase() !== 'svg') return null;
-      svg.querySelectorAll('style').forEach((s) => s.remove());
-      svg.setAttribute('width', '100%');
-      svg.setAttribute('height', '100%');
-      svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
-      svg.setAttribute('aria-hidden', 'true');
-      return svg;
-    } catch {
-      return null;
-    }
+      const s = doc.documentElement;
+      if (!s || s.nodeName.toLowerCase() !== 'svg') return null;
+      s.querySelectorAll('style').forEach((n) => n.remove());
+      s.setAttribute('width', '100%'); s.setAttribute('height', '100%');
+      s.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+      s.setAttribute('aria-hidden', 'true');
+      return s;
+    } catch { return null; }
   }
-
-  function cloneWithPrefix(baseSvg, prefix) {
-    const node = document.importNode(baseSvg, true);
-    node.removeAttribute('id');
-    node.querySelectorAll('[id]').forEach((el) => {
-      el.setAttribute('id', prefix + '-' + el.getAttribute('id'));
-    });
-    return node;
+  function cloneSvg(s, px) {
+    const n = document.importNode(s, true); n.removeAttribute('id');
+    n.querySelectorAll('[id]').forEach((e) => e.setAttribute('id', px + '-' + e.getAttribute('id')));
+    return n;
   }
-
-  function loadDecodedPng(url) {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = () => {
-        if (img.naturalWidth > 0) {
-          if (img.decode) img.decode().catch(() => {}).finally(() => resolve(true));
-          else resolve(true);
-        } else resolve(false);
-      };
-      img.onerror = () => resolve(false);
-      img.src = url;
+  function loadImg(u) {
+    return new Promise((res) => {
+      const im = new Image(); im.decoding = 'async';
+      im.onload = () => im.naturalWidth > 0 ? (im.decode ? im.decode().catch(() => {}).finally(() => res(im)) : res(im)) : res(null);
+      im.onerror = () => res(null); im.src = u;
     });
   }
+  function renderCv(ac, th) {
+    const k = `${ac}_${th}`;
+    if (rCache.has(k)) return Promise.resolve(rCache.get(k));
+    if (rFly.has(k)) return rFly.get(k);
+    if (!baseSvg || !fgEl) return Promise.resolve(null);
+    const p = new Promise((res) => {
+      try {
+        const v = PAL[ac] || PAL.purple, o = th === 'dark' ? 8 : 0;
+        const c = baseSvg.cloneNode(true); c.setAttribute('width', '512'); c.setAttribute('height', '512');
+        const st = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+        st.textContent = `.av-bg{fill:${v[o+2]}}.av-bg-pattern,.av-bg-pattern-1{fill:${v[o+3]}}.av-bg-pattern-2,.av-bg-pattern-3{fill:${v[o+4]}}.av-shirt-s1{fill:${v[o+5]}}.av-shirt-s2{fill:${v[o+6]}}.av-shirt-s3{fill:${v[o+7]}}`;
+        c.insertBefore(st, c.firstChild);
+        const bi = new Image();
+        bi.onload = () => {
+          try {
+            const cv = document.createElement('canvas'); cv.width = cv.height = 512;
+            const cx = cv.getContext('2d'); cx.drawImage(bi, 0, 0, 512, 512); cx.drawImage(fgEl, 0, 0, 512, 512);
+            if (rCache.size >= 14) { const fk = rCache.keys().next().value; if (fk && fk !== activeKey) rCache.delete(fk); }
+            rCache.set(k, cv); res(cv);
+          } catch { res(null); }
+        };
+        bi.onerror = () => res(null);
+        bi.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c));
+      } catch { res(null); }
+    }).finally(() => rFly.delete(k));
+    rFly.set(k, p); return p;
+  }
+  let gl = null, glProg = null, txO = null, txN = null, uni = null;
+  let fxRaf = 0, fxOn = false, snapCv = null;
+  let pkOn = false, pkHeld = false, pkTgt = 0, pkP = 0, pkV = 0, pkLast = 0, pkRaf = 0, pkDn = 0, pkTm = 0, pkSeq = 0, pkKey = '';
+  const TW = 0.145, PW = 0.072;
+  const sst = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const syE = (p) => { const c = Math.max(0, Math.min(1, p)); return 0.35 * c + 0.65 * (c * c * (3 - 2 * c)); };
 
-  function mountHybrid(svgText, fgReady) {
-    if (!fgReady) return false;
-    const baseSvg = parseCleanSvg(svgText);
-    if (!baseSvg) return false;
-
-    const mountOne = (slot, prefix, alt) => {
-      if (!slot) return;
-      const fg = document.createElement('img');
-      fg.className = 'hyb-fg';
-      fg.src = FG_URL;
-      fg.alt = alt;
-      fg.decoding = 'async';
-      fg.draggable = false;
-      slot.replaceChildren(cloneWithPrefix(baseSvg, prefix), fg);
+  function initGL() {
+    if (gl) return true; if (!fxCanvas) return false;
+    try {
+      const ctx = fxCanvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true });
+      if (!ctx) return false;
+      const vsS = 'attribute vec2 aPos;varying vec2 vUv;void main(){vUv=aPos*.5+.5;gl_Position=vec4(aPos,0.,1.);}';
+      const fsS = `precision highp float;varying vec2 vUv;uniform sampler2D uO,uN;uniform float uR,uB,uE;
+      vec4 blr(sampler2D tx,vec2 uv,float rd){vec4 a=texture2D(tx,clamp(uv,.001,.999))*.14;float ws=.14;for(int i=1;i<=16;i++){float f=float(i);float rr=sqrt(f/16.);float g=f*2.39996323;float w=exp(-1.75*rr*rr);a+=texture2D(tx,clamp(uv+vec2(cos(g),sin(g))*(rr*rd),.001,.999))*w;ws+=w;}return a/ws;}
+      void main(){vec2 dl=vUv-vec2(.5);float r=length(dl);float d=r-uR;float m=smoothstep(-uB*.72,uB*.72,d);float x=d/uB;float ba=exp(-2.5*x*x)*uE;float fa=exp(-5.*x*x)*uE*.24;vec2 dr=r>.0001?dl/r:vec2(0.);vec4 oc=ba<.004?mix(texture2D(uN,vUv),texture2D(uO,vUv),m):mix(m<.998?blr(uN,vUv-dr*(.01*ba),ba*uB*.3):vec4(0.),m>.002?blr(uO,vUv+dr*(.01*ba),ba*uB*.3):vec4(0.),m);oc.rgb=clamp(oc.rgb+vec3(1.,.97,1.)*fa,0.,1.);gl_FragColor=oc;}`;
+      const mk = (t, s) => { const sh = ctx.createShader(t); ctx.shaderSource(sh, s); ctx.compileShader(sh); return ctx.getShaderParameter(sh, ctx.COMPILE_STATUS) ? sh : null; };
+      const vs = mk(ctx.VERTEX_SHADER, vsS), fs = mk(ctx.FRAGMENT_SHADER, fsS); if (!vs || !fs) return false;
+      const pr = ctx.createProgram(); ctx.attachShader(pr, vs); ctx.attachShader(pr, fs); ctx.linkProgram(pr); if (!ctx.getProgramParameter(pr, ctx.LINK_STATUS)) return false;
+      ctx.bindBuffer(ctx.ARRAY_BUFFER, ctx.createBuffer()); ctx.bufferData(ctx.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), ctx.STATIC_DRAW);
+      const l = ctx.getAttribLocation(pr, 'aPos'); ctx.enableVertexAttribArray(l); ctx.vertexAttribPointer(l, 2, ctx.FLOAT, false, 0, 0);
+      const mt = () => { const t = ctx.createTexture(); ctx.bindTexture(ctx.TEXTURE_2D, t); ctx.texParameteri(ctx.TEXTURE_2D, ctx.TEXTURE_WRAP_S, ctx.CLAMP_TO_EDGE); ctx.texParameteri(ctx.TEXTURE_2D, ctx.TEXTURE_WRAP_T, ctx.CLAMP_TO_EDGE); ctx.texParameteri(ctx.TEXTURE_2D, ctx.TEXTURE_MIN_FILTER, ctx.LINEAR); ctx.texParameteri(ctx.TEXTURE_2D, ctx.TEXTURE_MAG_FILTER, ctx.LINEAR); return t; };
+      gl = ctx; glProg = pr; txO = mt(); txN = mt();
+      uni = { o: ctx.getUniformLocation(pr,'uO'), n: ctx.getUniformLocation(pr,'uN'), r: ctx.getUniformLocation(pr,'uR'), b: ctx.getUniformLocation(pr,'uB'), e: ctx.getUniformLocation(pr,'uE') };
+      return true;
+    } catch { return false; }
+  }
+  function upPair(oC, nC) {
+    if (!fxCanvas || !oC || !nC) return false;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), sz = Math.max(240, Math.min(640, Math.round((heroSlot.getBoundingClientRect().width || 280) * dpr)));
+    if (fxCanvas.width !== sz || fxCanvas.height !== sz) fxCanvas.width = fxCanvas.height = sz;
+    if (!initGL()) return false;
+    try {
+      gl.viewport(0, 0, sz, sz); gl.useProgram(glProg); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, txO); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, oC); gl.uniform1i(uni.o, 0);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, txN); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, nC); gl.uniform1i(uni.n, 1);
+      return true;
+    } catch { return false; }
+  }
+  function drawR(p, bw = TW) {
+    const c = Math.max(0, Math.min(1, p));
+    gl.uniform1f(uni.r, -bw * 0.8 + syE(c) * (0.5 + bw * 1.72)); gl.uniform1f(uni.b, bw);
+    gl.uniform1f(uni.e, sst(0, 0.1, c) * (1 - sst(0.9, 1, c))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  function snap() {
+    if (!fxCanvas || fxCanvas.width <= 0) return null;
+    try { if (!snapCv) snapCv = document.createElement('canvas'); snapCv.width = fxCanvas.width; snapCv.height = fxCanvas.height; snapCv.getContext('2d').drawImage(fxCanvas, 0, 0); return snapCv; } catch { return null; }
+  }
+  function stopPk(hide = true) {
+    clearTimeout(pkTm); cancelAnimationFrame(pkRaf); pkRaf = 0; pkHeld = pkOn = false; pkTgt = pkP = pkV = 0; pkKey = '';
+    if (hide && fxCanvas) fxCanvas.style.opacity = '0';
+  }
+  function playRipple(oC, nC) {
+    if (RM || !fxCanvas || !oC || !nC) { stopPk(true); return; }
+    if ((fxOn || pkOn) && fxCanvas.style.opacity === '1') { const s = snap(); if (s) oC = s; }
+    stopPk(false); cancelAnimationFrame(fxRaf);
+    if (!upPair(oC, nC)) { fxCanvas.style.opacity = '0'; fxOn = false; return; }
+    fxOn = true; fxCanvas.style.opacity = '1'; const t0 = performance.now();
+    const tick = (now) => { const t = Math.min(1, (now - t0) / 800); drawR(t, TW); if (t < 1) fxRaf = requestAnimationFrame(tick); else { fxOn = false; fxCanvas.style.opacity = '0'; } };
+    tick(t0);
+  }
+  function stepPk(now) {
+    if (!pkOn || fxOn) { pkRaf = 0; return; }
+    const dt = Math.min(0.036, Math.max(0.002, (now - pkLast) / 1000)); pkLast = now;
+    const des = pkTgt > pkP ? 1 / 0.72 : (pkTgt < pkP ? -1 / 0.70 : 0);
+    pkV += (des - pkV) * (1 - Math.exp(-dt / 0.048)); pkP += pkV * dt;
+    if (pkTgt === 1 && pkP >= 1) { pkP = 1; pkV = 0; drawR(1, PW); pkRaf = 0; return; }
+    if (pkTgt === 0 && pkP <= 0) { pkP = 0; pkV = 0; drawR(0, PW); pkOn = false; pkKey = ''; fxCanvas.style.opacity = '0'; pkRaf = 0; return; }
+    drawR(pkP, PW); pkRaf = requestAnimationFrame(stepPk);
+  }
+  async function startPk() {
+    if (!mounted || !stage || RM || !fxCanvas) return;
+    clearTimeout(pkTm); pkHeld = true; pkDn = performance.now();
+    const sq = ++pkSeq, ac = curAc(), th = curTh(), op = th === 'dark' ? 'light' : 'dark', pk = `${ac}_${th}`;
+    if (pkOn && pkKey === pk && !fxOn) { pkTgt = 1; if (!pkRaf) { pkLast = performance.now(); pkRaf = requestAnimationFrame(stepPk); } return; }
+    const [cC, oC] = await Promise.all([renderCv(ac, th), renderCv(ac, op)]);
+    if (!pkHeld || sq !== pkSeq || curAc() !== ac || curTh() !== th || !cC || !oC) return;
+    if (fxOn) { cancelAnimationFrame(fxRaf); fxRaf = 0; fxOn = false; }
+    if (!upPair(cC, oC)) return;
+    pkOn = true; pkKey = pk; pkP = pkV = 0; pkTgt = 1; drawR(0, PW); fxCanvas.style.opacity = '1';
+    pkLast = performance.now(); pkRaf = requestAnimationFrame(stepPk);
+  }
+  function endPk(imm = false) {
+    if (!pkHeld && !pkOn) return; pkHeld = false; clearTimeout(pkTm); if (!pkOn) return;
+    const go = () => { if (pkHeld || !pkOn || fxOn) return; pkTgt = 0; if (!pkRaf) { pkLast = performance.now(); pkRaf = requestAnimationFrame(stepPk); } };
+    const w = imm ? 0 : Math.max(0, 140 - (performance.now() - pkDn));
+    if (w > 0) pkTm = setTimeout(go, w); else go();
+  }
+  if (stage) {
+    stage.addEventListener('pointerdown', startPk, { passive: true });
+    ['pointerup','pointercancel','pointerleave'].forEach((ev) => stage.addEventListener(ev, () => endPk(ev === 'pointercancel'), { passive: true }));
+    window.addEventListener('pointerup', () => endPk(false), { passive: true });
+    window.addEventListener('pointercancel', () => endPk(true), { passive: true });
+    window.addEventListener('blur', () => endPk(true));
+  }
+  let swSeq = 0;
+  document.addEventListener('site:theme', async () => {
+    if (!mounted) return;
+    const ac = curAc(), th = curTh(), nk = `${ac}_${th}`; if (nk === activeKey) return;
+    const pv = activeKey; activeKey = nk; const sq = ++swSeq;
+    const oC = rCache.get(pv) || null, nC = await renderCv(ac, th); if (sq !== swSeq) return;
+    if (oC && nC) playRipple(oC, nC); else stopPk(true);
+    const op = th === 'dark' ? 'light' : 'dark';
+    if ('requestIdleCallback' in window) requestIdleCallback(() => renderCv(ac, op), { timeout: 1400 }); else setTimeout(() => renderCv(ac, op), 280);
+  });
+  function mount(txt, fi) {
+    const ps = parseSvg(txt); if (!ps || !fi) return false;
+    baseSvg = ps; fgEl = fi;
+    const one = (sl, px, alt) => {
+      if (!sl) return; const fg = document.createElement('img');
+      fg.className = 'hyb-fg'; fg.src = FG_URL; fg.alt = alt; fg.decoding = 'async'; fg.draggable = false;
+      sl.replaceChildren(cloneSvg(ps, px), fg);
     };
-
-    mountOne(heroSlot, 'hyb-hero', 'Anis Mondal');
-    mountOne(hdrSlot, 'hyb-hdr', 'Profile');
-    document.documentElement.classList.add('has-hybrid-avatar');
+    one(heroSlot, 'hyb-hero', 'Anis Mondal'); one(hdrSlot, 'hyb-hdr', 'Profile');
+    if (fxCanvas) fxCanvas.style.opacity = '0';
+    root.classList.add('has-hybrid-avatar'); mounted = true;
+    const ac = curAc(), th = curTh(), op = th === 'dark' ? 'light' : 'dark'; activeKey = `${ac}_${th}`;
+    const warm = () => { renderCv(ac, th); renderCv(ac, op); };
+    if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 1200 }); else setTimeout(warm, 200);
     return true;
   }
-
   async function boot() {
-    let cachedSvg = '';
+    let cs = '';
+    try { const s = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); if (s && s.base === AV_BASE && s.ver === AV_VER && s.svg) cs = s.svg; } catch {}
+    const fp = loadImg(FG_URL);
+    if (cs) { const fi = await fp; if (fi && mount(cs, fi)) return; }
     try {
-      const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
-      if (saved && saved.base === AV_BASE && saved.ver === AV_VER && saved.svg) {
-        cachedSvg = saved.svg;
-      }
+      const [res, fi] = await Promise.all([fetch(SVG_URL, { cache: 'default' }), fp]);
+      if (!res || !res.ok || !fi) return; const txt = await res.text();
+      if (mount(txt, fi) && txt.length < 180000) { try { localStorage.setItem(LS_KEY, JSON.stringify({ base: AV_BASE, ver: AV_VER, svg: txt })); } catch {} }
     } catch {}
-
-    const fgPromise = loadDecodedPng(FG_URL);
-
-    if (cachedSvg) {
-      const fgOk = await fgPromise;
-      if (fgOk && mountHybrid(cachedSvg, true)) return;
-    }
-
-    try {
-      const [res, fgOk] = await Promise.all([
-        fetch(SVG_URL, { cache: 'default' }),
-        fgPromise,
-      ]);
-      if (!res || !res.ok || !fgOk) return;
-      const svgText = await res.text();
-      if (mountHybrid(svgText, true) && svgText.length < 180000) {
-        try {
-          localStorage.setItem(LS_KEY, JSON.stringify({ base: AV_BASE, ver: AV_VER, svg: svgText }));
-        } catch {}
-      }
-    } catch {
-      // Keep existing static profile-*.webp / .png avatar cleanly visible as fallback
-    }
   }
-
   boot();
 })();
   </script>
