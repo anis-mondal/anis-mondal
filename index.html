@@ -287,7 +287,7 @@ h1, h2, h3, .brand-link {
     }
     .swatch-btn[data-pick-accent="auto"] .sw-ck {
       width: 26px; height: 26px; padding: 4px; border-radius: 50%;
-      background: rgba(20, 16, 24, 0.72); color: #ffffff; box-sizing: border-box;
+      background: rgba(20, 16, 24, 0.72);  box-sizing: border-box;
     }
 
   </style>
@@ -1695,72 +1695,80 @@ transform-origin: center center;
     .swatch-btn[data-pick-accent="auto"] .sw-ck {
       width: 28px !important;
       height: 28px !important;
-      stroke-width: 2.9 !important;
       padding: 0 !important;
+      background: transparent !important;
       overflow: visible;
+      animation: none !important;
+      transition: opacity 0.14s ease !important;
+      pointer-events: none;
     }
-    @keyframes ckDotPop {
-      0%   { transform: scale(0.45); opacity: 0; }
-      22%  { transform: scale(1.12); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
+    .swatch-btn[data-pick-accent="auto"] .sw-ck {
+      color: #ffffff !important;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.22));
     }
-    @keyframes ckSpreadL {
-      0%, 16% { stroke-dashoffset: 7.2; }
-      100%    { stroke-dashoffset: 0; }
+    html[data-theme="dark"] .swatch-btn[data-pick-accent="auto"] .sw-ck {
+      color: #24182b !important;
+      filter: none !important;
     }
-    @keyframes ckSpreadR {
-      0%, 16% { stroke-dashoffset: 13.4; }
-      100%    { stroke-dashoffset: 0; }
-    }
-    .swatch-btn .sw-ck .ck-l {
-      stroke-dasharray: 7.4 !important;
-      stroke-dashoffset: 7.4 !important;
+    .swatch-btn .sw-ck path {
+      fill: none !important;
+      stroke: currentColor !important;
+      stroke-width: 3 !important;
+      stroke-linecap: round !important;
+      stroke-linejoin: round !important;
+      stroke-dasharray: none !important;
+      stroke-dashoffset: 0 !important;
+      animation: none !important;
       transition: none !important;
     }
-    .swatch-btn .sw-ck .ck-r {
-      stroke-dasharray: 13.6 !important;
-      stroke-dashoffset: 13.6 !important;
-      transition: none !important;
+    .swatch-btn .sw-ck .ck-dot {
+      fill: currentColor !important;
+      stroke: none !important;
     }
     .swatch-btn.is-active .sw-ck {
       opacity: 1;
-      transform: scale(1);
-      animation: ckDotPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-    }
-    .swatch-btn.is-active .sw-ck .ck-l {
-      stroke-dashoffset: 0 !important;
-      animation: ckSpreadL 0.42s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-    }
-    .swatch-btn.is-active .sw-ck .ck-r {
-      stroke-dashoffset: 0 !important;
-      animation: ckSpreadR 0.42s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .swatch-btn.is-active .sw-ck,
-      .swatch-btn.is-active .sw-ck .ck-l,
-      .swatch-btn.is-active .sw-ck .ck-r { animation: none !important; stroke-dashoffset: 0 !important; }
+      transform: none;
     }
   </style>
   <style id="themed-nav-icons-css">
-    /* Theme-synced Floating Header & Bottom Dock Icons (Light & Dark, all 70 themes) */
+    /* Light Mode: slightly darker rich theme tones */
     .pill-bar .ic-btn {
-      color: var(--pri) !important;
+      color: color-mix(in srgb, var(--pri) 80%, #000000) !important;
       transition: background-color 0.25s ease, color 0.3s ease !important;
     }
     @media (hover: hover) and (pointer: fine) {
       .pill-bar .ic-btn:hover {
-        background: color-mix(in srgb, var(--pri-c) 62%, transparent) !important;
-        color: var(--on-pri-c) !important;
+        background: color-mix(in srgb, var(--pri-c) 68%, transparent) !important;
+        color: color-mix(in srgb, var(--on-pri-c) 84%, #000000) !important;
       }
     }
     .pill-bar .nav-toggle,
     .float-dock #dock-settings {
-      background: var(--pri-c) !important;
-      color: var(--on-pri-c) !important;
+      background: color-mix(in srgb, var(--pri-c) 82%, var(--pri)) !important;
+      color: color-mix(in srgb, var(--on-pri-c) 84%, #000000) !important;
       transition: background-color 0.3s ease, color 0.3s ease !important;
     }
     .pill-bar .nav-toggle[aria-expanded="true"] {
-      background: var(--pri) !important;
+      background: color-mix(in srgb, var(--pri) 84%, #000000) !important;
+      color: var(--on-pri) !important;
+    }
+    /* Dark Mode: slightly lighter luminous pastel tones */
+    html[data-theme="dark"] .pill-bar .ic-btn {
+      color: color-mix(in srgb, var(--pri) 76%, #ffffff) !important;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      html[data-theme="dark"] .pill-bar .ic-btn:hover {
+        background: color-mix(in srgb, var(--pri-c) 76%, var(--pri)) !important;
+        color: color-mix(in srgb, var(--on-pri-c) 76%, #ffffff) !important;
+      }
+    }
+    html[data-theme="dark"] .pill-bar .nav-toggle,
+    html[data-theme="dark"] .float-dock #dock-settings {
+      background: color-mix(in srgb, var(--pri-c) 82%, var(--pri)) !important;
+      color: color-mix(in srgb, var(--on-pri-c) 76%, #ffffff) !important;
+    }
+    html[data-theme="dark"] .pill-bar .nav-toggle[aria-expanded="true"] {
+      background: color-mix(in srgb, var(--pri) 80%, #ffffff) !important;
       color: var(--on-pri) !important;
     }
   </style>
@@ -2120,57 +2128,57 @@ transform-origin: center center;
         <span class="ctl-label"><span>Accent Theme</span><b id="accent-name-lbl">Purple</b></span>
         <div class="swatch-viewport" id="accent-swatch-vp">
           <div class="swatch-list" id="accent-swatch-list">
-            <button class="swatch-btn is-active" type="button" tabindex="-1" data-pick-accent="auto" data-accent-name="Auto Theme" aria-label="Auto Theme" title="Auto Theme"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="purple" data-accent-name="Purple" style="--sw-l:#9e74a3;--sw-d:#dfb8e2;--sw-fg:#47284b" aria-label="Purple" title="Purple"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="lavender" data-accent-name="Calm Lavender" style="--sw-l:#7b79b2;--sw-d:#c8c6f6;--sw-fg:#282652" aria-label="Calm Lavender" title="Calm Lavender"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="blue" data-accent-name="Ocean Blue" style="--sw-l:#5474b5;--sw-d:#aec6ff;--sw-fg:#162d59" aria-label="Ocean Blue" title="Ocean Blue"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="sky" data-accent-name="Pixel Sky" style="--sw-l:#2e89a6;--sw-d:#98d3ed;--sw-fg:#083645" aria-label="Pixel Sky" title="Pixel Sky"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="teal" data-accent-name="Deep Teal" style="--sw-l:#268981;--sw-d:#88d6ce;--sw-fg:#003733" aria-label="Deep Teal" title="Deep Teal"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="green" data-accent-name="Forest Green" style="--sw-l:#458559;--sw-d:#9ad4a8;--sw-fg:#0a3a1d" aria-label="Forest Green" title="Forest Green"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="matcha" data-accent-name="Matcha Sage" style="--sw-l:#778642;--sw-d:#c3d28c;--sw-fg:#293409" aria-label="Matcha Sage" title="Matcha Sage"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="amber" data-accent-name="Honey Amber" style="--sw-l:#ad7c1c;--sw-d:#f1c37c;--sw-fg:#452c00" aria-label="Honey Amber" title="Honey Amber"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="coral" data-accent-name="Soft Coral" style="--sw-l:#c46962;--sw-d:#ffb9b2;--sw-fg:#571b17" aria-label="Soft Coral" title="Soft Coral"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="orange" data-accent-name="Terracotta" style="--sw-l:#b86943;--sw-d:#ffb595;--sw-fg:#502109" aria-label="Terracotta" title="Terracotta"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="pink" data-accent-name="Rose Pink" style="--sw-l:#b5637d;--sw-d:#ffb1c5;--sw-fg:#521b2d" aria-label="Rose Pink" title="Rose Pink"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="mocha" data-accent-name="Warm Mocha" style="--sw-l:#9a7460;--sw-d:#f0c1aa;--sw-fg:#472919" aria-label="Warm Mocha" title="Warm Mocha"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="crimson" data-accent-name="Crimson Berry" style="--sw-l:#be5f6b;--sw-d:#ffb2b9;--sw-fg:#4b101d" aria-label="Crimson Berry" title="Crimson Berry"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="sunset" data-accent-name="Sunset Apricot" style="--sw-l:#bf6247;--sw-d:#ffb5a0;--sw-fg:#4d1505" aria-label="Sunset Apricot" title="Sunset Apricot"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="sunflower" data-accent-name="Sunflower Gold" style="--sw-l:#98780e;--sw-d:#e8c25f;--sw-fg:#3e2e00" aria-label="Sunflower Gold" title="Sunflower Gold"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="olive" data-accent-name="Olive Grove" style="--sw-l:#7f803d;--sw-d:#caca84;--sw-fg:#333404" aria-label="Olive Grove" title="Olive Grove"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="emerald" data-accent-name="Emerald Mint" style="--sw-l:#348b65;--sw-d:#88d7ad;--sw-fg:#003923" aria-label="Emerald Mint" title="Emerald Mint"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="jade" data-accent-name="Jade Lagoon" style="--sw-l:#308a76;--sw-d:#86d5c0;--sw-fg:#00382e" aria-label="Jade Lagoon" title="Jade Lagoon"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="cyan" data-accent-name="Arctic Cyan" style="--sw-l:#168897;--sw-d:#7dd3e2;--sw-fg:#00363d" aria-label="Arctic Cyan" title="Arctic Cyan"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="cobalt" data-accent-name="Royal Cobalt" style="--sw-l:#3b80bf;--sw-d:#9ccaff;--sw-fg:#003356" aria-label="Royal Cobalt" title="Royal Cobalt"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="indigo" data-accent-name="Midnight Indigo" style="--sw-l:#6678c4;--sw-d:#b8c4ff;--sw-fg:#1c2a68" aria-label="Midnight Indigo" title="Midnight Indigo"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="amethyst" data-accent-name="Royal Amethyst" style="--sw-l:#846fc1;--sw-d:#cebdff;--sw-fg:#362070" aria-label="Royal Amethyst" title="Royal Amethyst"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="orchid" data-accent-name="Electric Orchid" style="--sw-l:#9b68b4;--sw-d:#e8b3ff;--sw-fg:#481b60" aria-label="Electric Orchid" title="Electric Orchid"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="magenta" data-accent-name="Berry Magenta" style="--sw-l:#b06199;--sw-d:#ffade4;--sw-fg:#541444" aria-label="Berry Magenta" title="Berry Magenta"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="nord" data-accent-name="Nordic Frost" style="--sw-l:#618095;--sw-d:#adcae0;--sw-fg:#163549" aria-label="Nordic Frost" title="Nordic Frost"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="slate" data-accent-name="Storm Slate" style="--sw-l:#717d8f;--sw-d:#bcc7da;--sw-fg:#243040" aria-label="Storm Slate" title="Storm Slate"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="sand" data-accent-name="Desert Sand" style="--sw-l:#977656;--sw-d:#e5c09e;--sw-fg:#452b11" aria-label="Desert Sand" title="Desert Sand"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="sakura" data-accent-name="Sakura Blush" style="--sw-l:#a96884;--sw-d:#fab2cf;--sw-fg:#5a203d" aria-label="Sakura Blush" title="Sakura Blush"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="peach" data-accent-name="Warm Peach" style="--sw-l:#ba6455;--sw-d:#ffb4a7;--sw-fg:#631b11" aria-label="Warm Peach" title="Warm Peach"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="citrine" data-accent-name="Citrine Lemon" style="--sw-l:#8b7d1d;--sw-d:#d8c868;--sw-fg:#3c3500" aria-label="Citrine Lemon" title="Citrine Lemon"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="mint" data-accent-name="Spearmint Ice" style="--sw-l:#4d8770;--sw-d:#9ad2ba;--sw-fg:#003d2c" aria-label="Spearmint Ice" title="Spearmint Ice"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="cerulean" data-accent-name="Cerulean Wave" style="--sw-l:#2584b0;--sw-d:#84cffc;--sw-fg:#003950" aria-label="Cerulean Wave" title="Cerulean Wave"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="plum" data-accent-name="Velvet Plum" style="--sw-l:#a2699b;--sw-d:#f0b3e6;--sw-fg:#551f53" aria-label="Velvet Plum" title="Velvet Plum"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="espresso" data-accent-name="Cocoa Espresso" style="--sw-l:#a2705f;--sw-d:#f2baa7;--sw-fg:#53291a" aria-label="Cocoa Espresso" title="Cocoa Espresso"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="catmauve" data-accent-name="Catppuccin Mauve" style="--sw-l:#8b70ab;--sw-d:#d7bbf7;--sw-fg:#432864" aria-label="Catppuccin Mauve" title="Catppuccin Mauve"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="rosepine" data-accent-name="Rosé Pine" style="--sw-l:#9e7076;--sw-d:#edbabf;--sw-fg:#52282f" aria-label="Rosé Pine" title="Rosé Pine"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="tokyonight" data-accent-name="Tokyo Night" style="--sw-l:#567db6;--sw-d:#a6c8ff;--sw-fg:#0f3264" aria-label="Tokyo Night" title="Tokyo Night"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="everforest" data-accent-name="Everforest Moss" style="--sw-l:#6f825c;--sw-d:#bacda4;--sw-fg:#273818" aria-label="Everforest Moss" title="Everforest Moss"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="gruvbox" data-accent-name="Gruvbox Ochre" style="--sw-l:#b16b35;--sw-d:#ffb784;--sw-fg:#502400" aria-label="Gruvbox Ochre" title="Gruvbox Ochre"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="dracula" data-accent-name="Dracula Lilac" style="--sw-l:#7c71c3;--sw-d:#c8bfff;--sw-fg:#2f2174" aria-label="Dracula Lilac" title="Dracula Lilac"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="kanagawa" data-accent-name="Kanagawa Wave" style="--sw-l:#5c80a0;--sw-d:#a8caeb;--sw-fg:#103452" aria-label="Kanagawa Wave" title="Kanagawa Wave"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="flamingo" data-accent-name="Flamingo Pink" style="--sw-l:#ba6264;--sw-d:#ffb3b3;--sw-fg:#55161a" aria-label="Flamingo Pink" title="Flamingo Pink"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="pistachio" data-accent-name="Pistachio Cream" style="--sw-l:#678460;--sw-d:#b2cfa8;--sw-fg:#1f3a1b" aria-label="Pistachio Cream" title="Pistachio Cream"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="denim" data-accent-name="Vintage Denim" style="--sw-l:#697e96;--sw-d:#b4c8e1;--sw-fg:#1f334a" aria-label="Vintage Denim" title="Vintage Denim"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="ruby" data-accent-name="Ruby Garnet" style="--sw-l:#bb5f7b;--sw-d:#ffb1c5;--sw-fg:#55112c" aria-label="Ruby Garnet" title="Ruby Garnet"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="turq" data-accent-name="Turquoise Reef" style="--sw-l:#008a8c;--sw-d:#75d6d7;--sw-fg:#003738" aria-label="Turquoise Reef" title="Turquoise Reef"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="bronze" data-accent-name="Antique Bronze" style="--sw-l:#9d7446;--sw-d:#edbe8c;--sw-fg:#482c05" aria-label="Antique Bronze" title="Antique Bronze"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="wisteria" data-accent-name="Wisteria Mist" style="--sw-l:#7c789c;--sw-d:#c7c2e7;--sw-fg:#302c4d" aria-label="Wisteria Mist" title="Wisteria Mist"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="graphite" data-accent-name="Warm Graphite" style="--sw-l:#897972;--sw-d:#d5c3bb;--sw-fg:#3c302b" aria-label="Warm Graphite" title="Warm Graphite"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="monochrome" data-accent-name="Monochrome" style="--sw-l:#757575;--sw-d:#bdbdbd;--sw-fg:#1f1f1f" aria-label="Monochrome" title="Monochrome"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path class="ck-l" d="M10 17 L5 12"/><path class="ck-r" d="M10 17 L19 7.5"/></svg></button>
+            <button class="swatch-btn is-active" type="button" tabindex="-1" data-pick-accent="auto" data-accent-name="Auto Theme" aria-label="Auto Theme" title="Auto Theme"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="purple" data-accent-name="Purple" style="--sw-l:#9e74a3;--sw-d:#dfb8e2;--sw-fg:#47284b" aria-label="Purple" title="Purple"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="lavender" data-accent-name="Calm Lavender" style="--sw-l:#7b79b2;--sw-d:#c8c6f6;--sw-fg:#282652" aria-label="Calm Lavender" title="Calm Lavender"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="blue" data-accent-name="Ocean Blue" style="--sw-l:#5474b5;--sw-d:#aec6ff;--sw-fg:#162d59" aria-label="Ocean Blue" title="Ocean Blue"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="sky" data-accent-name="Pixel Sky" style="--sw-l:#2e89a6;--sw-d:#98d3ed;--sw-fg:#083645" aria-label="Pixel Sky" title="Pixel Sky"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="teal" data-accent-name="Deep Teal" style="--sw-l:#268981;--sw-d:#88d6ce;--sw-fg:#003733" aria-label="Deep Teal" title="Deep Teal"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="green" data-accent-name="Forest Green" style="--sw-l:#458559;--sw-d:#9ad4a8;--sw-fg:#0a3a1d" aria-label="Forest Green" title="Forest Green"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="matcha" data-accent-name="Matcha Sage" style="--sw-l:#778642;--sw-d:#c3d28c;--sw-fg:#293409" aria-label="Matcha Sage" title="Matcha Sage"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="amber" data-accent-name="Honey Amber" style="--sw-l:#ad7c1c;--sw-d:#f1c37c;--sw-fg:#452c00" aria-label="Honey Amber" title="Honey Amber"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="coral" data-accent-name="Soft Coral" style="--sw-l:#c46962;--sw-d:#ffb9b2;--sw-fg:#571b17" aria-label="Soft Coral" title="Soft Coral"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="orange" data-accent-name="Terracotta" style="--sw-l:#b86943;--sw-d:#ffb595;--sw-fg:#502109" aria-label="Terracotta" title="Terracotta"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="pink" data-accent-name="Rose Pink" style="--sw-l:#b5637d;--sw-d:#ffb1c5;--sw-fg:#521b2d" aria-label="Rose Pink" title="Rose Pink"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="mocha" data-accent-name="Warm Mocha" style="--sw-l:#9a7460;--sw-d:#f0c1aa;--sw-fg:#472919" aria-label="Warm Mocha" title="Warm Mocha"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="crimson" data-accent-name="Crimson Berry" style="--sw-l:#be5f6b;--sw-d:#ffb2b9;--sw-fg:#4b101d" aria-label="Crimson Berry" title="Crimson Berry"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="sunset" data-accent-name="Sunset Apricot" style="--sw-l:#bf6247;--sw-d:#ffb5a0;--sw-fg:#4d1505" aria-label="Sunset Apricot" title="Sunset Apricot"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="sunflower" data-accent-name="Sunflower Gold" style="--sw-l:#98780e;--sw-d:#e8c25f;--sw-fg:#3e2e00" aria-label="Sunflower Gold" title="Sunflower Gold"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="olive" data-accent-name="Olive Grove" style="--sw-l:#7f803d;--sw-d:#caca84;--sw-fg:#333404" aria-label="Olive Grove" title="Olive Grove"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="emerald" data-accent-name="Emerald Mint" style="--sw-l:#348b65;--sw-d:#88d7ad;--sw-fg:#003923" aria-label="Emerald Mint" title="Emerald Mint"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="jade" data-accent-name="Jade Lagoon" style="--sw-l:#308a76;--sw-d:#86d5c0;--sw-fg:#00382e" aria-label="Jade Lagoon" title="Jade Lagoon"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="cyan" data-accent-name="Arctic Cyan" style="--sw-l:#168897;--sw-d:#7dd3e2;--sw-fg:#00363d" aria-label="Arctic Cyan" title="Arctic Cyan"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="cobalt" data-accent-name="Royal Cobalt" style="--sw-l:#3b80bf;--sw-d:#9ccaff;--sw-fg:#003356" aria-label="Royal Cobalt" title="Royal Cobalt"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="indigo" data-accent-name="Midnight Indigo" style="--sw-l:#6678c4;--sw-d:#b8c4ff;--sw-fg:#1c2a68" aria-label="Midnight Indigo" title="Midnight Indigo"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="amethyst" data-accent-name="Royal Amethyst" style="--sw-l:#846fc1;--sw-d:#cebdff;--sw-fg:#362070" aria-label="Royal Amethyst" title="Royal Amethyst"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="orchid" data-accent-name="Electric Orchid" style="--sw-l:#9b68b4;--sw-d:#e8b3ff;--sw-fg:#481b60" aria-label="Electric Orchid" title="Electric Orchid"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="magenta" data-accent-name="Berry Magenta" style="--sw-l:#b06199;--sw-d:#ffade4;--sw-fg:#541444" aria-label="Berry Magenta" title="Berry Magenta"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="nord" data-accent-name="Nordic Frost" style="--sw-l:#618095;--sw-d:#adcae0;--sw-fg:#163549" aria-label="Nordic Frost" title="Nordic Frost"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="slate" data-accent-name="Storm Slate" style="--sw-l:#717d8f;--sw-d:#bcc7da;--sw-fg:#243040" aria-label="Storm Slate" title="Storm Slate"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="sand" data-accent-name="Desert Sand" style="--sw-l:#977656;--sw-d:#e5c09e;--sw-fg:#452b11" aria-label="Desert Sand" title="Desert Sand"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="sakura" data-accent-name="Sakura Blush" style="--sw-l:#a96884;--sw-d:#fab2cf;--sw-fg:#5a203d" aria-label="Sakura Blush" title="Sakura Blush"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="peach" data-accent-name="Warm Peach" style="--sw-l:#ba6455;--sw-d:#ffb4a7;--sw-fg:#631b11" aria-label="Warm Peach" title="Warm Peach"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="citrine" data-accent-name="Citrine Lemon" style="--sw-l:#8b7d1d;--sw-d:#d8c868;--sw-fg:#3c3500" aria-label="Citrine Lemon" title="Citrine Lemon"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="mint" data-accent-name="Spearmint Ice" style="--sw-l:#4d8770;--sw-d:#9ad2ba;--sw-fg:#003d2c" aria-label="Spearmint Ice" title="Spearmint Ice"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="cerulean" data-accent-name="Cerulean Wave" style="--sw-l:#2584b0;--sw-d:#84cffc;--sw-fg:#003950" aria-label="Cerulean Wave" title="Cerulean Wave"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="plum" data-accent-name="Velvet Plum" style="--sw-l:#a2699b;--sw-d:#f0b3e6;--sw-fg:#551f53" aria-label="Velvet Plum" title="Velvet Plum"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="espresso" data-accent-name="Cocoa Espresso" style="--sw-l:#a2705f;--sw-d:#f2baa7;--sw-fg:#53291a" aria-label="Cocoa Espresso" title="Cocoa Espresso"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="catmauve" data-accent-name="Catppuccin Mauve" style="--sw-l:#8b70ab;--sw-d:#d7bbf7;--sw-fg:#432864" aria-label="Catppuccin Mauve" title="Catppuccin Mauve"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="rosepine" data-accent-name="Rosé Pine" style="--sw-l:#9e7076;--sw-d:#edbabf;--sw-fg:#52282f" aria-label="Rosé Pine" title="Rosé Pine"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="tokyonight" data-accent-name="Tokyo Night" style="--sw-l:#567db6;--sw-d:#a6c8ff;--sw-fg:#0f3264" aria-label="Tokyo Night" title="Tokyo Night"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="everforest" data-accent-name="Everforest Moss" style="--sw-l:#6f825c;--sw-d:#bacda4;--sw-fg:#273818" aria-label="Everforest Moss" title="Everforest Moss"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="gruvbox" data-accent-name="Gruvbox Ochre" style="--sw-l:#b16b35;--sw-d:#ffb784;--sw-fg:#502400" aria-label="Gruvbox Ochre" title="Gruvbox Ochre"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="dracula" data-accent-name="Dracula Lilac" style="--sw-l:#7c71c3;--sw-d:#c8bfff;--sw-fg:#2f2174" aria-label="Dracula Lilac" title="Dracula Lilac"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="kanagawa" data-accent-name="Kanagawa Wave" style="--sw-l:#5c80a0;--sw-d:#a8caeb;--sw-fg:#103452" aria-label="Kanagawa Wave" title="Kanagawa Wave"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="flamingo" data-accent-name="Flamingo Pink" style="--sw-l:#ba6264;--sw-d:#ffb3b3;--sw-fg:#55161a" aria-label="Flamingo Pink" title="Flamingo Pink"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="pistachio" data-accent-name="Pistachio Cream" style="--sw-l:#678460;--sw-d:#b2cfa8;--sw-fg:#1f3a1b" aria-label="Pistachio Cream" title="Pistachio Cream"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="denim" data-accent-name="Vintage Denim" style="--sw-l:#697e96;--sw-d:#b4c8e1;--sw-fg:#1f334a" aria-label="Vintage Denim" title="Vintage Denim"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="ruby" data-accent-name="Ruby Garnet" style="--sw-l:#bb5f7b;--sw-d:#ffb1c5;--sw-fg:#55112c" aria-label="Ruby Garnet" title="Ruby Garnet"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="turq" data-accent-name="Turquoise Reef" style="--sw-l:#008a8c;--sw-d:#75d6d7;--sw-fg:#003738" aria-label="Turquoise Reef" title="Turquoise Reef"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="bronze" data-accent-name="Antique Bronze" style="--sw-l:#9d7446;--sw-d:#edbe8c;--sw-fg:#482c05" aria-label="Antique Bronze" title="Antique Bronze"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="wisteria" data-accent-name="Wisteria Mist" style="--sw-l:#7c789c;--sw-d:#c7c2e7;--sw-fg:#302c4d" aria-label="Wisteria Mist" title="Wisteria Mist"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="graphite" data-accent-name="Warm Graphite" style="--sw-l:#897972;--sw-d:#d5c3bb;--sw-fg:#3c302b" aria-label="Warm Graphite" title="Warm Graphite"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
+            <button class="swatch-btn" type="button" tabindex="-1" data-pick-accent="monochrome" data-accent-name="Monochrome" style="--sw-l:#757575;--sw-d:#bdbdbd;--sw-fg:#1f1f1f" aria-label="Monochrome" title="Monochrome"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><circle class="ck-dot" cx="10" cy="17.2" r="0"/><path class="ck-l" d="M10 17.2 L4.8 12"/><path class="ck-r" d="M10 17.2 L19.2 7.2"/></svg></button>
           </div>
         </div>
       </div>
@@ -7906,5 +7914,123 @@ transform-origin: center center;
     <path id="shirt-s2-016" d="M934.5 973.9C932.8 978.5 927.7 991.5 923.2 1002.9C918.7 1014.2 915 1023.6 915 1023.8C915 1023.9 917.2 1024 920 1024L924.9 1024L925.5 1022.4C925.9 1020.8 932.3 995 935.5 982C937.9 971.8 938.6 967.5 938.2 966.5C937.9 965.7 937 967.3 934.5 973.9Z"/>
   </g>
 </svg></template>
+  <script id="swatch-ck-spring">
+(() => {
+  const list = document.getElementById('accent-swatch-list');
+  if (!list) return;
+  const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const VX = 10, VY = 17.2, LX = 4.8, LY = 12, RX = 19.2, RY = 7.2;
+  const animMap = new WeakMap();
+
+  function setParts(btn, rDot, pL, pR) {
+    const svg = btn.querySelector('.sw-ck');
+    if (!svg) return;
+    const dot = svg.querySelector('.ck-dot');
+    const al = svg.querySelector('.ck-l');
+    const ar = svg.querySelector('.ck-r');
+    if (dot) dot.setAttribute('r', Math.max(0, rDot).toFixed(2));
+    if (al) {
+      if (pL <= 0.01) al.setAttribute('d', `M${VX} ${VY} L${VX} ${VY}`);
+      else al.setAttribute('d', `M${VX} ${VY} L${(VX + (LX - VX) * pL).toFixed(2)} ${(VY + (LY - VY) * pL).toFixed(2)}`);
+    }
+    if (ar) {
+      if (pR <= 0.01) ar.setAttribute('d', `M${VX} ${VY} L${VX} ${VY}`);
+      else ar.setAttribute('d', `M${VX} ${VY} L${(VX + (RX - VX) * pR).toFixed(2)} ${(VY + (RY - VY) * pR).toFixed(2)}`);
+    }
+  }
+
+  function snapAll() {
+    list.querySelectorAll('.swatch-btn').forEach((b) => {
+      const prev = animMap.get(b);
+      if (prev) { cancelAnimationFrame(prev.raf); animMap.delete(b); }
+      if (b.classList.contains('is-active')) setParts(b, 0, 1, 1);
+      else setParts(b, 0, 0, 0);
+    });
+  }
+
+  function playSpring(btn) {
+    if (!btn) return;
+    const prev = animMap.get(btn);
+    if (prev) cancelAnimationFrame(prev.raf);
+    if (RM) { setParts(btn, 0, 1, 1); return; }
+
+    list.querySelectorAll('.swatch-btn').forEach((o) => {
+      if (o === btn) return;
+      const op = animMap.get(o);
+      if (op) { cancelAnimationFrame(op.raf); animMap.delete(o); }
+      setParts(o, 0, 0, 0);
+    });
+
+    const st = {
+      raf: 0, last: performance.now(), elapsed: 0,
+      dr: 0, vdr: 6.5,
+      pl: 0, vpl: 0,
+      pr: 0, vpr: 0
+    };
+    animMap.set(btn, st);
+    setParts(btn, 0.4, 0, 0);
+
+    const step = (now) => {
+      if (!btn.classList.contains('is-active')) {
+        setParts(btn, 0, 0, 0);
+        animMap.delete(btn);
+        return;
+      }
+      const fdt = Math.min(0.036, Math.max(0.002, (now - st.last) / 1000));
+      st.last = now;
+      st.elapsed += fdt;
+      let rem = fdt;
+      while (rem > 0) {
+        const dt = Math.min(0.004, rem);
+        rem -= dt;
+        const tDot = st.elapsed < 0.13 ? 2.65 : 0;
+        st.vdr += ((tDot - st.dr) * 280 - st.vdr * 15.0) * dt;
+        st.dr += st.vdr * dt;
+        if (st.elapsed >= 0.085) {
+          st.vpl += ((1 - st.pl) * 210 - st.vpl * 13.8) * dt;
+          st.pl += st.vpl * dt;
+        }
+        if (st.elapsed >= 0.095) {
+          st.vpr += ((1 - st.pr) * 185 - st.vpr * 13.2) * dt;
+          st.pr += st.vpr * dt;
+        }
+      }
+      setParts(btn, st.dr, Math.max(0, st.pl), Math.max(0, st.pr));
+
+      const done =
+        st.elapsed > 0.25 &&
+        Math.abs(st.dr) < 0.05 && Math.abs(st.vdr) < 0.25 &&
+        Math.abs(1 - st.pl) < 0.004 && Math.abs(st.vpl) < 0.02 &&
+        Math.abs(1 - st.pr) < 0.004 && Math.abs(st.vpr) < 0.02;
+      if (done) {
+        setParts(btn, 0, 1, 1);
+        animMap.delete(btn);
+      } else {
+        st.raf = requestAnimationFrame(step);
+      }
+    };
+    st.raf = requestAnimationFrame(step);
+  }
+
+  let dnX = 0, dnY = 0;
+  list.addEventListener('pointerdown', (e) => { dnX = e.clientX; dnY = e.clientY; }, { passive: true });
+  list.addEventListener('click', (e) => {
+    const btn = e.target.closest && e.target.closest('.swatch-btn');
+    if (!btn) return;
+    if (e.detail > 0 && Math.hypot(e.clientX - dnX, e.clientY - dnY) > 14) return;
+    requestAnimationFrame(() => {
+      if (btn.classList.contains('is-active')) playSpring(btn);
+    });
+  }, { passive: true });
+
+  const dlg = document.getElementById('settings-dlg');
+  if (dlg && typeof MutationObserver !== 'undefined') {
+    new MutationObserver(() => {
+      if (dlg.open) requestAnimationFrame(snapAll);
+    }).observe(dlg, { attributes: true, attributeFilter: ['open'] });
+  }
+  snapAll();
+})();
+  </script>
 </body>
 </html>
