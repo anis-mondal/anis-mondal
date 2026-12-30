@@ -1741,6 +1741,29 @@ transform-origin: center center;
       .swatch-btn.is-active .sw-ck .ck-r { animation: none !important; stroke-dashoffset: 0 !important; }
     }
   </style>
+  <style id="themed-nav-icons-css">
+    /* Theme-synced Floating Header & Bottom Dock Icons (Light & Dark, all 70 themes) */
+    .pill-bar .ic-btn {
+      color: var(--pri) !important;
+      transition: background-color 0.25s ease, color 0.3s ease !important;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .pill-bar .ic-btn:hover {
+        background: color-mix(in srgb, var(--pri-c) 62%, transparent) !important;
+        color: var(--on-pri-c) !important;
+      }
+    }
+    .pill-bar .nav-toggle,
+    .float-dock #dock-settings {
+      background: var(--pri-c) !important;
+      color: var(--on-pri-c) !important;
+      transition: background-color 0.3s ease, color 0.3s ease !important;
+    }
+    .pill-bar .nav-toggle[aria-expanded="true"] {
+      background: var(--pri) !important;
+      color: var(--on-pri) !important;
+    }
+  </style>
 </head>
 <body>
 
