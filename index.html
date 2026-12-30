@@ -276,6 +276,20 @@ h1, h2, h3, .brand-link {
     }
     /* END: Socials Button Bold Fix */
     /* END: Socials Social Cards (Material 3 Expressive) */
+  
+    .swatch-btn .sw-ck path {
+      stroke-dasharray: 28;
+      stroke-dashoffset: 28;
+      transition: stroke-dashoffset 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .swatch-btn.is-active .sw-ck path {
+      stroke-dashoffset: 0;
+    }
+    .swatch-btn[data-pick-accent="auto"] .sw-ck {
+      width: 26px; height: 26px; padding: 4px; border-radius: 50%;
+      background: rgba(20, 16, 24, 0.72); color: #ffffff; box-sizing: border-box;
+    }
+
   </style>
 
   <script>
@@ -1948,7 +1962,8 @@ transform-origin: center center;
         <span class="ctl-label"><span>Accent Theme</span><b id="accent-name-lbl">Purple</b></span>
         <div class="swatch-viewport" id="accent-swatch-vp">
           <div class="swatch-list" id="accent-swatch-list">
-            <button class="swatch-btn is-active" type="button" data-pick-accent="purple" data-accent-name="Purple" style="--sw-l:#9e74a3;--sw-d:#dfb8e2;--sw-fg:#47284b" aria-label="Purple" title="Purple"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
+            <button class="swatch-btn is-active" type="button" data-pick-accent="auto" data-accent-name="Auto Gradient" style="--sw-l:#78527c;--sw-d:#e0bbe1;--sw-fg:#241329;background:linear-gradient(135deg,#f5c5f7,#9cc2ff,#9ce9e1,#ffd99c)!important" aria-label="Auto Gradient" title="Auto Gradient"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
+            <button class="swatch-btn" type="button" data-pick-accent="purple" data-accent-name="Purple" style="--sw-l:#9e74a3;--sw-d:#dfb8e2;--sw-fg:#47284b" aria-label="Purple" title="Purple"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
             <button class="swatch-btn" type="button" data-pick-accent="lavender" data-accent-name="Calm Lavender" style="--sw-l:#7b79b2;--sw-d:#c8c6f6;--sw-fg:#282652" aria-label="Calm Lavender" title="Calm Lavender"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
             <button class="swatch-btn" type="button" data-pick-accent="blue" data-accent-name="Ocean Blue" style="--sw-l:#5474b5;--sw-d:#aec6ff;--sw-fg:#162d59" aria-label="Ocean Blue" title="Ocean Blue"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
             <button class="swatch-btn" type="button" data-pick-accent="sky" data-accent-name="Pixel Sky" style="--sw-l:#2e89a6;--sw-d:#98d3ed;--sw-fg:#083645" aria-label="Pixel Sky" title="Pixel Sky"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
@@ -3963,9 +3978,7 @@ transform-origin: center center;
           renderCarousel();
           swSuppressUntil = performance.now() + 560;
           swUserTouched = false;
-          const left = targetScrollForIdx(idx);
-          try { list.scrollTo({ left, behavior: reduceMotion ? 'auto' : 'smooth' }); }
-          catch { list.scrollLeft = left; }
+          requestAnimationFrame(renderCarousel);
           resetSwatchHapticAnchor(560);
         }));
 
