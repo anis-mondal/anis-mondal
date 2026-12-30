@@ -1121,15 +1121,12 @@ h1, h2, h3, .brand-link {
     }
     .swatch-btn.is-active .sw-ck { opacity: 1; transform: scale(1) rotate(0deg); }
     .swatch-btn[data-pick-accent="monochrome"] {
-      background: linear-gradient(135deg, #545454 50%, #a6a6a6 50%) !important;
+      background: #757575 !important;
+      color: #ffffff !important;
     }
     html[data-theme="dark"] .swatch-btn[data-pick-accent="monochrome"] {
-      background: linear-gradient(135deg, #666666 50%, #c9c9c9 50%) !important;
-    }
-    .swatch-btn[data-pick-accent="monochrome"] .sw-ck {
-      width: 26px; height: 26px; padding: 4px; border-radius: 50%;
-      background: var(--pri); color: var(--on-pri); box-sizing: border-box;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+      background: #bdbdbd !important;
+      color: #1f1f1f !important;
     }
 
     /* GPU Compositor WAAPI Spring Scroll Reveal (Buttery 60/90/120fps) */
@@ -1963,7 +1960,7 @@ transform-origin: center center;
             <button class="swatch-btn" type="button" data-pick-accent="orange" data-accent-name="Terracotta" style="--sw-l:#b86943;--sw-d:#ffb595;--sw-fg:#502109" aria-label="Terracotta" title="Terracotta"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
             <button class="swatch-btn" type="button" data-pick-accent="pink" data-accent-name="Rose Pink" style="--sw-l:#b5637d;--sw-d:#ffb1c5;--sw-fg:#521b2d" aria-label="Rose Pink" title="Rose Pink"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
             <button class="swatch-btn" type="button" data-pick-accent="mocha" data-accent-name="Warm Mocha" style="--sw-l:#9a7460;--sw-d:#f0c1aa;--sw-fg:#472919" aria-label="Warm Mocha" title="Warm Mocha"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
-            <button class="swatch-btn" type="button" data-pick-accent="monochrome" data-accent-name="Monochrome" style="--sw-l:#7a7a7a;--sw-d:#b0b0b0;--sw-fg:#1a1a1a" aria-label="Monochrome" title="Monochrome"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
+            <button class="swatch-btn" type="button" data-pick-accent="monochrome" data-accent-name="Monochrome" style="--sw-l:#757575;--sw-d:#bdbdbd;--sw-fg:#1f1f1f" aria-label="Monochrome" title="Monochrome"><svg class="sw-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5 10 17 18.5 7.5"/></svg></button>
           </div>
         </div>
       </div>
@@ -7262,6 +7259,8 @@ transform-origin: center center;
   const AV_BASE = 'assets/avatar-hybrid', AV_VER = 'e013dd48';
   const SVG_URL = `${AV_BASE}/avatar-bg-shirt.svg?v=${AV_VER}`;
   const FG_URL = `${AV_BASE}/character-fg.png?v=${AV_VER}`;
+  const FG_SM_URL = `${AV_BASE}/character-fg-sm.webp?v=${AV_VER}`;
+  const TTL_MS = 15 * 60 * 1000;
   const FG_CACHE = 'anis-hybrid-fg-v3';
   const LS_SVG = 'anis-hybrid-svg-v3';
   const PAL = {"purple":["#ffb5c4","#ffdaff","#dd9de4","#f0ccf0","#b763c3","#b56ac1","#9a4da6","#7d3689","#703b47","#8e6393","#5e3067","#8d6c8f","#b48fb8","#8f4a9b","#743080","#591d64"],"lavender":["#f2b8e2","#e5e2ff","#adabfd","#d6d3fc","#7f7cd9","#7e7cdc","#6361c1","#4746a4","#673e5f","#6d6da3","#3c3b7a","#74739b","#9998c2","#5d5bb4","#44429a","#2d2b7f"],"blue":["#e9baeb","#dce5ff","#91b3fc","#c9d7fb","#5d86d8","#5e85d3","#436ab9","#284f9d","#613f65","#5b72a3","#21417a","#68779a","#8c9cc0","#3f64ac","#244990","#103274"],"sky":["#c3c5fc","#c2ecff","#70bddc","#b6ddf0","#3492b5","#468fab","#26748f","#0e5a73","#464773","#367a93","#00485d","#527d8f","#76a2b5","#2f6d84","#14536a","#003b4f"],"teal":["#a5cdf7","#b5f1ea","#66c2ba","#b1e1db","#2e958d","#4b928b","#2d7770","#165c56","#294e6f","#2d7e77","#004b46","#4d807b","#72a5a0","#356f6a","#1a5551","#053d39"],"green":["#92d3e4","#c3f1cb","#74c48b","#bbe0c1","#42965d","#509465","#347849","#1e5e32","#0a5360","#477d58","#004d27","#5a8063","#7fa688","#36714a","#1c5731","#063f1c"],"matcha":["#91d6c7","#dfecad","#a7bc5e","#d2dca8","#788d2f","#7d8d42","#617126","#485712","#0e554a","#6a7838","#3a4800","#717c4c","#95a06f","#5e6b31","#455119","#2f3909"],"amber":["#b4d396","#ffe1b6","#e2a945","#f6d29c","#b67f16","#aa7f35","#8d6418","#6f4b03","#3b5225","#926b28","#5a3c00","#917240","#b59562","#816027","#654610","#4b3100"],"coral":["#f2c17b","#ffdeda","#ff968d","#ffcbc6","#cf6860","#cc6961","#af4d46","#90342f","#65450f","#a55e58","#712c28","#a06963","#c58d87","#9f4d46","#81332d","#631f1a"],"orange":["#d7cb7e","#ffdfd2","#fd9b6c","#ffccb7","#cc6d40","#c96e41","#ab5326","#8b3a12","#544c11","#a36143","#6e3010","#9f6a53","#c58e75","#9d512c","#7e3714","#602205"],"pink":["#ffbb89","#ffdde4","#f996b3","#ffc9d6","#c96684","#c96787","#ab4a6b","#8c3151","#6e401c","#a15e71","#6e2b41","#9c6876","#c18c9b","#a04965","#81304b","#631b34"],"mocha":["#d0cb93","#ffdfd0","#f1a077","#fbceb8","#bd7653","#b57858","#985c3d","#7a4327","#4f4d25","#96674f","#673517","#966e59","#ba917b","#8d593d","#6f3f26","#542a15"],"monochrome":["#cacaca","#eaeaea","#b4b4b4","#dcdcdc","#949494","#888888","#6a6a6a","#4c4c4c","#484848","#727272","#383838","#767676","#949494","#888888","#686868","#4c4c4c"]};
@@ -7279,7 +7278,7 @@ transform-origin: center center;
   const curAc = () => { const a = root.getAttribute('data-accent') || 'purple'; return PAL[a] ? a : 'purple'; };
   let baseSvg = null, fgEl = null, fgUrlLive = '', mounted = false, activeKey = '';
   const rCache = new Map(), rFly = new Map();
-  const CV_SZ = 320;
+  const CV_SZ = 512;
 
   function fallbackStatic() {
     const t = curTh();
@@ -7339,24 +7338,35 @@ transform-origin: center center;
       im.onerror = () => res(null); im.src = src;
     });
   }
-  async function loadCachedFg() {
+  async function loadCachedImg(url, fallbackUrl) {
     try {
       if ('caches' in window) {
         const cache = await caches.open(FG_CACHE);
-        let hit = await cache.match(FG_URL);
+        const tKey = 'anis-hyb-t:' + url;
+        const saved = Number(localStorage.getItem(tKey) || 0);
+        const fresh = saved > 0 && (Date.now() - saved) < TTL_MS;
+        let hit = fresh ? await cache.match(url) : null;
         if (!hit) {
-          const net = await fetch(FG_URL, { cache: 'default' });
-          if (net && net.ok) { await cache.put(FG_URL, net.clone()); hit = net; }
+          const net = await fetch(url, { cache: fresh ? 'force-cache' : 'default' });
+          if (net && net.ok) {
+            await cache.put(url, net.clone());
+            try { localStorage.setItem(tKey, String(Date.now())); } catch {}
+            hit = net;
+          } else {
+            hit = await cache.match(url);
+          }
         }
         if (hit && hit.ok) {
-          const url = URL.createObjectURL(await hit.blob());
-          const got = await loadDecoded(url);
+          const blobUrl = URL.createObjectURL(await hit.blob());
+          const got = await loadDecoded(blobUrl);
           if (got) return got;
         }
       }
     } catch {}
-    return loadDecoded(FG_URL);
+    const direct = await loadDecoded(url);
+    return direct || (fallbackUrl ? loadDecoded(fallbackUrl) : null);
   }
+  const loadCachedFg = () => loadCachedImg(FG_URL, null);
   function renderCv(ac, th) {
     const k = `${ac}_${th}`;
     if (rCache.has(k)) return Promise.resolve(rCache.get(k));
@@ -7414,8 +7424,8 @@ transform-origin: center center;
   }
   function upPair(oC, nC) {
     if (!fxCanvas || !oC || !nC) return false;
-    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
-    const sz = Math.max(180, Math.min(360, Math.round((heroSlot.getBoundingClientRect().width || 220) * dpr)));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const sz = Math.max(256, Math.min(640, Math.round((heroSlot.getBoundingClientRect().width || 260) * dpr)));
     if (fxCanvas.width !== sz || fxCanvas.height !== sz) fxCanvas.width = fxCanvas.height = sz;
     if (!initGL()) return false;
     try {
@@ -7516,6 +7526,7 @@ transform-origin: center center;
   }
   async function boot() {
     const fgP = loadCachedFg();
+    const smP = loadCachedImg(FG_SM_URL, FG_URL);
     if (!baseSvg) {
       try {
         const res = await fetch(SVG_URL, { cache: 'default' });
@@ -7533,7 +7544,7 @@ transform-origin: center center;
     if (!baseSvg || !fgGot) { fallbackStatic(); return; }
     fgEl = fgGot.im; fgUrlLive = fgGot.src;
     attachFg(heroSlot, fgUrlLive, 'Anis Mondal');
-    attachFg(hdrSlot, fgUrlLive, 'Profile');
+    smP.then((s) => attachFg(hdrSlot, (s && s.src) || fgUrlLive, 'Profile'));
     if (fxCanvas) fxCanvas.style.opacity = '0';
     root.classList.add('has-hybrid-avatar'); mounted = true;
     activeKey = `${curAc()}_${curTh()}`;
@@ -7632,5 +7643,6 @@ transform-origin: center center;
     <path id="shirt-s2-016" d="M934.5 973.9C932.8 978.5 927.7 991.5 923.2 1002.9C918.7 1014.2 915 1023.6 915 1023.8C915 1023.9 917.2 1024 920 1024L924.9 1024L925.5 1022.4C925.9 1020.8 932.3 995 935.5 982C937.9 971.8 938.6 967.5 938.2 966.5C937.9 965.7 937 967.3 934.5 973.9Z"/>
   </g>
 </svg></template>
+  <script src="ui/monet-auto.js" defer></script>
 </body>
 </html>
