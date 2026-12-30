@@ -2713,7 +2713,7 @@ transform-origin: center center;
           }
         }
 
-        // 3B. Original Smooth Wave Flower Halo + Unified Sub-Stepped Spring Physics (120fps)
+        // 3B. Ultra-Smooth 120-Point Continuous Harmonic Flower Halo (Zero Reset, Zero Pause, Cached)
         const stage = document.getElementById('avatar-stage');
         const pMain = document.getElementById('halo-main');
         const pBack = document.getElementById('halo-back');
@@ -2721,12 +2721,14 @@ transform-origin: center center;
         const rBack = document.getElementById('rot-back');
         if (!stage || !pMain) return;
 
-        const HPTS = 48;
+        // 120 points = exact LCM(6, 8, 10, 12) -> every petal peak & valley lands cleanly on a sample
+        const HPTS = 120;
         const H_COS = new Float32Array(HPTS), H_SIN = new Float32Array(HPTS);
         for (let i = 0; i < HPTS; i++) {
           const a = (Math.PI * 2 * i) / HPTS;
           H_COS[i] = Math.cos(a); H_SIN[i] = Math.sin(a);
         }
+        // Keep exact Float32Array WAVE_CACHE system (4 cached arrays per layer, zero GC churn)
         const H_CACHE = new Map();
         const getHaloRad = (n, amp) => {
           const k = n + '_' + amp;
@@ -2741,26 +2743,41 @@ transform-origin: center center;
           return arr;
         };
         const H_X = new Float32Array(HPTS), H_Y = new Float32Array(HPTS);
-        const haloBlendPath = (nA, nB, t, amp) => {
-          const wA = getHaloRad(nA, amp), wB = getHaloRad(nB, amp);
+        const H_SEGS = new Array(HPTS + 1);
+        const MAIN_W = [6, 8, 10, 12].map(n => getHaloRad(n, 0.085));
+        const BACK_W = [6, 8, 10, 12].map(n => getHaloRad(n, 0.112));
+
+        // C-infinity continuous periodic blend: velocity never hits 0 (no pause) & 2*pi wraps seamlessly (no reset)
+        const buildSmoothPath = (waves, phi) => {
+          const c0 = 0.5 + 0.5 * Math.cos(phi);
+          const c1 = 0.5 + 0.5 * Math.sin(phi);
+          const c2 = 0.5 - 0.5 * Math.cos(phi);
+          const c3 = 0.5 - 0.5 * Math.sin(phi);
+          let w0 = c0 * c0, w1 = c1 * c1, w2 = c2 * c2, w3 = c3 * c3;
+          const invS = 1 / (w0 + w1 + w2 + w3);
+          w0 *= invS; w1 *= invS; w2 *= invS; w3 *= invS;
+          const a0 = waves[0], a1 = waves[1], a2 = waves[2], a3 = waves[3];
           for (let i = 0; i < HPTS; i++) {
-            const r = wA[i] + (wB[i] - wA[i]) * t;
+            const r = w0 * a0[i] + w1 * a1[i] + w2 * a2[i] + w3 * a3[i];
             H_X[i] = r * H_COS[i]; H_Y[i] = r * H_SIN[i];
           }
-          let d = 'M' + H_X[0].toFixed(2) + ',' + H_Y[0].toFixed(2);
+          H_SEGS[0] = 'M' + H_X[0].toFixed(3) + ',' + H_Y[0].toFixed(3);
           for (let i = 0; i < HPTS; i++) {
-            const im = (i + HPTS - 1) % HPTS, ip = (i + 1) % HPTS, ip2 = (i + 2) % HPTS;
-            d += 'C' + (H_X[i] + (H_X[ip] - H_X[im]) / 6).toFixed(2) + ',' + (H_Y[i] + (H_Y[ip] - H_Y[im]) / 6).toFixed(2) +
-                 ' ' + (H_X[ip] - (H_X[ip2] - H_X[i]) / 6).toFixed(2) + ',' + (H_Y[ip] - (H_Y[ip2] - H_Y[i]) / 6).toFixed(2) +
-                 ' ' + H_X[ip].toFixed(2) + ',' + H_Y[ip].toFixed(2);
+            const im = i === 0 ? HPTS - 1 : i - 1;
+            const ip = i === HPTS - 1 ? 0 : i + 1;
+            const ip2 = ip === HPTS - 1 ? 0 : ip + 1;
+            H_SEGS[i + 1] =
+              'C' + (H_X[i] + (H_X[ip] - H_X[im]) / 6).toFixed(3) + ',' + (H_Y[i] + (H_Y[ip] - H_Y[im]) / 6).toFixed(3) +
+              ' ' + (H_X[ip] - (H_X[ip2] - H_X[i]) / 6).toFixed(3) + ',' + (H_Y[ip] - (H_Y[ip2] - H_Y[i]) / 6).toFixed(3) +
+              ' ' + H_X[ip].toFixed(3) + ',' + H_Y[ip].toFixed(3);
           }
-          return d + 'Z';
+          return H_SEGS.join('') + 'Z';
         };
 
         stage.classList.add('hero-loaded');
         if (reduceMotion) {
-          pMain.setAttribute('d', haloBlendPath(9, 9, 0, 0.085));
-          pBack.setAttribute('d', haloBlendPath(6, 6, 0, 0.11));
+          pMain.setAttribute('d', buildSmoothPath(MAIN_W, Math.PI * 0.5));
+          pBack.setAttribute('d', buildSmoothPath(BACK_W, 0));
           rBack.setAttribute('transform', 'scale(1.07)');
           return;
         }
@@ -2785,19 +2802,19 @@ transform-origin: center center;
         stage.style.opacity = '0';
         stage.style.transform = 'scale3d(0.78,0.78,1)';
 
-        const seq = [6, 8, 10, 12, 10, 8], stepMs = 2600;
-        let morphElapsed = 0, lastMorphAt = -999, lastNow = performance.now();
-        let currentDeg = 0, currentSpeed = 0.24, introSpin = true;
+        const CYCLE_MS = 16000;
+        let morphPhase = 0, lastNow = performance.now();
+        let mainDeg = 0, backDeg = 0, currentSpeed = 0.24, introSpin = true;
         let rafId = 0, inView = true;
 
-        pMain.setAttribute('d', haloBlendPath(6, 8, 0, 0.085));
-        pBack.setAttribute('d', haloBlendPath(10, 12, 0, 0.112));
+        pMain.setAttribute('d', buildSmoothPath(MAIN_W, 0));
+        pBack.setAttribute('d', buildSmoothPath(BACK_W, Math.PI));
 
         const loop = (now) => {
           if (!inView || document.hidden) { rafId = 0; return; }
           const fdt = Math.min(36, Math.max(2, now - lastNow));
           lastNow = now;
-          morphElapsed += fdt;
+          morphPhase = (morphPhase + (fdt * Math.PI * 2) / CYCLE_MS) % (Math.PI * 2);
 
           const tgtSc = isBoosting ? 0.915 : 1.0;
           const tgtY = isBoosting ? 6.5 : 0.0;
@@ -2829,18 +2846,14 @@ transform-origin: center center;
             introSpin = false;
             currentSpeed += (tgtSpd - currentSpeed) * (1 - Math.exp(-fdt / 180));
           }
-          currentDeg = (currentDeg + fdt * currentSpeed) % 360;
+          const dDeg = fdt * currentSpeed;
+          mainDeg = (mainDeg + dDeg) % 360;
+          backDeg = (backDeg - dDeg * 0.72 + 360) % 360;
 
-          rMain.setAttribute('transform', `rotate(${currentDeg.toFixed(2)})`);
-          rBack.setAttribute('transform', `rotate(${(-currentDeg * 0.72).toFixed(2)}) scale(1.07)`);
-          if (now - lastMorphAt >= 28) {
-            lastMorphAt = now;
-            const pos = (morphElapsed / stepMs) % seq.length;
-            const iA = Math.floor(pos), iB = (iA + 1) % seq.length;
-            const raw = pos - iA, sm = raw * raw * (3 - 2 * raw);
-            pMain.setAttribute('d', haloBlendPath(seq[iA], seq[iB], sm, 0.085));
-            pBack.setAttribute('d', haloBlendPath(seq[(iA + 2) % seq.length], seq[(iB + 2) % seq.length], sm, 0.112));
-          }
+          pMain.setAttribute('d', buildSmoothPath(MAIN_W, morphPhase));
+          pBack.setAttribute('d', buildSmoothPath(BACK_W, morphPhase + Math.PI));
+          rMain.setAttribute('transform', `rotate(${mainDeg.toFixed(3)})`);
+          rBack.setAttribute('transform', `rotate(${backDeg.toFixed(3)}) scale(1.07)`);
           rafId = requestAnimationFrame(loop);
         };
 
