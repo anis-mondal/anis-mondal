@@ -1,0 +1,65 @@
+{
+  "mode": "hybrid-square-dual-theme-v3",
+  "viewBox": [
+    1024,
+    1024
+  ],
+  "pngSize": 1024,
+  "pngLayers": [
+    "head-only.png",
+    "shirt-ink.png",
+    "character-fg.png"
+  ],
+  "themeFiles": [
+    "avatar-bg-shirt.svg",
+    "avatar-hybrid.svg",
+    "avatar-theme.css",
+    "avatar-bg-shirt.xml",
+    "avatar-bg-shirt-dark.xml",
+    "avatar-bg-shirt-themed.xml",
+    "values/colors.xml",
+    "values-night/colors.xml"
+  ],
+  "svgLayers": [
+    {
+      "index": 1,
+      "name": "bg",
+      "family": "bg",
+      "lightDefault": "#f5c5f7",
+      "darkDefault": "#553c58",
+      "pieceCount": 1
+    },
+    {
+      "index": 2,
+      "name": "bg-pattern-1",
+      "family": "pattern",
+      "lightDefault": "#d0a2d2",
+      "darkDefault": "#8e6e90",
+      "pieceCount": 12
+    },
+    {
+      "index": 3,
+      "name": "bg-pattern-2",
+      "family": "pattern",
+      "lightDefault": "#bc90be",
+      "darkDefault": "#a280a4",
+      "pieceCount": 46
+    },
+    {
+      "index": 4,
+      "name": "shirt-s1",
+      "family": "shirt",
+      "lightDefault": "#d9c9d7",
+      "darkDefault": "#6b566c",
+      "pieceCount": 1
+    },
+    {
+      "index": 5,
+      "name": "shirt-s2",
+      "family": "shirt",
+      "lightDefault": "#c4aec3",
+      "darkDefault": "#554356",
+      "pieceCount": 16
+    }
+  ]
+}

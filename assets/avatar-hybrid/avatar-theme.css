@@ -1,0 +1,22 @@
+/* Drop-in Avatar Integration CSS — Auto-synced to all 13 Light & Dark Material You Themes */
+.avatar-ring.is-square { border-radius: 0; }
+.avatar-ring svg, .avatar-ring .av-hyb { width: 100%; height: 100%; display: block; }
+.avatar-ring svg * { transition: fill 0.28s ease; }
+
+html[data-theme="light"], :root {
+  --av-bg: var(--pri-c, #f5c5f7);
+  --av-pattern: color-mix(in srgb, var(--pri, #78527c) 30%, var(--pri-c, #f5c5f7));
+  --av-pattern-2: color-mix(in srgb, var(--pri, #78527c) 46%, var(--pri-c, #f5c5f7));
+  --av-shirt: color-mix(in srgb, var(--pri, #78527c) 28%, var(--bg, #fff7fa));
+  --av-shirt-s2: color-mix(in srgb, var(--pri, #78527c) 44%, var(--bg, #fff7fa));
+  --av-shirt-s3: color-mix(in srgb, var(--pri, #78527c) 58%, var(--bg, #fff7fa));
+}
+
+html[data-theme="dark"] {
+  --av-bg: color-mix(in srgb, var(--pri-c, #644667) 82%, var(--bg, #110d11));
+  --av-pattern: color-mix(in srgb, var(--pri, #e0bbe1) 34%, var(--pri-c, #644667));
+  --av-pattern-2: color-mix(in srgb, var(--pri, #e0bbe1) 50%, var(--pri-c, #644667));
+  --av-shirt: color-mix(in srgb, var(--pri, #e0bbe1) 24%, var(--sec-c, #463647));
+  --av-shirt-s2: color-mix(in srgb, var(--pri, #e0bbe1) 10%, var(--sec-c, #463647));
+  --av-shirt-s3: color-mix(in srgb, var(--sec-c, #463647) 78%, var(--bg, #110d11));
+}
