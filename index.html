@@ -1815,8 +1815,27 @@ transform-origin: center center;
     }
   </style>
   <style id="exp-glass-navbar-css">
-    /* EXPERIMENT: Borderless Translucent + Blur + Subtle Shadow for Top Bar & Bottom Dock (easily removable) */
-    .pill-bar,
+    /* EXPERIMENT: Borderless Translucent + Blur + Subtle Shadow for Top Bar, Mobile Nav Popup & Bottom Dock */
+    /* Move .pill-bar backdrop-filter onto ::before so .main-nav.is-open isn't trapped inside a Backdrop Root */
+    .pill-bar {
+      position: relative;
+      z-index: 1;
+      background: transparent !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    .pill-bar::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .pill-bar::before,
+    .main-nav.is-open,
     .float-dock {
       background: color-mix(in srgb, var(--surf-high) 62%, transparent) !important;
       -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
@@ -1824,7 +1843,8 @@ transform-origin: center center;
       border: none !important;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04) !important;
     }
-    html[data-theme="dark"] .pill-bar,
+    html[data-theme="dark"] .pill-bar::before,
+    html[data-theme="dark"] .main-nav.is-open,
     html[data-theme="dark"] .float-dock {
       background: color-mix(in srgb, var(--surf-high) 58%, transparent) !important;
       -webkit-backdrop-filter: blur(20px) saturate(175%) !important;
