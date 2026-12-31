@@ -1815,20 +1815,22 @@ transform-origin: center center;
     }
   </style>
   <style id="exp-glass-navbar-css">
-    /* EXPERIMENT: Borderless Elevated Translucent + Blur Floating Top Bar (easily removable) */
-    .pill-bar {
-      background: color-mix(in srgb, color-mix(in srgb, var(--surf-highest) 90%, var(--pri)) 68%, transparent) !important;
+    /* EXPERIMENT: Borderless Translucent + Blur + Subtle Shadow for Top Bar & Bottom Dock (easily removable) */
+    .pill-bar,
+    .float-dock {
+      background: color-mix(in srgb, var(--surf-high) 62%, transparent) !important;
       -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
       backdrop-filter: blur(18px) saturate(165%) !important;
       border: none !important;
-      box-shadow: none !important;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04) !important;
     }
-    html[data-theme="dark"] .pill-bar {
-      background: color-mix(in srgb, color-mix(in srgb, var(--surf-highest) 88%, var(--pri)) 64%, transparent) !important;
+    html[data-theme="dark"] .pill-bar,
+    html[data-theme="dark"] .float-dock {
+      background: color-mix(in srgb, var(--surf-high) 58%, transparent) !important;
       -webkit-backdrop-filter: blur(20px) saturate(175%) !important;
       backdrop-filter: blur(20px) saturate(175%) !important;
       border: none !important;
-      box-shadow: none !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34), 0 1px 4px rgba(0, 0, 0, 0.22) !important;
     }
   </style>
 </head>
