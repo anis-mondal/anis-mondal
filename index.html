@@ -1815,8 +1815,7 @@ transform-origin: center center;
     }
   </style>
   <style id="exp-glass-navbar-css">
-    /* EXPERIMENT: Borderless Translucent + Blur + Subtle Shadow for Top Bar, Mobile Nav Popup & Bottom Dock */
-    /* Move .pill-bar backdrop-filter onto ::before so .main-nav.is-open isn't trapped inside a Backdrop Root */
+    /* OPTIMIZED: Lightweight Borderless Translucent Blur + Single Soft Shadow */
     .pill-bar {
       position: relative;
       z-index: 1;
@@ -1836,21 +1835,37 @@ transform-origin: center center;
     }
     .pill-bar::before,
     .main-nav.is-open,
-    .float-dock {
-      background: color-mix(in srgb, var(--surf-high) 62%, transparent) !important;
-      -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
-      backdrop-filter: blur(18px) saturate(165%) !important;
+    .float-dock.is-shown {
+      background: color-mix(in srgb, var(--surf-high) 68%, transparent) !important;
+      -webkit-backdrop-filter: blur(13px) !important;
+      backdrop-filter: blur(13px) !important;
       border: none !important;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04) !important;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08) !important;
+      transform: translateZ(0);
+      contain: layout paint style;
+    }
+    .float-dock:not(.is-shown) {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      box-shadow: none !important;
     }
     html[data-theme="dark"] .pill-bar::before,
     html[data-theme="dark"] .main-nav.is-open,
-    html[data-theme="dark"] .float-dock {
-      background: color-mix(in srgb, var(--surf-high) 58%, transparent) !important;
-      -webkit-backdrop-filter: blur(20px) saturate(175%) !important;
-      backdrop-filter: blur(20px) saturate(175%) !important;
+    html[data-theme="dark"] .float-dock.is-shown {
+      background: color-mix(in srgb, var(--surf-high) 64%, transparent) !important;
+      -webkit-backdrop-filter: blur(14px) !important;
+      backdrop-filter: blur(14px) !important;
       border: none !important;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34), 0 1px 4px rgba(0, 0, 0, 0.22) !important;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32) !important;
+    }
+    @media (prefers-reduced-transparency: reduce), (prefers-reduced-motion: reduce) {
+      .pill-bar::before,
+      .main-nav.is-open,
+      .float-dock.is-shown {
+        background: var(--surf-high) !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+      }
     }
   </style>
 </head>
