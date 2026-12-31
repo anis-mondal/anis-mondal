@@ -4,7 +4,7 @@
     size: 14.5,
     wght: 450,
     rond: 100,
-    wdth: 100,
+    wdth: 110,
     slnt: 0
   };
 
