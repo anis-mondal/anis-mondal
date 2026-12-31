@@ -1815,7 +1815,7 @@ transform-origin: center center;
     }
   </style>
   <style id="exp-glass-navbar-css">
-    /* Rich Borderless Frosted Glow for Top Bar, Mobile Nav Popup & Bottom Dock */
+    /* Rich Borderless Frosted Glow: Slightly Deeper in Light Mode, Unchanged in Dark Mode */
     .pill-bar {
       position: relative;
       z-index: 1;
@@ -1836,11 +1836,11 @@ transform-origin: center center;
     .pill-bar::before,
     .main-nav.is-open,
     .float-dock.is-shown {
-      background: color-mix(in srgb, var(--surf-high) 52%, transparent) !important;
-      -webkit-backdrop-filter: blur(22px) saturate(190%) brightness(1.04) !important;
-      backdrop-filter: blur(22px) saturate(190%) brightness(1.04) !important;
+      background: color-mix(in srgb, color-mix(in srgb, var(--surf-highest) 88%, var(--pri)) 58%, transparent) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(190%) brightness(0.97) !important;
+      backdrop-filter: blur(22px) saturate(190%) brightness(0.97) !important;
       border: none !important;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04) !important;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.09), 0 1px 4px rgba(0, 0, 0, 0.05) !important;
     }
     .float-dock:not(.is-shown) {
       -webkit-backdrop-filter: none !important;
