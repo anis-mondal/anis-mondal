@@ -7307,13 +7307,39 @@ transform-origin: center center;
   let loaded = false, data = null, loadPromise = null, curRg = 'monthly';
   const cy = () => Math.max(innerHeight, sh.offsetHeight || innerHeight) + 32;
 
+  let stagTimer = 0;
+  function clearStagger() {
+    if (stagTimer) { clearTimeout(stagTimer); stagTimer = 0; }
+    sh.querySelectorAll('.gs-ent').forEach((sec) => {
+      try { if (sec.getAnimations) sec.getAnimations().forEach(a => a.cancel()); } catch {}
+      sec.style.opacity = '';
+      sec.style.transform = '';
+    });
+  }
   function playStagger() {
+    clearStagger();
     if (RM) return;
-    sh.querySelectorAll('.gs-ent').forEach((sec, i) => {
-      sec.animate(
-        [{ opacity: 0, transform: 'translate3d(0,22px,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }],
-        { duration: 480, delay: 65 + i * 70, easing: 'cubic-bezier(0.22, 1.18, 0.36, 1)', fill: 'both' }
-      );
+    requestAnimationFrame(() => {
+      if (!open) return;
+      sh.querySelectorAll('.gs-ent').forEach((sec, i) => {
+        try {
+          const anim = sec.animate(
+            [{ opacity: 0, transform: 'translate3d(0,18px,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }],
+            { duration: 420, delay: 45 + i * 60, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }
+          );
+          anim.onfinish = anim.oncancel = () => { sec.style.opacity = ''; sec.style.transform = ''; };
+        } catch {
+          sec.style.opacity = ''; sec.style.transform = '';
+        }
+      });
+      stagTimer = setTimeout(() => {
+        stagTimer = 0;
+        if (!open) return;
+        sh.querySelectorAll('.gs-ent').forEach((sec) => {
+          try { if (sec.getAnimations) sec.getAnimations().forEach(a => { if (a.playState !== 'finished') a.finish(); }); } catch {}
+          sec.style.opacity = ''; sec.style.transform = '';
+        });
+      }, 720);
     });
   }
   function paintSh() {
@@ -7321,6 +7347,7 @@ transform-origin: center center;
     bd.style.opacity = Math.max(0, Math.min(1, 1 - Math.max(0, y) / Math.max(240, cy() * 0.85))).toFixed(3);
   }
   function hideSh() {
+    clearStagger();
     sh.classList.remove('on'); bd.classList.remove('on');
     sh.setAttribute('aria-hidden', 'true'); bd.setAttribute('aria-hidden', 'true');
     document.documentElement.style.overflow = '';
@@ -7342,6 +7369,7 @@ transform-origin: center center;
     if (!open) {
       open = true; langEngMain.resetPin(); langEngRepo.resetPin(); y = cy(); vy = 0; ty = 0;
       sh.classList.add('on'); bd.classList.add('on');
+      void sh.offsetHeight;
       sh.setAttribute('aria-hidden', 'false'); bd.setAttribute('aria-hidden', 'false');
       document.documentElement.style.overflow = 'hidden';
       try { if (!history.state || !history.state.ghSheet) { history.pushState({ ghSheet: true }, ''); hPush = true; } } catch {}
