@@ -2005,12 +2005,12 @@ transform-origin: center center;
     }
   </style>
   <style id="gh-graph-zoom-css">
-    /* Material 3 Expressive Connected 3-Button Zoom Group under "Tap a bar" */
+    /* Material 3 Expressive Connected 3-Button Zoom Group (matching Shuffle toolbar style) */
     .gs-ch-r {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 7px;
+      gap: 8px;
       flex: none;
     }
     .gs-zgrp {
@@ -2019,41 +2019,54 @@ transform-origin: center center;
       gap: 3px;
     }
     .gs-zb {
-      width: 34px;
-      height: 30px;
+      width: 38px;
+      height: 34px;
       border: 0;
       padding: 0;
       display: inline-grid;
       place-items: center;
       cursor: pointer;
-      background: var(--g-c2);
-      color: var(--g-i);
+      background: color-mix(in srgb, var(--sec-c) 82%, var(--g-c2));
+      color: var(--on-sec-c);
       border-radius: 8px;
       -webkit-tap-highlight-color: transparent;
-      transition: background-color 0.2s ease, opacity 0.22s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: background-color 0.22s ease, color 0.22s ease, opacity 0.22s ease;
     }
-    .gs-zb:first-child { border-radius: 999px 7px 7px 999px; width: 36px; }
-    .gs-zb:last-child  { border-radius: 7px 999px 999px 7px; width: 36px; }
-    .gs-zb:active:not(:disabled) { transform: scale(0.9); }
-    .gs-zb svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .gs-zb:first-child { border-radius: 999px 8px 8px 999px; width: 41px; }
+    .gs-zb:last-child  { border-radius: 8px 999px 999px 8px; width: 41px; }
+    .gs-zb svg {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transform-origin: 50% 50%;
+      will-change: transform;
+    }
     .gs-zb.is-dim,
     .gs-zb:disabled {
       opacity: 0.36;
       cursor: default;
     }
     .gs-zb.is-lit {
-      background: var(--g-as);
-      color: var(--g-asf);
+      background: var(--pri-c);
+      color: var(--on-pri-c);
     }
 
-    /* Smooth zoom transitions for bars & All-Time wave */
+    /* Smooth zoom & breathing room so top count pill and bottom date pill never clip */
     .gs-ps {
       position: relative;
       touch-action: pan-x pan-y;
     }
     .gs-ps .gs-wb {
       position: relative;
+      padding-top: 28px;
+      padding-bottom: 4px;
+      box-sizing: border-box;
       transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
     }
     .gs-ps.is-pinching .gs-wb,
     .gs-ps.is-pinching * {
@@ -2062,40 +2075,48 @@ transform-origin: center center;
     .gs-ps .gs-ws path#gs-wl {
       vector-effect: non-scaling-stroke;
     }
+    /* Hide stretched native SVG dot when crisp HTML guide is used */
+    .gs-ps .gs-wp {
+      opacity: 0 !important;
+      pointer-events: none;
+    }
 
-    /* All-Time vertical dotted guide line & floating count pill */
+    /* All-Time exact-aligned guide: rounded pill-dashes + top count pill + exact curve dot + bottom tertiary date pill */
     .gs-wguide {
       position: absolute;
-      top: 0;
-      bottom: 22px;
+      inset: 0;
       pointer-events: none;
-      z-index: 4;
-      transform: translateX(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      z-index: 5;
       opacity: 0;
-      transition: opacity 0.18s ease, left 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.16s ease;
     }
     .gs-wguide.on { opacity: 1; }
-    .gs-wg-pill {
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--g-as);
-      color: var(--g-asf);
-      font-size: 0.74rem;
-      font-weight: 820;
-      line-height: 1.25;
-      white-space: nowrap;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
-      font-variant-numeric: tabular-nums;
-      transform: translateY(-2px);
-    }
     .gs-wg-line {
-      width: 0;
-      flex: 1;
-      border-left: 1.8px dashed color-mix(in srgb, var(--g-a) 68%, var(--g-m));
-      margin-top: 2px;
+      position: absolute;
+      width: 4px;
+      transform: translateX(-50%);
+      overflow: visible;
+    }
+    .gs-wg-line line {
+      stroke: color-mix(in srgb, var(--g-a) 72%, var(--g-m));
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-dasharray: 4.2 5.4;
+    }
+    .gs-wg-pill {
+      position: absolute;
+      top: 2px;
+      transform: translateX(-50%);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--pri-c);
+      color: var(--on-pri-c);
+      font-size: 0.70rem;
+      font-weight: 840;
+      line-height: 1.3;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+      font-variant-numeric: tabular-nums;
     }
     .gs-wg-dot {
       position: absolute;
@@ -2104,10 +2125,23 @@ transform-origin: center center;
       border-radius: 50%;
       background: var(--g-a);
       border: 2.5px solid var(--g-c);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-a) 26%, transparent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-a) 28%, transparent);
       transform: translate(-50%, -50%);
-      left: 50%;
-      pointer-events: none;
+    }
+    .gs-wg-date {
+      position: absolute;
+      bottom: 0;
+      transform: translateX(-50%);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--ter-c);
+      color: var(--on-ter-c);
+      font-size: 0.68rem;
+      font-weight: 820;
+      line-height: 1.25;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+      font-variant-numeric: tabular-nums;
     }
   </style>
 </head>
@@ -8546,6 +8580,7 @@ transform-origin: center center;
   const plot = document.getElementById('gs-ps') || document.querySelector('.gs-ps');
   const card = plot && plot.closest('.gs-cgr');
   if (!gtip || !plot || !card) return;
+  const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // 1. Mount Material 3 Expressive 3-button connected group under "Tap a bar"
   let wrap = card.querySelector('.gs-ch-r');
@@ -8575,9 +8610,54 @@ transform-origin: center center;
   const btnRst = document.getElementById('gs-zrst');
   const btnIn  = document.getElementById('gs-zin');
 
+  // 2. True 2nd-order Spring-Physics Icon Animator
+  const iconAnims = new WeakMap();
+  function springIcon(btn, mode) {
+    if (RM || !btn) return;
+    const svg = btn.querySelector('svg');
+    if (!svg) return;
+    const prev = iconAnims.get(svg);
+    if (prev) cancelAnimationFrame(prev.raf);
+
+    const st = mode === 'spin'
+      ? { raf: 0, last: performance.now(), p: 0, v: 0, target: -360, k: 150, d: 13.5, isSpin: true }
+      : { raf: 0, last: performance.now(), p: 1, v: mode === 'grow' ? 6.2 : -5.6, target: 1, k: 270, d: 14.5, isSpin: false };
+    iconAnims.set(svg, st);
+
+    const tick = (now) => {
+      const fdt = Math.min(0.036, Math.max(0.002, (now - st.last) / 1000));
+      st.last = now;
+      let rem = fdt;
+      while (rem > 0) {
+        const dt = Math.min(0.004, rem); rem -= dt;
+        st.v += ((st.target - st.p) * st.k - st.v * st.d) * dt;
+        st.p += st.v * dt;
+      }
+      if (st.isSpin) {
+        svg.style.transform = `rotate(${st.p.toFixed(2)}deg)`;
+        if (Math.abs(st.target - st.p) < 0.35 && Math.abs(st.v) < 1.5) {
+          svg.style.transform = '';
+          iconAnims.delete(svg);
+          return;
+        }
+      } else {
+        const sc = Math.max(0.55, Math.min(1.48, st.p));
+        svg.style.transform = `scale(${sc.toFixed(3)})`;
+        if (Math.abs(1 - st.p) < 0.004 && Math.abs(st.v) < 0.03) {
+          svg.style.transform = '';
+          iconAnims.delete(svg);
+          return;
+        }
+      }
+      st.raf = requestAnimationFrame(tick);
+    };
+    st.raf = requestAnimationFrame(tick);
+  }
+
   const MIN_Z = 0.65, MAX_Z = 3.5;
   const STEPS = [0.65, 0.82, 1.0, 1.32, 1.72, 2.2, 2.8, 3.5];
   let zoom = 1.0;
+  let activeHit = null;
 
   function syncBtns() {
     const isDef = Math.abs(zoom - 1.0) < 0.03;
@@ -8672,6 +8752,10 @@ transform-origin: center center;
       wb.style.width = Math.round(+wb.dataset.baseW * z) + 'px';
       const svg = wb.querySelector('.gs-ws');
       if (svg) svg.style.width = '100%';
+      if (activeHit && wb.contains(activeHit)) {
+        requestAnimationFrame(() => positionWaveGuide(activeHit));
+        setTimeout(() => { if (activeHit && wb.contains(activeHit)) positionWaveGuide(activeHit); }, 255);
+      }
     } else {
       const inner = plot.firstElementChild;
       if (inner) {
@@ -8706,26 +8790,28 @@ transform-origin: center center;
 
   btnIn.addEventListener('click', (e) => {
     e.stopPropagation();
+    springIcon(btnIn, 'grow');
     applyZoom(STEPS.find(s => s > zoom + 0.04) || MAX_Z);
   });
   btnOut.addEventListener('click', (e) => {
     e.stopPropagation();
+    springIcon(btnOut, 'shrink');
     applyZoom([...STEPS].reverse().find(s => s < zoom - 0.04) || MIN_Z);
   });
   btnRst.addEventListener('click', (e) => {
     e.stopPropagation();
+    springIcon(btnRst, 'spin');
     applyZoom(1.0);
   });
 
   // Two-finger pinch-to-zoom on mobile + Ctrl/Trackpad pinch on desktop
-  let pinchDist0 = 0, pinchZ0 = 1, pinchMidX = 0, pinching = false;
+  let pinchDist0 = 0, pinchZ0 = 1, pinching = false;
   plot.addEventListener('touchstart', (e) => {
     if (e.touches.length === 2) {
       pinching = true;
       plot.classList.add('is-pinching');
       pinchDist0 = Math.max(16, Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY));
       pinchZ0 = zoom;
-      pinchMidX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
     }
   }, { passive: true });
 
@@ -8733,8 +8819,8 @@ transform-origin: center center;
     if (!pinching || e.touches.length !== 2) return;
     if (e.cancelable) e.preventDefault();
     const d = Math.max(16, Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY));
-    pinchMidX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
-    applyZoom(pinchZ0 * (d / pinchDist0), pinchMidX);
+    const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+    applyZoom(pinchZ0 * (d / pinchDist0), midX);
   }, { passive: false });
 
   const endPinch = () => { if (!pinching) return; pinching = false; plot.classList.remove('is-pinching'); };
@@ -8747,44 +8833,117 @@ transform-origin: center center;
     applyZoom(zoom * (e.deltaY < 0 ? 1.12 : 0.89), e.clientX);
   }, { passive: false });
 
-  // All-Time dotted vertical line + floating contribution count pill
+  // 3. Pixel-Exact All-Time Guide (rounded pill-dashes + top count pill + exact curve dot + bottom tertiary date pill)
   function clearWaveGuide() {
+    activeHit = null;
     const g = plot.querySelector('.gs-wguide');
     if (g) g.classList.remove('on');
   }
 
-  function showWaveGuide(circle) {
+  function positionWaveGuide(circle) {
     const wb = plot.querySelector('.gs-wb');
     const svg = wb && wb.querySelector('.gs-ws');
     if (!wb || !svg || !circle) return;
+
     const vb = (svg.getAttribute('viewBox') || '0 0 300 130').split(/\s+/).map(Number);
     const vbW = vb[2] || 300, vbH = vb[3] || 130;
     const cx = parseFloat(circle.getAttribute('cx')) || 0;
     const cy = parseFloat(circle.getAttribute('cy')) || 0;
 
+    const wbR = wb.getBoundingClientRect();
+    const svR = svg.getBoundingClientRect();
+    if (!svR.width || !svR.height || !wbR.width) return;
+
+    const px = (svR.left - wbR.left) + (cx / vbW) * svR.width;
+    const py = (svR.top - wbR.top) + (cy / vbH) * svR.height;
+    const svgTop = svR.top - wbR.top;
+    const svgBot = svR.bottom - wbR.top;
+
     let guide = wb.querySelector('.gs-wguide');
     if (!guide) {
       guide = document.createElement('div');
       guide.className = 'gs-wguide';
-      guide.innerHTML = '<span class="gs-wg-pill"></span><span class="gs-wg-line"></span><span class="gs-wg-dot"></span>';
+      guide.innerHTML =
+        '<svg class="gs-wg-line" aria-hidden="true"><line x1="2" y1="2" x2="2" y2="100%"/></svg>' +
+        '<span class="gs-wg-pill"></span>' +
+        '<span class="gs-wg-dot"></span>' +
+        '<span class="gs-wg-date"></span>';
       wb.appendChild(guide);
     }
 
+    const lineSvg = guide.querySelector('.gs-wg-line');
+    const topPill = guide.querySelector('.gs-wg-pill');
+    const dot = guide.querySelector('.gs-wg-dot');
+    const datePill = guide.querySelector('.gs-wg-date');
+
     const tipTxt = (gtip.textContent || '').trim();
     const mCnt = tipTxt.match(/^([\d,]+)/);
-    guide.querySelector('.gs-wg-pill').textContent = (mCnt ? mCnt[1] : tipTxt) || '0';
+    const mDate = tipTxt.match(/\(([^)]+)\)/);
+    const cntStr = (mCnt ? mCnt[1] : tipTxt) || '0';
+    const dateStr = (mDate ? mDate[1] : '').replace(/,\s*$/, '').trim();
 
-    guide.style.left = Math.max(4, Math.min(96, (cx / vbW) * 100)).toFixed(2) + '%';
-    guide.querySelector('.gs-wg-dot').style.top = Math.max(8, Math.min(96, (cy / vbH) * 100)).toFixed(2) + '%';
+    topPill.textContent = cntStr;
+    datePill.textContent = dateStr || 'Date';
+    datePill.style.display = dateStr ? '' : 'none';
+
+    const clampedTopX = Math.max(22, Math.min(wbR.width - 22, px));
+    const clampedDateX = Math.max(28, Math.min(wbR.width - 28, px));
+
+    const lineTop = Math.max(22, svgTop - 2);
+    const lineH = Math.max(12, svgBot - lineTop);
+    lineSvg.style.left = px.toFixed(1) + 'px';
+    lineSvg.style.top = lineTop.toFixed(1) + 'px';
+    lineSvg.style.height = lineH.toFixed(1) + 'px';
+
+    topPill.style.left = clampedTopX.toFixed(1) + 'px';
+    dot.style.left = px.toFixed(1) + 'px';
+    dot.style.top = py.toFixed(1) + 'px';
+    datePill.style.left = clampedDateX.toFixed(1) + 'px';
+
     guide.classList.add('on');
   }
 
+  // 4. Tap ANYWHERE on All-Time graph -> snap to nearest date point
+  let downX = 0, downY = 0, snapGuard = false;
+  plot.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; }, { passive: true });
+
   plot.addEventListener('click', (e) => {
-    const hit = e.target.closest && e.target.closest('.gs-wh');
-    if (hit) requestAnimationFrame(() => showWaveGuide(hit));
+    const wb = plot.querySelector('.gs-wb');
+    if (!wb || !wb.contains(e.target)) return;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 12) return;
+
+    const directHit = e.target.closest && e.target.closest('.gs-wh');
+    if (directHit) {
+      activeHit = directHit;
+      requestAnimationFrame(() => positionWaveGuide(directHit));
+      return;
+    }
+
+    if (snapGuard) return;
+    const svg = wb.querySelector('.gs-ws');
+    const hits = [...wb.querySelectorAll('.gs-wh')];
+    if (!svg || !hits.length) return;
+
+    const svR = svg.getBoundingClientRect();
+    const vb = (svg.getAttribute('viewBox') || '0 0 300 130').split(/\s+/).map(Number);
+    const vbW = vb[2] || 300;
+    const targetX = ((e.clientX - svR.left) / Math.max(1, svR.width)) * vbW;
+
+    let nearest = hits[0], bestD = Infinity;
+    for (const h of hits) {
+      const d = Math.abs((parseFloat(h.getAttribute('cx')) || 0) - targetX);
+      if (d < bestD) { bestD = d; nearest = h; }
+    }
+    if (nearest) {
+      snapGuard = true;
+      try { nearest.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); }
+      finally { snapGuard = false; }
+      activeHit = nearest;
+      requestAnimationFrame(() => positionWaveGuide(nearest));
+    }
   });
 
-  // Tap anywhere outside bars/points to deselect cleanly
+  // 5. Tap anywhere outside bars / wave graph to deselect cleanly
   function deselectAll() {
     let had = false;
     plot.querySelectorAll('.hi, .on, .is-active, .sel, .act').forEach((el) => {
@@ -8796,6 +8955,7 @@ transform-origin: center center;
     plot.querySelectorAll('.gs-wp[opacity="1"]').forEach((el) => { el.setAttribute('opacity', '0'); had = true; });
     const g = plot.querySelector('.gs-wguide.on');
     if (g) { g.classList.remove('on'); had = true; }
+    activeHit = null;
     if (had) {
       gtip.classList.remove('is-ter');
       gtip.textContent = plot.querySelector('.gs-wb') ? 'Tap a point' : 'Tap a bar';
@@ -8804,7 +8964,7 @@ transform-origin: center center;
 
   document.addEventListener('click', (e) => {
     if (!e.target) return;
-    if (e.target.closest('.gs-wh, [data-bi], .gs-bc, .gs-col, .gs-bf, .gs-bar, .gs-zgrp, #gs-rs')) return;
+    if (e.target.closest('.gs-wb, .gs-wh, [data-bi], .gs-bc, .gs-col, .gs-bf, .gs-bar, .gs-zgrp, #gs-rs')) return;
     deselectAll();
   });
 
