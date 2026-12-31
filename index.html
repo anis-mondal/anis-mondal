@@ -1902,6 +1902,29 @@ transform-origin: center center;
       color: var(--on-ter-c);
     }
   </style>
+  <style id="gh-stats-themed-css">
+    /* Theme-synced 4-card Material You palette for GitHub Insights Stats (Light & Dark, all 150 themes) */
+    html[data-accent] .gs-sh {
+      --st1-bg: var(--pri-c);
+      --st1-fg: var(--on-pri-c);
+      --st2-bg: var(--sec-c);
+      --st2-fg: var(--on-sec-c);
+      --st3-bg: var(--ter-c);
+      --st3-fg: var(--on-ter-c);
+      --st4-bg: color-mix(in srgb, var(--pri-c) 50%, var(--ter-c));
+      --st4-fg: color-mix(in srgb, var(--on-pri-c) 50%, var(--on-ter-c));
+    }
+    html[data-theme="dark"][data-accent] .gs-sh {
+      --st1-bg: var(--pri-c);
+      --st1-fg: var(--on-pri-c);
+      --st2-bg: var(--sec-c);
+      --st2-fg: var(--on-sec-c);
+      --st3-bg: var(--ter-c);
+      --st3-fg: var(--on-ter-c);
+      --st4-bg: color-mix(in srgb, var(--pri-c) 50%, var(--ter-c));
+      --st4-fg: color-mix(in srgb, var(--on-pri-c) 50%, var(--on-ter-c));
+    }
+  </style>
 </head>
 <body>
 
