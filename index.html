@@ -1815,7 +1815,7 @@ transform-origin: center center;
     }
   </style>
   <style id="exp-glass-navbar-css">
-    /* Rich Borderless Frosted Glow + Theme-Synced Nav Text + Mobile Touch-Only Frosted Pills */
+    /* Rich Borderless Frosted Glow + Theme-Synced Nav Text + Clean Instant Mobile Touch Pills */
     .pill-bar {
       position: relative;
       z-index: 1;
@@ -1833,7 +1833,9 @@ transform-origin: center center;
       z-index: -1;
       pointer-events: none;
     }
+    /* Keep backdrop-filter directly on .main-nav.is-open so blur renders immediately while opening */
     .pill-bar::before,
+    .main-nav.is-open,
     .float-dock.is-shown {
       background: color-mix(in srgb, color-mix(in srgb, var(--surf-highest) 88%, var(--pri)) 58%, transparent) !important;
       -webkit-backdrop-filter: blur(22px) saturate(190%) brightness(0.97) !important;
@@ -1847,6 +1849,7 @@ transform-origin: center center;
       box-shadow: none !important;
     }
     html[data-theme="dark"] .pill-bar::before,
+    html[data-theme="dark"] .main-nav.is-open,
     html[data-theme="dark"] .float-dock.is-shown {
       background: color-mix(in srgb, var(--surf-high) 48%, transparent) !important;
       -webkit-backdrop-filter: blur(24px) saturate(200%) brightness(1.08) !important;
@@ -1864,71 +1867,53 @@ transform-origin: center center;
       color: color-mix(in srgb, var(--pri) 78%, #ffffff) !important;
     }
 
-    /* Mobile-only popup backdrop (on ::before so child pills can blur independently) + Touch-only frosted pills */
+    /* Mobile-only touch pills: very transparent, minimal blur, zero shadow, zero press/scale animation */
     @media (max-width: 1040px) {
       .main-nav.is-open {
-        background: transparent !important;
-        -webkit-backdrop-filter: none !important;
-        backdrop-filter: none !important;
-        border: none !important;
-        box-shadow: none !important;
         gap: 4px !important;
       }
       .main-nav.is-open::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        z-index: -1;
-        pointer-events: none;
-        background: color-mix(in srgb, color-mix(in srgb, var(--surf-highest) 88%, var(--pri)) 58%, transparent) !important;
-        -webkit-backdrop-filter: blur(22px) saturate(190%) brightness(0.97) !important;
-        backdrop-filter: blur(22px) saturate(190%) brightness(0.97) !important;
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.09), 0 1px 4px rgba(0, 0, 0, 0.05) !important;
-      }
-      html[data-theme="dark"] .main-nav.is-open::before {
-        background: color-mix(in srgb, var(--surf-high) 48%, transparent) !important;
-        -webkit-backdrop-filter: blur(24px) saturate(200%) brightness(1.08) !important;
-        backdrop-filter: blur(24px) saturate(200%) brightness(1.08) !important;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34), 0 1px 4px rgba(0, 0, 0, 0.22) !important;
+        display: none !important;
       }
       .main-nav.is-open a {
-        position: relative;
-        z-index: 1;
         border-radius: 999px !important;
         background: transparent !important;
         -webkit-backdrop-filter: none !important;
         backdrop-filter: none !important;
+        box-shadow: none !important;
+        transform: none !important;
+        transition: none !important;
         -webkit-tap-highlight-color: transparent;
-        transition: background-color 0.16s ease, color 0.16s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease !important;
       }
-      /* Light mode touched pill: higher blur, less transparency, slightly deeper/darker than popup */
+      /* Light mode touched pill: very transparent, subtle darker tint, minimal blur, no shadow/animation */
       .main-nav.is-open a:active,
       .main-nav.is-open a.is-touch,
       .main-nav.is-open a:focus-visible {
-        background: color-mix(in srgb, color-mix(in srgb, var(--pri-c) 46%, color-mix(in srgb, var(--surf-highest) 78%, var(--pri))) 78%, transparent) !important;
-        -webkit-backdrop-filter: blur(30px) saturate(210%) brightness(0.94) !important;
-        backdrop-filter: blur(30px) saturate(210%) brightness(0.94) !important;
+        background: color-mix(in srgb, var(--pri) 18%, transparent) !important;
+        -webkit-backdrop-filter: blur(4px) !important;
+        backdrop-filter: blur(4px) !important;
         color: color-mix(in srgb, var(--on-pri-c) 86%, #000000) !important;
-        transform: scale(0.985);
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+        box-shadow: none !important;
+        transform: none !important;
+        transition: none !important;
       }
-      /* Dark mode touched pill: higher blur, less transparency, slightly brighter than popup */
+      /* Dark mode touched pill: very transparent, subtle brighter tint, minimal blur, no shadow/animation */
       html[data-theme="dark"] .main-nav.is-open a:active,
       html[data-theme="dark"] .main-nav.is-open a.is-touch,
       html[data-theme="dark"] .main-nav.is-open a:focus-visible {
-        background: color-mix(in srgb, color-mix(in srgb, var(--pri-c) 52%, var(--surf-highest)) 74%, transparent) !important;
-        -webkit-backdrop-filter: blur(32px) saturate(220%) brightness(1.16) !important;
-        backdrop-filter: blur(32px) saturate(220%) brightness(1.16) !important;
+        background: color-mix(in srgb, var(--pri) 20%, transparent) !important;
+        -webkit-backdrop-filter: blur(4px) !important;
+        backdrop-filter: blur(4px) !important;
         color: color-mix(in srgb, var(--on-pri-c) 82%, #ffffff) !important;
-        transform: scale(0.985);
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+        box-shadow: none !important;
+        transform: none !important;
+        transition: none !important;
       }
     }
 
     @media (prefers-reduced-transparency: reduce), (prefers-reduced-motion: reduce) {
       .pill-bar::before,
-      .main-nav.is-open::before,
+      .main-nav.is-open,
       .float-dock.is-shown {
         background: var(--surf-high) !important;
         -webkit-backdrop-filter: none !important;
