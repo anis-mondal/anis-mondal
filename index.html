@@ -1980,6 +1980,30 @@ transform-origin: center center;
       --st4-fg: color-mix(in srgb, var(--on-pri-c) 50%, var(--on-ter-c));
     }
   </style>
+  <style id="gh-no-sbar-css">
+    /* Remove custom progress bars & native scrollbars on GitHub Insights Heatmap & Graphs */
+    .gs-sbar {
+      display: none !important;
+    }
+    .gs-hs,
+    .gs-ps {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .gs-hs::-webkit-scrollbar,
+    .gs-ps::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+    .gs-hs.is-dragging,
+    .gs-ps.is-dragging {
+      cursor: grabbing !important;
+    }
+  </style>
 </head>
 <body>
 
@@ -8345,6 +8369,69 @@ transform-origin: center center;
   }, { passive: true });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => nav.addEventListener(ev, clear, { passive: true }));
   window.addEventListener('pointerup', clear, { passive: true });
+})();
+  </script>
+  <script id="gh-drag-scroll-js">
+(() => {
+  function enableMouseDrag(el) {
+    if (!el || el.dataset.dragBound) return;
+    el.dataset.dragBound = '1';
+    let down = false, moved = false, startX = 0, startSL = 0;
+    let lastX = 0, lastT = 0, vx = 0, raf = 0, suppressClick = false;
+
+    const stopMom = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
+    const runMom = () => {
+      vx *= 0.92;
+      if (Math.abs(vx) < 0.35) { raf = 0; return; }
+      el.scrollLeft -= vx;
+      raf = requestAnimationFrame(runMom);
+    };
+
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      stopMom();
+      down = true; moved = false; suppressClick = false;
+      startX = lastX = e.clientX;
+      startSL = el.scrollLeft;
+      lastT = performance.now();
+      vx = 0;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 4) {
+        moved = true;
+        el.classList.add('is-dragging');
+      }
+      if (!moved) return;
+      el.scrollLeft = startSL - dx;
+      const now = performance.now();
+      const dt = Math.max(4, now - lastT);
+      vx = vx * 0.4 + ((e.clientX - lastX) / dt) * 16 * 0.6;
+      lastX = e.clientX;
+      lastT = now;
+    }, { passive: true });
+
+    const end = () => {
+      if (!down) return;
+      down = false;
+      el.classList.remove('is-dragging');
+      if (moved) {
+        suppressClick = true;
+        setTimeout(() => { suppressClick = false; }, 60);
+        if (Math.abs(vx) > 0.6) raf = requestAnimationFrame(runMom);
+      }
+    };
+    window.addEventListener('pointerup', end, { passive: true });
+    window.addEventListener('pointercancel', end, { passive: true });
+
+    el.addEventListener('click', (e) => {
+      if (suppressClick) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+  }
+
+  document.querySelectorAll('.gs-hs, .gs-ps').forEach(enableMouseDrag);
 })();
   </script>
 </body>
