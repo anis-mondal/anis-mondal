@@ -2074,14 +2074,24 @@ transform-origin: center center;
     /* Smooth zoom & breathing room for All-Time top count pill */
     .gs-ps {
       position: relative;
+      height: auto !important;
+      max-height: none !important;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
       touch-action: pan-x pan-y;
     }
     .gs-ps .gs-wb {
       position: relative;
-      padding-top: 28px;
+      height: auto !important;
+      padding-top: 24px;
+      padding-bottom: 4px;
       box-sizing: border-box;
       transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       cursor: pointer;
+    }
+    .gs-ps .gs-wx {
+      padding-bottom: 2px;
+      line-height: 1.3;
     }
     .gs-ps.is-pinching .gs-wb,
     .gs-ps.is-pinching * {
@@ -7296,8 +7306,8 @@ transform-origin: center center;
             <div class="gs-sbar" id="gs-pbar"><span class="gs-sth" id="gs-pth"></span></div>
             <div class="gs-seg" id="gs-rs" role="tablist" aria-label="Graph timeframe">
               <span class="gs-th" aria-hidden="true"></span>
-              <button type="button" class="gs-sb" role="tab" data-rg="monthly" aria-selected="true">Monthly</button>
-              <button type="button" class="gs-sb" role="tab" data-rg="yearly" aria-selected="false">Yearly</button>
+              <button type="button" class="gs-sb" role="tab" data-rg="monthly" aria-selected="false">Monthly</button>
+              <button type="button" class="gs-sb" role="tab" data-rg="yearly" aria-selected="true">Yearly</button>
               <button type="button" class="gs-sb" role="tab" data-rg="alltime" aria-selected="false">All Time</button>
             </div>
           </div>
@@ -7545,7 +7555,7 @@ transform-origin: center center;
   // 4. Bottom Sheet Spring Physics & Drag-to-Dismiss
   let open = false, hPush = false, y = 900, vy = 0, ty = 900, raf = 0, lt = 0;
   let drg = false, sy = 0, ly = 0, lpt = 0, dv = 0, pid = -1, spid = -1, spy = 0;
-  let loaded = false, data = null, loadPromise = null, curRg = 'monthly';
+  let loaded = false, data = null, loadPromise = null, curRg = 'yearly';
   const cy = () => Math.max(innerHeight, sh.offsetHeight || innerHeight) + 32;
 
   let stagTimer = 0;
@@ -9017,7 +9027,7 @@ transform-origin: center center;
     new MutationObserver(() => {
       const isOn = sh.classList.contains('on');
       if (isOn && !wasOn) {
-        const mBtn = document.querySelector('#gs-rs .gs-sb[data-rg="monthly"]');
+        const mBtn = document.querySelector('#gs-rs .gs-sb[data-rg="yearly"]');
         if (mBtn && mBtn.getAttribute('aria-selected') !== 'true') {
           setTimeout(() => mBtn.click(), 60);
         }
