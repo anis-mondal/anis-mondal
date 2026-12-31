@@ -1866,6 +1866,20 @@ transform-origin: center center;
       }
     }
   </style>
+  <style id="gh-lang-dual-css">
+    .gs-lg{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;max-width:100%;margin-top:10px}
+    .gs-ldesk,.gs-lhd{display:none}
+    .gs-lg .gs-pn{margin-top:0!important}
+    .gs-lrc{font-size:.78rem;font-weight:700;color:var(--g-m);margin-right:8px}
+    @media(min-width:840px){
+      .gs-lg{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+      .gs-ldesk{display:flex}
+      .gs-lhd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:-2px}
+      .gs-lhd h4{margin:0;font-size:1.05rem;font-weight:840;font-variation-settings:"wght" 800,"ROND" 100}
+      .gs-lhd span{font-size:.8rem;color:var(--g-m);font-weight:660}
+      .gs-lg .gs-pn{justify-content:space-between}
+    }
+  </style>
 </head>
 <body>
 
@@ -6963,12 +6977,24 @@ transform-origin: center center;
     </section>
     <section class="gs-ent" aria-labelledby="gs-lh">
       <div class="gs-shd"><h3 id="gs-lh">Top Languages</h3><p>Most-used languages across public repositories</p></div>
-      <div class="gs-pn" style="margin-top:10px">
-        <div class="gs-lb" id="gs-lb"></div>
-        <div class="gs-ll" id="gs-ll"></div>
-        <div class="gs-mp">
-          <div class="gs-mc ta"><div class="gs-mc-txt"><span class="gs-mv" id="gs-prim">—</span><span class="gs-ml">Primary language</span></div></div>
-          <div class="gs-mc tb"><div class="gs-mc-txt"><span class="gs-mv" id="gs-lt">—</span><span class="gs-ml">Languages used</span></div></div>
+      <div class="gs-lg">
+        <div class="gs-pn">
+          <div class="gs-lhd"><h4>By Code Volume</h4><span>Weighted by code size</span></div>
+          <div class="gs-lb" id="gs-lb"></div>
+          <div class="gs-ll" id="gs-ll"></div>
+          <div class="gs-mp">
+            <div class="gs-mc ta"><div class="gs-mc-txt"><span class="gs-mv" id="gs-prim">—</span><span class="gs-ml">Primary language</span></div></div>
+            <div class="gs-mc tb"><div class="gs-mc-txt"><span class="gs-mv" id="gs-lt">—</span><span class="gs-ml">Languages used</span></div></div>
+          </div>
+        </div>
+        <div class="gs-pn gs-ldesk" id="gs-lrepo-card">
+          <div class="gs-lhd"><h4>By Repositories</h4><span>Counted across public repos</span></div>
+          <div class="gs-lb" id="gs-lbr"></div>
+          <div class="gs-ll" id="gs-llr"></div>
+          <div class="gs-mp">
+            <div class="gs-mc ta"><div class="gs-mc-txt"><span class="gs-mv" id="gs-prim-r">—</span><span class="gs-ml">Top repo language</span></div></div>
+            <div class="gs-mc tb"><div class="gs-mc-txt"><span class="gs-mv" id="gs-lt-r">—</span><span class="gs-ml">Tagged repos</span></div></div>
+          </div>
         </div>
       </div>
     </section>
@@ -7143,47 +7169,116 @@ transform-origin: center center;
     el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { clearTimeout(s.tm); setStatTarget(el, 0); } });
   });
 
-  // 3. Top Languages Bar Segment 60fps Spring Vertical Height Engine
-  let langStates = [], langRaf = 0, langLt = 0, pinnedLang = -1;
-  function paintLangSeg(st, total) {
-    const h = Math.max(16, Math.min(46, st.h));
-    st.el.style.height = `${h.toFixed(2)}px`;
-    const extra = Math.max(0, (h - 24) / 16);
-    const inR = (7 + extra * 3.5).toFixed(1), outR = (13 + extra * 5).toFixed(1);
-    if (total === 1) st.el.style.borderRadius = `${outR}px`;
-    else if (st.i === 0) st.el.style.borderRadius = `${outR}px ${inR}px ${inR}px ${outR}px`;
-    else if (st.i === total - 1) st.el.style.borderRadius = `${inR}px ${outR}px ${outR}px ${inR}px`;
-    else st.el.style.borderRadius = `${inR}px`;
-  }
-  function stepLangSprings(now) {
-    const fdt = Math.min(0.036, Math.max(0.002, (now - langLt) / 1000)); langLt = now; let any = false;
-    const tot = langStates.length;
-    for (const st of langStates) {
-      let rem = fdt;
-      while (rem > 0) { const dt = Math.min(0.004, rem); rem -= dt; st.v += ((st.th - st.h) * 260 - st.v * 15.2) * dt; st.h += st.v * dt; }
-      if (Math.abs(st.th - st.h) < 0.08 && Math.abs(st.v) < 0.6) { st.h = st.th; st.v = 0; }
-      else any = true;
-      paintLangSeg(st, tot);
+  // 3. Top Languages Bar Segment 60fps Spring Vertical Height Engine (Dual-Card Support)
+  function createLangBarEngine(barId, listId) {
+    let states = [], raf = 0, lt = 0, pinned = -1;
+    function paint(st, total) {
+      const h = Math.max(18, Math.min(38, st.h));
+      st.el.style.height = `${h.toFixed(2)}px`;
+      const extra = Math.max(0, (h - 24) / 7);
+      const inR = (7 + extra * 2.2).toFixed(1), outR = (13 + extra * 2.8).toFixed(1);
+      if (total === 1) st.el.style.borderRadius = `${outR}px`;
+      else if (st.i === 0) st.el.style.borderRadius = `${outR}px ${inR}px ${inR}px ${outR}px`;
+      else if (st.i === total - 1) st.el.style.borderRadius = `${inR}px ${outR}px ${outR}px ${inR}px`;
+      else st.el.style.borderRadius = `${inR}px`;
     }
-    langRaf = any ? requestAnimationFrame(stepLangSprings) : 0;
+    function step(now) {
+      const fdt = Math.min(0.036, Math.max(0.002, (now - lt) / 1000)); lt = now; let any = false;
+      const tot = states.length;
+      for (const st of states) {
+        let rem = fdt;
+        while (rem > 0) { const dt = Math.min(0.004, rem); rem -= dt; st.v += ((st.th - st.h) * 260 - st.v * 16.0) * dt; st.h += st.v * dt; }
+        if (Math.abs(st.th - st.h) < 0.08 && Math.abs(st.v) < 0.6) { st.h = st.th; st.v = 0; }
+        else any = true;
+        paint(st, tot);
+      }
+      raf = any ? requestAnimationFrame(step) : 0;
+    }
+    function focus(idx) {
+      const bar = $(barId), list = $(listId);
+      if (!bar || !list) return;
+      bar.querySelectorAll('.gs-ls').forEach(el => {
+        const i = +el.dataset.li;
+        el.classList.toggle('hi', idx >= 0 && i === idx);
+        el.classList.toggle('dim', idx >= 0 && i !== idx);
+      });
+      list.querySelectorAll('.gs-lr').forEach(el => el.classList.toggle('hi', idx >= 0 && +el.dataset.li === idx));
+      const tot = states.length;
+      states.forEach(st => {
+        st.th = idx < 0 ? 24 : (st.i === idx ? 31 : 22);
+        if (RM) { st.h = st.th; st.v = 0; paint(st, tot); }
+      });
+      if (!RM && !raf && tot) { lt = performance.now(); raf = requestAnimationFrame(step); }
+    }
+    function render(langs, showCount) {
+      const bar = $(barId), list = $(listId);
+      if (!bar || !list) return;
+      cancelAnimationFrame(raf); raf = 0; states = [];
+      if (!langs.length) { bar.innerHTML = ''; list.innerHTML = '<div style="color:var(--g-m);font-size:.88rem">No language data.</div>'; return; }
+      const sum = langs.reduce((a, l) => a + (+l.pct || 0), 0) || 1;
+      bar.innerHTML = langs.map((l, i) => `<span class="gs-ls" data-li="${i}" style="flex:${Math.max(4, (+l.pct / sum) * 100).toFixed(2)};background:${langColor(l.name, i)}" title="${l.name}: ${showCount && l.count ? l.count + ' repos · ' : ''}${l.pct}%"></span>`).join('');
+      list.innerHTML = langs.map((l, i) => `<div class="gs-lr" data-li="${i}"><span class="gs-lf"><i class="gs-dt" style="background:${langColor(l.name, i)}"></i><span>${l.name}</span></span><span class="gs-lp">${showCount && l.count ? `<span class="gs-lrc">${l.count} ${l.count === 1 ? 'repo' : 'repos'}</span>` : ''}${(+l.pct).toFixed(1)}%</span></div>`).join('');
+      states = [...bar.querySelectorAll('.gs-ls')].map((el, i) => ({ el, i, h: 24, v: 0, th: 24 }));
+      if (!RM) {
+        bar.querySelectorAll('.gs-ls').forEach((seg, i) => {
+          seg.animate([{ transform: 'scaleX(0.15)', opacity: 0 }, { transform: 'scaleX(1)', opacity: 1 }],
+            { duration: 500, delay: 80 + i * 50, easing: 'cubic-bezier(0.34, 1.45, 0.64, 1)', fill: 'both' });
+        });
+      }
+      if (pinned >= 0 && pinned < states.length) focus(pinned);
+      [bar, list].forEach(bx => {
+        bx.onpointerover = (e) => { if (e.pointerType !== 'mouse') return; const t = e.target.closest('[data-li]'); if (t) focus(+t.dataset.li); };
+        bx.onpointerout = (e) => { if (e.pointerType !== 'mouse') return; focus(pinned); };
+        bx.onclick = (e) => { const t = e.target.closest('[data-li]'); if (!t) return; const idx = +t.dataset.li; pinned = (pinned === idx) ? -1 : idx; vibe(7); focus(pinned); };
+      });
+    }
+    return { render, resetPin() { pinned = -1; } };
   }
-  function focusLang(idx) {
-    const bar = $('gs-lb'), list = $('gs-ll');
-    if (!bar || !list) return;
-    bar.querySelectorAll('.gs-ls').forEach(el => {
-      const i = +el.dataset.li;
-      el.classList.toggle('hi', idx >= 0 && i === idx);
-      el.classList.toggle('dim', idx >= 0 && i !== idx);
+  const langEngMain = createLangBarEngine('gs-lb', 'gs-ll');
+  const langEngRepo = createLangBarEngine('gs-lbr', 'gs-llr');
+  let repoLangCache = null, repoLangLoading = null;
+  function buildRepoLangStats(repos) {
+    const counts = {}; let tagged = 0;
+    (Array.isArray(repos) ? repos : []).forEach(r => {
+      if (!r || r.private || !r.language) return;
+      counts[r.language] = (counts[r.language] || 0) + 1;
+      tagged++;
     });
-    list.querySelectorAll('.gs-lr').forEach(el => el.classList.toggle('hi', idx >= 0 && +el.dataset.li === idx));
-    const tot = langStates.length;
-    langStates.forEach(st => {
-      st.th = idx < 0 ? 24 : (st.i === idx ? 40 : 20);
-      if (RM) { st.h = st.th; st.v = 0; paintLangSeg(st, tot); }
-    });
-    if (!RM && !langRaf && tot) { langLt = performance.now(); langRaf = requestAnimationFrame(stepLangSprings); }
+    if (!tagged) return null;
+    const top = Object.entries(counts)
+      .sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0]))
+      .slice(0, 5)
+      .map(([name, count]) => ({ name, count, pct: +((count * 100) / tagged).toFixed(1) }));
+    return { top, tagged };
   }
-
+  function getRepoLangStatsAsync() {
+    if (repoLangCache) return Promise.resolve(repoLangCache);
+    if (Array.isArray(window.__allPublicRepos) && window.__allPublicRepos.length) {
+      repoLangCache = buildRepoLangStats(window.__allPublicRepos);
+      if (repoLangCache) return Promise.resolve(repoLangCache);
+    }
+    try {
+      const k = 'anis-gh:https://api.github.com/users/' + U + '/repos?type=public&sort=updated&per_page=100';
+      const c = JSON.parse(localStorage.getItem(k) || 'null');
+      if (c && Array.isArray(c.d) && c.d.length) {
+        repoLangCache = buildRepoLangStats(c.d);
+        if (repoLangCache) return Promise.resolve(repoLangCache);
+      }
+    } catch {}
+    if (repoLangLoading) return repoLangLoading;
+    repoLangLoading = (async () => {
+      try {
+        const r = await fetch(`https://api.github.com/users/${U}/repos?type=public&per_page=100`);
+        if (r.ok) { const st = buildRepoLangStats(await r.json()); if (st) { repoLangCache = st; return st; } }
+      } catch {}
+      try {
+        const r = await fetch('data/repos.json', { cache: 'no-cache' });
+        if (r.ok) { const d = await r.json(); const st = buildRepoLangStats(d && d.repos); if (st) { repoLangCache = st; return st; } }
+      } catch {}
+      return null;
+    })().finally(() => { repoLangLoading = null; });
+    return repoLangLoading;
+  }
   // 4. Bottom Sheet Spring Physics & Drag-to-Dismiss
   let open = false, hPush = false, y = 900, vy = 0, ty = 900, raf = 0, lt = 0;
   let drg = false, sy = 0, ly = 0, lpt = 0, dv = 0, pid = -1, spid = -1, spy = 0;
@@ -7223,7 +7318,7 @@ transform-origin: center center;
   }
   function openSh(focus = 'overview') {
     if (!open) {
-      open = true; pinnedLang = -1; y = cy(); vy = 0; ty = 0;
+      open = true; langEngMain.resetPin(); langEngRepo.resetPin(); y = cy(); vy = 0; ty = 0;
       sh.classList.add('on'); bd.classList.add('on');
       sh.setAttribute('aria-hidden', 'false'); bd.setAttribute('aria-hidden', 'false');
       document.documentElement.style.overflow = 'hidden';
@@ -7409,39 +7504,21 @@ transform-origin: center center;
   }
 
   function renderLangs(d) {
-    const bar = $('gs-lb'), list = $('gs-ll'), langs = (d.top_languages || []).slice(0, 5);
-    cancelAnimationFrame(langRaf); langRaf = 0; langStates = [];
-    if (!langs.length) { bar.innerHTML = ''; list.innerHTML = '<div style="color:var(--g-m);font-size:.88rem">No language data.</div>'; return; }
-    const sum = langs.reduce((a, l) => a + (+l.pct || 0), 0) || 1;
-    bar.innerHTML = langs.map((l, i) => `<span class="gs-ls" data-li="${i}" style="flex:${Math.max(4, (+l.pct / sum) * 100).toFixed(2)};background:${langColor(l.name, i)}" title="${l.name}: ${l.pct}%"></span>`).join('');
-    list.innerHTML = langs.map((l, i) => `<div class="gs-lr" data-li="${i}"><span class="gs-lf"><i class="gs-dt" style="background:${langColor(l.name, i)}"></i><span>${l.name}</span></span><span class="gs-lp">${(+l.pct).toFixed(1)}%</span></div>`).join('');
-    $('gs-prim').textContent = langs[0].name || '—';
-    $('gs-lt').textContent = String(d.total_languages || langs.length);
-    langStates = [...bar.querySelectorAll('.gs-ls')].map((el, i) => ({ el, i, h: 24, v: 0, th: 24 }));
-    if (!RM) {
-      bar.querySelectorAll('.gs-ls').forEach((seg, i) => {
-        seg.animate([{ transform: 'scaleX(0.15)', opacity: 0 }, { transform: 'scaleX(1)', opacity: 1 }],
-          { duration: 500, delay: 80 + i * 50, easing: 'cubic-bezier(0.34, 1.45, 0.64, 1)', fill: 'both' });
-      });
+    const langs = (d.top_languages || []).slice(0, 5);
+    langEngMain.render(langs, false);
+    if (langs.length) {
+      $('gs-prim').textContent = langs[0].name || '—';
+      $('gs-lt').textContent = String(d.total_languages || langs.length);
     }
-    if (pinnedLang >= 0 && pinnedLang < langStates.length) focusLang(pinnedLang);
-    [bar, list].forEach(bx => {
-      bx.onpointerover = (e) => {
-        if (e.pointerType !== 'mouse') return;
-        const t = e.target.closest('[data-li]');
-        if (t) focusLang(+t.dataset.li);
-      };
-      bx.onpointerout = (e) => {
-        if (e.pointerType !== 'mouse') return;
-        focusLang(pinnedLang);
-      };
-      bx.onclick = (e) => {
-        const t = e.target.closest('[data-li]'); if (!t) return;
-        const idx = +t.dataset.li;
-        pinnedLang = (pinnedLang === idx) ? -1 : idx;
-        vibe(7); focusLang(pinnedLang);
-      };
-    });
+    const paintRepoCard = (st) => {
+      if (!st || !st.top || !st.top.length) return;
+      langEngRepo.render(st.top, true);
+      const pr = $('gs-prim-r'), lr = $('gs-lt-r');
+      if (pr) pr.textContent = st.top[0].name || '—';
+      if (lr) lr.textContent = String(st.tagged);
+    };
+    if (repoLangCache) paintRepoCard(repoLangCache);
+    else getRepoLangStatsAsync().then(st => { if (st) paintRepoCard(st); });
   }
 
   function renderHeatmap(d) {
