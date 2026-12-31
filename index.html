@@ -1880,6 +1880,28 @@ transform-origin: center center;
       .gs-lg .gs-pn{justify-content:space-between}
     }
   </style>
+  <style id="themed-selection-css">
+    :root {
+      accent-color: var(--pri);
+      caret-color: var(--pri);
+    }
+    ::selection {
+      background-color: color-mix(in srgb, var(--pri-c) 88%, transparent);
+      color: var(--on-ter-c);
+    }
+    ::-moz-selection {
+      background-color: color-mix(in srgb, var(--pri-c) 88%, transparent);
+      color: var(--on-ter-c);
+    }
+    html[data-theme="dark"] ::selection {
+      background-color: color-mix(in srgb, var(--pri-c) 88%, transparent);
+      color: var(--on-ter-c);
+    }
+    html[data-theme="dark"] ::-moz-selection {
+      background-color: color-mix(in srgb, var(--pri-c) 88%, transparent);
+      color: var(--on-ter-c);
+    }
+  </style>
 </head>
 <body>
 
