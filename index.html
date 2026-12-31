@@ -1814,6 +1814,23 @@ transform-origin: center center;
       color: var(--on-pri) !important;
     }
   </style>
+  <style id="exp-glass-navbar-css">
+    /* EXPERIMENT: Borderless Translucent + Blur Floating Top Bar (easily removable) */
+    .pill-bar {
+      background: color-mix(in srgb, var(--surf-high) 62%, transparent) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+      backdrop-filter: blur(18px) saturate(165%) !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    html[data-theme="dark"] .pill-bar {
+      background: color-mix(in srgb, var(--surf-high) 58%, transparent) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(175%) !important;
+      backdrop-filter: blur(20px) saturate(175%) !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+  </style>
 </head>
 <body>
 
@@ -7598,7 +7615,7 @@ transform-origin: center center;
   const curAc = () => { const a = root.getAttribute('data-accent') || 'catmauve'; return PAL[a] ? a : 'catmauve'; };
   let baseSvg = null, fgEl = null, fgUrlLive = '', mounted = false, activeKey = '';
   const rCache = new Map(), rFly = new Map();
-  const CV_SZ = 512;
+  const CV_SZ = 768;
 
   function fallbackStatic() {
     const t = curTh();
@@ -7710,7 +7727,7 @@ transform-origin: center center;
         bi.onload = () => {
           try {
             const cv = document.createElement('canvas'); cv.width = cv.height = CV_SZ;
-            const cx = cv.getContext('2d'); cx.drawImage(bi, 0, 0, CV_SZ, CV_SZ); cx.drawImage(fgEl, 0, 0, CV_SZ, CV_SZ);
+            const cx = cv.getContext('2d'); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.drawImage(bi, 0, 0, CV_SZ, CV_SZ); cx.drawImage(fgEl, 0, 0, CV_SZ, CV_SZ);
             if (rCache.size >= 16) { const fk = rCache.keys().next().value; if (fk && fk !== activeKey) rCache.delete(fk); }
             rCache.set(k, cv); res(cv);
           } catch { res(null); }
@@ -7734,7 +7751,7 @@ transform-origin: center center;
       const ctx = fxCanvas.getContext('webgl', { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: true });
       if (!ctx) return false;
       const vsS = 'attribute vec2 aPos;varying vec2 vUv;void main(){vUv=aPos*.5+.5;gl_Position=vec4(aPos,0.,1.);}';
-      const fsS = `precision mediump float;varying vec2 vUv;uniform sampler2D uO,uN;uniform float uR,uB,uE;
+      const fsS = `precision highp float;varying vec2 vUv;uniform sampler2D uO,uN;uniform float uR,uB,uE;
       vec4 blr(sampler2D tx,vec2 uv,float rd){vec4 a=texture2D(tx,clamp(uv,.001,.999))*.20;float ws=.20;for(int i=1;i<=8;i++){float f=float(i);float rr=sqrt(f/8.);float g=f*2.39996323;float w=exp(-1.5*rr*rr);a+=texture2D(tx,clamp(uv+vec2(cos(g),sin(g))*(rr*rd),.001,.999))*w;ws+=w;}return a/ws;}
       void main(){vec2 dl=vUv-vec2(.5);float r=length(dl);float d=r-uR;float m=smoothstep(-uB*.7,uB*.7,d);float x=d/uB;float ba=exp(-2.6*x*x)*uE;vec4 oc=ba<.012?mix(texture2D(uN,vUv),texture2D(uO,vUv),m):mix(m<.99?blr(uN,vUv-(r>.0001?dl/r:vec2(0.))*ba*.008,ba*uB*.26):vec4(0.),m>.01?blr(uO,vUv+(r>.0001?dl/r:vec2(0.))*ba*.008,ba*uB*.26):vec4(0.),m);gl_FragColor=oc;}`;
       const mk = (t, s) => { const sh = ctx.createShader(t); ctx.shaderSource(sh, s); ctx.compileShader(sh); return ctx.getShaderParameter(sh, ctx.COMPILE_STATUS) ? sh : null; };
@@ -7751,8 +7768,8 @@ transform-origin: center center;
   }
   function upPair(oC, nC) {
     if (!fxCanvas || !oC || !nC) return false;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const sz = Math.max(256, Math.min(640, Math.round((heroSlot.getBoundingClientRect().width || 260) * dpr)));
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    const sz = Math.max(320, Math.min(896, Math.round((heroSlot.getBoundingClientRect().width || 260) * dpr)));
     if (fxCanvas.width !== sz || fxCanvas.height !== sz) fxCanvas.width = fxCanvas.height = sz;
     if (!initGL()) return false;
     try {
