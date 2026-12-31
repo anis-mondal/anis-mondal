@@ -2153,6 +2153,27 @@ transform-origin: center center;
       transform: translate(-50%, -50%);
     }
   </style>
+  <style id="desktop-avatar-size-css">
+    /* Desktop-only larger hero avatar (mobile <= 720px stays completely unchanged) */
+    @media (min-width: 721px) {
+      .hero-sec {
+        grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+        align-items: center;
+      }
+      .avatar-stage {
+        width: clamp(320px, 36vw, 400px) !important;
+        max-width: 400px !important;
+        height: auto !important;
+        aspect-ratio: 1 / 1;
+        justify-self: center;
+      }
+      .avatar-stage .hyb-hero,
+      .avatar-stage #avatar-fx-canvas {
+        width: 100% !important;
+        height: 100% !important;
+      }
+    }
+  </style>
 </head>
 <body>
 
