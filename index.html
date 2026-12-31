@@ -2005,18 +2005,34 @@ transform-origin: center center;
     }
   </style>
   <style id="gh-graph-zoom-css">
-    /* Material 3 Expressive Connected 3-Button Zoom Group (matching Shuffle toolbar style) */
+    /* Responsive Graph Header: Stacked top-right when space fits, 1-line [Tap a bar ... - ↺ +] when wrapped */
+    .gs-cgr .gs-ch {
+      align-items: flex-start;
+    }
     .gs-ch-r {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
       gap: 8px;
       flex: none;
+      margin-left: auto;
     }
+    .gs-ch-r.is-wrapped {
+      width: 100%;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      margin-left: 0;
+      margin-top: 2px;
+    }
+
+    /* Material 3 Expressive Connected 3-Button Zoom Group
+       Use 17px (exact half of 34px height) instead of 999px so CSS preserves the 8px inner corners */
     .gs-zgrp {
       display: inline-flex;
       align-items: center;
       gap: 3px;
+      flex: none;
     }
     .gs-zb {
       width: 38px;
@@ -2032,8 +2048,8 @@ transform-origin: center center;
       -webkit-tap-highlight-color: transparent;
       transition: background-color 0.22s ease, color 0.22s ease, opacity 0.22s ease;
     }
-    .gs-zb:first-child { border-radius: 999px 8px 8px 999px; width: 41px; }
-    .gs-zb:last-child  { border-radius: 8px 999px 999px 8px; width: 41px; }
+    .gs-zb:first-child { border-radius: 17px 8px 8px 17px; width: 41px; }
+    .gs-zb:last-child  { border-radius: 8px 17px 17px 8px; width: 41px; }
     .gs-zb svg {
       width: 17px;
       height: 17px;
@@ -2055,7 +2071,7 @@ transform-origin: center center;
       color: var(--on-pri-c);
     }
 
-    /* Smooth zoom & breathing room so top count pill and bottom date pill never clip */
+    /* Smooth zoom & breathing room for All-Time top count pill */
     .gs-ps {
       position: relative;
       touch-action: pan-x pan-y;
@@ -2063,7 +2079,6 @@ transform-origin: center center;
     .gs-ps .gs-wb {
       position: relative;
       padding-top: 28px;
-      padding-bottom: 4px;
       box-sizing: border-box;
       transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       cursor: pointer;
@@ -2075,13 +2090,12 @@ transform-origin: center center;
     .gs-ps .gs-ws path#gs-wl {
       vector-effect: non-scaling-stroke;
     }
-    /* Hide stretched native SVG dot when crisp HTML guide is used */
     .gs-ps .gs-wp {
       opacity: 0 !important;
       pointer-events: none;
     }
 
-    /* All-Time exact-aligned guide: rounded pill-dashes + top count pill + exact curve dot + bottom tertiary date pill */
+    /* All-Time exact-aligned guide: rounded pill-dashes + top count pill + exact curve dot */
     .gs-wguide {
       position: absolute;
       inset: 0;
@@ -2127,21 +2141,6 @@ transform-origin: center center;
       border: 2.5px solid var(--g-c);
       box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-a) 28%, transparent);
       transform: translate(-50%, -50%);
-    }
-    .gs-wg-date {
-      position: absolute;
-      bottom: 0;
-      transform: translateX(-50%);
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--ter-c);
-      color: var(--on-ter-c);
-      font-size: 0.68rem;
-      font-weight: 820;
-      line-height: 1.25;
-      white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
-      font-variant-numeric: tabular-nums;
     }
   </style>
 </head>
@@ -8581,8 +8580,8 @@ transform-origin: center center;
   const card = plot && plot.closest('.gs-cgr');
   if (!gtip || !plot || !card) return;
   const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ch = card.querySelector('.gs-ch');
 
-  // 1. Mount Material 3 Expressive 3-button connected group under "Tap a bar"
   let wrap = card.querySelector('.gs-ch-r');
   if (!wrap) {
     wrap = document.createElement('div');
@@ -8610,7 +8609,17 @@ transform-origin: center center;
   const btnRst = document.getElementById('gs-zrst');
   const btnIn  = document.getElementById('gs-zin');
 
-  // 2. True 2nd-order Spring-Physics Icon Animator
+  // Smart header layout: stacked top-right when space fits, 1-line [Tap a bar ... - ↺ +] only when wrapped
+  function syncHeaderLayout() {
+    if (!ch || !wrap) return;
+    const titleBox = ch.firstElementChild;
+    if (!titleBox || titleBox === wrap) return;
+    wrap.classList.remove('is-wrapped');
+    const fitsBeside = (titleBox.offsetWidth + wrap.offsetWidth + 12) <= ch.clientWidth;
+    if (!fitsBeside) wrap.classList.add('is-wrapped');
+  }
+
+  // Spring-Physics Icon Animator
   const iconAnims = new WeakMap();
   function springIcon(btn, mode) {
     if (RM || !btn) return;
@@ -8652,6 +8661,28 @@ transform-origin: center center;
       st.raf = requestAnimationFrame(tick);
     };
     st.raf = requestAnimationFrame(tick);
+  }
+
+  // Clear intro stroke-dasharray so bright wave border line (#gs-wl) never cuts off on zoom
+  function ensureFullWaveStroke(immediate) {
+    const ln = plot.querySelector('#gs-wl');
+    if (!ln) return;
+    const clearDash = () => {
+      try { if (ln.getAnimations) ln.getAnimations().forEach(a => a.cancel()); } catch {}
+      ln.style.strokeDasharray = 'none';
+      ln.style.strokeDashoffset = '0';
+    };
+    if (immediate) {
+      clearDash();
+    } else {
+      const anims = ln.getAnimations ? ln.getAnimations() : [];
+      if (anims.length) {
+        anims.forEach(a => { a.onfinish = clearDash; });
+        setTimeout(clearDash, 760);
+      } else {
+        clearDash();
+      }
+    }
   }
 
   const MIN_Z = 0.65, MAX_Z = 3.5;
@@ -8745,6 +8776,7 @@ transform-origin: center center;
 
     const wb = plot.querySelector('.gs-wb');
     if (wb) {
+      ensureFullWaveStroke(true);
       if (!wb.dataset.baseW) {
         const w = parseFloat(wb.style.width) || wb.offsetWidth || plot.clientWidth || 320;
         wb.dataset.baseW = String(w);
@@ -8767,17 +8799,20 @@ transform-origin: center center;
         inner.style.minWidth = targetW + 'px';
         inner.style.width = targetW + 'px';
 
-        const cols = [...inner.querySelectorAll('[data-bi], .gs-bc, .gs-col')];
+        let cols = [...inner.querySelectorAll('[data-bi], .gs-bc, .gs-col, .gs-bw')];
+        if (!cols.length && inner.children.length >= 6) cols = [...inner.children];
         if (cols.length) {
           const colW = targetW / cols.length;
-          const barW = Math.max(5, Math.min(34, colW * 0.62));
+          const barW = Math.max(6, Math.min(48, colW * 0.76));
           cols.forEach((c) => {
             c.style.flex = '1 1 0';
-            const pill = c.querySelector('.gs-bf, .gs-bp, .gs-bar, [class*="fill"], [class*="pill"]');
-            if (pill) {
-              pill.style.width = barW.toFixed(1) + 'px';
-              pill.style.maxWidth = barW.toFixed(1) + 'px';
-            }
+            c.style.minWidth = Math.max(8, colW - 2).toFixed(1) + 'px';
+            const pills = c.querySelectorAll('.gs-bf, .gs-bp, .gs-bar, .gs-bt, [class*="bar"], [class*="fill"], [class*="pill"]');
+            pills.forEach((el) => {
+              el.style.width = barW.toFixed(1) + 'px';
+              el.style.maxWidth = barW.toFixed(1) + 'px';
+              el.style.minWidth = Math.min(barW, 48).toFixed(1) + 'px';
+            });
           });
           updateBarLabels(cols, colW);
         }
@@ -8833,7 +8868,7 @@ transform-origin: center center;
     applyZoom(zoom * (e.deltaY < 0 ? 1.12 : 0.89), e.clientX);
   }, { passive: false });
 
-  // 3. Pixel-Exact All-Time Guide (rounded pill-dashes + top count pill + exact curve dot + bottom tertiary date pill)
+  // Pixel-Exact All-Time Guide (rounded pill-dashes + top count pill + exact curve dot; no bottom date pill)
   function clearWaveGuide() {
     activeHit = null;
     const g = plot.querySelector('.gs-wguide');
@@ -8866,31 +8901,22 @@ transform-origin: center center;
       guide.innerHTML =
         '<svg class="gs-wg-line" aria-hidden="true"><line x1="2" y1="2" x2="2" y2="100%"/></svg>' +
         '<span class="gs-wg-pill"></span>' +
-        '<span class="gs-wg-dot"></span>' +
-        '<span class="gs-wg-date"></span>';
+        '<span class="gs-wg-dot"></span>';
       wb.appendChild(guide);
     }
 
     const lineSvg = guide.querySelector('.gs-wg-line');
     const topPill = guide.querySelector('.gs-wg-pill');
     const dot = guide.querySelector('.gs-wg-dot');
-    const datePill = guide.querySelector('.gs-wg-date');
 
     const tipTxt = (gtip.textContent || '').trim();
     const mCnt = tipTxt.match(/^([\d,]+)/);
-    const mDate = tipTxt.match(/\(([^)]+)\)/);
-    const cntStr = (mCnt ? mCnt[1] : tipTxt) || '0';
-    const dateStr = (mDate ? mDate[1] : '').replace(/,\s*$/, '').trim();
-
-    topPill.textContent = cntStr;
-    datePill.textContent = dateStr || 'Date';
-    datePill.style.display = dateStr ? '' : 'none';
+    topPill.textContent = (mCnt ? mCnt[1] : tipTxt) || '0';
 
     const clampedTopX = Math.max(22, Math.min(wbR.width - 22, px));
-    const clampedDateX = Math.max(28, Math.min(wbR.width - 28, px));
-
     const lineTop = Math.max(22, svgTop - 2);
     const lineH = Math.max(12, svgBot - lineTop);
+
     lineSvg.style.left = px.toFixed(1) + 'px';
     lineSvg.style.top = lineTop.toFixed(1) + 'px';
     lineSvg.style.height = lineH.toFixed(1) + 'px';
@@ -8898,12 +8924,12 @@ transform-origin: center center;
     topPill.style.left = clampedTopX.toFixed(1) + 'px';
     dot.style.left = px.toFixed(1) + 'px';
     dot.style.top = py.toFixed(1) + 'px';
-    datePill.style.left = clampedDateX.toFixed(1) + 'px';
 
     guide.classList.add('on');
+    requestAnimationFrame(syncHeaderLayout);
   }
 
-  // 4. Tap ANYWHERE on All-Time graph -> snap to nearest date point
+  // Tap ANYWHERE on All-Time graph -> snap to nearest date point
   let downX = 0, downY = 0, snapGuard = false;
   plot.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; }, { passive: true });
 
@@ -8943,7 +8969,7 @@ transform-origin: center center;
     }
   });
 
-  // 5. Tap anywhere outside bars / wave graph to deselect cleanly
+  // Tap anywhere outside bars / wave graph to deselect cleanly
   function deselectAll() {
     let had = false;
     plot.querySelectorAll('.hi, .on, .is-active, .sel, .act').forEach((el) => {
@@ -8959,6 +8985,7 @@ transform-origin: center center;
     if (had) {
       gtip.classList.remove('is-ter');
       gtip.textContent = plot.querySelector('.gs-wb') ? 'Tap a point' : 'Tap a bar';
+      requestAnimationFrame(syncHeaderLayout);
     }
   }
 
@@ -8971,10 +8998,38 @@ transform-origin: center center;
   let obsTimer = 0;
   new MutationObserver(() => {
     clearTimeout(obsTimer);
-    obsTimer = setTimeout(() => { clearWaveGuide(); zoom = 1.0; syncBtns(); }, 30);
+    obsTimer = setTimeout(() => {
+      clearWaveGuide();
+      zoom = 1.0;
+      syncBtns();
+      ensureFullWaveStroke(false);
+      syncHeaderLayout();
+    }, 30);
   }).observe(plot, { childList: true });
 
+  new MutationObserver(() => requestAnimationFrame(syncHeaderLayout))
+    .observe(gtip, { childList: true, characterData: true, subtree: true });
+
+  // Ensure Monthly is selected by default when sheet opens
+  const sh = document.getElementById('gs-sh');
+  if (sh) {
+    let wasOn = sh.classList.contains('on');
+    new MutationObserver(() => {
+      const isOn = sh.classList.contains('on');
+      if (isOn && !wasOn) {
+        const mBtn = document.querySelector('#gs-rs .gs-sb[data-rg="monthly"]');
+        if (mBtn && mBtn.getAttribute('aria-selected') !== 'true') {
+          setTimeout(() => mBtn.click(), 60);
+        }
+        requestAnimationFrame(syncHeaderLayout);
+      }
+      wasOn = isOn;
+    }).observe(sh, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  window.addEventListener('resize', () => requestAnimationFrame(syncHeaderLayout), { passive: true });
   syncBtns();
+  requestAnimationFrame(syncHeaderLayout);
 })();
   </script>
 </body>
