@@ -1815,7 +1815,7 @@ transform-origin: center center;
     }
   </style>
   <style id="exp-glass-navbar-css">
-    /* OPTIMIZED: Lightweight Borderless Translucent Blur + Single Soft Shadow */
+    /* Rich Borderless Frosted Glow for Top Bar, Mobile Nav Popup & Bottom Dock */
     .pill-bar {
       position: relative;
       z-index: 1;
@@ -1834,18 +1834,13 @@ transform-origin: center center;
       pointer-events: none;
     }
     .pill-bar::before,
-    .main-nav.is-open {
-      transform: translateZ(0);
-    }
-    .pill-bar::before,
     .main-nav.is-open,
     .float-dock.is-shown {
-      background: color-mix(in srgb, var(--surf-high) 68%, transparent) !important;
-      -webkit-backdrop-filter: blur(13px) !important;
-      backdrop-filter: blur(13px) !important;
+      background: color-mix(in srgb, var(--surf-high) 52%, transparent) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(190%) brightness(1.04) !important;
+      backdrop-filter: blur(22px) saturate(190%) brightness(1.04) !important;
       border: none !important;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08) !important;
-      contain: layout style;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04) !important;
     }
     .float-dock:not(.is-shown) {
       -webkit-backdrop-filter: none !important;
@@ -1855,11 +1850,11 @@ transform-origin: center center;
     html[data-theme="dark"] .pill-bar::before,
     html[data-theme="dark"] .main-nav.is-open,
     html[data-theme="dark"] .float-dock.is-shown {
-      background: color-mix(in srgb, var(--surf-high) 64%, transparent) !important;
-      -webkit-backdrop-filter: blur(14px) !important;
-      backdrop-filter: blur(14px) !important;
+      background: color-mix(in srgb, var(--surf-high) 48%, transparent) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(200%) brightness(1.08) !important;
+      backdrop-filter: blur(24px) saturate(200%) brightness(1.08) !important;
       border: none !important;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32) !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34), 0 1px 4px rgba(0, 0, 0, 0.22) !important;
     }
     @media (prefers-reduced-transparency: reduce), (prefers-reduced-motion: reduce) {
       .pill-bar::before,
