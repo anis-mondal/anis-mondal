@@ -1834,6 +1834,10 @@ transform-origin: center center;
       pointer-events: none;
     }
     .pill-bar::before,
+    .main-nav.is-open {
+      transform: translateZ(0);
+    }
+    .pill-bar::before,
     .main-nav.is-open,
     .float-dock.is-shown {
       background: color-mix(in srgb, var(--surf-high) 68%, transparent) !important;
@@ -1841,8 +1845,7 @@ transform-origin: center center;
       backdrop-filter: blur(13px) !important;
       border: none !important;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08) !important;
-      transform: translateZ(0);
-      contain: layout paint style;
+      contain: layout style;
     }
     .float-dock:not(.is-shown) {
       -webkit-backdrop-filter: none !important;
