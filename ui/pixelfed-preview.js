@@ -5,7 +5,8 @@
   const CACHE_TTL = 15 * 60 * 1000;
 
   let open = false, photosCache = null, fetchP = null, lockedH = 134;
-  let cardEl = null, hiddenNodes = [], btnEl = null, wrapEl = null;
+  let cardEl = null, hiddenNodes = [], btnEl = null, wrapEl = null, stageEl = null, normEl = null;
+  let slideP = 0, slideV = 0, slideTgt = 0, slideRaf = 0, slideLt = 0;
 
   function injectStyles() {
     if (document.getElementById('pf-qp-css')) return;
@@ -17,9 +18,16 @@
       '.pf-qp-btn:active{transform:scale(.93);border-radius:14px}' +
       '.pf-qp-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .34s cubic-bezier(.34,1.56,.64,1)}' +
       '.pf-qp-btn[aria-expanded="true"] svg{transform:rotate(180deg)}' +
-      '.pf-qp-wrap{display:none;width:100%;margin-top:0}' +
-      '.pf-qp-wrap.on{display:block;animation:pfFadeIn .26s cubic-bezier(.22,1,.36,1)}' +
-      '@keyframes pfFadeIn{from{opacity:0;transform:translate3d(0,6px,0) scale(.98)}to{opacity:1;transform:none}}' +
+      '.pf-stage{position:relative;width:100%;border-radius:20px;overflow:hidden;box-sizing:border-box}' +
+      '.pf-stage.is-anim{-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 13%,#000 87%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 13%,#000 87%,transparent 100%)}' +
+      '.pf-stage::before,.pf-stage::after{content:"";position:absolute;left:0;right:0;height:20px;pointer-events:none;z-index:4;opacity:0;transition:opacity .16s ease;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}' +
+      '.pf-stage::before{top:0;background:linear-gradient(to bottom,color-mix(in srgb,var(--surf,#1e181e) 78%,transparent),transparent)}' +
+      '.pf-stage::after{bottom:0;background:linear-gradient(to top,color-mix(in srgb,var(--surf,#1e181e) 78%,transparent),transparent)}' +
+      '.pf-stage.is-anim::before,.pf-stage.is-anim::after{opacity:1}' +
+      '.pf-norm{display:flex;flex-direction:column;gap:14px;width:100%;will-change:transform,opacity,filter}' +
+      '.pf-norm.is-abs{position:absolute;inset:0;width:100%}' +
+      '.pf-qp-wrap{display:none;position:absolute;inset:0;width:100%;margin-top:0;will-change:transform,opacity,filter}' +
+      '.pf-qp-wrap.on{display:block}' +
       '.pf-m3-car{position:relative;width:100%;border-radius:var(--pf-r,22px);overflow:hidden;-webkit-clip-path:inset(0 round var(--pf-r,22px));clip-path:inset(0 round var(--pf-r,22px));isolation:isolate;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}' +
       '.pf-m3-car.drag{cursor:grabbing}' +
       '.pf-m3-item{position:absolute;top:0;left:0;height:100%;border-radius:22px;overflow:hidden;background:var(--surf-hi,rgba(128,128,128,.16));will-change:transform,width;cursor:pointer}' +
@@ -316,19 +324,86 @@
     return Math.max(96, Math.min(220, space || 132));
   }
 
-  function setPreviewOpen(next, hdrRow) {
-    if (!cardEl || !btnEl || !wrapEl) return;
-    if (next && !open) lockedH = measureContentHeight(hdrRow);
-    open = !!next;
-    btnEl.setAttribute('aria-expanded', open ? 'true' : 'false');
-    hiddenNodes.forEach((n) => { n.style.display = open ? 'none' : ''; });
-    wrapEl.classList.toggle('on', open);
-    vibe(8);
-    if (open) {
-      if (photosCache) { renderCarousel(wrapEl, photosCache); return; }
-      wrapEl.innerHTML = `<div class="pf-m3-skel" style="height:${lockedH}px"><span style="flex:54"></span><span style="flex:30"></span><span style="flex:16"></span></div>`;
-      loadPhotos().then((list) => { if (open) renderCarousel(wrapEl, list); });
+  function paintSlide(p) {
+    if (!stageEl || !normEl || !wrapEl) return;
+    const c = Math.max(0, Math.min(1, p));
+    const normY = p * 108, prevY = (p - 1) * 108;
+    const normOp = Math.max(0, Math.min(1, 1 - c * 1.25));
+    const prevOp = Math.max(0, Math.min(1, c * 1.25));
+    normEl.style.transform = `translate3d(0,${normY.toFixed(2)}%,0)`;
+    normEl.style.opacity = normOp.toFixed(3);
+    normEl.style.filter = c > 0.01 ? `blur(${(c * 3.5).toFixed(2)}px)` : '';
+    wrapEl.style.transform = `translate3d(0,${prevY.toFixed(2)}%,0)`;
+    wrapEl.style.opacity = prevOp.toFixed(3);
+    wrapEl.style.filter = c < 0.99 ? `blur(${((1 - c) * 3.5).toFixed(2)}px)` : '';
+  }
+
+  function stepSlide(now) {
+    const fdt = Math.min(0.036, Math.max(0.002, (now - slideLt) / 1000));
+    slideLt = now;
+    let rem = fdt;
+    while (rem > 0) {
+      const dt = Math.min(0.004, rem); rem -= dt;
+      slideV += ((slideTgt - slideP) * 185 - slideV * 17.6) * dt;
+      slideP += slideV * dt;
     }
+    paintSlide(slideP);
+    if (Math.abs(slideTgt - slideP) < 0.0018 && Math.abs(slideV) < 0.012) {
+      slideP = slideTgt; slideV = 0; slideRaf = 0;
+      stageEl.classList.remove('is-anim');
+      if (slideTgt === 1) {
+        normEl.style.visibility = 'hidden'; normEl.style.pointerEvents = 'none';
+        wrapEl.style.transform = ''; wrapEl.style.opacity = '1'; wrapEl.style.filter = ''; wrapEl.style.pointerEvents = 'auto';
+      } else {
+        wrapEl.classList.remove('on'); wrapEl.style.transform = ''; wrapEl.style.filter = '';
+        normEl.classList.remove('is-abs'); normEl.style.transform = ''; normEl.style.opacity = '';
+        normEl.style.filter = ''; normEl.style.visibility = ''; normEl.style.pointerEvents = '';
+        stageEl.style.height = '';
+      }
+      return;
+    }
+    slideRaf = requestAnimationFrame(stepSlide);
+  }
+
+  function setPreviewOpen(next, hdrRow) {
+    if (!cardEl || !btnEl || !wrapEl || !stageEl || !normEl) return;
+    const want = !!next;
+    if (want && !open && slideP < 0.05) lockedH = measureContentHeight(hdrRow);
+    open = want;
+    btnEl.setAttribute('aria-expanded', open ? 'true' : 'false');
+    vibe(8);
+
+    if (open) {
+      if (photosCache) renderCarousel(wrapEl, photosCache);
+      else {
+        wrapEl.innerHTML = `<div class="pf-m3-skel" style="height:${lockedH}px"><span style="flex:54"></span><span style="flex:30"></span><span style="flex:16"></span></div>`;
+        loadPhotos().then((list) => { if (open) renderCarousel(wrapEl, list); });
+      }
+    }
+
+    if (RM) {
+      cancelAnimationFrame(slideRaf); slideRaf = 0;
+      slideP = slideTgt = open ? 1 : 0; slideV = 0;
+      stageEl.classList.remove('is-anim');
+      if (open) {
+        stageEl.style.height = lockedH + 'px';
+        normEl.classList.add('is-abs'); normEl.style.visibility = 'hidden'; normEl.style.pointerEvents = 'none';
+        wrapEl.classList.add('on'); wrapEl.style.opacity = '1'; wrapEl.style.transform = ''; wrapEl.style.pointerEvents = 'auto';
+      } else {
+        wrapEl.classList.remove('on');
+        normEl.classList.remove('is-abs'); normEl.style.visibility = ''; normEl.style.pointerEvents = ''; normEl.style.opacity = ''; normEl.style.transform = '';
+        stageEl.style.height = '';
+      }
+      return;
+    }
+
+    stageEl.style.height = lockedH + 'px';
+    stageEl.classList.add('is-anim');
+    normEl.classList.add('is-abs'); normEl.style.visibility = 'visible'; normEl.style.pointerEvents = open ? 'none' : 'auto';
+    wrapEl.classList.add('on'); wrapEl.style.pointerEvents = open ? 'auto' : 'none';
+    slideTgt = open ? 1 : 0;
+    paintSlide(slideP);
+    if (!slideRaf) { slideLt = performance.now(); slideRaf = requestAnimationFrame(stepSlide); }
   }
 
   function mount() {
@@ -356,10 +431,17 @@
     btnEl.innerHTML = '<span>Quick Preview</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg>';
     hdrRow.appendChild(btnEl);
 
-    hiddenNodes = [...cardEl.children].filter((ch) => ch !== hdrRow && !ch.contains(hdrRow) && !ch.classList.contains('pf-qp-wrap'));
+    hiddenNodes = [...cardEl.children].filter((ch) => ch !== hdrRow && !ch.contains(hdrRow) && !ch.classList.contains('pf-stage') && !ch.classList.contains('pf-qp-wrap'));
+    stageEl = document.createElement('div');
+    stageEl.className = 'pf-stage';
+    normEl = document.createElement('div');
+    normEl.className = 'pf-norm';
+    hiddenNodes.forEach((n) => normEl.appendChild(n));
     wrapEl = document.createElement('div');
     wrapEl.className = 'pf-qp-wrap';
-    cardEl.appendChild(wrapEl);
+    stageEl.appendChild(normEl);
+    stageEl.appendChild(wrapEl);
+    cardEl.appendChild(stageEl);
 
     syncCardThemeColors();
     if (typeof MutationObserver !== 'undefined') {
