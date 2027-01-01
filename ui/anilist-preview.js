@@ -101,7 +101,7 @@
       '.al-stage.is-anim{overflow:hidden}' +
       '.al-norm{display:flex;flex-direction:column;gap:14px;width:100%;will-change:transform,opacity}' +
       '.al-norm.is-abs{position:absolute;inset:0;width:100%}' +
-      '.al-qp-wrap{display:none;position:absolute;inset:0;width:100%;margin-top:0;will-change:transform,opacity}' +
+      '.al-qp-wrap{display:none;position:absolute;inset:0;width:100%;margin-top:0}' +
       '.al-qp-wrap.on{display:block}' +
       '.al-dots-host{position:absolute;left:0;right:0;bottom:9px;z-index:3;display:none;justify-content:center;pointer-events:auto;will-change:transform,opacity}' +
       '.al-dots-host.on{display:flex}' +
@@ -133,13 +133,13 @@
       '.al-leg-num{color:var(--ink);font-weight:780}' +
       '.al-gpager{position:relative;flex:1;min-height:0;margin-top:8px;width:100%;border-radius:calc(var(--al-r) + 5px);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}' +
       '.al-gpager.is-drag{cursor:grabbing}' +
-      '.al-gtrack{display:flex;gap:10px;height:100%;width:100%;will-change:transform}' +
+      '.al-gtrack{display:flex;gap:10px;height:100%;width:100%}' +
       '.al-gslide{flex:0 0 100%;width:100%;height:100%;box-sizing:border-box;padding-right:0}' +
-      '.al-genres-wrap{position:relative;height:100%;padding:5px;box-sizing:border-box;border-radius:calc(var(--al-r) + 5px);background:color-mix(in srgb,color-mix(in srgb,var(--surf-highest,#e1dce9) 72%,var(--ink,#322d37)) 34%,transparent);-webkit-backdrop-filter:blur(20px) saturate(200%) brightness(.96);backdrop-filter:blur(20px) saturate(200%) brightness(.96);border:none;outline:none;box-shadow:none;overflow:hidden}' +
-      '[data-theme="dark"] .al-genres-wrap{background:color-mix(in srgb,color-mix(in srgb,var(--surf-highest,#322c37) 74%,#ffffff) 24%,transparent);-webkit-backdrop-filter:blur(20px) saturate(210%) brightness(1.16);backdrop-filter:blur(20px) saturate(210%) brightness(1.16);border:none;outline:none;box-shadow:none}' +
+      '.al-genres-wrap{position:relative;height:100%;padding:5px;box-sizing:border-box;border-radius:calc(var(--al-r) + 5px);background:color-mix(in srgb,color-mix(in srgb,var(--surf-highest,#e1dce9) 82%,var(--pri,#6e5191)) 46%,transparent);-webkit-backdrop-filter:blur(22px) saturate(190%) brightness(.97);backdrop-filter:blur(22px) saturate(190%) brightness(.97);border:none;outline:none;box-shadow:none;overflow:hidden}' +
+      '[data-theme="dark"] .al-genres-wrap{background:color-mix(in srgb,var(--surf-high,#251f25) 48%,transparent);-webkit-backdrop-filter:blur(24px) saturate(200%) brightness(1.12);backdrop-filter:blur(24px) saturate(200%) brightness(1.12);border:none;outline:none;box-shadow:none}' +
       '.al-genres{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:y proximity;display:flex;flex-direction:column;gap:5px;justify-content:flex-start;border-radius:var(--al-r);-webkit-clip-path:inset(0 round var(--al-r));clip-path:inset(0 round var(--al-r));scrollbar-width:none;-ms-overflow-style:none;touch-action:pan-y}' +
       '.al-genres::-webkit-scrollbar{display:none}' +
-      '.al-g-row{position:relative;flex:none;height:19px;border-radius:var(--al-r);background:color-mix(in srgb,var(--ink,rgba(128,128,128,.5)) 12%,transparent);-webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%);border:none;outline:none;box-shadow:none;overflow:hidden;display:flex;align-items:center;scroll-snap-align:start}' +
+      '.al-g-row{position:relative;flex:none;height:19px;border-radius:var(--al-r);background:color-mix(in srgb,var(--ink,rgba(128,128,128,.5)) 11%,transparent);border:none;outline:none;box-shadow:none;overflow:hidden;display:flex;align-items:center;scroll-snap-align:start}' +
       '[data-theme="dark"] .al-g-row{background:color-mix(in srgb,#ffffff 12%,transparent)}' +
       '.al-g-fill{height:100%;border-radius:var(--al-r);display:flex;align-items:center;justify-content:space-between;padding:0 9px;box-sizing:border-box;min-width:78px;white-space:nowrap;overflow:hidden;transition:width .52s cubic-bezier(.34,1.35,.64,1)}' +
       '.al-g-name{font-size:.69rem;font-weight:760;overflow:hidden;text-overflow:ellipsis;margin-right:6px}' +
@@ -332,9 +332,15 @@
     let w0 = 20, v0 = 0, w1 = 6, v1 = 0;
     let animatedHours = false;
 
-    const paint = () => {
+    const paint = (settled = false) => {
       const W = (pager.clientWidth || 280) + 10;
-      track.style.transform = `translate3d(${(-pos * W).toFixed(2)}px,0,0)`;
+      if (settled && !dragging) {
+        track.style.transform = '';
+        track.style.marginLeft = pos >= 0.5 ? `${(-W).toFixed(2)}px` : '0px';
+      } else {
+        track.style.marginLeft = '0px';
+        track.style.transform = `translate3d(${(-pos * W).toFixed(2)}px,0,0)`;
+      }
       if (dots[0]) {
         dots[0].style.width = `${Math.max(5.5, w0).toFixed(2)}px`;
         dots[0].classList.toggle('on', target === 0);
@@ -368,7 +374,7 @@
       const doneD1 = Math.abs(tw1 - w1) < 0.05 && Math.abs(v1) < 0.3;
       if (donePos && doneD0 && doneD1) {
         pos = target; vel = 0; w0 = tw0; v0 = 0; w1 = tw1; v1 = 0;
-        paint(); raf = 0;
+        paint(true); raf = 0;
       } else {
         raf = requestAnimationFrame(tick);
       }
@@ -378,7 +384,7 @@
       if (RM) {
         pos = target; vel = 0;
         w0 = target === 0 ? 20 : 6; w1 = target === 1 ? 20 : 6;
-        v0 = v1 = 0; paint(); return;
+        v0 = v1 = 0; paint(true); return;
       }
       if (!raf) { lt = performance.now(); raf = requestAnimationFrame(tick); }
     };
@@ -442,9 +448,9 @@
     window.addEventListener('pointermove', onMove, { passive: false });
     window.addEventListener('pointerup', onEnd, { passive: true });
     window.addEventListener('pointercancel', onEnd, { passive: true });
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => paint()) : null;
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => paint(!raf && !dragging)) : null;
     if (ro) ro.observe(pager);
-    paint();
+    paint(true);
 
     return () => {
       cancelAnimationFrame(raf);
