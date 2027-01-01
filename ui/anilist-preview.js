@@ -97,7 +97,8 @@
       '.al-qp-btn:active{transform:scale(.93);border-radius:14px}' +
       '.al-qp-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .34s cubic-bezier(.34,1.56,.64,1)}' +
       '.al-qp-btn[aria-expanded="true"] svg{transform:rotate(180deg)}' +
-      '.al-stage{position:relative;width:100%;border-radius:0;overflow:hidden;box-sizing:border-box}' +
+      '.al-stage{position:relative;z-index:1;width:100%;border-radius:0;overflow:visible;box-sizing:border-box}' +
+      '.al-stage.is-anim{overflow:hidden}' +
       '.al-norm{display:flex;flex-direction:column;gap:14px;width:100%;will-change:transform,opacity}' +
       '.al-norm.is-abs{position:absolute;inset:0;width:100%}' +
       '.al-qp-wrap{display:none;position:absolute;inset:0;width:100%;margin-top:0;will-change:transform,opacity}' +
@@ -700,7 +701,7 @@
     hdrCol.appendChild(hdrTop);
     hdrCol.appendChild(pillsSlot);
 
-    hiddenNodes = [...cardEl.children].filter((ch) => ch !== hdrRow && !ch.contains(hdrRow) && !ch.classList.contains('al-stage') && !ch.classList.contains('al-dots-host') && !ch.classList.contains('al-qp-wrap'));
+    hiddenNodes = [...cardEl.children].filter((ch) => ch !== hdrRow && !ch.contains(hdrRow) && !ch.classList.contains('soc-bg-shape') && !ch.classList.contains('al-stage') && !ch.classList.contains('al-dots-host') && !ch.classList.contains('al-qp-wrap'));
     stageEl = document.createElement('div');
     stageEl.className = 'al-stage';
     normEl = document.createElement('div');

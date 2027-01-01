@@ -18,7 +18,8 @@
       '.pf-qp-btn:active{transform:scale(.93);border-radius:14px}' +
       '.pf-qp-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .34s cubic-bezier(.34,1.56,.64,1)}' +
       '.pf-qp-btn[aria-expanded="true"] svg{transform:rotate(180deg)}' +
-      '.pf-stage{position:relative;width:100%;border-radius:0;overflow:hidden;box-sizing:border-box}' +
+      '.pf-stage{position:relative;z-index:1;width:100%;border-radius:0;overflow:visible;box-sizing:border-box}' +
+      '.pf-stage.is-anim{overflow:hidden}' +
       '.pf-norm{display:flex;flex-direction:column;gap:14px;width:100%;will-change:transform,opacity}' +
       '.pf-norm.is-abs{position:absolute;inset:0;width:100%}' +
       '.pf-qp-wrap{display:none;position:absolute;inset:0;width:100%;margin-top:0;will-change:transform,opacity}' +
@@ -426,7 +427,7 @@
     btnEl.innerHTML = '<span>Quick Preview</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg>';
     hdrRow.appendChild(btnEl);
 
-    hiddenNodes = [...cardEl.children].filter((ch) => ch !== hdrRow && !ch.contains(hdrRow) && !ch.classList.contains('pf-stage') && !ch.classList.contains('pf-qp-wrap'));
+    hiddenNodes = [...cardEl.children].filter((ch) => ch !== hdrRow && !ch.contains(hdrRow) && !ch.classList.contains('soc-bg-shape') && !ch.classList.contains('pf-stage') && !ch.classList.contains('pf-qp-wrap'));
     stageEl = document.createElement('div');
     stageEl.className = 'pf-stage';
     normEl = document.createElement('div');
