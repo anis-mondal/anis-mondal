@@ -132,6 +132,7 @@
       '.al-dot{width:7px;height:7px;border-radius:50%;flex:none}' +
       '.al-leg-num{color:var(--ink);font-weight:780}' +
       '.al-gpager{position:relative;flex:1;min-height:0;margin-top:8px;width:100%;border-radius:calc(var(--al-r) + 5px);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}' +
+      '.al-gpager.is-moving{-webkit-clip-path:inset(0 round calc(var(--al-r) + 5px));clip-path:inset(0 round calc(var(--al-r) + 5px))}' +
       '.al-gpager.is-drag{cursor:grabbing}' +
       '.al-gtrack{display:flex;gap:10px;height:100%;width:100%}' +
       '.al-gslide{flex:0 0 100%;width:100%;height:100%;box-sizing:border-box;padding-right:0}' +
@@ -334,6 +335,7 @@
 
     const paint = (settled = false) => {
       const W = (pager.clientWidth || 280) + 10;
+      pager.classList.toggle('is-moving', !settled || dragging);
       if (settled && !dragging) {
         track.style.transform = '';
         track.style.marginLeft = pos >= 0.5 ? `${(-W).toFixed(2)}px` : '0px';
