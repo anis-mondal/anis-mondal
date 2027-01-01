@@ -5,7 +5,7 @@
   const CACHE_TTL = 15 * 60 * 1000;
 
   let open = false, statsCache = null, fetchP = null, lockedH = 148, userSlug = '8395618';
-  let cardEl = null, hiddenNodes = [], btnEl = null, wrapEl = null, pillsRO = null, pagerCleanup = null;
+  let cardEl = null, hiddenNodes = [], btnEl = null, wrapEl = null, pillsSlot = null, pillsRO = null, pagerCleanup = null;
 
   const STATUS_META = [
     { key: 'completed',  label: 'Completed',  short: 'Done',    dark: '#a6e3a1', light: '#2e8b47' },
@@ -86,21 +86,25 @@
     const st = document.createElement('style');
     st.id = 'al-qp-css';
     st.textContent =
-      '.al-qp-hdr{display:flex!important;align-items:center!important;gap:10px;width:100%}' +
+      '.al-qp-hdr{display:flex!important;align-items:center!important;gap:14px;width:100%}' +
+      '.al-hdr-col{display:flex;flex-direction:column;justify-content:center;gap:5px;flex:1;min-width:0}' +
+      '.al-hdr-top{display:flex;align-items:center;gap:8px;width:100%;min-width:0}' +
+      '.al-pills-slot{display:none;width:100%;min-width:0}' +
+      '.al-pills-slot.on{display:block;animation:alFadeIn .24s cubic-bezier(.22,1,.36,1)}' +
       '.al-qp-btn{margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:7px 12px 7px 13px;border-radius:999px;border:0;outline:none;background:var(--al-btn-bg,rgba(155,190,255,.18));color:var(--al-btn-fg,#b4ceff);font:inherit;font-size:.76rem;font-weight:760;line-height:1;cursor:pointer;flex:none;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .2s cubic-bezier(.34,1.5,.64,1),border-radius .22s ease,background .22s ease,color .22s ease}' +
       '.al-qp-btn:active{transform:scale(.93);border-radius:14px}' +
       '.al-qp-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .34s cubic-bezier(.34,1.56,.64,1)}' +
       '.al-qp-btn[aria-expanded="true"] svg{transform:rotate(180deg)}' +
-      '.al-qp-wrap{display:none;width:100%;margin-top:8px}' +
+      '.al-qp-wrap{display:none;width:100%;margin-top:12px}' +
       '.al-qp-wrap.on{display:block;animation:alFadeIn .26s cubic-bezier(.22,1,.36,1)}' +
       '@keyframes alFadeIn{from{opacity:0;transform:translate3d(0,6px,0) scale(.98)}to{opacity:1;transform:none}}' +
       '.al-box{--al-r:10px;display:flex;flex-direction:column;width:100%;overflow:hidden;box-sizing:border-box}' +
-      '.al-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;margin-bottom:6px;flex:none;box-sizing:border-box}' +
+      '.al-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%;margin:0;flex:none;box-sizing:border-box}' +
       '.al-pills[data-cols="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}' +
       '.al-pills[data-cols="1"]{grid-template-columns:minmax(0,1fr)}' +
       '.al-pills.is-measuring{display:flex!important;flex-wrap:nowrap!important;width:100%!important}' +
       '.al-pills.is-measuring .al-pill{flex:0 0 auto!important;width:max-content!important;display:inline-flex!important}' +
-      '.al-pill{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:21px;padding:0 8px;border-radius:999px;font-size:.67rem;font-weight:780;line-height:1;white-space:nowrap;overflow:hidden;box-sizing:border-box;font-variant-numeric:tabular-nums;transition:background-color .22s ease,color .22s ease}' +
+      '.al-pill{display:inline-flex;align-items:center;justify-content:center;gap:3.5px;height:20px;padding:0 7px;border-radius:999px;font-size:.65rem;font-weight:780;line-height:1;white-space:nowrap;overflow:hidden;box-sizing:border-box;font-variant-numeric:tabular-nums;transition:background-color .22s ease,color .22s ease}' +
       '.al-pill svg{width:11px;height:11px;flex:none;fill:currentColor;opacity:.92}' +
       '.al-pill.p-lvl{background:#e5dcff;color:#382366}' +
       '.al-pill.p-time{background:#d4e7ff;color:#123966}' +
@@ -110,15 +114,15 @@
       'html[data-theme="dark"] .al-pill.p-eps{background:#204a46;color:#d2f7f1}' +
       '.al-pills[data-cols="2"] .al-pill:nth-child(n+3){display:none!important}' +
       '.al-pills[data-cols="1"] .al-pill:nth-child(n+2){display:none!important}' +
-      '.al-stat-block{display:flex;flex-direction:column;gap:4px;flex:none}' +
-      '.al-seg-bar{display:flex;align-items:center;gap:4px;width:100%;height:9px}' +
+      '.al-stat-block{display:flex;flex-direction:column;gap:5px;flex:none}' +
+      '.al-seg-bar{display:flex;align-items:center;gap:4px;width:100%;height:10px}' +
       '.al-seg-pill{height:100%;border-radius:999px;min-width:8px;transform-origin:left center;transition:transform .48s cubic-bezier(.22,1,.36,1)}' +
       '.al-leg{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;font-size:.65rem;font-weight:680;line-height:1.15;color:var(--ink-muted);font-variant-numeric:tabular-nums}' +
       '.al-leg::-webkit-scrollbar{display:none}' +
       '.al-leg-it{display:inline-flex;align-items:center;gap:3.5px;flex:none;white-space:nowrap}' +
       '.al-dot{width:7px;height:7px;border-radius:50%;flex:none}' +
       '.al-leg-num{color:var(--ink);font-weight:780}' +
-      '.al-gpager{position:relative;flex:1;min-height:0;margin-top:6px;width:100%;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}' +
+      '.al-gpager{position:relative;flex:1;min-height:0;margin-top:8px;width:100%;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}' +
       '.al-gpager.is-drag{cursor:grabbing}' +
       '.al-gtrack{display:flex;height:100%;width:100%;will-change:transform}' +
       '.al-gslide{flex:0 0 100%;width:100%;height:100%;box-sizing:border-box;padding-right:0}' +
@@ -126,11 +130,11 @@
       '[data-theme="dark"] .al-genres-wrap{background:color-mix(in srgb,#ffffff 6.5%,transparent)}' +
       '.al-genres{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:y proximity;display:flex;flex-direction:column;gap:5px;justify-content:flex-start;border-radius:var(--al-r);-webkit-clip-path:inset(0 round var(--al-r));clip-path:inset(0 round var(--al-r));scrollbar-width:none;-ms-overflow-style:none;touch-action:pan-y}' +
       '.al-genres::-webkit-scrollbar{display:none}' +
-      '.al-g-row{position:relative;flex:none;height:19px;border-radius:var(--al-r);background:color-mix(in srgb,var(--ink,rgba(128,128,128,.5)) 8%,transparent);overflow:hidden;display:flex;align-items:center;scroll-snap-align:start}' +
+      '.al-g-row{position:relative;flex:none;height:20px;border-radius:var(--al-r);background:color-mix(in srgb,var(--ink,rgba(128,128,128,.5)) 8%,transparent);overflow:hidden;display:flex;align-items:center;scroll-snap-align:start}' +
       '.al-g-fill{height:100%;border-radius:var(--al-r);display:flex;align-items:center;justify-content:space-between;padding:0 9px;box-sizing:border-box;min-width:78px;white-space:nowrap;overflow:hidden;transition:width .52s cubic-bezier(.34,1.35,.64,1)}' +
       '.al-g-name{font-size:.69rem;font-weight:760;overflow:hidden;text-overflow:ellipsis;margin-right:6px}' +
       '.al-g-cnt{font-size:.67rem;font-weight:820;font-variant-numeric:tabular-nums;opacity:.92;flex:none}' +
-      '.al-gdots{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;height:10px;flex:none}' +
+      '.al-gdots{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:9px;margin-bottom:-15px;height:6px;flex:none}' +
       '.al-gdot{border:0;padding:0;height:6px;width:6px;border-radius:999px;background:color-mix(in srgb,var(--ink,#888) 28%,transparent);cursor:pointer;will-change:width,background-color;-webkit-tap-highlight-color:transparent;touch-action:manipulation}' +
       '.al-gdot.on{background:var(--al-btn-fg,var(--pri,#9cc2ff))}' +
       '.al-skel{display:flex;flex-direction:column;gap:7px;width:100%}' +
@@ -491,17 +495,28 @@
       ? `<div class="al-gpager"><div class="al-gtrack">` +
           `<div class="al-gslide"><div class="al-genres-wrap"><div class="al-genres">${countHtml}</div></div></div>` +
           `<div class="al-gslide"><div class="al-genres-wrap"><div class="al-genres">${hrsHtml}</div></div></div>` +
-        `</div></div>` +
-        `<div class="al-gdots" role="tablist" aria-label="Genre charts">` +
-          `<button type="button" class="al-gdot on" aria-label="Genres by titles"></button>` +
-          `<button type="button" class="al-gdot" aria-label="Genres by watch hours"></button>` +
-        `</div>`
+        `</div></div>`
       : `<div class="al-gpager"><div class="al-genres-wrap"><div class="al-genres">${countHtml}</div></div></div>`;
 
-    box.innerHTML = pillsHtml + `<div class="al-stat-block"><div class="al-seg-bar">${segsHtml}</div><div class="al-leg">${legHtml}</div></div>` + pagerHtml;
+    box.innerHTML = `<div class="al-stat-block"><div class="al-seg-bar">${segsHtml}</div><div class="al-leg">${legHtml}</div></div>` + pagerHtml;
     container.appendChild(box);
 
-    const pillsRow = box.querySelector('.al-pills');
+    if (hasHrs) {
+      const dotsEl = document.createElement('div');
+      dotsEl.className = 'al-gdots';
+      dotsEl.setAttribute('role', 'tablist');
+      dotsEl.setAttribute('aria-label', 'Genre charts');
+      dotsEl.innerHTML =
+        `<button type="button" class="al-gdot on" aria-label="Genres by titles"></button>` +
+        `<button type="button" class="al-gdot" aria-label="Genres by watch hours"></button>`;
+      container.appendChild(dotsEl);
+    }
+
+    if (pillsSlot) {
+      pillsSlot.innerHTML = pillsHtml;
+      pillsSlot.classList.toggle('on', open && !!pillsHtml);
+    }
+    const pillsRow = pillsSlot ? pillsSlot.querySelector('.al-pills') : null;
     if (pillsRow) {
       fitStatPills(pillsRow);
       requestAnimationFrame(() => fitStatPills(pillsRow));
@@ -514,7 +529,7 @@
     if (hasHrs) {
       const pager = box.querySelector('.al-gpager');
       const track = box.querySelector('.al-gtrack');
-      const dots = [...box.querySelectorAll('.al-gdot')];
+      const dots = [...container.querySelectorAll('.al-gdot')];
       if (pager && track && dots.length === 2) pagerCleanup = initGenrePager(pager, track, dots);
     }
 
@@ -533,8 +548,8 @@
     if (!cardEl || !hdrRow) return 148;
     const cs = getComputedStyle(cardEl);
     const padB = parseFloat(cs.paddingBottom) || 20;
-    const space = Math.round(cardEl.getBoundingClientRect().bottom - padB - hdrRow.getBoundingClientRect().bottom - 8);
-    return Math.max(134, Math.min(168, space || 148));
+    const space = Math.round(cardEl.getBoundingClientRect().bottom - padB - hdrRow.getBoundingClientRect().bottom - 12);
+    return Math.max(116, Math.min(148, space || 132));
   }
 
   function setPreviewOpen(next, hdrRow) {
@@ -544,6 +559,7 @@
     btnEl.setAttribute('aria-expanded', open ? 'true' : 'false');
     hiddenNodes.forEach((n) => { n.style.display = open ? 'none' : ''; });
     wrapEl.classList.toggle('on', open);
+    if (pillsSlot) pillsSlot.classList.toggle('on', open && !!pillsSlot.innerHTML);
     vibe(8);
     if (open) {
       if (statsCache) { renderPreview(wrapEl, statsCache, true); return; }
@@ -572,7 +588,18 @@
     btnEl.className = 'al-qp-btn';
     btnEl.setAttribute('aria-expanded', 'false');
     btnEl.innerHTML = '<span>Quick Preview</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg>';
-    hdrRow.appendChild(btnEl);
+
+    const hdrCol = document.createElement('div');
+    hdrCol.className = 'al-hdr-col';
+    const hdrTop = document.createElement('div');
+    hdrTop.className = 'al-hdr-top';
+    hdrRow.insertBefore(hdrCol, head);
+    hdrTop.appendChild(head);
+    hdrTop.appendChild(btnEl);
+    pillsSlot = document.createElement('div');
+    pillsSlot.className = 'al-pills-slot';
+    hdrCol.appendChild(hdrTop);
+    hdrCol.appendChild(pillsSlot);
 
     hiddenNodes = [...cardEl.children].filter((ch) => ch !== hdrRow && !ch.contains(hdrRow) && !ch.classList.contains('al-qp-wrap'));
     wrapEl = document.createElement('div');
