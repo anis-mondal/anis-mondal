@@ -6,11 +6,6 @@
 -->
 <html lang="en" data-theme="light" data-accent="catmauve">
 <head>
-  <!-- START: Browser Polish & Force-Dark Protection -->
-  <meta name="color-scheme" content="light dark" id="meta-color-scheme">
-  <meta name="darkreader-lock">
-  <meta name="theme-color" content="#fbf9fd" id="meta-theme-color">
-  <!-- END: Browser Polish & Force-Dark Protection -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://api.github.com" crossorigin>
@@ -41,6 +36,8 @@
   <meta name="twitter:image:src" content="https://anis-mondal.vercel.app/assets/og-preview.jpg?v=202612101719">
   <meta name="twitter:image:alt" content="Anis Mondal Portfolio — Desktop Light Mode Preview">
   <meta name="description" content="Welcome to my personal corner on the web. I am a student who loves experimenting with expressive UI, open-source tools, and building fun small projects on GitHub.">
+  <meta name="color-scheme" content="light dark" id="meta-scheme">
+  <meta name="theme-color" content="#fbf8fe" id="meta-theme">
 <!-- External Typography & Pill-to-Squircle Styles -->
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,slnt,wdth,wght,GRAD,ROND@6..144,-10..0,25..151,1..1000,0..100,0..100&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,slnt,wdth,wght,GRAD,ROND@6..144,-10..0,25..151,1..1000,0..100,0..100&display=swap"></noscript>
@@ -2174,72 +2171,6 @@ transform-origin: center center;
       .avatar-stage #avatar-fx-canvas {
         width: 100% !important;
         height: 100% !important;
-      }
-    }
-  </style>
-  <style id="browser-pro-polish-css">
-    /* 1. Prevent browser auto force-dark / color inversion while respecting active theme */
-    :root,
-    html:not([data-theme="dark"]) {
-      color-scheme: only light;
-    }
-    html[data-theme="dark"] {
-      color-scheme: only dark;
-    }
-
-    /* 2. Overscroll (rubber-band) seamless background sync */
-    html {
-      background-color: var(--bg);
-    }
-
-    /* 3. Themed keyboard focus ring & Google search fragment highlight */
-    :focus-visible {
-      outline: 2.5px solid var(--pri);
-      outline-offset: 2px;
-    }
-    ::target-text {
-      background-color: var(--ter-c);
-      color: var(--on-ter-c);
-    }
-
-    /* 4. Prevent accidental text selection & double-tap zoom delay on interactive controls */
-    button,
-    .btn,
-    .ic-btn,
-    .nav-toggle,
-    .pill-bar a,
-    .float-dock a,
-    .hobby-pill,
-    .stat-badge,
-    .gs-sb,
-    .gs-st,
-    .gs-zb,
-    .gs-tp,
-    .gs-lr,
-    .gs-ls {
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: manipulation;
-    }
-
-    /* 5. Cleaner typography line wrapping (no awkward orphan words) */
-    h1, h2, h3, h4 {
-      text-wrap: balance;
-    }
-    p {
-      text-wrap: pretty;
-    }
-
-    /* 6. Safe-area inset support for modern full-screen phones & gesture bars */
-    @supports (padding-bottom: env(safe-area-inset-bottom)) {
-      body {
-        padding-bottom: calc(24px + env(safe-area-inset-bottom));
-      }
-      .float-dock {
-        bottom: calc(16px + env(safe-area-inset-bottom));
-      }
-      .gs-sc {
-        padding-bottom: calc(42px + env(safe-area-inset-bottom));
       }
     }
   </style>
@@ -9130,122 +9061,6 @@ transform-origin: center center;
   window.addEventListener('resize', () => requestAnimationFrame(syncHeaderLayout), { passive: true });
   syncBtns();
   requestAnimationFrame(syncHeaderLayout);
-})();
-  </script>
-  <script id="browser-pro-polish-js">
-(() => {
-  const root = document.documentElement;
-  const mqDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
-
-  function hasSavedTheme() {
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = (localStorage.key(i) || '').toLowerCase();
-        if (k.includes('theme') || k.includes('mode')) {
-          const v = (localStorage.getItem(localStorage.key(i)) || '').toLowerCase();
-          if (v === 'dark' || v === 'light') return true;
-        }
-      }
-    } catch {}
-    return false;
-  }
-
-  // Follow browser dark/light preference if user hasn't explicitly saved a manual choice
-  function applySystemIfAuto() {
-    if (!mqDark || hasSavedTheme()) return;
-    const want = mqDark.matches ? 'dark' : 'light';
-    if (root.getAttribute('data-theme') !== want) {
-      root.setAttribute('data-theme', want);
-    }
-  }
-
-  function rgbToHex(str, fallback) {
-    if (!str) return fallback;
-    const s = str.trim();
-    if (/^#[0-9a-f]{3,8}$/i.test(s)) return s;
-    const m = s.match(/rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)[^)]*\)/i);
-    if (!m) return fallback;
-    return '#' + [1, 2, 3].map(i => Math.max(0, Math.min(255, +m[i])).toString(16).padStart(2, '0')).join('');
-  }
-
-  function readCssHex(varName, fallback) {
-    try {
-      const val = getComputedStyle(root).getPropertyValue(varName).trim();
-      if (val && /^#[0-9a-f]{3,8}$/i.test(val)) return val;
-      if (val) {
-        const probe = document.createElement('span');
-        probe.style.color = val;
-        probe.style.display = 'none';
-        document.body.appendChild(probe);
-        const c = getComputedStyle(probe).color;
-        probe.remove();
-        return rgbToHex(c, fallback);
-      }
-    } catch {}
-    return fallback;
-  }
-
-  let syncRaf = 0;
-  function syncBrowserChrome() {
-    if (syncRaf) cancelAnimationFrame(syncRaf);
-    syncRaf = requestAnimationFrame(() => {
-      syncRaf = 0;
-      const isDark = root.getAttribute('data-theme') === 'dark';
-
-      // 1. Update color-scheme meta to lock out browser auto-inversion
-      let csMeta = document.getElementById('meta-color-scheme') || document.querySelector('meta[name="color-scheme"]');
-      if (csMeta) csMeta.setAttribute('content', isDark ? 'only dark' : 'only light');
-
-      // 2. Sync browser address bar & status bar color to active --bg
-      const bgHex = readCssHex('--bg', isDark ? '#131017' : '#fbf9fd');
-      let tcMeta = document.getElementById('meta-theme-color') || document.querySelector('meta[name="theme-color"]');
-      if (!tcMeta) {
-        tcMeta = document.createElement('meta');
-        tcMeta.name = 'theme-color';
-        tcMeta.id = 'meta-theme-color';
-        document.head.appendChild(tcMeta);
-      }
-      tcMeta.setAttribute('content', bgHex);
-
-      // 3. Sync dynamic SVG favicon to active Material You primary container & ink
-      const priC = readCssHex('--pri-c', isDark ? '#583c7a' : '#ebd9ff');
-      const onPriC = readCssHex('--on-pri-c', isDark ? '#ebd9ff' : '#472c69');
-      const svg =
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
-          `<rect x="2" y="2" width="60" height="60" rx="20" fill="${priC}"/>` +
-          `<text x="32" y="43" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-weight="800" font-size="34" fill="${onPriC}">A</text>` +
-        `</svg>`;
-      const href = 'data:image/svg+xml,' + encodeURIComponent(svg);
-      let fav = document.getElementById('dyn-svg-favicon');
-      if (!fav) {
-        document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]').forEach(el => el.remove());
-        fav = document.createElement('link');
-        fav.id = 'dyn-svg-favicon';
-        fav.rel = 'icon';
-        fav.type = 'image/svg+xml';
-        document.head.appendChild(fav);
-      }
-      fav.setAttribute('href', href);
-    });
-  }
-
-  applySystemIfAuto();
-  syncBrowserChrome();
-
-  // Re-sync whenever theme or accent changes
-  if (typeof MutationObserver !== 'undefined') {
-    new MutationObserver(syncBrowserChrome).observe(root, {
-      attributes: true,
-      attributeFilter: ['data-theme', 'data-accent', 'style', 'class']
-    });
-  }
-
-  // Live-update if OS/browser dark mode toggles while user hasn't manually overridden
-  if (mqDark) {
-    const onSysChange = () => { applySystemIfAuto(); syncBrowserChrome(); };
-    if (mqDark.addEventListener) mqDark.addEventListener('change', onSysChange);
-    else if (mqDark.addListener) mqDark.addListener(onSysChange);
-  }
 })();
   </script>
 </body>
