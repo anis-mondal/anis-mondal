@@ -1314,7 +1314,7 @@ transform-origin: center center;
     }
   
     /* Performance Optimizations: Content-Visibility, Touch-Action & Layer Containment */
-    #hub, #hobbies, #doing, #socials, #support {
+    #hub, #hobbies, #doing, #socials {
       content-visibility: auto;
       contain-intrinsic-size: auto 480px;
     }
@@ -3956,16 +3956,20 @@ transform-origin: center center;
             entering.push(en.target);
           });
           if (entering.length) launchBatch(entering);
-        }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
+        }, { rootMargin: '0px 0px -2% 0px', threshold: 0.02 });
 
         els.forEach(el => io.observe(el));
 
-        requestAnimationFrame(() => {
-          const cutY = window.innerHeight * 0.88;
+        const revealInView = () => {
+          const atBottom = (window.scrollY + window.innerHeight) >= (document.documentElement.scrollHeight - 60);
+          const cutY = atBottom ? window.innerHeight + 80 : window.innerHeight * 0.96;
           const visible = els.filter(el => !el.dataset.rvDone && el.getBoundingClientRect().top < cutY);
           visible.forEach(el => io.unobserve(el));
           if (visible.length) launchBatch(visible);
-        });
+        };
+        requestAnimationFrame(revealInView);
+        window.addEventListener('scroll', revealInView, { passive: true });
+        window.addEventListener('resize', revealInView, { passive: true });
       }
       initScrollReveal();
 

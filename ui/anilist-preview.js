@@ -87,7 +87,7 @@
     st.id = 'al-qp-css';
     st.textContent =
       '.al-qp-hdr{display:flex!important;align-items:center!important;gap:14px;width:100%}' +
-      '.al-hdr-col{display:flex;flex-direction:column;justify-content:center;gap:5px;flex:1;min-width:0}' +
+      '.al-hdr-col{display:flex;flex-direction:column;justify-content:center;gap:8px;flex:1;min-width:0}' +
       '.al-hdr-top{display:flex;align-items:center;gap:8px;width:100%;min-width:0}' +
       '.al-pills-slot{display:none;width:100%;min-width:0}' +
       '.al-pills-slot.on{display:block;animation:alFadeIn .24s cubic-bezier(.22,1,.36,1)}' +
@@ -95,7 +95,7 @@
       '.al-qp-btn:active{transform:scale(.93);border-radius:14px}' +
       '.al-qp-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .34s cubic-bezier(.34,1.56,.64,1)}' +
       '.al-qp-btn[aria-expanded="true"] svg{transform:rotate(180deg)}' +
-      '.al-qp-wrap{display:none;width:100%;margin-top:12px}' +
+      '.al-qp-wrap{display:none;width:100%;margin-top:-5px}' +
       '.al-qp-wrap.on{display:block;animation:alFadeIn .26s cubic-bezier(.22,1,.36,1)}' +
       '@keyframes alFadeIn{from{opacity:0;transform:translate3d(0,6px,0) scale(.98)}to{opacity:1;transform:none}}' +
       '.al-box{--al-r:10px;display:flex;flex-direction:column;width:100%;overflow:hidden;box-sizing:border-box}' +
@@ -104,16 +104,18 @@
       '.al-pills[data-cols="1"]{grid-template-columns:minmax(0,1fr)}' +
       '.al-pills.is-measuring{display:flex!important;flex-wrap:nowrap!important;width:100%!important}' +
       '.al-pills.is-measuring .al-pill{flex:0 0 auto!important;width:max-content!important;display:inline-flex!important}' +
-      '.al-pill{display:inline-flex;align-items:center;justify-content:center;gap:3.5px;height:20px;padding:0 7px;border-radius:999px;font-size:.65rem;font-weight:780;line-height:1;white-space:nowrap;overflow:hidden;box-sizing:border-box;font-variant-numeric:tabular-nums;transition:background-color .22s ease,color .22s ease}' +
-      '.al-pill svg{width:11px;height:11px;flex:none;fill:currentColor;opacity:.92}' +
+      '.al-pill{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:17px;padding:0 6px;border-radius:999px;font-size:.59rem;font-weight:760;line-height:1;white-space:nowrap;overflow:hidden;box-sizing:border-box;font-variant-numeric:tabular-nums;transition:background-color .22s ease,color .22s ease}' +
+      '.al-pill svg{width:9.5px;height:9.5px;flex:none;fill:currentColor;opacity:.92}' +
       '.al-pill.p-lvl{background:#e5dcff;color:#382366}' +
-      '.al-pill.p-time{background:#d4e7ff;color:#123966}' +
+      '.al-pill.p-time{background:#fde7bd;color:#543700}' +
       '.al-pill.p-eps{background:#c8f2eb;color:#0b453e}' +
       'html[data-theme="dark"] .al-pill.p-lvl{background:#3d3560;color:#ece6ff}' +
-      'html[data-theme="dark"] .al-pill.p-time{background:#264366;color:#dcecff}' +
+      'html[data-theme="dark"] .al-pill.p-time{background:#543f1c;color:#ffebc2}' +
       'html[data-theme="dark"] .al-pill.p-eps{background:#204a46;color:#d2f7f1}' +
       '.al-pills[data-cols="2"] .al-pill:nth-child(n+3){display:none!important}' +
       '.al-pills[data-cols="1"] .al-pill:nth-child(n+2){display:none!important}' +
+      '.al-pills[data-cols="2"] .al-pill{padding:0 8px;font-variation-settings:"wght" calc(var(--f-wght,450) + 230),"ROND" var(--f-rond,100),"wdth" clamp(122,calc(var(--f-wdth,110) + 16),150),"GRAD" var(--f-grad,0),"slnt" var(--f-slnt,0),"opsz" 18}' +
+      '.al-pills[data-cols="1"] .al-pill{padding:0 10px;font-variation-settings:"wght" calc(var(--f-wght,450) + 230),"ROND" var(--f-rond,100),"wdth" clamp(132,calc(var(--f-wdth,110) + 26),150),"GRAD" var(--f-grad,0),"slnt" var(--f-slnt,0),"opsz" 18}' +
       '.al-stat-block{display:flex;flex-direction:column;gap:5px;flex:none}' +
       '.al-seg-bar{display:flex;align-items:center;gap:4px;width:100%;height:10px}' +
       '.al-seg-pill{height:100%;border-radius:999px;min-width:8px;transform-origin:left center;transition:transform .48s cubic-bezier(.22,1,.36,1)}' +
@@ -548,8 +550,8 @@
     if (!cardEl || !hdrRow) return 148;
     const cs = getComputedStyle(cardEl);
     const padB = parseFloat(cs.paddingBottom) || 20;
-    const space = Math.round(cardEl.getBoundingClientRect().bottom - padB - hdrRow.getBoundingClientRect().bottom - 12);
-    return Math.max(116, Math.min(148, space || 132));
+    const space = Math.round(cardEl.getBoundingClientRect().bottom - padB - hdrRow.getBoundingClientRect().bottom + 4);
+    return Math.max(132, Math.min(156, space || 144));
   }
 
   function setPreviewOpen(next, hdrRow) {
