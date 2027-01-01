@@ -38,6 +38,7 @@
   <meta name="description" content="Welcome to my personal corner on the web. I am a student who loves experimenting with expressive UI, open-source tools, and building fun small projects on GitHub.">
   <meta name="color-scheme" content="light dark" id="meta-scheme">
   <meta name="theme-color" content="#fbf8fe" id="meta-theme">
+  <meta name="darkreader-lock">
 <!-- External Typography & Pill-to-Squircle Styles -->
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,slnt,wdth,wght,GRAD,ROND@6..144,-10..0,25..151,1..1000,0..100,0..100&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,slnt,wdth,wght,GRAD,ROND@6..144,-10..0,25..151,1..1000,0..100,0..100&display=swap"></noscript>
@@ -297,8 +298,11 @@ h1, h2, h3, .brand-link {
     try {
       const savedPrefs = JSON.parse(localStorage.getItem('anis-site-prefs') || '{}');
       const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      const initialTheme = (savedPrefs.theme === 'dark' || savedPrefs.theme === 'light') ? savedPrefs.theme : systemTheme;
+      const hasManualTheme = savedPrefs.manualTheme === true && (savedPrefs.theme === 'dark' || savedPrefs.theme === 'light');
+      const initialTheme = hasManualTheme ? savedPrefs.theme : systemTheme;
       document.documentElement.setAttribute('data-theme', initialTheme);
+      const msEl = document.getElementById('meta-scheme');
+      if (msEl) msEl.setAttribute('content', initialTheme === 'dark' ? 'only dark' : 'only light');
       const BUILTIN_ACCENTS = ['purple','lavender','blue','sky','teal','green','matcha','amber','coral','orange','pink','mocha','crimson','sunset','sunflower','olive','emerald','jade','cyan','cobalt','indigo','amethyst','orchid','magenta','nord','slate','sand','sakura','peach','citrine','mint','cerulean','plum','espresso','catmauve','rosepine','tokyonight','everforest','gruvbox','dracula','kanagawa','flamingo','pistachio','denim','ruby','turq','bronze','wisteria','graphite','monochrome','solarized','ayu','horizon','monokai','palenite','synthwave','aurora','cinnamon','marigold','eucalyptus','aegean','periwinkle','mulberry','terralime','glacier','burgundy','saffron','verdigris','irisdusk','obsidian','rosewater','sapphire','onedark','poimandres','oxocarbon','vesper','flexoki','vitesse','nightowl','moonlight','scarlet','tangerine','honeycomb','chartreuse','pine','seafoam','lagoon','ultramarine','heliotrope','peony','terraclay','caramel','avocado','malachite','petrol','cornflower','damson','cranberry','champagne','pewter','catfrappe','nordaurora','everblush','cyberdream','mellovio','sonokai','zenburn','dracpink','materialoc','alabaster','vermilion','apricotsun','mustard','cloverleaf','aquamarine','iceblue','royalty','lilacmist','hibiscus','basalt','catlatte','catmacch','tokyostorm','gruvmat','kandrag','rosemoon','carbonfox','duskfox','dawnfox','terafox','melange','eldritch','fluorom','bamboo','githubdim','celadon','persimmon','marigoldx','meadow','viridian','topaz','navyink','byzantium','carmine','chestnut','ochresun','lichen','ceruleana','mauvemist','titanium'];
       const navEnt = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
       const isRel = navEnt ? navEnt.type === 'reload' : !!(performance.navigation && performance.navigation.type === 1);
@@ -2174,6 +2178,52 @@ transform-origin: center center;
       }
     }
   </style>
+  <style id="browser-pro-polish-css">
+    /* 1. Opt out of browser auto force-dark / color inversion while respecting active theme */
+    :root,
+    html:not([data-theme="dark"]) {
+      color-scheme: only light;
+    }
+    html[data-theme="dark"] {
+      color-scheme: only dark;
+    }
+
+    /* 2. Seamless overscroll (rubber-band) background matching active theme */
+    html {
+      background-color: var(--bg);
+    }
+
+    /* 3. Themed Google search fragment highlight */
+    ::target-text {
+      background-color: var(--ter-c);
+      color: var(--on-ter-c);
+    }
+
+    /* 4. Cleaner typography line wrapping */
+    h1, h2, h3, h4 {
+      text-wrap: balance;
+    }
+    p {
+      text-wrap: pretty;
+    }
+
+    /* 5. Prevent accidental text selection & double-tap zoom delay on interactive controls */
+    .gs-sb, .gs-st, .gs-zb, .gs-tp, .gs-lr, .gs-ls, .float-dock a, .pill-bar a {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* 6. Extra bottom safe-area breathing room for gesture bar phones */
+    @supports (padding-bottom: env(safe-area-inset-bottom)) {
+      body {
+        padding-bottom: calc(24px + env(safe-area-inset-bottom));
+      }
+      .gs-sc {
+        padding-bottom: calc(42px + env(safe-area-inset-bottom));
+      }
+    }
+  </style>
 </head>
 <body>
 
@@ -4021,9 +4071,11 @@ transform-origin: center center;
 
       /* 11. Theme & 6 Accent Swatches */
       const root = document.documentElement;
-      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      let prefs = { theme: systemTheme, accent: 'auto' };
+      const mqDark = window.matchMedia('(prefers-color-scheme: dark)');
+      const systemTheme = mqDark.matches ? 'dark' : 'light';
+      let prefs = { theme: systemTheme, accent: 'auto', manualTheme: false };
       try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem('anis-site-prefs') || '{}') }; } catch {}
+      if (prefs.manualTheme !== true) prefs.theme = systemTheme;
       const HIDDEN_NAMES = {"solarized":"Solarized Ocean","ayu":"Ayu Mirage","horizon":"Horizon Rose","monokai":"Monokai Lime","palenite":"Palenight Iris","synthwave":"Synthwave Neon","aurora":"Aurora Borealis","cinnamon":"Cinnamon Spice","marigold":"Marigold Bloom","eucalyptus":"Eucalyptus Leaf","aegean":"Aegean Sea","periwinkle":"Periwinkle Cloud","mulberry":"Mulberry Wine","terralime":"Citrus Lime","glacier":"Glacier Ice","burgundy":"Deep Burgundy","saffron":"Saffron Honey","verdigris":"Verdigris Patina","irisdusk":"Twilight Iris","obsidian":"Cool Obsidian","rosewater":"Catppuccin Rosewater","sapphire":"Catppuccin Sapphire","onedark":"One Dark Azure","poimandres":"Poimandres Mint","oxocarbon":"Oxocarbon Berry","vesper":"Vesper Ember","flexoki":"Flexoki Paper","vitesse":"Vitesse Sage","nightowl":"Night Owl Cobalt","moonlight":"Moonlight Violet","scarlet":"Scarlet Poppy","tangerine":"Tangerine Glow","honeycomb":"Honeycomb Gold","chartreuse":"Chartreuse Leaf","pine":"Alpine Pine","seafoam":"Seafoam Mist","lagoon":"Blue Lagoon","ultramarine":"Ultramarine Ink","heliotrope":"Heliotrope Glow","peony":"Peony Petal","terraclay":"Red Terracotta","caramel":"Salted Caramel","avocado":"Avocado Grove","malachite":"Malachite Jewel","petrol":"Deep Petrol","cornflower":"Cornflower Sky","damson":"Damson Grape","cranberry":"Cranberry Tart","champagne":"Warm Champagne","pewter":"Silver Pewter","catfrappe":"Catppuccin Frappé","nordaurora":"Nord Aurora","everblush":"Everblush Fern","cyberdream":"Cyberdream Neon","mellovio":"Mellow Violet","sonokai":"Sonokai Coral","zenburn":"Zenburn Sage","dracpink":"Dracula Rose","materialoc":"Material Ocean","alabaster":"Warm Alabaster","vermilion":"Vermilion Flame","apricotsun":"Apricot Nectar","mustard":"Dijon Mustard","cloverleaf":"Clover Meadow","aquamarine":"Aquamarine Glow","iceblue":"Frosty Iceberg","royalty":"Imperial Indigo","lilacmist":"Lilac Whisper","hibiscus":"Hibiscus Bloom","basalt":"Volcanic Basalt","catlatte":"Catppuccin Latte","catmacch":"Catppuccin Macchiato","tokyostorm":"Tokyo Storm","gruvmat":"Gruvbox Material","kandrag":"Kanagawa Dragon","rosemoon":"Rosé Pine Moon","carbonfox":"Carbonfox Azure","duskfox":"Duskfox Velvet","dawnfox":"Dawnfox Amber","terafox":"Terafox Rust","melange":"Melange Hearth","eldritch":"Eldritch Emerald","fluorom":"Fluoro Magenta","bamboo":"Bamboo Forest","githubdim":"GitHub Dimmed","celadon":"Celadon Jade","persimmon":"Persimmon Blaze","marigoldx":"Saffron Gold","meadow":"Spring Meadow","viridian":"Viridian Deep","topaz":"Electric Topaz","navyink":"Midnight Navy","byzantium":"Byzantium Plum","carmine":"Carmine Velvet","chestnut":"Roasted Chestnut","ochresun":"Golden Ochre","lichen":"Nordic Lichen","ceruleana":"Adriatic Teal","mauvemist":"Smoky Mauve","titanium":"Brushed Titanium"};
       const ALL_THEMES = [...new Set([...[...document.querySelectorAll('[data-pick-accent]')].map(b => b.dataset.pickAccent).filter(a => a && a !== 'auto'), ...Object.keys(HIDDEN_NAMES)])];
       let resolvedAuto = window.__AUTO_RESOLVED_ACCENT || 'catmauve';
@@ -4039,7 +4091,10 @@ transform-origin: center center;
         root.setAttribute('data-theme', prefs.theme);
         const effAccent = prefs.accent === 'auto' ? resolvedAuto : prefs.accent;
         root.setAttribute('data-accent', effAccent);
-        document.getElementById('meta-theme').content = getComputedStyle(root).getPropertyValue('--bg').trim() || (prefs.theme === 'dark' ? '#110d11' : '#fff7fa');
+        const mtEl = document.getElementById('meta-theme');
+        if (mtEl) mtEl.content = getComputedStyle(root).getPropertyValue('--bg').trim() || (prefs.theme === 'dark' ? '#110d11' : '#fff7fa');
+        const msEl = document.getElementById('meta-scheme');
+        if (msEl) msEl.content = prefs.theme === 'dark' ? 'only dark' : 'only light';
         let activeSwatchBtn = null, effBtn = null;
         document.querySelectorAll('[data-pick-accent]').forEach(b => {
           const on = b.dataset.pickAccent === prefs.accent;
@@ -4240,6 +4295,19 @@ transform-origin: center center;
           tmDip = 0; tmDipV = 0;
           tmScale = 1; tmScaleV = 0;
           renderSunMoon(tmP, 0, 1);
+      if (mqDark) {
+        const onSysTheme = (ev) => {
+          if (prefs.manualTheme === true) return;
+          const want = ev.matches ? 'dark' : 'light';
+          if (prefs.theme !== want) {
+            prefs.theme = want;
+            applyTheme(true);
+            morphThemeIcon(prefs.theme === 'dark');
+          }
+        };
+        if (mqDark.addEventListener) mqDark.addEventListener('change', onSysTheme);
+        else if (mqDark.addListener) mqDark.addListener(onSysTheme);
+      }
           if (tmSvg) tmSvg.style.willChange = '';
           tmRaf = 0;
         } else {
@@ -4282,6 +4350,7 @@ transform-origin: center center;
         }
         const commitSwitch = (useCssAnim) => {
           prefs.theme = nextTheme;
+          prefs.manualTheme = true;
           applyTheme(useCssAnim);
           morphThemeIcon(prefs.theme === 'dark');
         };
@@ -9061,6 +9130,54 @@ transform-origin: center center;
   window.addEventListener('resize', () => requestAnimationFrame(syncHeaderLayout), { passive: true });
   syncBtns();
   requestAnimationFrame(syncHeaderLayout);
+})();
+  </script>
+  <script id="browser-pro-polish-js">
+(() => {
+  const root = document.documentElement;
+  function readHex(varName, fallback) {
+    try {
+      const v = getComputedStyle(root).getPropertyValue(varName).trim();
+      if (v && /^#[0-9a-f]{3,8}$/i.test(v)) return v;
+    } catch {}
+    return fallback;
+  }
+  let raf = 0;
+  function syncFaviconAndChrome() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const dark = root.getAttribute('data-theme') === 'dark';
+      const bg = readHex('--bg', dark ? '#131017' : '#fbf8fe');
+      const mt = document.getElementById('meta-theme');
+      if (mt && mt.content !== bg) mt.content = bg;
+
+      const priC = readHex('--pri-c', dark ? '#583c7a' : '#ebd9ff');
+      const onPriC = readHex('--on-pri-c', dark ? '#ebd9ff' : '#472c69');
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
+          `<rect x="2" y="2" width="60" height="60" rx="20" fill="${priC}"/>` +
+          `<text x="32" y="43" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-weight="800" font-size="34" fill="${onPriC}">A</text>` +
+        `</svg>`;
+      let fav = document.getElementById('dyn-svg-favicon');
+      if (!fav) {
+        fav = document.createElement('link');
+        fav.id = 'dyn-svg-favicon';
+        fav.rel = 'icon';
+        fav.type = 'image/svg+xml';
+        document.head.appendChild(fav);
+      }
+      fav.href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+    });
+  }
+  syncFaviconAndChrome();
+  document.addEventListener('site:theme', syncFaviconAndChrome);
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver(syncFaviconAndChrome).observe(root, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'data-accent']
+    });
+  }
 })();
   </script>
 </body>
