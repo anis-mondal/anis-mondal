@@ -97,15 +97,10 @@
       '.al-qp-btn:active{transform:scale(.93);border-radius:14px}' +
       '.al-qp-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .34s cubic-bezier(.34,1.56,.64,1)}' +
       '.al-qp-btn[aria-expanded="true"] svg{transform:rotate(180deg)}' +
-      '.al-stage{position:relative;width:100%;border-radius:20px;overflow:hidden;box-sizing:border-box}' +
-      '.al-stage.is-anim{-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 13%,#000 87%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 13%,#000 87%,transparent 100%)}' +
-      '.al-stage::before,.al-stage::after{content:"";position:absolute;left:0;right:0;height:20px;pointer-events:none;z-index:4;opacity:0;transition:opacity .16s ease;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}' +
-      '.al-stage::before{top:0;background:linear-gradient(to bottom,color-mix(in srgb,var(--surf,#1e181e) 78%,transparent),transparent)}' +
-      '.al-stage::after{bottom:0;background:linear-gradient(to top,color-mix(in srgb,var(--surf,#1e181e) 78%,transparent),transparent)}' +
-      '.al-stage.is-anim::before,.al-stage.is-anim::after{opacity:1}' +
-      '.al-norm{display:flex;flex-direction:column;gap:14px;width:100%;will-change:transform,opacity,filter}' +
+      '.al-stage{position:relative;width:100%;border-radius:0;overflow:hidden;box-sizing:border-box}' +
+      '.al-norm{display:flex;flex-direction:column;gap:14px;width:100%;will-change:transform,opacity}' +
       '.al-norm.is-abs{position:absolute;inset:0;width:100%}' +
-      '.al-qp-wrap{display:none;position:absolute;inset:0;width:100%;margin-top:0;will-change:transform,opacity,filter}' +
+      '.al-qp-wrap{display:none;position:absolute;inset:0;width:100%;margin-top:0;will-change:transform,opacity}' +
       '.al-qp-wrap.on{display:block}' +
       '.al-dots-host{position:absolute;left:0;right:0;bottom:9px;z-index:3;display:none;justify-content:center;pointer-events:auto;will-change:transform,opacity}' +
       '.al-dots-host.on{display:flex}' +
@@ -580,10 +575,10 @@
     const prevOp = Math.max(0, Math.min(1, c * 1.25));
     normEl.style.transform = `translate3d(0,${normY.toFixed(2)}%,0)`;
     normEl.style.opacity = normOp.toFixed(3);
-    normEl.style.filter = c > 0.01 ? `blur(${(c * 3.5).toFixed(2)}px)` : '';
+    normEl.style.filter = '';
     wrapEl.style.transform = `translate3d(0,${prevY.toFixed(2)}%,0)`;
     wrapEl.style.opacity = prevOp.toFixed(3);
-    wrapEl.style.filter = c < 0.99 ? `blur(${((1 - c) * 3.5).toFixed(2)}px)` : '';
+    wrapEl.style.filter = '';
     if (pillsSlot && pillsSlot.innerHTML) {
       pillsSlot.style.opacity = prevOp.toFixed(3);
       pillsSlot.style.transform = `translate3d(0,${((c - 1) * 7).toFixed(2)}px,0)`;

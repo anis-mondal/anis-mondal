@@ -18,15 +18,10 @@
       '.pf-qp-btn:active{transform:scale(.93);border-radius:14px}' +
       '.pf-qp-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .34s cubic-bezier(.34,1.56,.64,1)}' +
       '.pf-qp-btn[aria-expanded="true"] svg{transform:rotate(180deg)}' +
-      '.pf-stage{position:relative;width:100%;border-radius:20px;overflow:hidden;box-sizing:border-box}' +
-      '.pf-stage.is-anim{-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 13%,#000 87%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 13%,#000 87%,transparent 100%)}' +
-      '.pf-stage::before,.pf-stage::after{content:"";position:absolute;left:0;right:0;height:20px;pointer-events:none;z-index:4;opacity:0;transition:opacity .16s ease;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}' +
-      '.pf-stage::before{top:0;background:linear-gradient(to bottom,color-mix(in srgb,var(--surf,#1e181e) 78%,transparent),transparent)}' +
-      '.pf-stage::after{bottom:0;background:linear-gradient(to top,color-mix(in srgb,var(--surf,#1e181e) 78%,transparent),transparent)}' +
-      '.pf-stage.is-anim::before,.pf-stage.is-anim::after{opacity:1}' +
-      '.pf-norm{display:flex;flex-direction:column;gap:14px;width:100%;will-change:transform,opacity,filter}' +
+      '.pf-stage{position:relative;width:100%;border-radius:0;overflow:hidden;box-sizing:border-box}' +
+      '.pf-norm{display:flex;flex-direction:column;gap:14px;width:100%;will-change:transform,opacity}' +
       '.pf-norm.is-abs{position:absolute;inset:0;width:100%}' +
-      '.pf-qp-wrap{display:none;position:absolute;inset:0;width:100%;margin-top:0;will-change:transform,opacity,filter}' +
+      '.pf-qp-wrap{display:none;position:absolute;inset:0;width:100%;margin-top:0;will-change:transform,opacity}' +
       '.pf-qp-wrap.on{display:block}' +
       '.pf-m3-car{position:relative;width:100%;border-radius:var(--pf-r,22px);overflow:hidden;-webkit-clip-path:inset(0 round var(--pf-r,22px));clip-path:inset(0 round var(--pf-r,22px));isolation:isolate;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}' +
       '.pf-m3-car.drag{cursor:grabbing}' +
@@ -332,10 +327,10 @@
     const prevOp = Math.max(0, Math.min(1, c * 1.25));
     normEl.style.transform = `translate3d(0,${normY.toFixed(2)}%,0)`;
     normEl.style.opacity = normOp.toFixed(3);
-    normEl.style.filter = c > 0.01 ? `blur(${(c * 3.5).toFixed(2)}px)` : '';
+    normEl.style.filter = '';
     wrapEl.style.transform = `translate3d(0,${prevY.toFixed(2)}%,0)`;
     wrapEl.style.opacity = prevOp.toFixed(3);
-    wrapEl.style.filter = c < 0.99 ? `blur(${((1 - c) * 3.5).toFixed(2)}px)` : '';
+    wrapEl.style.filter = '';
   }
 
   function stepSlide(now) {
