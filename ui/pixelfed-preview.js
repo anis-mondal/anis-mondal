@@ -17,7 +17,7 @@
       '.pf-qp-btn:active{transform:scale(.93);border-radius:14px}' +
       '.pf-qp-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .34s cubic-bezier(.34,1.56,.64,1)}' +
       '.pf-qp-btn[aria-expanded="true"] svg{transform:rotate(180deg)}' +
-      '.pf-qp-wrap{display:none;width:100%;margin-top:12px}' +
+      '.pf-qp-wrap{display:none;width:100%;margin-top:0}' +
       '.pf-qp-wrap.on{display:block;animation:pfFadeIn .26s cubic-bezier(.22,1,.36,1)}' +
       '@keyframes pfFadeIn{from{opacity:0;transform:translate3d(0,6px,0) scale(.98)}to{opacity:1;transform:none}}' +
       '.pf-m3-car{position:relative;width:100%;border-radius:var(--pf-r,22px);overflow:hidden;-webkit-clip-path:inset(0 round var(--pf-r,22px));clip-path:inset(0 round var(--pf-r,22px));isolation:isolate;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}' +
@@ -308,11 +308,12 @@
   function measureContentHeight(hdrRow) {
     if (!cardEl || !hdrRow) return 132;
     const cs = getComputedStyle(cardEl);
-    const padB = parseFloat(cs.paddingBottom) || 20;
+    const padB = parseFloat(cs.paddingBottom) || 24;
+    const rowGap = parseFloat(cs.rowGap) || parseFloat(cs.gap) || 0;
     const cardR = cardEl.getBoundingClientRect();
     const hdrR = hdrRow.getBoundingClientRect();
-    const space = Math.round(cardR.bottom - padB - hdrR.bottom - 12);
-    return Math.max(116, Math.min(146, space || 132));
+    const space = Math.round(cardR.bottom - padB - hdrR.bottom - rowGap);
+    return Math.max(96, Math.min(220, space || 132));
   }
 
   function setPreviewOpen(next, hdrRow) {
