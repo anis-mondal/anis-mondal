@@ -765,7 +765,15 @@
         .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style', 'class'] });
     }
     btnEl.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); setPreviewOpen(!open, hdrRow); });
-    setTimeout(() => loadStats(), 220);
+    let _preDone = false;
+    const triggerPreload = () => { if (_preDone) return; _preDone = true; loadStats(); };
+    if (typeof IntersectionObserver !== 'undefined' && cardEl) {
+      const io = new IntersectionObserver((en) => {
+        if (en[0] && en[0].isIntersecting) { io.disconnect(); triggerPreload(); }
+      }, { rootMargin: '300px' });
+      io.observe(cardEl);
+    }
+    setTimeout(triggerPreload, 2500);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });

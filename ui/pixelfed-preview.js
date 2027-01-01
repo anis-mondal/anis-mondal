@@ -450,7 +450,15 @@
       setPreviewOpen(!open, hdrRow);
     });
 
-    setTimeout(() => loadPhotos(), 180);
+    let _preDone = false;
+    const triggerPreload = () => { if (_preDone) return; _preDone = true; loadPhotos(); };
+    if (typeof IntersectionObserver !== 'undefined' && cardEl) {
+      const io = new IntersectionObserver((en) => {
+        if (en[0] && en[0].isIntersecting) { io.disconnect(); triggerPreload(); }
+      }, { rootMargin: '300px' });
+      io.observe(cardEl);
+    }
+    setTimeout(triggerPreload, 2800);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
