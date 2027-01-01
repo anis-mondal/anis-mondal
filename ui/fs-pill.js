@@ -38,7 +38,7 @@
     st.id = 'fs-pill-css';
     st.textContent =
       'html:fullscreen::backdrop,html:-webkit-full-screen::backdrop{background:var(--bg,#110d11)!important}' +
-      '.pill-bar .brand-link{position:relative;z-index:8}' +
+      '.pill-bar .brand-link{position:relative;z-index:8;-webkit-touch-callout:none;-webkit-user-drag:none}' +
       '.pill-bar.fs-av-hold .brand-link,.pill-bar.fs-av-hold .brand-link:active,.pill-bar.fs-pill-on .brand-link,.pill-bar.fs-pill-on .brand-link:active{transform:none!important;transition:none!important}' +
       '.pill-bar .header-av-wrap{position:relative;z-index:8;transform:translate3d(0,0,0);touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}' +
       '.pill-bar .brand-name{display:none;will-change:transform}' +
@@ -282,7 +282,7 @@
       tgtEl.innerHTML = exitMode ? ICON_CROSS : ICON_CHECK;
       tgtEl.classList.remove('is-armed');
       bar.classList.add('fs-pill-on');
-      suppressUntil = performance.now() + 900;
+      suppressUntil = performance.now() + 1400;
       openTgt = 1;
       tgtScTgt = 1;
       vibe(9);
@@ -302,7 +302,7 @@
       const shouldFire = doAction && armed;
       active = false;
       armed = false;
-      suppressUntil = performance.now() + 380;
+      suppressUntil = performance.now() + 1200;
       pill.classList.remove('is-nudging', 'is-armed');
       try { if (curPid >= 0) avWrap.releasePointerCapture(curPid); } catch (_) {}
 
@@ -325,6 +325,7 @@
     }
 
     const onFsChange = () => {
+      suppressUntil = Math.max(suppressUntil, performance.now() + 1000);
       clearTimeout(holdTimer);
       holding = false;
       if (!isFs() && !unloading) setWantFs(false);
@@ -378,12 +379,23 @@
     window.addEventListener('pointercancel', (e) => { if (e.pointerId === pid) finishGesture(false); }, { passive: true });
     avWrap.addEventListener('contextmenu', (e) => { if (holding || active || performance.now() < suppressUntil) e.preventDefault(); });
 
+    window.addEventListener('touchend', (e) => {
+      if (active && e.cancelable) e.preventDefault();
+    }, { passive: false, capture: true });
+
     if (brandLink) {
-      brandLink.addEventListener('click', (e) => {
+      const blockLink = (e) => {
         if (active || performance.now() < suppressUntil) {
           e.preventDefault();
+          e.stopPropagation();
           e.stopImmediatePropagation();
         }
+      };
+      brandLink.addEventListener('click', blockLink, true);
+      brandLink.addEventListener('auxclick', blockLink, true);
+      brandLink.addEventListener('dragstart', (e) => e.preventDefault(), true);
+      brandLink.addEventListener('contextmenu', (e) => {
+        if (holding || active || performance.now() < suppressUntil) e.preventDefault();
       }, true);
     }
   }
