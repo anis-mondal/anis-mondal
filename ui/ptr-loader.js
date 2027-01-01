@@ -309,7 +309,12 @@
     spinStart = performance.now();
     ensureLoop();
 
-    const minSpin = new Promise((r) => setTimeout(r, 1950));
+    const inFs = Boolean(
+      document.fullscreenElement || document.webkitFullscreenElement ||
+      document.mozFullScreenElement || document.msFullscreenElement
+    );
+
+    const minSpin = new Promise((r) => setTimeout(r, inFs ? 1150 : 1950));
     const swCheck = (async () => {
       try {
         if (navigator.serviceWorker) {
@@ -327,6 +332,26 @@
     tgtY = HIDE_Y; tgtSc = 0.72; tgtOp = 0;
     ensureLoop();
     if (navigator.vibrate) try { navigator.vibrate(6); } catch (_) {}
+
+    if (inFs) {
+      // Soft refresh inside Fullscreen Mode (never exits fullscreen)
+      try {
+        const autoBtn = document.querySelector('.swatch-btn[data-pick-accent="auto"]');
+        if (autoBtn && autoBtn.classList.contains('is-active')) autoBtn.click();
+      } catch (_) {}
+      try {
+        const r = await fetch('/api/views', { cache: 'no-store' });
+        if (r.ok) {
+          const d = await r.json();
+          const el = document.getElementById('stat-views');
+          if (el && d && typeof d.total === 'number' && !Number.isNaN(d.total)) {
+            el.textContent = d.total >= 1000 ? (Math.floor(d.total / 100) / 10).toFixed(1).replace(/\.0$/, '') + 'k' : String(Math.round(d.total));
+          }
+        }
+      } catch (_) {}
+      try { window.dispatchEvent(new CustomEvent('site:softrefresh')); } catch (_) {}
+      return;
+    }
 
     setTimeout(() => {
       if (mySeq === refreshSeq) window.location.reload();

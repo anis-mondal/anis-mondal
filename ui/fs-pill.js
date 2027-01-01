@@ -15,32 +15,13 @@
     document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement
   );
 
-  let savedVpContent = null;
-  function lockDesktopViewportIfNeeded() {
-    const vp = document.querySelector('meta[name="viewport"]');
-    if (!vp) return;
-    const w = window.innerWidth || 0;
-    const isNarrowScreen = (window.screen && Math.min(window.screen.width, window.screen.height) < 720);
-    if (w >= 760 && isNarrowScreen) {
-      if (savedVpContent === null) savedVpContent = vp.getAttribute('content') || '';
-      vp.setAttribute('content', `width=${Math.max(980, Math.round(w))}, viewport-fit=cover`);
-    }
-  }
-  function restoreViewportIfLocked() {
-    if (savedVpContent === null) return;
-    const vp = document.querySelector('meta[name="viewport"]');
-    if (vp) vp.setAttribute('content', savedVpContent);
-    savedVpContent = null;
-  }
-
   function enterFullscreen() {
-    lockDesktopViewportIfNeeded();
     try {
       let p;
       try { p = reqFs.call(root, { navigationUI: 'hide' }); }
       catch (_) { p = reqFs.call(root); }
-      if (p && typeof p.catch === 'function') p.catch(() => { if (!isFs()) restoreViewportIfLocked(); });
-    } catch (_) { if (!isFs()) restoreViewportIfLocked(); }
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (_) {}
   }
 
   function leaveFullscreen() {
@@ -56,6 +37,7 @@
     const st = document.createElement('style');
     st.id = 'fs-pill-css';
     st.textContent =
+      'html:fullscreen::backdrop,html:-webkit-full-screen::backdrop{background:var(--bg,#110d11)!important}' +
       '.pill-bar .brand-link{position:relative;z-index:8}' +
       '.pill-bar.fs-av-hold .brand-link,.pill-bar.fs-av-hold .brand-link:active,.pill-bar.fs-pill-on .brand-link,.pill-bar.fs-pill-on .brand-link:active{transform:none!important;transition:none!important}' +
       '.pill-bar .header-av-wrap{position:relative;z-index:8;transform:translate3d(0,0,0);touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}' +
@@ -345,7 +327,7 @@
     const onFsChange = () => {
       clearTimeout(holdTimer);
       holding = false;
-      if (!isFs()) { restoreViewportIfLocked(); if (!unloading) setWantFs(false); }
+      if (!isFs() && !unloading) setWantFs(false);
       if (active) finishGesture(false);
       else { pid = -1; bar.classList.remove('fs-av-hold'); }
     };
