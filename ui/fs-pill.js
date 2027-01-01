@@ -15,13 +15,32 @@
     document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement
   );
 
+  let savedVpContent = null;
+  function lockDesktopViewportIfNeeded() {
+    const vp = document.querySelector('meta[name="viewport"]');
+    if (!vp) return;
+    const w = window.innerWidth || 0;
+    const isNarrowScreen = (window.screen && Math.min(window.screen.width, window.screen.height) < 720);
+    if (w >= 760 && isNarrowScreen) {
+      if (savedVpContent === null) savedVpContent = vp.getAttribute('content') || '';
+      vp.setAttribute('content', `width=${Math.max(980, Math.round(w))}, viewport-fit=cover`);
+    }
+  }
+  function restoreViewportIfLocked() {
+    if (savedVpContent === null) return;
+    const vp = document.querySelector('meta[name="viewport"]');
+    if (vp) vp.setAttribute('content', savedVpContent);
+    savedVpContent = null;
+  }
+
   function enterFullscreen() {
+    lockDesktopViewportIfNeeded();
     try {
       let p;
       try { p = reqFs.call(root, { navigationUI: 'hide' }); }
       catch (_) { p = reqFs.call(root); }
-      if (p && typeof p.catch === 'function') p.catch(() => {});
-    } catch (_) {}
+      if (p && typeof p.catch === 'function') p.catch(() => { if (!isFs()) restoreViewportIfLocked(); });
+    } catch (_) { if (!isFs()) restoreViewportIfLocked(); }
   }
 
   function leaveFullscreen() {
@@ -45,18 +64,29 @@
       '@keyframes fsArrowNudge{0%,100%{transform:translate3d(-3px,0,0);opacity:.42}55%{transform:translate3d(4px,0,0);opacity:.96}}' +
       '.fs-pill{position:absolute;top:4px;left:6px;height:52px;width:52px;border-radius:999px;z-index:6;pointer-events:none;opacity:0;overflow:hidden;box-sizing:border-box;will-change:width,opacity;background:var(--ter-c,#ffd5e7)}' +
       'html[data-theme="dark"] .fs-pill{background:var(--ter-c,#61334a)}' +
+      '.fs-pill.is-exit{background:var(--pri-c,#ebd9ff)}' +
+      'html[data-theme="dark"] .fs-pill.is-exit{background:var(--pri-c,#583c7a)}' +
       '.fs-pill-hint{position:absolute;left:50px;right:46px;top:50%;z-index:1;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;pointer-events:none;color:var(--on-ter-c,#61334a);opacity:0;will-change:opacity}' +
+      '.fs-pill.is-exit .fs-pill-hint{color:var(--on-pri-c,#472c69)}' +
       '.fs-pill-hint svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}' +
       '.fs-pill.is-nudging .fs-pill-hint svg{animation:fsArrowNudge 1.1s cubic-bezier(.4,0,.2,1) infinite}' +
       '.fs-pill.is-compact .fs-pill-hint{display:none}' +
-      '.fs-pill-tgt{position:absolute;right:6px;top:50%;z-index:2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;pointer-events:none;background:color-mix(in srgb,var(--on-ter-c,#61334a) 16%,var(--ter-c,#ffd5e7));color:var(--on-ter-c,#61334a);transform:translate3d(0,-50%,0) scale(.5);will-change:transform,opacity,background-color,color;transition:background-color .2s ease,color .2s ease}' +
-      'html[data-theme="dark"] .fs-pill-tgt{background:color-mix(in srgb,var(--on-ter-c,#ffd5e7) 18%,var(--ter-c,#61334a))}' +
-      '.fs-pill-tgt.is-armed{background:var(--pri,#6e5191)!important;color:var(--on-pri,#fbf8fe)!important}' +
+      '.fs-pill-tgt{position:absolute;right:6px;top:50%;z-index:2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;pointer-events:none;background:color-mix(in srgb,var(--on-ter-c,#61334a) 18%,var(--ter-c,#ffd5e7));color:var(--on-ter-c,#61334a);transform:translate3d(0,-50%,0) scale(.5);will-change:transform,opacity,background-color,color;transition:background-color .2s ease,color .2s ease}' +
+      'html[data-theme="dark"] .fs-pill-tgt{background:color-mix(in srgb,var(--on-ter-c,#ffd5e7) 20%,var(--ter-c,#61334a))}' +
+      '.fs-pill-tgt.is-armed{background:var(--on-ter-c,#61334a)!important;color:var(--ter-c,#ffd5e7)!important}' +
+      'html[data-theme="dark"] .fs-pill-tgt.is-armed{background:var(--on-ter-c,#ffd5e7)!important;color:var(--ter-c,#61334a)!important}' +
+      '.fs-pill.is-exit .fs-pill-tgt{background:color-mix(in srgb,var(--on-pri-c,#472c69) 18%,var(--pri-c,#ebd9ff));color:var(--on-pri-c,#472c69)}' +
+      'html[data-theme="dark"] .fs-pill.is-exit .fs-pill-tgt{background:color-mix(in srgb,var(--on-pri-c,#ebd9ff) 20%,var(--pri-c,#583c7a))}' +
+      '.fs-pill.is-exit .fs-pill-tgt.is-armed{background:var(--pri,#6e5191)!important;color:var(--on-pri,#fbf8fe)!important}' +
       '.fs-pill-tgt svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}' +
       '.fs-pill-fill{position:absolute;top:0;left:0;bottom:0;z-index:3;width:52px;border-radius:999px;background:color-mix(in srgb,var(--pri,#6e5191) 76%,var(--pri-c,#ebd9ff));pointer-events:none;will-change:width,opacity}' +
       'html[data-theme="dark"] .fs-pill-fill{background:color-mix(in srgb,var(--pri-c,#583c7a) 74%,var(--pri,#d8bafa))}' +
       '.fs-pill.is-armed .fs-pill-fill{background:var(--pri,#6e5191)}' +
       'html[data-theme="dark"] .fs-pill.is-armed .fs-pill-fill{background:color-mix(in srgb,var(--pri,#d8bafa) 82%,var(--pri-c,#583c7a))}' +
+      '.fs-pill.is-exit .fs-pill-fill{background:color-mix(in srgb,var(--on-ter-c,#61334a) 72%,var(--ter-c,#ffd5e7))}' +
+      'html[data-theme="dark"] .fs-pill.is-exit .fs-pill-fill{background:color-mix(in srgb,var(--ter-c,#61334a) 68%,var(--on-ter-c,#ffd5e7))}' +
+      '.fs-pill.is-exit.is-armed .fs-pill-fill{background:var(--on-ter-c,#61334a)}' +
+      'html[data-theme="dark"] .fs-pill.is-exit.is-armed .fs-pill-fill{background:color-mix(in srgb,var(--on-ter-c,#ffd5e7) 84%,var(--ter-c,#61334a))}' +
       '@media(prefers-reduced-motion:reduce){.fs-pill.is-nudging .fs-pill-hint svg{animation:none!important}}';
     document.head.appendChild(st);
   }
@@ -264,6 +294,7 @@
       dragX = 0; dragVX = 0; dragTgt = 0;
       exitMode = isFs();
       computeTrackMetrics();
+      pill.classList.toggle('is-exit', exitMode);
       pill.classList.remove('is-armed');
       pill.classList.add('is-nudging');
       tgtEl.innerHTML = exitMode ? ICON_CROSS : ICON_CHECK;
@@ -314,7 +345,7 @@
     const onFsChange = () => {
       clearTimeout(holdTimer);
       holding = false;
-      if (!isFs() && !unloading) setWantFs(false);
+      if (!isFs()) { restoreViewportIfLocked(); if (!unloading) setWantFs(false); }
       if (active) finishGesture(false);
       else { pid = -1; bar.classList.remove('fs-av-hold'); }
     };
