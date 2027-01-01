@@ -298,13 +298,32 @@
     const widths = pills.map((p) => Math.ceil(p.getBoundingClientRect().width));
     row.classList.remove('is-measuring');
 
-    const gap = 6;
+    const gap = 5;
     const need3 = pills.length >= 3 ? (widths[0] + widths[1] + widths[2] + gap * 2) : Infinity;
     const need2 = pills.length >= 2 ? (widths[0] + widths[1] + gap) : Infinity;
 
-    if (pills.length >= 3 && need3 <= avail - 1) row.setAttribute('data-cols', '3');
-    else if (pills.length >= 2 && need2 <= avail - 1) row.setAttribute('data-cols', '2');
-    else row.setAttribute('data-cols', '1');
+    let cols = 1;
+    if (pills.length >= 3 && need3 <= avail - 1) cols = 3;
+    else if (pills.length >= 2 && need2 <= avail - 1) cols = 2;
+    row.setAttribute('data-cols', String(cols));
+
+    if (cols === 1) {
+      row.style.gridTemplateColumns = 'minmax(0,1fr)';
+      return;
+    }
+
+    const activeW = widths.slice(0, cols);
+    const sumW = activeW.reduce((a, b) => a + b, 0);
+    const netAvail = Math.max(sumW, avail - gap * (cols - 1));
+    const extraEach = Math.max(0, (netAvail - sumW) / cols);
+    const minShare = cols === 3 ? 0.22 : 0.34;
+    const maxShare = cols === 3 ? 0.46 : 0.66;
+
+    const shares = activeW.map((w) => {
+      const raw = (w + extraEach) / Math.max(1, netAvail);
+      return Math.max(minShare, Math.min(maxShare, raw));
+    });
+    row.style.gridTemplateColumns = shares.map((s) => `minmax(0,${(s * 100).toFixed(2)}fr)`).join(' ');
   }
 
   function initGenrePager(pager, track, dots) {
