@@ -10,9 +10,26 @@
 
   const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const vibe = (p) => { if (!RM && navigator.vibrate) try { navigator.vibrate(p); } catch (_) {} };
+  const FS_KEY = 'anis-fs-persist';
   const isFs = () => Boolean(
     document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement
   );
+
+  function enterFullscreen() {
+    try {
+      let p;
+      try { p = reqFs.call(root, { navigationUI: 'hide' }); }
+      catch (_) { p = reqFs.call(root); }
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (_) {}
+  }
+
+  function leaveFullscreen() {
+    try {
+      const p = exitFs.call(document);
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (_) {}
+  }
 
   function injectStyles() {
     const old = document.getElementById('fs-pill-css');
@@ -20,29 +37,26 @@
     const st = document.createElement('style');
     st.id = 'fs-pill-css';
     st.textContent =
+      '.pill-bar .brand-link{position:relative;z-index:8}' +
+      '.pill-bar.fs-av-hold .brand-link,.pill-bar.fs-av-hold .brand-link:active,.pill-bar.fs-pill-on .brand-link,.pill-bar.fs-pill-on .brand-link:active{transform:none!important;transition:none!important}' +
       '.pill-bar .header-av-wrap{position:relative;z-index:8;transform:translate3d(0,0,0);touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}' +
-      '.pill-bar.fs-pill-on .brand-link,.pill-bar.fs-pill-on .brand-link:active{transform:none!important}' +
       '.pill-bar .brand-name{display:none;will-change:transform}' +
       '@media(min-width:901px){.pill-bar .brand-name{display:inline-block}}' +
-      '@keyframes fsArrowNudge{0%,100%{transform:translate3d(-2px,0,0);opacity:.45}55%{transform:translate3d(4px,0,0);opacity:.95}}' +
-      '.fs-pill{position:absolute;top:50%;left:6px;height:52px;width:52px;border-radius:999px;z-index:6;pointer-events:none;opacity:0;overflow:hidden;box-sizing:border-box;transform:translate3d(0,-50%,0);will-change:width,opacity;' +
-        'background:color-mix(in srgb,var(--pri) 24%,var(--ter-c,#ffd5e7))}' +
-      'html[data-theme="dark"] .fs-pill{background:color-mix(in srgb,var(--pri-c,#583c7a) 68%,var(--ter-c,#61334a))}' +
-      '.fs-pill.is-exit{background:color-mix(in srgb,var(--on-ter-c,#61334a) 22%,var(--ter-c,#ffd5e7))}' +
-      'html[data-theme="dark"] .fs-pill.is-exit{background:color-mix(in srgb,var(--ter-c,#61334a) 74%,var(--pri-c,#583c7a))}' +
-      '.fs-pill-fill{position:absolute;top:0;left:0;bottom:0;width:52px;border-radius:999px;background:color-mix(in srgb,var(--pri,#6e5191) 34%,transparent);pointer-events:none;will-change:width,opacity}' +
-      'html[data-theme="dark"] .fs-pill-fill{background:color-mix(in srgb,var(--pri,#d8bafa) 28%,transparent)}' +
-      '.fs-pill.is-exit .fs-pill-fill{background:color-mix(in srgb,var(--on-ter-c,#61334a) 28%,transparent)}' +
-      '.fs-pill-hint{position:absolute;left:50px;right:46px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;pointer-events:none;color:var(--on-pri-c,#472c69);opacity:0;will-change:opacity}' +
-      '.fs-pill.is-exit .fs-pill-hint{color:var(--on-ter-c,#61334a)}' +
-      '.fs-pill-hint svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}' +
-      '.fs-pill.is-nudging .fs-pill-hint svg{animation:fsArrowNudge 1.15s cubic-bezier(.4,0,.2,1) infinite}' +
+      '@keyframes fsArrowNudge{0%,100%{transform:translate3d(-3px,0,0);opacity:.42}55%{transform:translate3d(4px,0,0);opacity:.96}}' +
+      '.fs-pill{position:absolute;top:4px;left:6px;height:52px;width:52px;border-radius:999px;z-index:6;pointer-events:none;opacity:0;overflow:hidden;box-sizing:border-box;will-change:width,opacity;background:var(--ter-c,#ffd5e7)}' +
+      'html[data-theme="dark"] .fs-pill{background:var(--ter-c,#61334a)}' +
+      '.fs-pill-hint{position:absolute;left:50px;right:46px;top:50%;z-index:1;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;pointer-events:none;color:var(--on-ter-c,#61334a);opacity:0;will-change:opacity}' +
+      '.fs-pill-hint svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}' +
+      '.fs-pill.is-nudging .fs-pill-hint svg{animation:fsArrowNudge 1.1s cubic-bezier(.4,0,.2,1) infinite}' +
       '.fs-pill.is-compact .fs-pill-hint{display:none}' +
-      '.fs-pill-tgt{position:absolute;right:7px;top:50%;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;pointer-events:none;background:var(--ter-c,#ffd5e7);color:var(--on-ter-c,#61334a);transform:translate3d(0,-50%,0) scale(.5);will-change:transform,background-color,color;transition:background-color .18s ease,color .18s ease}' +
-      '.fs-pill.is-exit .fs-pill-tgt{background:var(--pri-c,#ebd9ff);color:var(--on-pri-c,#472c69)}' +
+      '.fs-pill-tgt{position:absolute;right:6px;top:50%;z-index:2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;pointer-events:none;background:color-mix(in srgb,var(--on-ter-c,#61334a) 16%,var(--ter-c,#ffd5e7));color:var(--on-ter-c,#61334a);transform:translate3d(0,-50%,0) scale(.5);will-change:transform,opacity,background-color,color;transition:background-color .2s ease,color .2s ease}' +
+      'html[data-theme="dark"] .fs-pill-tgt{background:color-mix(in srgb,var(--on-ter-c,#ffd5e7) 18%,var(--ter-c,#61334a))}' +
       '.fs-pill-tgt.is-armed{background:var(--pri,#6e5191)!important;color:var(--on-pri,#fbf8fe)!important}' +
-      '.fs-pill.is-exit .fs-pill-tgt.is-armed{background:var(--on-ter-c,#61334a)!important;color:var(--ter-c,#ffd5e7)!important}' +
-      '.fs-pill-tgt svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}' +
+      '.fs-pill-tgt svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}' +
+      '.fs-pill-fill{position:absolute;top:0;left:0;bottom:0;z-index:3;width:52px;border-radius:999px;background:color-mix(in srgb,var(--pri,#6e5191) 76%,var(--pri-c,#ebd9ff));pointer-events:none;will-change:width,opacity}' +
+      'html[data-theme="dark"] .fs-pill-fill{background:color-mix(in srgb,var(--pri-c,#583c7a) 74%,var(--pri,#d8bafa))}' +
+      '.fs-pill.is-armed .fs-pill-fill{background:var(--pri,#6e5191)}' +
+      'html[data-theme="dark"] .fs-pill.is-armed .fs-pill-fill{background:color-mix(in srgb,var(--pri,#d8bafa) 82%,var(--pri-c,#583c7a))}' +
       '@media(prefers-reduced-motion:reduce){.fs-pill.is-nudging .fs-pill-hint svg{animation:none!important}}';
     document.head.appendChild(st);
   }
@@ -50,18 +64,33 @@
   const ICON_CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>';
   const ICON_ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12m-4.5-4.5L17 12l-4.5 4.5"/></svg>';
 
-  function toggleFullscreenSync() {
+  let unloading = false;
+  window.addEventListener('beforeunload', () => { unloading = true; });
+  window.addEventListener('pagehide', () => { unloading = true; });
+
+  function setWantFs(val) {
     try {
-      if (isFs()) {
-        const p = exitFs.call(document);
-        if (p && typeof p.catch === 'function') p.catch(() => {});
-      } else {
-        let p;
-        try { p = reqFs.call(root, { navigationUI: 'hide' }); }
-        catch (_) { p = reqFs.call(root); }
-        if (p && typeof p.catch === 'function') p.catch(() => {});
-      }
+      if (val) sessionStorage.setItem(FS_KEY, '1');
+      else sessionStorage.removeItem(FS_KEY);
     } catch (_) {}
+  }
+  function wantsFs() {
+    try { return sessionStorage.getItem(FS_KEY) === '1'; } catch (_) { return false; }
+  }
+
+  function setupReloadRestore() {
+    if (!wantsFs() || isFs()) return;
+    const tryRestore = () => {
+      if (!wantsFs() || isFs()) { cleanup(); return; }
+      enterFullscreen();
+      cleanup();
+    };
+    const cleanup = () => {
+      window.removeEventListener('pointerdown', tryRestore, true);
+      window.removeEventListener('keydown', tryRestore, true);
+    };
+    window.addEventListener('pointerdown', tryRestore, true);
+    window.addEventListener('keydown', tryRestore, true);
   }
 
   function mount() {
@@ -72,6 +101,7 @@
     if (!bar || !avWrap || avWrap._fsPillInit) return;
     avWrap._fsPillInit = true;
     injectStyles();
+    setupReloadRestore();
 
     if (brandLink) brandLink.setAttribute('draggable', 'false');
 
@@ -79,17 +109,17 @@
     pill.className = 'fs-pill';
     pill.setAttribute('aria-hidden', 'true');
     pill.innerHTML =
-      '<span class="fs-pill-fill"></span>' +
       `<span class="fs-pill-hint">${ICON_ARROW}</span>` +
-      `<span class="fs-pill-tgt">${ICON_CHECK}</span>`;
+      `<span class="fs-pill-tgt">${ICON_CHECK}</span>` +
+      '<span class="fs-pill-fill"></span>';
     bar.appendChild(pill);
 
     const fillEl = pill.querySelector('.fs-pill-fill');
     const hintEl = pill.querySelector('.fs-pill-hint');
     const tgtEl = pill.querySelector('.fs-pill-tgt');
 
-    const MIN_W = 52;
-    let trackW = 142, maxDrag = 90, nameShift = 98;
+    const PAD = 4;
+    let pillH = 52, trackW = 142, maxDrag = 90, nameShift = 98;
     let active = false, holding = false, armed = false, exitMode = false;
     let holdTimer = 0, pid = -1, startX = 0, startY = 0, suppressUntil = 0;
 
@@ -101,8 +131,16 @@
     function computeTrackMetrics() {
       const barR = bar.getBoundingClientRect();
       const avR = avWrap.getBoundingClientRect();
-      const leftOff = Math.max(4, Math.round(avR.left - barR.left - 4));
+      const avSz = Math.round(avR.width || 44);
+      pillH = avSz + PAD * 2;
+      const avCx = avR.left + avR.width * 0.5;
+      const avCy = avR.top + avR.height * 0.5;
+      const leftOff = Math.round(avCx - barR.left - pillH * 0.5);
+      const topOff = Math.round(avCy - barR.top - pillH * 0.5);
+
+      pill.style.height = pillH + 'px';
       pill.style.left = leftOff + 'px';
+      pill.style.top = topOff + 'px';
 
       let rightBound = barR.right - 12;
       const navEl = document.getElementById('main-nav');
@@ -117,8 +155,8 @@
 
       const maxAvail = Math.floor(rightBound - (barR.left + leftOff));
       const idealW = Math.round(barR.width * 0.40);
-      trackW = Math.max(94, Math.min(146, idealW, maxAvail));
-      maxDrag = Math.max(42, trackW - MIN_W);
+      trackW = Math.max(96, Math.min(148, idealW, maxAvail));
+      maxDrag = Math.max(44, trackW - pillH);
       pill.classList.toggle('is-compact', trackW < 118);
 
       if (brandName && getComputedStyle(brandName).display !== 'none') {
@@ -134,33 +172,37 @@
 
     function paint() {
       const op = Math.max(0, Math.min(1, openP));
-      const curW = Math.max(MIN_W, MIN_W + (trackW - MIN_W) * openP);
+      const curW = Math.max(pillH, pillH + (trackW - pillH) * openP);
       const clampedX = Math.max(0, Math.min(maxDrag, dragX));
       const frac = maxDrag > 0 ? Math.max(0, Math.min(1, clampedX / maxDrag)) : 0;
 
       pill.style.width = curW.toFixed(2) + 'px';
-      pill.style.opacity = Math.min(1, op * 1.45).toFixed(3);
-      fillEl.style.width = Math.max(MIN_W, Math.min(curW, MIN_W + clampedX)).toFixed(2) + 'px';
-      fillEl.style.opacity = (0.30 + frac * 0.70).toFixed(3);
-      hintEl.style.opacity = Math.max(0, (op - frac * 1.5) * 0.88).toFixed(3);
+      pill.style.opacity = Math.min(1, op * 1.5).toFixed(3);
 
-      const safeTgtSc = Math.max(0.35, Math.min(1.22, tgtSc));
+      const fillW = Math.max(pillH, Math.min(curW, pillH + clampedX));
+      fillEl.style.width = fillW.toFixed(2) + 'px';
+      fillEl.style.opacity = (op * (0.28 + frac * 0.72)).toFixed(3);
+
+      hintEl.style.opacity = Math.max(0, (op - frac * 1.55) * 0.90).toFixed(3);
+
+      const safeTgtSc = Math.max(0.35, Math.min(1.18, tgtSc));
       tgtEl.style.transform = `translate3d(0,-50%,0) scale(${safeTgtSc.toFixed(4)})`;
+      tgtEl.style.opacity = (op * Math.max(0, Math.min(1, 1 - Math.max(0, frac - 0.78) * 4.5))).toFixed(3);
+
       avWrap.style.transform = `translate3d(${clampedX.toFixed(2)}px,0,0)`;
 
       if (brandName && nameShift > 0) {
         brandName.style.transform = `translate3d(${(nameShift * op).toFixed(2)}px,0,0)`;
       }
     }
-
     function step(now) {
       const fdt = Math.min(0.036, Math.max(0.002, (now - lt) / 1000));
       lt = now;
 
-      const kO = openTgt > 0.5 ? 240 : 190;
-      const dO = openTgt > 0.5 ? 18.0 : 20.0;
-      const kX = 250, dX = 19.0;
-      const kT = 270, dT = 15.5;
+      const kO = openTgt > 0.5 ? 245 : 195;
+      const dO = openTgt > 0.5 ? 17.8 : 20.5;
+      const kX = 255, dX = 19.2;
+      const kT = 275, dT = 15.8;
 
       let rem = fdt;
       while (rem > 0) {
@@ -187,8 +229,8 @@
         tgtSc = tgtScTgt; tgtVSc = 0;
         paint();
         if (openTgt === 0) {
-          bar.classList.remove('fs-pill-on');
-          pill.classList.remove('is-nudging');
+          bar.classList.remove('fs-pill-on', 'fs-av-hold');
+          pill.classList.remove('is-nudging', 'is-armed');
           pill.style.opacity = '0';
           tgtEl.classList.remove('is-armed');
           if (brandName) brandName.style.transform = '';
@@ -206,14 +248,15 @@
         tgtSc = tgtScTgt; tgtVSc = 0;
         paint();
         if (openTgt === 0) {
-          bar.classList.remove('fs-pill-on');
-          pill.classList.remove('is-nudging');
+          bar.classList.remove('fs-pill-on', 'fs-av-hold');
+          pill.classList.remove('is-nudging', 'is-armed');
           if (brandName) brandName.style.transform = '';
         }
         return;
       }
       if (!raf) { lt = performance.now(); raf = requestAnimationFrame(step); }
     }
+
     function activatePill() {
       if (!holding || active) return;
       active = true;
@@ -221,7 +264,7 @@
       dragX = 0; dragVX = 0; dragTgt = 0;
       exitMode = isFs();
       computeTrackMetrics();
-      pill.classList.toggle('is-exit', exitMode);
+      pill.classList.remove('is-armed');
       pill.classList.add('is-nudging');
       tgtEl.innerHTML = exitMode ? ICON_CROSS : ICON_CHECK;
       tgtEl.classList.remove('is-armed');
@@ -239,17 +282,26 @@
       holding = false;
       const curPid = pid;
       pid = -1;
-      if (!active) return;
+      if (!active) {
+        bar.classList.remove('fs-av-hold');
+        return;
+      }
       const shouldFire = doAction && armed;
       active = false;
       armed = false;
       suppressUntil = performance.now() + 380;
-      pill.classList.remove('is-nudging');
+      pill.classList.remove('is-nudging', 'is-armed');
       try { if (curPid >= 0) avWrap.releasePointerCapture(curPid); } catch (_) {}
 
       if (shouldFire) {
         vibe([12, 22, 10]);
-        toggleFullscreenSync();
+        if (isFs()) {
+          setWantFs(false);
+          leaveFullscreen();
+        } else {
+          setWantFs(true);
+          enterFullscreen();
+        }
       }
 
       dragTgt = 0;
@@ -262,8 +314,9 @@
     const onFsChange = () => {
       clearTimeout(holdTimer);
       holding = false;
+      if (!isFs() && !unloading) setWantFs(false);
       if (active) finishGesture(false);
-      else pid = -1;
+      else { pid = -1; bar.classList.remove('fs-av-hold'); }
     };
     document.addEventListener('fullscreenchange', onFsChange);
     document.addEventListener('webkitfullscreenchange', onFsChange);
@@ -272,11 +325,12 @@
       if (e.button && e.button !== 0) return;
       clearTimeout(holdTimer);
       if (active) finishGesture(false);
+      bar.classList.add('fs-av-hold');
       holding = true;
       pid = e.pointerId;
       startX = e.clientX;
       startY = e.clientY;
-      holdTimer = setTimeout(activatePill, 250);
+      holdTimer = setTimeout(activatePill, 240);
     }, { passive: true });
 
     const onMove = (e) => {
@@ -285,6 +339,7 @@
         if (holding && Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
           clearTimeout(holdTimer);
           holding = false;
+          bar.classList.remove('fs-av-hold');
         }
         return;
       }
@@ -296,6 +351,7 @@
       const nowArmed = dragX >= maxDrag * 0.72;
       if (nowArmed !== armed) {
         armed = nowArmed;
+        pill.classList.toggle('is-armed', armed);
         tgtEl.classList.toggle('is-armed', armed);
         tgtScTgt = armed ? 1.12 : 1.0;
         vibe(armed ? 10 : 5);
