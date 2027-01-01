@@ -6,7 +6,7 @@
 
   let open = false, statsCache = null, fetchP = null, lockedH = 148, userSlug = '8395618';
   let cardEl = null, hiddenNodes = [], btnEl = null, wrapEl = null, pillsSlot = null, pillsRO = null, pagerCleanup = null;
-  let stageEl = null, normEl = null, dotsHost = null;
+  let stageEl = null, normEl = null, dotsHost = null, hdrTopEl = null;
   let slideP = 0, slideV = 0, slideTgt = 0, slideRaf = 0, slideLt = 0;
 
   const STATUS_META = [
@@ -89,10 +89,10 @@
     st.id = 'al-qp-css';
     st.textContent =
       '.al-qp-hdr{display:flex!important;align-items:center!important;gap:14px;width:100%}' +
-      '.al-hdr-col{display:flex;flex-direction:column;justify-content:center;gap:8px;flex:1;min-width:0}' +
-      '.al-hdr-top{display:flex;align-items:center;gap:8px;width:100%;min-width:0}' +
-      '.al-pills-slot{display:none;width:100%;min-width:0}' +
-      '.al-pills-slot.on{display:block;will-change:transform,opacity}' +
+      '.al-hdr-col{display:flex;flex-direction:column;justify-content:center;align-self:stretch;flex:1;min-width:0}' +
+      '.al-hdr-top{position:relative;display:flex;align-items:center;gap:8px;width:100%;min-width:0;will-change:transform}' +
+      '.al-pills-slot{position:absolute;left:0;right:0;top:calc(100% + 7px);width:100%;min-width:0;opacity:0;visibility:hidden;pointer-events:none;will-change:transform,opacity}' +
+      '.al-pills-slot.on{visibility:visible;pointer-events:auto}' +
       '.al-qp-btn{margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:7px 12px 7px 13px;border-radius:999px;border:0;outline:none;background:var(--al-btn-bg,rgba(155,190,255,.18));color:var(--al-btn-fg,#b4ceff);font:inherit;font-size:.76rem;font-weight:760;line-height:1;cursor:pointer;flex:none;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .2s cubic-bezier(.34,1.5,.64,1),border-radius .22s ease,background .22s ease,color .22s ease}' +
       '.al-qp-btn:active{transform:scale(.93);border-radius:14px}' +
       '.al-qp-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .34s cubic-bezier(.34,1.56,.64,1)}' +
@@ -529,7 +529,12 @@
 
     if (pillsSlot) {
       pillsSlot.innerHTML = pillsHtml;
-      pillsSlot.classList.toggle('on', open && !!pillsHtml);
+      const showP = open && !!pillsHtml;
+      pillsSlot.classList.toggle('on', showP);
+      if (showP && !slideRaf) {
+        pillsSlot.style.opacity = '1';
+        if (hdrTopEl) hdrTopEl.style.transform = 'translate3d(0,-11.5px,0)';
+      }
     }
     const pillsRow = pillsSlot ? pillsSlot.querySelector('.al-pills') : null;
     if (pillsRow) {
@@ -580,9 +585,14 @@
     wrapEl.style.transform = `translate3d(0,${prevY.toFixed(2)}%,0)`;
     wrapEl.style.opacity = prevOp.toFixed(3);
     wrapEl.style.filter = '';
-    if (pillsSlot && pillsSlot.innerHTML) {
+    const hasPills = !!(pillsSlot && pillsSlot.innerHTML);
+    if (hdrTopEl) {
+      const shift = hasPills ? 11.5 : 0;
+      hdrTopEl.style.transform = shift ? `translate3d(0,${(-shift * p).toFixed(2)}px,0)` : '';
+    }
+    if (hasPills) {
       pillsSlot.style.opacity = prevOp.toFixed(3);
-      pillsSlot.style.transform = `translate3d(0,${((c - 1) * 7).toFixed(2)}px,0)`;
+      pillsSlot.style.transform = `translate3d(0,${((1 - c) * 6).toFixed(2)}px,0)`;
     }
     if (dotsHost && dotsHost.innerHTML) {
       dotsHost.style.opacity = prevOp.toFixed(3);
@@ -606,11 +616,13 @@
       if (slideTgt === 1) {
         normEl.style.visibility = 'hidden'; normEl.style.pointerEvents = 'none';
         wrapEl.style.transform = ''; wrapEl.style.opacity = '1'; wrapEl.style.filter = ''; wrapEl.style.pointerEvents = 'auto';
-        if (pillsSlot) { pillsSlot.style.transform = ''; pillsSlot.style.opacity = ''; }
+        if (hdrTopEl) hdrTopEl.style.transform = (pillsSlot && pillsSlot.innerHTML) ? 'translate3d(0,-11.5px,0)' : '';
+        if (pillsSlot) { pillsSlot.style.transform = ''; pillsSlot.style.opacity = '1'; }
         if (dotsHost) { dotsHost.style.transform = ''; dotsHost.style.opacity = ''; }
       } else {
         wrapEl.classList.remove('on'); wrapEl.style.transform = ''; wrapEl.style.filter = '';
-        if (pillsSlot) { pillsSlot.classList.remove('on'); pillsSlot.style.transform = ''; pillsSlot.style.opacity = ''; }
+        if (hdrTopEl) hdrTopEl.style.transform = '';
+        if (pillsSlot) { pillsSlot.classList.remove('on'); pillsSlot.style.transform = ''; pillsSlot.style.opacity = '0'; }
         if (dotsHost) { dotsHost.classList.remove('on'); dotsHost.style.transform = ''; dotsHost.style.opacity = ''; }
         normEl.classList.remove('is-abs'); normEl.style.transform = ''; normEl.style.opacity = '';
         normEl.style.filter = ''; normEl.style.visibility = ''; normEl.style.pointerEvents = '';
@@ -645,11 +657,13 @@
         stageEl.style.height = lockedH + 'px';
         normEl.classList.add('is-abs'); normEl.style.visibility = 'hidden'; normEl.style.pointerEvents = 'none';
         wrapEl.classList.add('on'); wrapEl.style.opacity = '1'; wrapEl.style.transform = ''; wrapEl.style.pointerEvents = 'auto';
-        if (pillsSlot && pillsSlot.innerHTML) pillsSlot.classList.add('on');
+        if (hdrTopEl && RM) hdrTopEl.style.transform = (open && pillsSlot && pillsSlot.innerHTML) ? 'translate3d(0,-11.5px,0)' : '';
+        if (pillsSlot && pillsSlot.innerHTML) { pillsSlot.classList.add('on'); if (RM) pillsSlot.style.opacity = '1'; }
         if (dotsHost && dotsHost.innerHTML) dotsHost.classList.add('on');
       } else {
         wrapEl.classList.remove('on');
-        if (pillsSlot) pillsSlot.classList.remove('on');
+        if (hdrTopEl) hdrTopEl.style.transform = '';
+        if (pillsSlot) { pillsSlot.classList.remove('on'); pillsSlot.style.opacity = '0'; }
         if (dotsHost) dotsHost.classList.remove('on');
         normEl.classList.remove('is-abs'); normEl.style.visibility = ''; normEl.style.pointerEvents = ''; normEl.style.opacity = ''; normEl.style.transform = '';
         stageEl.style.height = '';
@@ -693,13 +707,14 @@
     hdrCol.className = 'al-hdr-col';
     const hdrTop = document.createElement('div');
     hdrTop.className = 'al-hdr-top';
+    hdrTopEl = hdrTop;
     hdrRow.insertBefore(hdrCol, head);
     hdrTop.appendChild(head);
     hdrTop.appendChild(btnEl);
     pillsSlot = document.createElement('div');
     pillsSlot.className = 'al-pills-slot';
+    hdrTop.appendChild(pillsSlot);
     hdrCol.appendChild(hdrTop);
-    hdrCol.appendChild(pillsSlot);
 
     hiddenNodes = [...cardEl.children].filter((ch) => ch !== hdrRow && !ch.contains(hdrRow) && !ch.classList.contains('soc-bg-shape') && !ch.classList.contains('al-stage') && !ch.classList.contains('al-dots-host') && !ch.classList.contains('al-qp-wrap'));
     stageEl = document.createElement('div');
